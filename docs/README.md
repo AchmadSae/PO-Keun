@@ -15,6 +15,7 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 - `docs/architecture-overview.md` — current application flow
 - `docs/modules.md` — module map, dependency rules, and how to add a module (ADR-0001)
 - API (OpenAPI/Swagger): [api.md](api.md)
+- Alur kerja board dan approval: [workflow.md](workflow.md)
 - `docs/runbooks/` — tenancy, [reconciliation](runbooks/reconciliation.md), [cutover-recovery](runbooks/cutover-recovery.md)
 - `docs/adr/README.md` — architecture decision records
 - `docs/feature-index.md`

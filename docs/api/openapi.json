@@ -1,0 +1,656 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "PO-keun Tenant API",
+        "version": "0.0.1",
+        "description": "HTTP API of one tenant (merchant). Every request is resolved to a tenant from the **host name**\n(`https://<slug>.<domain>/api/...`); there is no tenant id in the request and no cross-tenant access (ADR-0002).\n\nSurfaces:\n- **F&B public QR ordering** (`Fnb` module): no login, the QR UUID / session UUID is the capability.\n- **Payment webhooks** (`Core/Payment`): called by Midtrans/Xendit, authenticated by provider signature/token.\n\nThe merchant dashboard is an Inertia web app and is not part of this API."
+    },
+    "servers": [
+        {
+            "url": "https://{tenant}.{domain}/api",
+            "description": "Tenant host",
+            "variables": {
+                "tenant": {
+                    "default": "demo",
+                    "description": "Tenant slug"
+                },
+                "domain": {
+                    "default": "localhost",
+                    "description": "Platform base domain"
+                }
+            }
+        }
+    ],
+    "paths": {
+        "/qr/{qr_uuid}": {
+            "get": {
+                "operationId": "qr.open",
+                "description": "Creates or resumes the active session of the table identified by the QR UUID and returns table, session and the checkout URL. Public, no authentication.",
+                "summary": "Open a table session by QR code",
+                "tags": [
+                    "F&B QR ordering"
+                ],
+                "parameters": [
+                    {
+                        "name": "qr_uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "table": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/Table"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "session": {
+                                                    "anyOf": [
+                                                        {
+                                                            "$ref": "#/components/schemas/TableSession"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "menu_url": {
+                                                    "type": "string"
+                                                },
+                                                "checkout_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "table",
+                                                "session",
+                                                "menu_url",
+                                                "checkout_url"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Table not found"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/qr/{session}/checkout": {
+            "post": {
+                "operationId": "qr.checkout",
+                "description": "Creates a draft QR transaction (`origin=qr`, no cashier shift) and returns the invoice and payment URL. Stock is committed only after the payment webhook marks the transaction paid. NOTE: `grand_total` is currently supplied by the client; server-side recomputation from the cart is a tracked follow-up.",
+                "summary": "Checkout a QR order",
+                "tags": [
+                    "F&B QR ordering"
+                ],
+                "parameters": [
+                    {
+                        "name": "session",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "customer_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "grand_total": {
+                                        "type": "integer",
+                                        "minimum": 0
+                                    },
+                                    "payment_method": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "grand_total",
+                                    "payment_method"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "invoice": {
+                                                    "type": "string"
+                                                },
+                                                "payment_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "invoice",
+                                                "payment_url"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/webhooks/midtrans": {
+            "post": {
+                "operationId": "webhooks.midtrans",
+                "description": "Called by Midtrans. The `signature_key` is verified as `sha512(order_id + status_code + gross_amount + server_key)` using the tenant's own PaymentSetting. `order_id` is the transaction invoice number. 403 on bad signature, 404 unknown invoice, 400 when Midtrans is not enabled for the tenant.",
+                "summary": "Midtrans payment notification",
+                "tags": [
+                    "Payment webhooks"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order_id": {
+                                        "type": "string",
+                                        "description": "Invoice number of the transaction"
+                                    },
+                                    "status_code": {
+                                        "type": "string",
+                                        "description": "Midtrans status code"
+                                    },
+                                    "gross_amount": {
+                                        "type": "string",
+                                        "description": "Gross amount as sent by Midtrans (string)"
+                                    },
+                                    "signature_key": {
+                                        "type": "string",
+                                        "description": "sha512 signature to verify"
+                                    },
+                                    "transaction_id": {
+                                        "type": "string",
+                                        "description": "Midtrans transaction id (stored as payment_reference)"
+                                    },
+                                    "transaction_status": {
+                                        "type": "string",
+                                        "description": "capture, settlement, pending, deny, cancel, expire, ..."
+                                    },
+                                    "fraud_status": {
+                                        "type": "string",
+                                        "description": "accept, challenge or deny"
+                                    }
+                                },
+                                "required": [
+                                    "order_id",
+                                    "status_code",
+                                    "gross_amount",
+                                    "signature_key",
+                                    "transaction_status"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Transaction not found"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Invalid signature"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Midtrans not configured"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/webhooks/xendit": {
+            "post": {
+                "operationId": "webhooks.xendit",
+                "description": "Called by Xendit. Authenticated with the `X-CALLBACK-TOKEN` header, compared in constant time with the tenant's configured callback token. `external_id` is the transaction invoice number. 403 on bad token, 422 on incomplete payload, 404 unknown invoice, 400 when Xendit is not enabled or has no token.",
+                "summary": "Xendit payment callback",
+                "tags": [
+                    "Payment webhooks"
+                ],
+                "parameters": [
+                    {
+                        "name": "X-CALLBACK-TOKEN",
+                        "in": "header",
+                        "required": true,
+                        "description": "Xendit callback verification token",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "description": "Xendit payment id (stored as payment_reference)"
+                                    },
+                                    "external_id": {
+                                        "type": "string",
+                                        "description": "Invoice number of the transaction"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "description": "PAID, SETTLED, EXPIRED, FAILED, ..."
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "external_id",
+                                    "status"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "success"
+                                        }
+                                    },
+                                    "required": [
+                                        "status"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Transaction not found"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Invalid payload"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "const": "error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Invalid callback token"
+                                        }
+                                    },
+                                    "required": [
+                                        "status",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string",
+                                                    "const": "error"
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Xendit callback token is not configured"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "status": {
+                                                    "type": "string",
+                                                    "const": "error"
+                                                },
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Xendit not configured"
+                                                }
+                                            },
+                                            "required": [
+                                                "status",
+                                                "message"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Table": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "minItems": 0,
+                "maxItems": 0,
+                "title": "Table"
+            },
+            "TableSession": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "minItems": 0,
+                "maxItems": 0,
+                "title": "TableSession"
+            }
+        },
+        "responses": {
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

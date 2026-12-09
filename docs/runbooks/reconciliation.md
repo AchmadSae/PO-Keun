@@ -1,0 +1,73 @@
+# Runbook — Reconciliation (PRD Phase 2)
+
+Invariants an operator or auditor can verify on **one tenant database** (`pos_t_<slug>`). Each has the SQL used by the executable version in
+[`tests/Feature/Core/Reconciliation/ReconciliationInvariantsTest.php`](../../tests/Feature/Core/Reconciliation/ReconciliationInvariantsTest.php),
+which CI runs on PostgreSQL on every change. Run them per tenant (never against the central database; it holds no operational data, ADR-0002).
+
+```bash
+docker compose exec postgres psql -U pos_app -d pos_t_demo_cafe   # slug hyphens become underscores in the DB name
+```
+
+Amounts are integers in rupiah. Rows of other tenants cannot appear here by construction (one database per tenant).
+
+## Invariants
+
+| # | Area | Invariant | Status |
+|---|---|---|---|
+| a | Transaction | `grand_total = Σ transaction_details.price − discount + shipping_cost` (detail `price` is the **line total**) | enforced by test |
+| b | Stock | `products.stock = opening − Σ sold qty + Σ(stock_after − stock_before)` over `stock_mutations` (see F2) | enforced by test |
+| c | Profit | `Σ profits.total = (Σ line − discount − Σ buy_price·qty) − margin of returned goods` per transaction | enforced for one-unit lines (see F1) |
+| d | Stock commit | A paid gateway/QR transaction decrements stock **exactly once**, even if the provider repeats the webhook; `stock_committed = true` | enforced by test |
+| e | Payment | `payment_status`/`payment_reference` match the outcome; gateway `gross_amount = grand_total`; cash sales are `paid` with no reference | enforced by test |
+| f | Audit | every `audit_logs.auditable_type` is a morph alias that resolves to a model class | enforced by test |
+| g | Isolation | another tenant's database has no rows of this tenant's flows | enforced by test |
+
+### SQL
+
+```sql
+-- (a) transactions whose total does not match their lines (expect 0 rows)
+SELECT t.id, t.invoice, t.grand_total, sum(d.price) - t.discount + t.shipping_cost AS expected
+FROM transactions t JOIN transaction_details d ON d.transaction_id = t.id
+GROUP BY t.id HAVING t.grand_total <> sum(d.price) - t.discount + t.shipping_cost;
+-- note: loyalty/pricing-rule promotions change grand_total; for those rows compare against the stored promo snapshot instead.
+
+-- (b) products whose stock cannot be explained, assuming `opening` = stock at creation (expect 0 rows once opening is known)
+SELECT p.id, p.title, p.stock,
+       COALESCE(sum(m.stock_after - m.stock_before), 0) AS ledger,
+       (SELECT COALESCE(sum(qty), 0) FROM transaction_details WHERE product_id = p.id) AS sold
+FROM products p LEFT JOIN stock_mutations m ON m.product_id = p.id GROUP BY p.id;
+
+-- (c) profit per transaction
+SELECT t.id, sum(p.total) AS profit FROM transactions t JOIN profits p ON p.transaction_id = t.id GROUP BY t.id;
+
+-- (d) paid gateway/QR transactions that did not commit stock (expect 0 rows)
+SELECT id, invoice FROM transactions WHERE payment_status = 'paid' AND origin = 'qr' AND stock_committed = false;
+
+-- (e) paid non-cash transactions without a provider reference (expect 0 rows)
+SELECT id, invoice FROM transactions WHERE payment_status = 'paid' AND payment_method <> 'cash' AND payment_reference IS NULL;
+
+-- (f) audit rows with a type that is not a morph alias (expect 0 rows; aliases: AppServiceProvider::registerMorphMap)
+SELECT DISTINCT auditable_type FROM audit_logs WHERE auditable_type LIKE 'App\\%';
+```
+
+## Findings from this work (not fixed here)
+
+**F1 — Sales return reverses profit with the line total.** `SalesReturnController` computes `(detail.price − buy_price) × qty_return`, but
+`detail.price` is the line total. Selling 3 units (60.000 / cost 45.000) and returning 1 writes −135.000 instead of −15.000.
+One-unit lines (the only case the old tests covered) are right. Reproduction: `test_return_profit_reversal_for_multi_unit_lines` (skipped until fixed).
+The order-level discount is also not reversed proportionally.
+
+**F2 — The stock ledger does not contain sales.** POS checkout (`TransactionController`) and the QR/webhook commit (`CommitTransactionStockJob`) change
+`products.stock` without a `stock_mutations` row, so the ledger alone cannot explain current stock and `stock_before` of the next mutation no longer equals the previous `stock_after`.
+Invariant (b) therefore subtracts sold quantities explicitly. Fix: record a `sale` mutation in both paths, then simplify (b).
+
+Already tracked: webhooks fire `TransactionPaid` regardless of payment status (#18); QR checkout trusts the client `grand_total` (#17).
+
+Tracked as F1 = #19 and F2 = #20:
+- `[Bug] Sales return reverses profit with line total instead of unit price (multi-unit lines)`
+- `[Gap] POS sales and QR stock commits do not write stock_mutations (ledger incomplete)`
+
+## Fixtures
+
+Realistic data: `php artisan tenant:create <slug> "<Name>" --sample` (F&B-style catalog, customers, suppliers, stock, transactions). CI uses it in
+`scripts/ci/tenant-backup-restore-check.sh`. A Retail-profile fixture arrives with ADR-0003 (`business_profile`), Phase 3.

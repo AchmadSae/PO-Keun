@@ -1,7 +1,8 @@
 # ADR-0004: Tenant-Level Profile dan Outlet-Level Profile Override
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Tanggal:** 2026-12-06
+- **Disetujui:** 2026-12-09, Achmad (open decisions diresolusi dengan rekomendasi di bagian akhir)
 - **Terkait:** PRD.md §2.2–§3.4, §11.3, §13.2, ADR-0002, ADR-0003
 - **Scope:** Profile bisnis pada tenant multi-outlet
 
@@ -82,8 +83,8 @@ Tenant dengan satu profile cukup menggunakan default profile tanpa konfigurasi o
 - Suspend tenant memblokir semua outlet; suspend capability hanya membatasi capability terkait.
 - Audit mencatat actor, old profile, new profile, reason, timestamp, dan affected outlet.
 
-## Open Decisions sebelum Approved
+## Keputusan yang Disetujui
 
-1. Apakah mixed profile tersedia pada MVP atau fase setelah single-profile pilot? **Rekomendasi:** schema mendukung sejak awal, UI mixed profile setelah core pilot.
-2. Apakah product/customer catalog shared antar profile? **Rekomendasi:** shared catalog optional, tetapi price/stock/outlet setting tetap scoped.
-3. Bagaimana downgrade profile ditangani? **Rekomendasi:** block jika ada data aktif yang tidak kompatibel; minta migration/archival, jangan silent drop.
+1. Apakah mixed profile tersedia pada MVP atau fase setelah single-profile pilot? **Keputusan:** schema mendukung sejak awal, UI mixed profile setelah core pilot.
+2. Apakah product/customer catalog shared antar profile? **Keputusan:** shared catalog optional, tetapi price/stock/outlet setting tetap scoped.
+3. Bagaimana downgrade profile ditangani? **Keputusan:** block jika ada data aktif yang tidak kompatibel; minta migration/archival, jangan silent drop.

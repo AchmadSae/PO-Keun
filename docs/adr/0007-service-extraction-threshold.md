@@ -1,7 +1,8 @@
 # ADR-0007: Threshold Ekstraksi Module menjadi Service Terpisah
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Tanggal:** 2026-12-06
+- **Disetujui:** 2026-12-09, Achmad (open decisions diresolusi dengan rekomendasi di bagian akhir)
 - **Terkait:** PRD.md §11, §16, §19, ADR-0001
 - **Scope:** Kapan dan bagaimana module modular monolith boleh diekstrak
 
@@ -77,8 +78,8 @@ Tidak ada shared database table sebagai shortcut antar service. Bila service mem
 - Tidak ada cross-service shared database write.
 - Pilot cutover tidak mengubah historical transaction atau menimbulkan duplicate payment/stock.
 
-## Open Decisions sebelum Approved
+## Keputusan yang Disetujui
 
-1. SLO dan metric baseline final per module. **Rekomendasi:** tetapkan setelah pilot, bukan mengarang target tanpa traffic.
-2. Event transport jika service pertama diekstrak. **Rekomendasi:** Laravel queue/outbox dulu; broker khusus hanya setelah volume/operasi menuntut.
-3. Platform deployment model. **Rekomendasi:** tetap satu deployment sampai threshold pertama terpenuhi.
+1. SLO dan metric baseline final per module. **Keputusan:** tetapkan setelah pilot, bukan mengarang target tanpa traffic.
+2. Event transport jika service pertama diekstrak. **Keputusan:** Laravel queue/outbox dulu; broker khusus hanya setelah volume/operasi menuntut.
+3. Platform deployment model. **Keputusan:** tetap satu deployment sampai threshold pertama terpenuhi.

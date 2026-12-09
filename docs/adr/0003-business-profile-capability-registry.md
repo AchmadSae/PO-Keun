@@ -1,7 +1,8 @@
 # ADR-0003: Business Profile dan Capability Registry
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Tanggal:** 2026-12-06
+- **Disetujui:** 2026-12-09, Achmad (open decisions diresolusi dengan rekomendasi di bagian akhir)
 - **Terkait:** PRD.md §2–§3, §8.3, §13.2.1, ADR-0001, ADR-0002
 - **Scope:** Fleksibilitas F&B, Retail/Store, dan future vertical
 
@@ -78,8 +79,8 @@ Resolver dipakai ulang oleh route authorization, application service, queue job,
 - Perubahan profile tidak mengubah historical transaction snapshot.
 - Resolver menghasilkan keputusan konsisten pada HTTP request, queue, report, dan UI props.
 
-## Open Decisions sebelum Approved
+## Keputusan yang Disetujui
 
-1. Apakah registry capability central table atau versioned config package? **Rekomendasi:** central metadata table + seed baseline.
-2. Apakah satu tenant boleh memiliki mixed profile? **Rekomendasi:** boleh melalui outlet override jika plan mengizinkan; detail di ADR-0004.
-3. Naming code capability final. **Rekomendasi:** namespace `<vertical>.<module>.<action>`.
+1. Apakah registry capability central table atau versioned config package? **Keputusan:** central metadata table + seed baseline.
+2. Apakah satu tenant boleh memiliki mixed profile? **Keputusan:** boleh melalui outlet override jika plan mengizinkan; detail di ADR-0004.
+3. Naming code capability final. **Keputusan:** namespace `<vertical>.<module>.<action>`.

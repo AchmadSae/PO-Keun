@@ -1,7 +1,8 @@
 # ADR-0001: Batas Modular Monolith PO-keun
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Tanggal:** 2026-12-06
+- **Disetujui:** 2026-12-09, Achmad (keputusan open decisions di bagian akhir sudah diresolusi)
 - **Terkait:** PRD.md §2, §7, §10, §19
 - **Scope:** Struktur aplikasi dan batas dependency antar modul
 
@@ -77,8 +78,27 @@ app/Domain/
 - Test bahwa F&B dapat checkout tanpa serial/batch/expiry requirement.
 - Static/dependency rule untuk mencegah F&B ↔ Retail direct implementation dependency.
 
-## Open Decisions sebelum Approved
+## Keputusan yang Disetujui
 
-1. Apakah struktur fisik final memakai `app/Domain/*` sekarang atau transisi bertahap dari `app/Models`/`app/Services` existing? **Rekomendasi:** transisi bertahap, jangan big-bang rewrite.
-2. Architecture check memakai tool apa di CI? **Rekomendasi:** aturan sederhana berbasis namespace/import terlebih dahulu.
-3. Apakah module yang matang akan dipindahkan ke Composer package? **Rekomendasi:** hanya setelah contract dan ownership stabil.
+1. **Struktur fisik:** `app/Domain/*` dipakai sekarang melalui pemindahan mekanis (namespace + folder) tanpa mengubah logic bisnis. Pemindahan dilakukan per modul dan setiap batch dijaga oleh test suite.
+2. **Architecture check:** aturan berbasis namespace/import diverifikasi oleh test PHPUnit (`tests/Architecture/ModuleBoundaryTest.php`) tanpa tool tambahan. Pelanggaran baru gagal di CI; pelanggaran yang sudah ada dicatat sebagai baseline dan tidak boleh bertambah (ratchet) untuk dependency antar context di dalam `Core`.
+3. **Composer package per module:** ditunda sampai contract dan ownership stabil.
+
+### Layout modul yang berlaku
+
+```text
+app/Domain/
+├── Platform/     tenancy, provisioning, registry central (sudah ada)
+├── Core/         konteks bersama: Catalog, Sales, Payment, Inventory, Purchasing, Customer, Cashier, Audit, Settings
+├── Fnb/          table, table session, QR order
+├── Retail/       skeleton; fitur retail belum ada
+└── Shared/       value object dan contract terbatas; dimulai kosong
+```
+
+Kode platform-wide dan framework-coupled tetap di lokasi asalnya: `App\Models\User`, `App\Models\Region\*`, controller auth/profile/user/role/permission/dashboard/document/notification/region, `App\Support\*`, `app/Http/Middleware/*` (kecuali middleware cashier shift), dan `app/Providers`.
+
+### Aturan tambahan dari keputusan
+
+- Aturan dependency di atas bersifat wajib. Dependency antar context di dalam `Core` diizinkan, tetapi jumlahnya di-ratchet terhadap baseline.
+- Polymorphic relation memakai morph map dengan alias stabil, sehingga pemindahan kelas tidak mengubah data yang tersimpan.
+- Detail file dan ownership ada di [docs/modules.md](../modules.md).

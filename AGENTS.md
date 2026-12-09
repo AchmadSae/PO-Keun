@@ -1,0 +1,137 @@
+# AGENTS.md — Point of Sales
+
+## Stack
+
+- **Backend**: Laravel 12 (PHP 8.2+)
+- **Frontend**: Inertia.js 2.0 + React 18, Vite 5
+- **Styling**: Tailwind CSS 3 (custom theme in `tailwind.config.js`)
+- **Auth/RBAC**: Spatie Laravel Permission + Laravel Breeze
+- **DB**: PostgreSQL 17 — central `pos_central` + one database per tenant `pos_t_<slug>` (ADR-0002). Tests also run on PostgreSQL.
+- **Tenancy**: `stancl/tenancy` 3.10, tenant resolved from the request host (`domains` table)
+- **Payment webhooks**: Midtrans, Xendit (`routes/tenant/api.php`, per tenant subdomain)
+
+## Developer Commands
+
+PHP commands run in the `app` container (its PHP has `pdo_pgsql`; Herd Lite's PHP does not).
+
+```bash
+# Initial setup (run in order)
+cp .env.example .env
+docker compose up -d                                   # postgres, redis, app (:8000), queue worker
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed     # CENTRAL db only; prints platform operator password once
+docker compose exec app php artisan tenant:create demo "Demo Cafe" --admin-email=owner@demo.test --sample
+npm install && npm run dev                             # Vite on the host
+
+# URLs
+#   http://localhost:8000/platform   platform operator
+#   http://demo.localhost:8000       tenant "demo" (admin one-time password printed by tenant:create)
+
+# Tenancy
+docker compose exec app php artisan tenant:create --resume <slug>   # continue a failed provisioning
+docker compose exec app php artisan tenants:migrate                 # migrate every tenant DB
+
+# Testing (PostgreSQL)
+docker compose run --rm app php artisan test
+docker compose run --rm app php artisan test --filter=FooTest
+
+# Formatting
+docker compose run --rm app vendor/bin/pint
+```
+
+Runbook: `docs/runbooks/tenancy.md`.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main` (PostgreSQL 17 + Redis service containers):
+
+- **php** — `vendor/bin/pint --test`, then the whole test suite (Unit, Feature incl. tenant isolation and reconciliation, Architecture, API docs drift) on PostgreSQL; `composer audit` is informational only.
+- **frontend** — `npm ci && npm run build`.
+- **tenant-backup-restore** — `scripts/ci/tenant-backup-restore-check.sh` (dump one tenant, restore elsewhere, assert identical counts and no other tenant's data).
+
+Reproduce locally (same commands as CI):
+
+```bash
+docker compose run --rm app vendor/bin/pint --test
+docker compose run --rm app php artisan test
+PG_RUNNER=compose ARTISAN_RUNNER=compose PGHOST=127.0.0.1 scripts/ci/tenant-backup-restore-check.sh
+```
+
+Make `php`, `frontend` and `tenant-backup-restore` required status checks in the repository's branch protection to turn this into the merge gate. Runbooks: `docs/runbooks/` (tenancy, reconciliation, cutover-recovery).
+
+## Architecture
+
+- **Modular monolith (ADR-0001)**: business code lives in `app/Domain/<Module>/<Context>/` — `Platform` (tenancy, provisioning), `Core` (Catalog, Sales, Payment, Inventory, Purchasing, Customer, Cashier, Audit, Settings), `Fnb` (tables, QR order), `Retail` (skeleton), `Shared` (only truly common contracts). Each context has `Models/ Services/ Http/{Controllers,Requests,Middleware}/ Events/ Listeners/ Jobs/ Console/` as needed. **Put new code there, never in `app/Models`, `app/Services`, or `app/Http/Controllers/Apps`.** Full map and dependency rules: [docs/modules.md](docs/modules.md).
+- **Dependency rules (enforced by `tests/Architecture`)**: Core must not import Fnb/Retail; Fnb and Retail must not import each other; Shared imports nothing; Platform must not import business modules; controllers are used only inside their module. Cross-context references inside `Core` are ratcheted by `tests/Architecture/core-context-baseline.json` — they may not grow.
+- **Platform-wide code stays put**: `App\Models\User` (Spatie and auth depend on it), `App\Models\Region\*` (central reference data), `app/Http/Controllers/{Auth,Profile,User,Role,Permission,Dashboard,Document,Notification,Region}*`, `app/Support`, `app/Providers`, shared middleware.
+- **Central vs tenant (ADR-0002)**: central DB holds only platform data (`app/Domain/Platform/Models`, connection `central`). Everything operational (the module models) uses the default connection, which is the tenant DB once tenancy is initialized. Never add operational tables to central, never take a tenant id from request input, and never query another tenant's DB.
+- **Migrations**: `database/migrations` = central, `database/migrations/tenant` = tenant. Seeders: `database/seeders` = central, `database/seeders/Tenant` = tenant. Migrations are not moved by module.
+- **Polymorphic types**: stored `*_type` columns use morph aliases from `AppServiceProvider::registerMorphMap()`, never class names, so classes can move without rewriting data.
+- **React pages**: `resources/js/Pages/Dashboard/` — Inertia page components
+- **Entry point**: `resources/js/app.jsx` — bootstraps Inertia + React
+- **Middleware**: `app/Http/Middleware/` — shared middleware; `EnsureActiveCashierShift` lives in `app/Domain/Core/Cashier/Http/Middleware/`
+- **Inertia shared props**: `app/Http/Middleware/HandleInertiaRequests.php` — shares auth, permissions, notifications, store profile to all pages
+- **Routes**: `routes/tenant.php` loads `routes/tenant/web.php` (dashboard shell + `require` of each module's `routes.php`), `routes/tenant/api.php` (requires module `api.php`: Payment webhooks, Fnb QR), `routes/tenant/auth.php` (Breeze auth). `routes/web.php` is central only (landing + `/platform`).
+- **Listeners and commands**: Laravel only auto-discovers `app/Listeners` and `app/Console/Commands`. Module paths are registered in `bootstrap/app.php` (`withEvents`, `withCommands`). Add new module listener/command directories there.
+
+## Middleware & Access Control
+
+- **`permission`** (Spatie): every dashboard route is protected by a specific permission string
+- **`active_shift`**: required for all POS transaction actions (search product, cart CRUD, hold/resume, store). Blocks if cashier has no open shift
+- **`bot.guard`**: applied on login/register/forgot-password for throttle protection
+- **`registration.enabled`**: public registration is **off by default** (`AUTH_PUBLIC_REGISTRATION=false`)
+- **Tenant middleware** (`routes/tenant.php`): `InitializeTenancyByDomain`, `PreventAccessFromCentralDomains`, `EnsureTenantIsActive`. `ScopeSessionToTenant` binds sessions to their tenant.
+- **`password.changed`**: provisioned admins must replace their one-time password before using the dashboard
+
+## Critical Gotchas
+
+1. **Permission cache stale after seeding** — after seeding a tenant, logout + login again to refresh Spatie's permission cache (the cache key is per tenant)
+2. **Webhooks are per tenant** — configure Midtrans/Xendit to call `https://<slug>.<domain>/api/webhooks/...`; they will not work on `localhost`
+3. **Tenant files** — uploads live in `storage/tenant<slug>/app/public` and are served through `tenant_asset()` (`/tenancy/assets/...`); use `App\Support\TenantStorage::url()`, not `asset('storage/...')`
+4. **Tenant migrations** — `php artisan migrate` only touches central; run `php artisan tenants:migrate` for tenant schema changes
+5. **Tests use PostgreSQL** — run them in the `app` container. `tests/TestCase.php` creates `test-a`/`test-b` tenants per run and wraps each test in transactions. Tests that touch tenant data need an isolation test (`tests/Feature/Tenancy`).
+6. **Both dev servers required** — Inertia needs Vite running for HMR and asset serving.
+7. **Cache store must support tags** — tenant cache isolation needs `CACHE_STORE=redis` (or `array` in tests), not `database`/`file`
+8. **Dispatching jobs inside `$tenant->run()`** — dispatch as a statement; returning a `PendingDispatch` from the closure pushes the job after tenancy ends, without `tenant_id`
+
+## Frontend Conventions
+
+- **Routing**: use Ziggy `route()` helper in React components (Ziggy is installed)
+- **Styling**: Tailwind with semantic color tokens — `primary`, `accent`, `success`, `warning`, `danger` (see `tailwind.config.js`)
+- **Icons**: `@tabler/icons-react`
+- **Alerts**: `react-hot-toast` and `sweetalert2` (both installed)
+- **Charts**: `chart.js`
+
+## Database & Seeding
+
+- `php artisan migrate --seed` seeds **central** only: platform registry (profiles `fnb`, `retail_store`, capabilities, plans) and the first platform operator
+- `tenant:create` seeds the tenant baseline (permissions, roles, payment settings) and creates the tenant admin
+- `tenant:create ... --sample` also loads demo data, including the demo users `arya@gmail.com` / `password` and `cashier@gmail.com` / `password` (development only)
+- Indonesia region data is reference data in **central** (`php artisan laravolt:indonesia:seed`), accessed via `App\Models\Region\*`
+
+## Module Map (dashboard routes)
+
+| Path | Purpose |
+|------|---------|
+| `/dashboard` | Main dashboard (permission: `dashboard-access`) |
+| `/transactions` | POS — cart, hold/resume, checkout, print |
+| `/transactions/history` | Transaction history + sales return entry |
+| `/sales-returns` | Sales return management |
+| `/customers` | Customer CRUD + Indonesia region data |
+| `/receivables` | Customer receivables (piutang) |
+| `/suppliers` | Supplier CRUD |
+| `/payables` | Supplier payables (hutang) |
+| `/stock-opnames` | Stock opname (audit inventory) |
+| `/stock-mutations` | Stock mutation history |
+| `/cashier-shifts` | Open/close cashier shifts |
+| `/audit-logs` | Activity audit trail |
+| `/settings/*` | Payments, bank accounts, store profile, targets |
+| `/reports/sales` | Sales report |
+| `/reports/profits` | Profit report |
+
+## Docs
+
+- Module docs: `docs/README.md` (index), `docs/features/` (per-module)
+- Architecture: `docs/architecture-overview.md`
+- Planning: `planning/improvement-planning.md`

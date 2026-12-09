@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Domain\Fnb\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class TableSession extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'table_id', 'session_uuid', 'status', 'customer_meta', 'expires_at',
+    ];
+
+    protected $casts = [
+        'customer_meta' => 'array',
+        'expires_at' => 'datetime',
+    ];
+
+    public function table()
+    {
+        return $this->belongsTo(Table::class);
+    }
+}

@@ -1,0 +1,13 @@
+#!/bin/bash
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+if [[ "$BRANCH" =~ ^(main|develop|master)$ ]]; then
+  exit 0
+fi
+ISSUE=$(echo $BRANCH | awk -F'/' '{print $3}' | cut -d'-' -f1)
+if [ -z "$ISSUE" ] || ! [[ "$ISSUE" =~ ^[0-9]+$ ]]; then
+  exit 0
+fi
+COMMIT_MSG=$(cat "$1")
+if ! [[ "$COMMIT_MSG" =~ \#$ISSUE ]]; then
+  echo "#$ISSUE: $COMMIT_MSG" > "$1"
+fi

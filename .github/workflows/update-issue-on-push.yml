@@ -1,0 +1,39 @@
+name: Update Issue Progress on Push
+
+on:
+  push:
+    branches:
+      - feature/**
+      - bugfix/**
+      - hotfix/**
+
+jobs:
+  update-issue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Extract issue number and progress from branch
+        id: extract
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          ISSUE=$(echo $BRANCH | awk -F'/' '{print $3}' | cut -d'-' -f1)
+          PCT=$(echo $BRANCH | grep -oP '\d+$' || echo "0")
+          echo "issue=$ISSUE" >> $GITHUB_OUTPUT
+          echo "progress=$PCT" >> $GITHUB_OUTPUT
+
+      - name: Comment on issue with progress
+        if: steps.extract.outputs.issue
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = ${{ steps.extract.outputs.issue }};
+            const progress = ${{ steps.extract.outputs.progress }};
+            const branch = "${{ github.ref_name }}";
+            const commit = "${{ github.sha }}".substring(0, 7);
+            
+            github.rest.issues.createComment({
+              issue_number: issue,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `✅ **Pushed:** \`${branch}\` | 📊 **Progress:** ${progress}% | 🔗 [\`${commit}\`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})`
+            });

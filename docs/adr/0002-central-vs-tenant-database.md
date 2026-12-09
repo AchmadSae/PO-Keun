@@ -1,7 +1,8 @@
 # ADR-0002: Central Database dan Tenant Database
 
-- **Status:** Proposed
-- **Tanggal:** 2026-12-06
+- **Status:** Approved
+- **Tanggal:** 2026-12-06 (proposed) · 2026-12-09 (approved)
+- **Approver:** Achmad (product & architecture owner)
 - **Terkait:** PRD.md §10–§13, ADR-0001 SIAKAD/EDU-ant, ADR-0004 SIAKAD/EDU-ant
 - **Scope:** Topologi database, isolasi data, dan ownership tenant
 
@@ -86,3 +87,17 @@ Tenant database menyimpan seluruh data bisnis client: outlet, user/role/permissi
 1. PostgreSQL major version dan strategi connection pooling. **Rekomendasi:** satu PostgreSQL cluster pada MVP, database per tenant; pgbouncer setelah koneksi menjadi bottleneck.
 2. Apakah capability registry disimpan seluruhnya central atau sebagian di tenant? **Rekomendasi:** definisi registry central; assignment/config tenant di tenant DB.
 3. Bagaimana platform report lintas tenant dibangun? **Rekomendasi:** asynchronous extraction/aggregated platform metrics, bukan query live ke seluruh tenant.
+
+## Keputusan Approval (2026-12-09)
+
+| # | Keputusan | Catatan |
+|---|---|---|
+| 1 | **PostgreSQL 17**, satu cluster, satu database per tenant. pgbouncer ditunda sampai koneksi menjadi bottleneck. | Dipin di `docker-compose.yml`. Role aplikasi `pos_app` memiliki `CREATEDB`, bukan superuser. |
+| 2 | Definisi registry (`plans`, `business_profiles`, `capabilities`, pivot) berada di **central**. Assignment/config profile tenant berada di tenant DB. | Tabel registry dibuat; resolver/assignment mengikuti ADR-0003/0004. |
+| 3 | Report lintas tenant memakai **ekstraksi asynchronous/agregat**, tidak ada query live ke seluruh tenant. | Belum dibangun. Platform UI hanya membaca metadata central. |
+| 4 | **Data referensi wilayah Indonesia (`indonesia_*`) disimpan sekali di central** sebagai data referensi read-only. | Pengecualian eksplisit dari aturan "central = platform only": bukan data operasional, tanpa FK dari tabel tenant. Diakses lewat `App\Models\Region\*` (connection `central`). |
+| 5 | Tenant `id` = **slug immutable**. Nama database = `pos_t_` + slug dengan `-` diganti `_`. | Injektif karena slug tidak boleh mengandung `_`. |
+| 6 | Session tenant disimpan di tabel `sessions` **database tenant**; session platform di central. Session juga diikat ke tenant (`ScopeSessionToTenant`). | Mencegah session satu tenant dipakai di host tenant lain. |
+| 7 | Provisioning **tidak** terikat ke model event; `tenant:create` menjalankan langkah eksplisit yang tercatat di `provisioning_runs`. Menghapus row tenant tidak pernah men-drop database. | Sesuai TEN-002 dan PRD §13.4. |
+
+Implementasi: branch `feat/adr-0002-tenancy`. Runbook: [docs/runbooks/tenancy.md](../runbooks/tenancy.md).

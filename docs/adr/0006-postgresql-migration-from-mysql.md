@@ -1,7 +1,8 @@
 # ADR-0006: Migrasi PostgreSQL dari Baseline MySQL
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Tanggal:** 2026-12-06
+- **Disetujui:** 2026-12-09, Achmad (open decisions diresolusi dengan rekomendasi di bagian akhir)
 - **Terkait:** PRD.md §7, §10, §19, ADR-0002, ADR-0005
 - **Scope:** Database engine target dan strategi migrasi
 
@@ -65,8 +66,18 @@ Sebelum cutover, simpan MySQL backup immutable dan hasil rehearsal. Jika validat
 - Isolation test Tenant A/B hijau.
 - Restore backup PostgreSQL per tenant berhasil di environment terpisah.
 
-## Open Decisions sebelum Approved
+## Catatan Implementasi (2026-12-09)
 
-1. PostgreSQL major version final. **Rekomendasi:** versi LTS/production-supported yang tersedia di deployment target dan dipin di Docker/CI.
-2. Cutover dilakukan sekaligus atau per tenant. **Rekomendasi:** pilot tenant dulu, lalu batch cutover dengan rollback checkpoint.
-3. Apakah MySQL support dipertahankan setelah cutover? **Rekomendasi:** tidak untuk target multi-tenant; dokumentasikan migration path saja.
+Pergantian engine dijalankan bersamaan dengan ADR-0002 (Approved). Belum ada data produksi, sehingga **tidak diperlukan data cutover/rehearsal** saat ini: database central dan tenant dibuat fresh dari migration di PostgreSQL 17. Yang sudah dilakukan:
+
+- Seluruh migration central + tenant dan seluruh seeder berjalan di PostgreSQL.
+- Seluruh feature test berjalan di PostgreSQL (container `app`); SQLite tidak lagi dipakai untuk test.
+- Perbaikan portability: `HOUR()` → `EXTRACT(HOUR ...)` untuk pgsql; pencarian `like` di controller diganti `whereLike()` (case-insensitive `ILIKE`) agar perilaku sama dengan collation MySQL.
+
+Status ADR ini tetap **Proposed** sampai owner menyetujui open decisions di bawah.
+
+## Keputusan yang Disetujui
+
+1. PostgreSQL major version final. **Keputusan:** PostgreSQL 17, dipin di Docker (`docker-compose.yml`).
+2. Cutover dilakukan sekaligus atau per tenant. **Keputusan:** pilot tenant dulu, lalu batch cutover dengan rollback checkpoint.
+3. Apakah MySQL support dipertahankan setelah cutover? **Keputusan:** tidak untuk target multi-tenant; dokumentasikan migration path saja.

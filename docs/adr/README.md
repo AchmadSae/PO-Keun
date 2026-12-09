@@ -4,7 +4,17 @@ ADR mencatat keputusan arsitektur yang mahal untuk dibalik. Setiap ADR berdiri s
 
 ## Status
 
-Seluruh ADR pada baseline awal ini berstatus **Proposed**. Tidak ada implementasi kode yang boleh menganggap keputusan sudah final sebelum status ADR diubah menjadi **Approved** dengan tanggal dan approver.
+ADR berstatus **Proposed** kecuali disebut lain. Tidak ada implementasi kode yang boleh menganggap keputusan sudah final sebelum status ADR diubah menjadi **Approved** dengan tanggal dan approver.
+
+| ADR | Status |
+|---|---|
+| 0001 | **Approved** (2026-12-09) |
+| 0002 | **Approved** (2026-12-09) |
+| 0003 | **Approved** (2026-12-09) |
+| 0004 | **Approved** (2026-12-09) |
+| 0005 | **Approved** (2026-12-09) |
+| 0006 | **Approved** (2026-12-09); engine switch sudah dijalankan bersama ADR-0002 |
+| 0007 | **Approved** (2026-12-09) |
 
 ## Daftar ADR
 

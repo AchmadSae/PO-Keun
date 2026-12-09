@@ -1,7 +1,8 @@
 # ADR-0005: Core Transaction dengan Optional Vertical Snapshot
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Tanggal:** 2026-12-06
+- **Disetujui:** 2026-12-09, Achmad (open decisions diresolusi dengan rekomendasi di bagian akhir)
 - **Terkait:** PRD.md §3.3–§3.4, §8, §13.2, ADR-0001, ADR-0003
 - **Scope:** Model transaksi lintas F&B dan Retail
 
@@ -85,8 +86,8 @@ Gunakan typed columns/relational rows untuk nilai yang perlu constraint, index, 
 - Duplicate webhook/stock commit tidak menggandakan detail atau mutation.
 - Modifier, variant, UOM, dan trace snapshot dapat direkonstruksi untuk audit.
 
-## Open Decisions sebelum Approved
+## Keputusan yang Disetujui
 
-1. Apakah snapshot memakai kolom JSONB atau child table typed? **Rekomendasi:** child table untuk invariant/query, JSONB terbatas untuk display snapshot.
-2. Apakah order queue satu aggregate dengan transaction atau record terpisah? **Rekomendasi:** record terpisah yang mereferensi transaction.
-3. Apakah payment split/bill disiapkan MVP? **Rekomendasi:** pertahankan satu payment aggregate dulu; split bill sebagai extension.
+1. Apakah snapshot memakai kolom JSONB atau child table typed? **Keputusan:** child table untuk invariant/query, JSONB terbatas untuk display snapshot.
+2. Apakah order queue satu aggregate dengan transaction atau record terpisah? **Keputusan:** record terpisah yang mereferensi transaction.
+3. Apakah payment split/bill disiapkan MVP? **Keputusan:** pertahankan satu payment aggregate dulu; split bill sebagai extension.

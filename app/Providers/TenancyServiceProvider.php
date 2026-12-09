@@ -1,0 +1,178 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Domain\Platform\Models\Tenant;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\PermissionRegistrar;
+use Stancl\JobPipeline\JobPipeline;
+use Stancl\Tenancy\DatabaseConfig;
+use Stancl\Tenancy\Events;
+use Stancl\Tenancy\Listeners;
+use Stancl\Tenancy\Middleware;
+
+class TenancyServiceProvider extends ServiceProvider
+{
+    // By default, no namespace is used to support the callable array syntax.
+    public static string $controllerNamespace = '';
+
+    public function events()
+    {
+        return [
+            // Tenant events
+            Events\CreatingTenant::class => [],
+            // Database creation, migration and seeding are NOT wired to model events.
+            // They are explicit, recorded, resumable steps of TenantProvisioner (TEN-002).
+            Events\TenantCreated::class => [],
+            Events\SavingTenant::class => [],
+            Events\TenantSaved::class => [],
+            Events\UpdatingTenant::class => [],
+            Events\TenantUpdated::class => [],
+            Events\DeletingTenant::class => [],
+            // Never drop a tenant database as a side effect of deleting a row (PRD §13.4).
+            Events\TenantDeleted::class => [],
+
+            // Domain events
+            Events\CreatingDomain::class => [],
+            Events\DomainCreated::class => [],
+            Events\SavingDomain::class => [],
+            Events\DomainSaved::class => [],
+            Events\UpdatingDomain::class => [],
+            Events\DomainUpdated::class => [],
+            Events\DeletingDomain::class => [],
+            Events\DomainDeleted::class => [],
+
+            // Database events
+            Events\DatabaseCreated::class => [],
+            Events\DatabaseMigrated::class => [],
+            Events\DatabaseSeeded::class => [],
+            Events\DatabaseRolledBack::class => [],
+            Events\DatabaseDeleted::class => [],
+
+            // Tenancy events
+            Events\InitializingTenancy::class => [],
+            Events\TenancyInitialized::class => [
+                Listeners\BootstrapTenancy::class,
+            ],
+
+            Events\EndingTenancy::class => [],
+            Events\TenancyEnded::class => [
+                Listeners\RevertToCentralContext::class,
+            ],
+
+            Events\BootstrappingTenancy::class => [],
+            Events\TenancyBootstrapped::class => [
+                fn (Events\TenancyBootstrapped $event) => self::scopeToTenant($event),
+            ],
+            Events\RevertingToCentralContext::class => [],
+            Events\RevertedToCentralContext::class => [
+                fn (Events\RevertedToCentralContext $event) => self::scopeToCentral($event),
+            ],
+
+            // Resource syncing
+            Events\SyncedResourceSaved::class => [
+                Listeners\UpdateSyncedResource::class,
+            ],
+
+            // Fired only when a synced resource is changed in a different DB than the origin DB (to avoid infinite loops)
+            Events\SyncedResourceChangedInForeignDatabase::class => [],
+        ];
+    }
+
+    public function register()
+    {
+        //
+    }
+
+    /**
+     * Tenant-aware cross-cutting state that stancl's bootstrappers do not cover
+     * (ADR-0002 rule 7: cache keys and log context must be tenant-aware).
+     */
+    public static function scopeToTenant(Events\TenancyBootstrapped $event): void
+    {
+        $tenantKey = $event->tenancy->tenant->getTenantKey();
+
+        // Spatie resolves its cache store once; give every tenant its own key and
+        // drop the in-memory permission collection loaded for a previous tenant.
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->cacheKey = config('permission.cache.key').'.tenant.'.$tenantKey;
+        $registrar->clearPermissionsCollection();
+
+        Log::shareContext(['tenant' => $tenantKey]);
+    }
+
+    public static function scopeToCentral(Events\RevertedToCentralContext $event): void
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $registrar->cacheKey = config('permission.cache.key');
+        $registrar->clearPermissionsCollection();
+
+        Log::shareContext(['tenant' => null]);
+    }
+
+    public function boot()
+    {
+        // pos_t_<slug>, hyphens mapped to underscores (ADR-0002 approved decision 5).
+        DatabaseConfig::generateDatabaseNamesUsing(
+            fn (\Stancl\Tenancy\Contracts\Tenant $tenant) => Tenant::databaseNameFor($tenant->getTenantKey())
+        );
+
+        // Unknown host: plain 404, never reveal whether a tenant exists (PRD §17.2).
+        Middleware\InitializeTenancyByDomain::$onFail = fn () => abort(404);
+
+        $this->bootEvents();
+        $this->mapRoutes();
+
+        $this->makeTenancyMiddlewareHighestPriority();
+    }
+
+    protected function bootEvents()
+    {
+        foreach ($this->events() as $event => $listeners) {
+            foreach ($listeners as $listener) {
+                if ($listener instanceof JobPipeline) {
+                    $listener = $listener->toListener();
+                }
+
+                Event::listen($event, $listener);
+            }
+        }
+    }
+
+    protected function mapRoutes()
+    {
+        $this->app->booted(function () {
+            if (file_exists(base_path('routes/tenant.php'))) {
+                Route::namespace(static::$controllerNamespace)
+                    ->group(base_path('routes/tenant.php'));
+            }
+        });
+    }
+
+    protected function makeTenancyMiddlewareHighestPriority()
+    {
+        $tenancyMiddleware = [
+            // Even higher priority than the initialization middleware
+            Middleware\PreventAccessFromCentralDomains::class,
+
+            Middleware\InitializeTenancyByDomain::class,
+            Middleware\InitializeTenancyBySubdomain::class,
+            Middleware\InitializeTenancyByDomainOrSubdomain::class,
+            Middleware\InitializeTenancyByPath::class,
+            Middleware\InitializeTenancyByRequestData::class,
+
+            // Must run before StartSession: an inactive tenant (possibly without a database yet)
+            // is rejected before anything touches its database.
+            \App\Http\Middleware\EnsureTenantIsActive::class,
+        ];
+
+        foreach (array_reverse($tenancyMiddleware) as $middleware) {
+            $this->app[\Illuminate\Contracts\Http\Kernel::class]->prependToMiddlewarePriority($middleware);
+        }
+    }
+}

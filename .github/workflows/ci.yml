@@ -71,6 +71,14 @@ jobs:
           cp .env.example .env
           php artisan key:generate --no-interaction
 
+      # Feature tests render Inertia pages, which need the Vite manifest (public/build).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Build assets for view tests
+        run: npm ci && npm run build
+
       - name: Code style (Pint)
         run: vendor/bin/pint --test
 

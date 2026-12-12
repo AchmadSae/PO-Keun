@@ -5,6 +5,7 @@ namespace Tests\Feature\Core\Reconciliation;
 use App\Domain\Core\Cashier\Models\CashierShift;
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Inventory\Services\StockMutationService;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\SalesReturn;
@@ -22,7 +23,6 @@ use Tests\TestCase;
  * and the invariants are asserted with plain SQL, exactly as an operator would run them on a tenant database.
  *
  * Only supported happy paths are asserted. Known gaps are tracked, not asserted:
- *  - POS/QR sales decrement products.stock without a stock_mutations row (ledger only covers non-sale movements);
  *  - webhooks dispatch TransactionPaid regardless of status (#18), QR checkout trusts client grand_total (#17).
  */
 class ReconciliationInvariantsTest extends TestCase
@@ -45,13 +45,15 @@ class ReconciliationInvariantsTest extends TestCase
                            FROM transactions t WHERE t.id = ?', [$transaction->id]);
         $this->assertEquals((int) $row->lines - (int) $row->discount + (int) $row->ship, (int) $row->total, '(a) transaction total');
 
-        // (b) stock = opening - sold + ledger movements (ledger: sum(stock_after - stock_before) of stock_mutations)
+        // (b) stock = the ledger alone: opening (product_create) + sale (out) + sales_return (in), P3-07
         $stock = $this->one('SELECT p.stock,
-                                    COALESCE((SELECT sum(qty) FROM transaction_details WHERE product_id = p.id), 0) AS sold,
                                     COALESCE((SELECT sum(stock_after - stock_before) FROM stock_mutations WHERE product_id = p.id), 0) AS ledger
                              FROM products p WHERE p.id = ?', [$product->id]);
-        $this->assertEquals(self::OPENING_STOCK - (int) $stock->sold + (int) $stock->ledger, (int) $stock->stock, '(b) stock');
+        $this->assertEquals((int) $stock->ledger, (int) $stock->stock, '(b) stock');
         $this->assertSame(self::OPENING_STOCK, (int) $stock->stock); // sold 1, returned 1
+        $sale = $this->one("SELECT count(*) AS c, sum(qty) AS qty FROM stock_mutations
+                            WHERE reference_type = 'sale' AND reference_id = ? AND mutation_type = 'out'", [$transaction->id]);
+        $this->assertSame([1, $qty], [(int) $sale->c, (int) $sale->qty], '(b) the sale is in the ledger');
 
         // (c) profit = (lines - discount - cost) - margin of returned goods (the return writes a negative profit row)
         $expected = ($qty * self::SELL - $discount - $qty * self::BUY) - (self::SELL - self::BUY);
@@ -131,6 +133,9 @@ class ReconciliationInvariantsTest extends TestCase
                            WHERE t.id = ?', [$transaction->id]);
         $this->assertTrue((bool) $row->stock_committed, '(d) stock_committed persisted');
         $this->assertSame(self::OPENING_STOCK - 3, (int) $row->stock, '(d) stock decremented exactly once');
+        $ledger = $this->one("SELECT count(*) AS c FROM stock_mutations WHERE reference_type = 'sale' AND reference_id = ?", [$transaction->id]);
+        $this->assertSame(1, (int) $ledger->c, '(d) exactly one sale row in the ledger despite the repeated webhook');
+        $this->assertSame((int) $row->stock, (int) $this->one('SELECT sum(stock_after - stock_before) AS s FROM stock_mutations WHERE product_id = ?', [$product->id])->s, '(b) stock = ledger');
 
         // (e) payment: status and reference recorded, amount confirmed by the provider equals the invoice total
         $this->assertSame('paid', $row->payment_status);
@@ -210,11 +215,15 @@ class ReconciliationInvariantsTest extends TestCase
     {
         $category = Category::create(['name' => 'Recon '.Str::random(4), 'description' => 'Rekonsiliasi', 'image' => 'category.png']);
 
-        return Product::create([
+        $product = Product::create([
             'category_id' => $category->id, 'image' => 'product.png',
             'barcode' => 'BRCD-'.Str::upper(Str::random(10)), 'sku' => 'SKU-'.Str::upper(Str::random(10)),
             'title' => 'Produk Rekon', 'description' => 'Rekonsiliasi', 'buy_price' => self::BUY, 'sell_price' => self::SELL, 'stock' => $stock,
         ]);
+        // Opening stock enters the ledger exactly as ProductController does on create.
+        app(StockMutationService::class)->recordInitialStock($product);
+
+        return $product;
     }
 
     private function one(string $sql, array $bindings = []): object

@@ -23,7 +23,7 @@
     "Sales->Cashier": 4,
     "Sales->Catalog": 10,
     "Sales->Customer": 20,
-    "Sales->Inventory": 1,
+    "Sales->Inventory": 2,
     "Sales->Payment": 5,
     "Settings->Audit": 1,
     "Settings->Customer": 1

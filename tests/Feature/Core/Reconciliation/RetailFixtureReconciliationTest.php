@@ -35,19 +35,21 @@ class RetailFixtureReconciliationTest extends TestCase
 
     public function test_stock_reconciles_against_opening_sales_and_ledger(): void
     {
-        $rows = DB::select('SELECT p.sku, p.stock,
+        // P3-07: the ledger alone explains stock (opening + restock - sales).
+        $rows = DB::select("SELECT p.sku, p.stock,
+                                   COALESCE((SELECT sum(stock_after - stock_before) FROM stock_mutations WHERE product_id = p.id), 0) AS ledger,
                                    COALESCE((SELECT sum(qty) FROM transaction_details WHERE product_id = p.id), 0) AS sold,
-                                   COALESCE((SELECT sum(stock_after - stock_before) FROM stock_mutations WHERE product_id = p.id), 0) AS ledger
-                            FROM products p');
+                                   COALESCE((SELECT sum(qty) FROM stock_mutations WHERE product_id = p.id AND reference_type = 'sale'), 0) AS ledger_sold
+                            FROM products p");
 
         $this->assertCount(count(RetailSampleSeeder::PRODUCTS), $rows);
         foreach ($rows as $row) {
-            $opening = RetailSampleSeeder::PRODUCTS[$row->sku][4];
-            $this->assertSame($opening - (int) $row->sold + (int) $row->ledger, (int) $row->stock, "(b) {$row->sku}");
+            $expected = RetailSampleSeeder::PRODUCTS[$row->sku][4] + (RetailSampleSeeder::RESTOCK[$row->sku] ?? 0) - (int) $row->sold;
+            $this->assertSame((int) $row->ledger, (int) $row->stock, "(b) {$row->sku} stock = ledger");
+            $this->assertSame($expected, (int) $row->stock, "(b) {$row->sku} opening + restock - sold");
+            $this->assertSame((int) $row->sold, (int) $row->ledger_sold, "(b) {$row->sku} every sale is in the ledger");
             $this->assertGreaterThanOrEqual(0, (int) $row->stock, "(b) {$row->sku} not negative");
         }
-
-        $this->assertSame(array_sum(RetailSampleSeeder::RESTOCK), (int) DB::selectOne('SELECT sum(stock_after - stock_before) AS s FROM stock_mutations')->s);
     }
 
     public function test_profit_equals_margin_minus_discount(): void

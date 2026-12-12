@@ -286,4 +286,31 @@ class StockMutationService
 
         return $mutation;
     }
+
+    /**
+     * Stock leaving through a sale (POS checkout or a paid QR/gateway order), P3-07.
+     * Takes the transaction id, not the model, so Inventory does not depend on Sales models.
+     * No audit row per line: the transaction itself is the business record of the sale.
+     */
+    public function recordSale(
+        Product $product,
+        int $transactionId,
+        int $qty,
+        int $stockBefore,
+        int $stockAfter,
+        ?string $invoice = null,
+        ?int $userId = null
+    ): StockMutation {
+        return StockMutation::create([
+            'product_id' => $product->id,
+            'reference_type' => 'sale',
+            'reference_id' => $transactionId,
+            'mutation_type' => 'out',
+            'qty' => $qty,
+            'stock_before' => $stockBefore,
+            'stock_after' => $stockAfter,
+            'notes' => $invoice ? 'Penjualan '.$invoice : 'Penjualan',
+            'created_by' => $userId,
+        ]);
+    }
 }

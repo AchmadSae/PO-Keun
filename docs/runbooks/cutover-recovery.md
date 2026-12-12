@@ -1,6 +1,6 @@
 # Runbook — Cutover and recovery plan (ADR-0006, PRD Phase 2)
 
-**Status: draft, awaiting approval** (see the approval block at the end). Facts it relies on: PostgreSQL 17 is the only supported engine (ADR-0006);
+**Status: Approved** (Achmad, 2026-12-12; see the approval block at the end). Facts it relies on: PostgreSQL 17 is the only supported engine (ADR-0006);
 there is **no production data** on the old MySQL baseline, so "cutover" means standing up the PostgreSQL environment and provisioning tenants fresh;
 each tenant has its own database `pos_t_<slug>` (ADR-0002).
 
@@ -20,7 +20,14 @@ each tenant has its own database `pos_t_<slug>` (ADR-0002).
 | Central database | `pg_dump -Fc pos_central` | nightly |
 | Tenant files | `storage/tenant<slug>/` (uploads) | with the tenant dump |
 
-Targets to be decided by the approver: **RPO** `___` (suggested ≤ 24 h, ≤ 1 h with WAL archiving), **RTO** `___` (suggested ≤ 4 h per tenant), retention `___`, off-site target `___`.
+Approved targets:
+
+| Target | Value |
+|---|---|
+| RPO | ≤ 24 h (nightly `pg_dump` per tenant and central; WAL archiving for ≤ 1 h is revisited in Phase 6) |
+| RTO | ≤ 4 h per tenant |
+| Retention | 30 days |
+| Off-site target | S3-compatible object storage; provider chosen in Phase 6 |
 
 ## 3. Restore
 
@@ -34,14 +41,16 @@ Targets to be decided by the approver: **RPO** `___` (suggested ≤ 24 h, ≤ 1 
 - `tenants:migrate` failure on a tenant: stop the rollout, restore that tenant from the pre-migration dump into a new DB, fix forward, retry. Other tenants are unaffected (separate databases).
 - After PostgreSQL is the system of record there is no reverse path to MySQL; recovery is **forward-only**: restore + migrate forward (ADR-0006).
 
-## 5. Open decisions for the approver
+## 5. Decisions (resolved 2026-12-12)
 
-RPO/RTO/retention/off-site target (§2); whether a per-tenant restore drill on staging is required before each release or quarterly; who is on call for restores.
+- RPO/RTO/retention/off-site target: see §2.
+- Restore drill: automated in CI on every pull request; manual per-tenant drill on staging once per quarter.
+- On call for restores: Achmad.
 
 ## Approval
 
 | | |
 |---|---|
-| Approved by | |
-| Date | |
-| Notes | |
+| Approved by | Achmad|
+| Date | 12/12/2026 |
+| Notes | If the backups neededs frequently, we'll skip in the start launch and will be re-discuss for next version for backups DB method |

@@ -29,7 +29,9 @@ Board: https://github.com/users/AchmadSae/projects/6 (repo `AchmadSae/PO-Keun`).
 Katakan: **`kerjakan Phase 3`** (atau satu kartu: `kerjakan P3-04`). Agent:
 
 1. Mengambil hanya kartu phase itu yang berstatus **Spec approved**, berurutan menurut kolom "Bergantung pada".
-2. Satu branch per kartu: `feature/po-keun/<issue>-<slug>-<progres%>`; pesan commit menyebut `#<issue>`.
+2. Satu branch dan satu PR per kartu, dinamai sesuai kartu:
+   - Branch: `feature/po-keun/<issue>-<kode>-<slug>-<progres%>`, misalnya `feature/po-keun/24-p1-03-wajibkan-ci-check-0`. Nomor issue harus di depan karena workflow progres membacanya.
+   - Commit dan judul PR: `<Kode> · <judul kartu> (#<issue>)`, misalnya `P1-03 · Gate: wajibkan CI check (branch protection) (#24)`.
 3. Mengerjakan di PC lokal, menjalankan Pint dan seluruh test (`docker compose run --rm app php artisan test`), lalu membuka PR ke `main`.
 4. Memindahkan kartu ke **In progress** saat mulai dan **In review** saat PR terbuka dan CI hijau.
 5. Tidak pernah mengerjakan kartu `Backlog`, tidak menandai `Done` sebelum kamu merge, dan berhenti bertanya bila scope kartu ternyata kurang jelas.

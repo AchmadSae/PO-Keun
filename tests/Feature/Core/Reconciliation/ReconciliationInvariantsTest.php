@@ -54,8 +54,9 @@ class ReconciliationInvariantsTest extends TestCase
                             WHERE reference_type = 'sale' AND reference_id = ? AND mutation_type = 'out'", [$transaction->id]);
         $this->assertSame([1, $qty], [(int) $sale->c, (int) $sale->qty], '(b) the sale is in the ledger');
 
-        // (c) profit = (lines - discount - cost) - margin of returned goods (the return writes a negative profit row)
-        $expected = ($qty * self::SELL - $discount - $qty * self::BUY) - (self::SELL - self::BUY);
+        // (c) profit = (lines - discount - cost) - net margin of returned goods (the return writes a negative profit row).
+        // Everything sold came back, so the sale's profit (discount included) is reversed exactly: 0.
+        $expected = 0;
         $profit = $this->one('SELECT COALESCE(sum(total), 0) AS total FROM profits WHERE transaction_id = ?', [$transaction->id]);
         $this->assertEquals($expected, (int) $profit->total, '(c) profit');
 
@@ -67,18 +68,29 @@ class ReconciliationInvariantsTest extends TestCase
         $this->assertAuditRowsResolve();
     }
 
-    /**
-     * KNOWN BUG (docs/runbooks/reconciliation.md, finding F1): the return reverses profit with the LINE total
-     * (transaction_details.price) instead of the unit price. This is the correct expectation; unskip when fixed.
-     */
+    /** Finding F1, fixed by P3-06 (#19): the return reverses the margin of the returned UNITS, not of the whole line. */
     public function test_return_profit_reversal_for_multi_unit_lines(): void
     {
-        $this->markTestSkipped('Known bug F1: sales return profit uses line total, not unit price (reconciliation.md).');
-
         [$transaction] = $this->sellAndReturn(qty: 3, discount: 0, returnQty: 1);
 
         $profit = $this->one('SELECT sum(total) AS total FROM profits WHERE transaction_id = ?', [$transaction->id]);
         $this->assertEquals((3 * (self::SELL - self::BUY)) - (self::SELL - self::BUY), (int) $profit->total);
+
+        // The refund is one unit, not one line.
+        $item = $this->one('SELECT i.unit_price, i.subtotal FROM sales_return_items i JOIN sales_returns r ON r.id = i.sales_return_id WHERE r.transaction_id = ?', [$transaction->id]);
+        $this->assertSame([self::SELL, self::SELL], [(int) $item->unit_price, (int) $item->subtotal]);
+    }
+
+    /** P3-06: the order discount the sale allocated to the line is reversed proportionally with the returned units. */
+    public function test_return_profit_reversal_includes_the_order_discount_share(): void
+    {
+        $discount = 6000;
+        [$transaction] = $this->sellAndReturn(qty: 3, discount: $discount, returnQty: 1);
+
+        $saleProfit = 3 * self::SELL - $discount - 3 * self::BUY;          // 39.000
+        $returnedNet = (3 * self::SELL - $discount) / 3 - self::BUY;     // 58.000 - 45.000 = 13.000
+        $profit = $this->one('SELECT sum(total) AS total FROM profits WHERE transaction_id = ?', [$transaction->id]);
+        $this->assertEquals($saleProfit - $returnedNet, (int) $profit->total, '(c) profit after partial return with discount');
     }
 
     /** @return array{0: Transaction, 1: Product} */
@@ -95,7 +107,7 @@ class ReconciliationInvariantsTest extends TestCase
         ])->assertSessionDoesntHaveErrors();
 
         $transaction = Transaction::with('details')->latest('id')->firstOrFail();
-        $this->completeReturn($cashier, $transaction, $transaction->details->first()->id, $product->id, $qty, $returnQty);
+        $this->completeReturn($cashier, $transaction, $transaction->details->first()->id, $returnQty);
 
         return [$transaction, $product];
     }
@@ -175,19 +187,15 @@ class ReconciliationInvariantsTest extends TestCase
         }
     }
 
-    private function completeReturn(User $user, Transaction $transaction, int $detailId, int $productId, int $soldQty, int $returnQty): void
+    /** Draft through the real store endpoint (so unit price/subtotal are the app's own), then complete it. */
+    private function completeReturn(User $user, Transaction $transaction, int $detailId, int $returnQty): void
     {
-        $return = SalesReturn::create([
-            'code' => 'SR-RECON-'.Str::upper(Str::random(4)), 'transaction_id' => $transaction->id, 'customer_id' => null,
-            'cashier_id' => $user->id, 'status' => 'draft', 'return_type' => 'refund_cash',
-            'refund_amount' => self::SELL * $returnQty, 'credited_amount' => 0, 'total_return_amount' => self::SELL * $returnQty,
-        ]);
-        $return->items()->create([
-            'transaction_detail_id' => $detailId, 'product_id' => $productId, 'qty_sold' => $soldQty, 'qty_returned_before' => 0,
-            'qty_return' => $returnQty, 'unit_price' => self::SELL, 'subtotal' => self::SELL * $returnQty,
-            'return_reason' => 'Rekonsiliasi', 'restock_to_inventory' => true,
-        ]);
+        $this->actingAs($user)->post(route('sales-returns.store', $transaction), [
+            'return_type' => 'refund_cash',
+            'items' => [['transaction_detail_id' => $detailId, 'qty_return' => $returnQty, 'return_reason' => 'Rekonsiliasi', 'restock_to_inventory' => true]],
+        ])->assertSessionDoesntHaveErrors();
 
+        $return = SalesReturn::where('transaction_id', $transaction->id)->latest('id')->firstOrFail();
         $this->actingAs($user)->post(route('sales-returns.complete', $return))->assertSessionDoesntHaveErrors();
     }
 

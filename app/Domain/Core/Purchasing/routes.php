@@ -6,7 +6,9 @@
  * Route names and URIs are a contract with the React pages (Ziggy) and must not change.
  */
 
+use App\Domain\Core\Purchasing\Http\Controllers\PayableController;
 use App\Domain\Core\Purchasing\Http\Controllers\PurchaseOrderController;
+use App\Domain\Core\Purchasing\Http\Controllers\SupplierController;
 use App\Domain\Core\Purchasing\Http\Controllers\SupplierReturnController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,12 +29,12 @@ Route::post('/supplier-returns/{supplierReturn}/complete', [SupplierReturnContro
 Route::post('/supplier-returns/{supplierReturn}/cancel', [SupplierReturnController::class, 'cancel'])->middleware('permission:supplier-returns-update')->name('supplier-returns.cancel');
 
 // suppliers & payables
-Route::get('/suppliers', [\App\Domain\Core\Purchasing\Http\Controllers\SupplierController::class, 'index'])->middleware('permission:suppliers-access')->name('suppliers.index');
-Route::post('/suppliers', [\App\Domain\Core\Purchasing\Http\Controllers\SupplierController::class, 'store'])->middleware('permission:suppliers-access')->name('suppliers.store');
-Route::put('/suppliers/{supplier}', [\App\Domain\Core\Purchasing\Http\Controllers\SupplierController::class, 'update'])->middleware('permission:suppliers-access')->name('suppliers.update');
-Route::delete('/suppliers/{supplier}', [\App\Domain\Core\Purchasing\Http\Controllers\SupplierController::class, 'destroy'])->middleware('permission:suppliers-access')->name('suppliers.destroy');
-Route::get('/payables', [\App\Domain\Core\Purchasing\Http\Controllers\PayableController::class, 'index'])->middleware('permission:payables-access')->name('payables.index');
-Route::post('/payables', [\App\Domain\Core\Purchasing\Http\Controllers\PayableController::class, 'store'])->middleware('permission:payables-access')->name('payables.store');
-Route::get('/payables/supplier-statement', [\App\Domain\Core\Purchasing\Http\Controllers\PayableController::class, 'supplierStatement'])->middleware('permission:payables-access')->name('payables.supplier-statement');
-Route::get('/payables/{payable}', [\App\Domain\Core\Purchasing\Http\Controllers\PayableController::class, 'show'])->middleware('permission:payables-access')->name('payables.show');
-Route::post('/payables/{payable}/pay', [\App\Domain\Core\Purchasing\Http\Controllers\PayableController::class, 'pay'])->middleware('permission:payables-pay')->name('payables.pay');
+Route::get('/suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers-access')->name('suppliers.index');
+Route::post('/suppliers', [SupplierController::class, 'store'])->middleware('permission:suppliers-access')->name('suppliers.store');
+Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('permission:suppliers-access')->name('suppliers.update');
+Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('permission:suppliers-access')->name('suppliers.destroy');
+Route::get('/payables', [PayableController::class, 'index'])->middleware('permission:payables-access')->name('payables.index');
+Route::post('/payables', [PayableController::class, 'store'])->middleware('permission:payables-access')->name('payables.store');
+Route::get('/payables/supplier-statement', [PayableController::class, 'supplierStatement'])->middleware('permission:payables-access')->name('payables.supplier-statement');
+Route::get('/payables/{payable}', [PayableController::class, 'show'])->middleware('permission:payables-access')->name('payables.show');
+Route::post('/payables/{payable}/pay', [PayableController::class, 'pay'])->middleware('permission:payables-pay')->name('payables.pay');

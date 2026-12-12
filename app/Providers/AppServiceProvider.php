@@ -2,6 +2,48 @@
 
 namespace App\Providers;
 
+use App\Domain\Core\Audit\Models\AuditLog;
+use App\Domain\Core\Cashier\Models\CashierShift;
+use App\Domain\Core\Catalog\Models\Category;
+use App\Domain\Core\Catalog\Models\PricingRule;
+use App\Domain\Core\Catalog\Models\PricingRuleBundleItem;
+use App\Domain\Core\Catalog\Models\PricingRuleBuyGetItem;
+use App\Domain\Core\Catalog\Models\PricingRuleQtyBreak;
+use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Catalog\Models\ProductNotificationRead;
+use App\Domain\Core\Customer\Models\Customer;
+use App\Domain\Core\Customer\Models\CustomerCampaign;
+use App\Domain\Core\Customer\Models\CustomerCampaignLog;
+use App\Domain\Core\Customer\Models\CustomerCredit;
+use App\Domain\Core\Customer\Models\CustomerSegment;
+use App\Domain\Core\Customer\Models\CustomerSegmentMembership;
+use App\Domain\Core\Customer\Models\CustomerVoucher;
+use App\Domain\Core\Customer\Models\LoyaltyPointHistory;
+use App\Domain\Core\Customer\Models\Receivable;
+use App\Domain\Core\Customer\Models\ReceivablePayment;
+use App\Domain\Core\Inventory\Models\GoodsReceiving;
+use App\Domain\Core\Inventory\Models\GoodsReceivingItem;
+use App\Domain\Core\Inventory\Models\StockMutation;
+use App\Domain\Core\Inventory\Models\StockOpname;
+use App\Domain\Core\Inventory\Models\StockOpnameItem;
+use App\Domain\Core\Payment\Models\BankAccount;
+use App\Domain\Core\Payment\Models\PaymentSetting;
+use App\Domain\Core\Purchasing\Models\Payable;
+use App\Domain\Core\Purchasing\Models\PayablePayment;
+use App\Domain\Core\Purchasing\Models\PurchaseOrder;
+use App\Domain\Core\Purchasing\Models\PurchaseOrderItem;
+use App\Domain\Core\Purchasing\Models\Supplier;
+use App\Domain\Core\Purchasing\Models\SupplierReturn;
+use App\Domain\Core\Purchasing\Models\SupplierReturnItem;
+use App\Domain\Core\Sales\Models\Cart;
+use App\Domain\Core\Sales\Models\Profit;
+use App\Domain\Core\Sales\Models\SalesReturn;
+use App\Domain\Core\Sales\Models\SalesReturnItem;
+use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Core\Sales\Models\TransactionDetail;
+use App\Domain\Core\Settings\Models\Setting;
+use App\Domain\Fnb\Models\Table;
+use App\Domain\Fnb\Models\TableSession;
 use App\Support\ProductionSecurityBaseline;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Log;
@@ -44,48 +86,48 @@ class AppServiceProvider extends ServiceProvider
     private function registerMorphMap(): void
     {
         Relation::morphMap([
-            'audit_log' => \App\Domain\Core\Audit\Models\AuditLog::class,
-            'cashier_shift' => \App\Domain\Core\Cashier\Models\CashierShift::class,
-            'category' => \App\Domain\Core\Catalog\Models\Category::class,
-            'pricing_rule' => \App\Domain\Core\Catalog\Models\PricingRule::class,
-            'pricing_rule_bundle_item' => \App\Domain\Core\Catalog\Models\PricingRuleBundleItem::class,
-            'pricing_rule_buy_get_item' => \App\Domain\Core\Catalog\Models\PricingRuleBuyGetItem::class,
-            'pricing_rule_qty_break' => \App\Domain\Core\Catalog\Models\PricingRuleQtyBreak::class,
-            'product' => \App\Domain\Core\Catalog\Models\Product::class,
-            'product_notification_read' => \App\Domain\Core\Catalog\Models\ProductNotificationRead::class,
-            'customer' => \App\Domain\Core\Customer\Models\Customer::class,
-            'customer_campaign' => \App\Domain\Core\Customer\Models\CustomerCampaign::class,
-            'customer_campaign_log' => \App\Domain\Core\Customer\Models\CustomerCampaignLog::class,
-            'customer_credit' => \App\Domain\Core\Customer\Models\CustomerCredit::class,
-            'customer_segment' => \App\Domain\Core\Customer\Models\CustomerSegment::class,
-            'customer_segment_membership' => \App\Domain\Core\Customer\Models\CustomerSegmentMembership::class,
-            'customer_voucher' => \App\Domain\Core\Customer\Models\CustomerVoucher::class,
-            'loyalty_point_history' => \App\Domain\Core\Customer\Models\LoyaltyPointHistory::class,
-            'receivable' => \App\Domain\Core\Customer\Models\Receivable::class,
-            'receivable_payment' => \App\Domain\Core\Customer\Models\ReceivablePayment::class,
-            'goods_receiving' => \App\Domain\Core\Inventory\Models\GoodsReceiving::class,
-            'goods_receiving_item' => \App\Domain\Core\Inventory\Models\GoodsReceivingItem::class,
-            'stock_mutation' => \App\Domain\Core\Inventory\Models\StockMutation::class,
-            'stock_opname' => \App\Domain\Core\Inventory\Models\StockOpname::class,
-            'stock_opname_item' => \App\Domain\Core\Inventory\Models\StockOpnameItem::class,
-            'bank_account' => \App\Domain\Core\Payment\Models\BankAccount::class,
-            'payment_setting' => \App\Domain\Core\Payment\Models\PaymentSetting::class,
-            'payable' => \App\Domain\Core\Purchasing\Models\Payable::class,
-            'payable_payment' => \App\Domain\Core\Purchasing\Models\PayablePayment::class,
-            'purchase_order' => \App\Domain\Core\Purchasing\Models\PurchaseOrder::class,
-            'purchase_order_item' => \App\Domain\Core\Purchasing\Models\PurchaseOrderItem::class,
-            'supplier' => \App\Domain\Core\Purchasing\Models\Supplier::class,
-            'supplier_return' => \App\Domain\Core\Purchasing\Models\SupplierReturn::class,
-            'supplier_return_item' => \App\Domain\Core\Purchasing\Models\SupplierReturnItem::class,
-            'cart' => \App\Domain\Core\Sales\Models\Cart::class,
-            'profit' => \App\Domain\Core\Sales\Models\Profit::class,
-            'sales_return' => \App\Domain\Core\Sales\Models\SalesReturn::class,
-            'sales_return_item' => \App\Domain\Core\Sales\Models\SalesReturnItem::class,
-            'transaction' => \App\Domain\Core\Sales\Models\Transaction::class,
-            'transaction_detail' => \App\Domain\Core\Sales\Models\TransactionDetail::class,
-            'setting' => \App\Domain\Core\Settings\Models\Setting::class,
-            'table' => \App\Domain\Fnb\Models\Table::class,
-            'table_session' => \App\Domain\Fnb\Models\TableSession::class,
+            'audit_log' => AuditLog::class,
+            'cashier_shift' => CashierShift::class,
+            'category' => Category::class,
+            'pricing_rule' => PricingRule::class,
+            'pricing_rule_bundle_item' => PricingRuleBundleItem::class,
+            'pricing_rule_buy_get_item' => PricingRuleBuyGetItem::class,
+            'pricing_rule_qty_break' => PricingRuleQtyBreak::class,
+            'product' => Product::class,
+            'product_notification_read' => ProductNotificationRead::class,
+            'customer' => Customer::class,
+            'customer_campaign' => CustomerCampaign::class,
+            'customer_campaign_log' => CustomerCampaignLog::class,
+            'customer_credit' => CustomerCredit::class,
+            'customer_segment' => CustomerSegment::class,
+            'customer_segment_membership' => CustomerSegmentMembership::class,
+            'customer_voucher' => CustomerVoucher::class,
+            'loyalty_point_history' => LoyaltyPointHistory::class,
+            'receivable' => Receivable::class,
+            'receivable_payment' => ReceivablePayment::class,
+            'goods_receiving' => GoodsReceiving::class,
+            'goods_receiving_item' => GoodsReceivingItem::class,
+            'stock_mutation' => StockMutation::class,
+            'stock_opname' => StockOpname::class,
+            'stock_opname_item' => StockOpnameItem::class,
+            'bank_account' => BankAccount::class,
+            'payment_setting' => PaymentSetting::class,
+            'payable' => Payable::class,
+            'payable_payment' => PayablePayment::class,
+            'purchase_order' => PurchaseOrder::class,
+            'purchase_order_item' => PurchaseOrderItem::class,
+            'supplier' => Supplier::class,
+            'supplier_return' => SupplierReturn::class,
+            'supplier_return_item' => SupplierReturnItem::class,
+            'cart' => Cart::class,
+            'profit' => Profit::class,
+            'sales_return' => SalesReturn::class,
+            'sales_return_item' => SalesReturnItem::class,
+            'transaction' => Transaction::class,
+            'transaction_detail' => TransactionDetail::class,
+            'setting' => Setting::class,
+            'table' => Table::class,
+            'table_session' => TableSession::class,
         ]);
     }
 }

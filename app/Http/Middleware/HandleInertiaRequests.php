@@ -9,7 +9,9 @@ use App\Domain\Core\Customer\Models\Receivable;
 use App\Domain\Core\Customer\Services\ReceivableService;
 use App\Domain\Core\Purchasing\Models\Payable;
 use App\Domain\Core\Purchasing\Services\PayableAgingService;
+use App\Domain\Core\Settings\Models\Setting;
 use App\Support\ProductionSecurityBaseline;
+use App\Support\TenantStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
@@ -148,16 +150,16 @@ class HandleInertiaRequests extends Middleware
         ];
 
         if (Schema::hasTable('settings')) {
-            $logo = \App\Support\TenantStorage::url(\App\Domain\Core\Settings\Models\Setting::get('store_logo'));
+            $logo = TenantStorage::url(Setting::get('store_logo'));
 
             $storeProfile = [
-                'name' => \App\Domain\Core\Settings\Models\Setting::get('store_name', 'Toko Anda'),
+                'name' => Setting::get('store_name', 'Toko Anda'),
                 'logo' => $logo,
-                'address' => \App\Domain\Core\Settings\Models\Setting::get('store_address', ''),
-                'phone' => \App\Domain\Core\Settings\Models\Setting::get('store_phone', ''),
-                'email' => \App\Domain\Core\Settings\Models\Setting::get('store_email', ''),
-                'website' => \App\Domain\Core\Settings\Models\Setting::get('store_website', ''),
-                'city' => \App\Domain\Core\Settings\Models\Setting::get('store_city', ''),
+                'address' => Setting::get('store_address', ''),
+                'phone' => Setting::get('store_phone', ''),
+                'email' => Setting::get('store_email', ''),
+                'website' => Setting::get('store_website', ''),
+                'city' => Setting::get('store_city', ''),
             ];
         }
 

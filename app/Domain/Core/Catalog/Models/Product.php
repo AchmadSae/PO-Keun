@@ -5,6 +5,7 @@ namespace App\Domain\Core\Catalog\Models;
 use App\Domain\Core\Inventory\Models\StockMutation;
 use App\Domain\Core\Inventory\Models\StockOpnameItem;
 use App\Domain\Core\Sales\Models\SalesReturnItem;
+use App\Support\TenantStorage;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -74,7 +75,7 @@ class Product extends Model
     protected function image(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => \App\Support\TenantStorage::url($value, 'products'),
+            get: fn ($value) => TenantStorage::url($value, 'products'),
         );
     }
 }

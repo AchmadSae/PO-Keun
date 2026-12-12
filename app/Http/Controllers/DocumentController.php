@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Domain\Core\Customer\Models\Receivable;
 use App\Domain\Core\Purchasing\Models\Payable;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Core\Settings\Models\Setting;
+use App\Support\TenantStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Picqer\Barcode\BarcodeGeneratorPNG;
 
@@ -20,23 +22,23 @@ class DocumentController extends Controller
 
     private function storeProfile(): array
     {
-        $storedLogo = \App\Domain\Core\Settings\Models\Setting::get('store_logo');
-        $logo = \App\Support\TenantStorage::url($storedLogo);
+        $storedLogo = Setting::get('store_logo');
+        $logo = TenantStorage::url($storedLogo);
 
         $logoData = null;
-        $localPath = \App\Support\TenantStorage::localPath($storedLogo);
+        $localPath = TenantStorage::localPath($storedLogo);
         if ($localPath) {
             $logoData = 'data:image/png;base64,'.base64_encode(file_get_contents($localPath));
         }
 
         return [
-            'name' => \App\Domain\Core\Settings\Models\Setting::get('store_name', 'Toko Anda'),
+            'name' => Setting::get('store_name', 'Toko Anda'),
             'logo' => $logo,
             'logo_data' => $logoData,
-            'address' => \App\Domain\Core\Settings\Models\Setting::get('store_address', ''),
-            'phone' => \App\Domain\Core\Settings\Models\Setting::get('store_phone', ''),
-            'email' => \App\Domain\Core\Settings\Models\Setting::get('store_email', ''),
-            'website' => \App\Domain\Core\Settings\Models\Setting::get('store_website', ''),
+            'address' => Setting::get('store_address', ''),
+            'phone' => Setting::get('store_phone', ''),
+            'email' => Setting::get('store_email', ''),
+            'website' => Setting::get('store_website', ''),
         ];
     }
 

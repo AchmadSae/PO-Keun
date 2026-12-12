@@ -6,12 +6,13 @@
  * Route names and URIs are a contract with the React pages (Ziggy) and must not change.
  */
 
+use App\Domain\Core\Settings\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
 // settings target penjualan
-Route::get('/settings/target', [\App\Domain\Core\Settings\Http\Controllers\SettingController::class, 'target'])->middleware('permission:dashboard-access')->name('settings.target');
-Route::post('/settings/target', [\App\Domain\Core\Settings\Http\Controllers\SettingController::class, 'updateTarget'])->middleware('permission:dashboard-access')->name('settings.target.update');
-Route::get('/settings/store', [\App\Domain\Core\Settings\Http\Controllers\SettingController::class, 'storeProfile'])->middleware('permission:dashboard-access')->name('settings.store');
-Route::post('/settings/store', [\App\Domain\Core\Settings\Http\Controllers\SettingController::class, 'updateStoreProfile'])->middleware('permission:dashboard-access')->name('settings.store.update');
-Route::get('/settings/loyalty', [\App\Domain\Core\Settings\Http\Controllers\SettingController::class, 'loyalty'])->middleware('permission:dashboard-access')->name('settings.loyalty');
-Route::post('/settings/loyalty', [\App\Domain\Core\Settings\Http\Controllers\SettingController::class, 'updateLoyalty'])->middleware('permission:dashboard-access')->name('settings.loyalty.update');
+Route::get('/settings/target', [SettingController::class, 'target'])->middleware('permission:dashboard-access')->name('settings.target');
+Route::post('/settings/target', [SettingController::class, 'updateTarget'])->middleware('permission:dashboard-access')->name('settings.target.update');
+Route::get('/settings/store', [SettingController::class, 'storeProfile'])->middleware('permission:dashboard-access')->name('settings.store');
+Route::post('/settings/store', [SettingController::class, 'updateStoreProfile'])->middleware('permission:dashboard-access')->name('settings.store.update');
+Route::get('/settings/loyalty', [SettingController::class, 'loyalty'])->middleware('permission:dashboard-access')->name('settings.loyalty');
+Route::post('/settings/loyalty', [SettingController::class, 'updateLoyalty'])->middleware('permission:dashboard-access')->name('settings.loyalty.update');

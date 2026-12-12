@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\ApiDocsServiceProvider;
+use App\Providers\AppServiceProvider;
+use App\Providers\TenancyServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\TenancyServiceProvider::class,
-    App\Providers\ApiDocsServiceProvider::class,
+    AppServiceProvider::class,
+    TenancyServiceProvider::class,
+    ApiDocsServiceProvider::class,
 ];

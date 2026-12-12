@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Domain\Core\Audit\Models\AuditLog;
 use App\Domain\Core\Cashier\Models\CashierShift;
+use App\Support\TenantStorage;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -68,7 +69,7 @@ class User extends Authenticatable implements MustVerifyEmail
                     return null;
                 }
 
-                return \App\Support\TenantStorage::url($value);
+                return TenantStorage::url($value);
             }
         );
     }

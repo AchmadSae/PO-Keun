@@ -6,12 +6,14 @@
  * Route names and URIs are a contract with the React pages (Ziggy) and must not change.
  */
 
+use App\Domain\Core\Customer\Http\Controllers\AgingController;
 use App\Domain\Core\Customer\Http\Controllers\CrmCampaignController;
 use App\Domain\Core\Customer\Http\Controllers\CrmReminderController;
 use App\Domain\Core\Customer\Http\Controllers\CustomerController;
 use App\Domain\Core\Customer\Http\Controllers\CustomerSegmentController;
 use App\Domain\Core\Customer\Http\Controllers\CustomerVoucherController;
 use App\Domain\Core\Customer\Http\Controllers\MemberController;
+use App\Domain\Core\Customer\Http\Controllers\ReceivableController;
 use Illuminate\Support\Facades\Route;
 
 Route::resource('customers', CustomerController::class)
@@ -74,13 +76,13 @@ Route::match(['post', 'put'], '/customers/{customer}/upgrade-member', [CustomerC
 Route::post('/customers/store-ajax', [CustomerController::class, 'storeAjax'])->middleware('permission:customers-create')->name('customers.storeAjax');
 
 // receivables (nota barang)
-Route::get('/receivables', [\App\Domain\Core\Customer\Http\Controllers\ReceivableController::class, 'index'])->middleware('permission:receivables-access')->name('receivables.index');
-Route::get('/receivables/aging', [\App\Domain\Core\Customer\Http\Controllers\ReceivableController::class, 'aging'])->middleware('permission:receivables-access')->name('receivables.aging');
-Route::get('/receivables/customer-statement', [\App\Domain\Core\Customer\Http\Controllers\ReceivableController::class, 'customerStatement'])->middleware('permission:receivables-access')->name('receivables.customer-statement');
-Route::get('/receivables/{receivable}', [\App\Domain\Core\Customer\Http\Controllers\ReceivableController::class, 'show'])->middleware('permission:receivables-access')->name('receivables.show');
-Route::patch('/receivables/{receivable}/collection-notes', [\App\Domain\Core\Customer\Http\Controllers\ReceivableController::class, 'updateCollectionNotes'])->middleware('permission:receivables-access')->name('receivables.collection-notes');
-Route::post('/receivables/{receivable}/pay', [\App\Domain\Core\Customer\Http\Controllers\ReceivableController::class, 'pay'])->middleware('permission:receivables-pay')->name('receivables.pay');
+Route::get('/receivables', [ReceivableController::class, 'index'])->middleware('permission:receivables-access')->name('receivables.index');
+Route::get('/receivables/aging', [ReceivableController::class, 'aging'])->middleware('permission:receivables-access')->name('receivables.aging');
+Route::get('/receivables/customer-statement', [ReceivableController::class, 'customerStatement'])->middleware('permission:receivables-access')->name('receivables.customer-statement');
+Route::get('/receivables/{receivable}', [ReceivableController::class, 'show'])->middleware('permission:receivables-access')->name('receivables.show');
+Route::patch('/receivables/{receivable}/collection-notes', [ReceivableController::class, 'updateCollectionNotes'])->middleware('permission:receivables-access')->name('receivables.collection-notes');
+Route::post('/receivables/{receivable}/pay', [ReceivableController::class, 'pay'])->middleware('permission:receivables-pay')->name('receivables.pay');
 Route::post('/receivables/{receivable}/share-campaign', [CrmCampaignController::class, 'shareReceivable'])->middleware('permission:crm-campaigns-create')->name('receivables.share-campaign');
 
 // aging & reminders
-Route::get('/aging', [\App\Domain\Core\Customer\Http\Controllers\AgingController::class, 'index'])->middleware('permission:receivables-access')->name('aging.index');
+Route::get('/aging', [AgingController::class, 'index'])->middleware('permission:receivables-access')->name('aging.index');

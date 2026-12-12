@@ -4,6 +4,7 @@ namespace App\Domain\Core\Sales\Http\Controllers;
 
 use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Cashier\Services\CashierShiftService;
+use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Catalog\Services\PricingService;
 use App\Domain\Core\Customer\Models\Customer;
@@ -11,6 +12,7 @@ use App\Domain\Core\Customer\Models\CustomerVoucher;
 use App\Domain\Core\Customer\Models\Receivable;
 use App\Domain\Core\Customer\Services\LoyaltyService;
 use App\Domain\Core\Payment\Exceptions\PaymentGatewayException;
+use App\Domain\Core\Payment\Models\BankAccount;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Cart;
@@ -100,7 +102,7 @@ class TransactionController extends Controller
         });
 
         // get all categories
-        $categories = \App\Domain\Core\Catalog\Models\Category::select('id', 'name', 'image')
+        $categories = Category::select('id', 'name', 'image')
             ->orderBy('name')
             ->get();
 
@@ -120,7 +122,7 @@ class TransactionController extends Controller
         }
 
         // Get active bank accounts for bank transfer
-        $bankAccounts = \App\Domain\Core\Payment\Models\BankAccount::active()->ordered()->get();
+        $bankAccounts = BankAccount::active()->ordered()->get();
 
         return Inertia::render('Dashboard/Transactions/Index', [
             'carts' => $carts,
@@ -310,7 +312,7 @@ class TransactionController extends Controller
     /**
      * holdCart - Hold current cart items for later
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function holdCart(Request $request)
     {
@@ -352,7 +354,7 @@ class TransactionController extends Controller
      * resumeCart - Resume a held cart
      *
      * @param  string  $holdId
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function resumeCart($holdId)
     {
@@ -398,7 +400,7 @@ class TransactionController extends Controller
      * clearHold - Delete a held cart
      *
      * @param  string  $holdId
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function clearHold($holdId)
     {
@@ -430,7 +432,7 @@ class TransactionController extends Controller
     /**
      * getHeldCarts - Get all held carts for current user
      *
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function getHeldCarts()
     {

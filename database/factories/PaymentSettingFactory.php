@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Domain\Core\Payment\Models\PaymentSetting;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Domain\Core\Payment\Models\PaymentSetting>
+ * @extends Factory<PaymentSetting>
  */
 class PaymentSettingFactory extends Factory
 {

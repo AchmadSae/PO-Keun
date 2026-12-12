@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Core\Sales;
 
+use App\Domain\Core\Cashier\Models\CashierShift;
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Customer\Models\Customer;
@@ -417,7 +418,7 @@ class SalesReturnTest extends TestCase
 
     private function openShiftFor(User $user)
     {
-        return \App\Domain\Core\Cashier\Models\CashierShift::create([
+        return CashierShift::create([
             'user_id' => $user->id,
             'opened_by' => $user->id,
             'opened_at' => now(),

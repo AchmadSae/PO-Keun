@@ -32,7 +32,7 @@ Katakan: **`kerjakan Phase 3`** (atau satu kartu: `kerjakan P3-04`). Agent:
 2. Satu branch dan satu PR per kartu, dinamai sesuai kartu:
    - Branch: `feature/po-keun/<issue>-<kode>-<slug>-<progres%>`, misalnya `feature/po-keun/24-p1-03-wajibkan-ci-check-0`. Nomor issue harus di depan karena workflow progres membacanya.
    - Commit dan judul PR: `<Kode> · <judul kartu> (#<issue>)`, misalnya `P1-03 · Gate: wajibkan CI check (branch protection) (#24)`.
-3. Mengerjakan di PC lokal, menjalankan Pint dan seluruh test (`docker compose run --rm app php artisan test`), lalu membuka PR ke `main`.
+3. Mengerjakan di PC lokal, menjalankan Pint dan seluruh test (`docker compose run --rm app php artisan test`), lalu membuka PR ke `main`. `main` dilindungi ruleset `main-ci-gate`: perubahan hanya masuk lewat PR, dan PR baru bisa di-merge setelah tiga check CI hijau (`PHP (Pint, tests on PostgreSQL)`, `Frontend build`, `Tenant backup/restore`). Ini juga berlaku untuk admin.
 4. Memindahkan kartu ke **In progress** saat mulai dan **In review** saat PR terbuka dan CI hijau.
 5. Tidak pernah mengerjakan kartu `Backlog`, tidak menandai `Done` sebelum kamu merge, dan berhenti bertanya bila scope kartu ternyata kurang jelas.
 

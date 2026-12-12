@@ -14,6 +14,7 @@ use App\Domain\Core\Sales\Models\SalesReturnItem;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Http\Controllers\Controller;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -378,7 +379,7 @@ class SalesReturnController extends Controller
             'id' => $transaction->id,
             'invoice' => $transaction->invoice,
             'created_at' => $transaction->getRawOriginal('created_at')
-                ? \Carbon\Carbon::parse($transaction->getRawOriginal('created_at'))->toISOString()
+                ? Carbon::parse($transaction->getRawOriginal('created_at'))->toISOString()
                 : null,
             'cashier' => $transaction->cashier ? [
                 'id' => $transaction->cashier->id,

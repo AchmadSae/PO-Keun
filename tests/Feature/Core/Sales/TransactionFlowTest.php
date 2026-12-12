@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Core\Sales;
 
+use App\Domain\Core\Cashier\Models\CashierShift;
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Customer\Models\Customer;
@@ -288,7 +289,7 @@ class TransactionFlowTest extends TestCase
 
     protected function openShiftFor(User $cashier)
     {
-        return \App\Domain\Core\Cashier\Models\CashierShift::create([
+        return CashierShift::create([
             'user_id' => $cashier->id,
             'opened_by' => $cashier->id,
             'opened_at' => now(),

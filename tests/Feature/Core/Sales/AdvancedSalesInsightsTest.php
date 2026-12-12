@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Core\Sales;
 
+use App\Domain\Core\Audit\Models\AuditLog;
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\PricingRule;
 use App\Domain\Core\Catalog\Models\Product;
@@ -297,7 +298,7 @@ class AdvancedSalesInsightsTest extends TestCase
             'starts_at' => now()->addDays(2),
         ]);
 
-        \App\Domain\Core\Audit\Models\AuditLog::create([
+        AuditLog::create([
             'event' => 'pricing_rule.created',
             'module' => 'pricing_rules',
             'description' => 'Rule promo dibuat.',

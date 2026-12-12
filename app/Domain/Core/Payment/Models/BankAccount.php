@@ -3,6 +3,7 @@
 namespace App\Domain\Core\Payment\Models;
 
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Support\TenantStorage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -54,6 +55,6 @@ class BankAccount extends Model
 
     public function getLogoUrlAttribute(): ?string
     {
-        return \App\Support\TenantStorage::url($this->logo);
+        return TenantStorage::url($this->logo);
     }
 }

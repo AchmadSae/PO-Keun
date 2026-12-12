@@ -3,14 +3,19 @@
 use App\Domain\Core\Cashier\Http\Middleware\EnsureActiveCashierShift;
 use App\Http\Middleware\EnforceAbsoluteSessionLifetime;
 use App\Http\Middleware\EnsureBotGuard;
+use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsurePublicRegistrationEnabled;
 use App\Http\Middleware\EnsureRecentPasswordConfirmation;
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ScopeSessionToTenant;
 use App\Http\Middleware\SecureHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -48,18 +53,18 @@ return Application::configure(basePath: dirname(__DIR__))
     ])
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
-            \App\Http\Middleware\ScopeSessionToTenant::class,
+            ScopeSessionToTenant::class,
             SecureHeaders::class,
             EnforceAbsoluteSessionLifetime::class,
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
+            HandleInertiaRequests::class,
+            AddLinkHeadersForPreloadedAssets::class,
         ]);
 
         // A session is bound to its tenant before anything resolves the user. It must be in the
         // priority list: priority sorting otherwise hoists `auth` ahead of plain web middleware.
         $middleware->appendToPriorityList(
-            after: \Illuminate\Session\Middleware\StartSession::class,
-            append: \App\Http\Middleware\ScopeSessionToTenant::class,
+            after: StartSession::class,
+            append: ScopeSessionToTenant::class,
         );
 
         // Guests are sent to the login page of the side they are on: platform or tenant.
@@ -78,11 +83,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'registration.enabled' => EnsurePublicRegistrationEnabled::class,
             'bot.guard' => EnsureBotGuard::class,
             'step_up' => EnsureRecentPasswordConfirmation::class,
-            'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
+            'password.changed' => EnsurePasswordChanged::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->render(function (\Throwable $exception, Request $request) {
+        $exceptions->render(function (Throwable $exception, Request $request) {
             // Let Laravel handle these natively: validation errors and guest redirects to login.
             if ($exception instanceof ValidationException || $exception instanceof AuthenticationException) {
                 return null;

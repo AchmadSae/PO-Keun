@@ -1,5 +1,8 @@
 <?php
 
+use App\Domain\Platform\Models\PlatformUser;
+use App\Models\User;
+
 return [
 
     /*
@@ -68,12 +71,12 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
 
         'platform_users' => [
             'driver' => 'eloquent',
-            'model' => App\Domain\Platform\Models\PlatformUser::class,
+            'model' => PlatformUser::class,
         ],
 
         // 'users' => [

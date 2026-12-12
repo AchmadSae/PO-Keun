@@ -69,5 +69,13 @@ Tracked as F1 = #19 and F2 = #20:
 
 ## Fixtures
 
-Realistic data: `php artisan tenant:create <slug> "<Name>" --sample` (F&B-style catalog, customers, suppliers, stock, transactions). CI uses it in
-`scripts/ci/tenant-backup-restore-check.sh`. A Retail-profile fixture arrives with ADR-0003 (`business_profile`), Phase 3.
+Realistic data, one fixture per business profile:
+
+| Profile | Command | Seeder | Contents |
+|---|---|---|---|
+| `fnb` (default) | `php artisan tenant:create <slug> "<Name>" --sample` | `TenantDemoSeeder` | F&B-style catalog, customers, suppliers, stock, transactions |
+| `retail_store` | `php artisan tenant:create <slug> "<Name>" --profile=retail_store --sample` | `TenantRetailDemoSeeder` → `RetailSampleSeeder` | 20 products with SKU + EAN-13 barcode, opening stock, a restock in `stock_mutations`, 6 cash sales with profit rows; offline and deterministic |
+
+CI uses both in `scripts/ci/tenant-backup-restore-check.sh` (tenants `ci-a` and `ci-c`), and
+`tests/Feature/Core/Reconciliation/RetailFixtureReconciliationTest.php` runs invariants (a), (b), (c) and (e) on the Retail fixture.
+Until P3-01 (ADR-0003) the seeder is chosen from the `business_profile` stored with the tenant at provisioning.

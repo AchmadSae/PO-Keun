@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Per-tenant backup/restore check (ADR-0002 quality gate, PRD Phase 2, TEN-007).
 #
-# Provisions two throwaway tenants (ci-a with sample data, ci-b) in a throwaway central DB, dumps ONLY
-# tenant ci-a, restores it into a separate database and asserts:
+# Provisions throwaway tenants (ci-a F&B sample, ci-c Retail sample, ci-b empty) in a throwaway central DB, dumps ONLY
+# tenants ci-a and ci-c one at a time, restores each into a separate database and asserts:
 #   1. every table's row count in the restore equals the source,
 #   2. the dump/restore contain nothing of tenant ci-b (backup of A never carries B),
-#   3. the restore is a complete tenant DB (users table has the ci-a admin).
+#   3. the restore is a complete tenant DB (users table has that tenant's admin), and ci-c holds the Retail sample.
 # Everything it creates is dropped on exit, so reruns are idempotent. Admin passwords are never printed.
 #
 # CI:    scripts/ci/tenant-backup-restore-check.sh                     (php + psql on the runner, pg tools via docker)
@@ -25,6 +25,7 @@ CENTRAL_DB="pos_central_ci"
 TENANT_PREFIX="pos_ci_t_"
 DB_A="${TENANT_PREFIX}ci_a"   # stancl maps slug hyphens to underscores in the database name
 DB_B="${TENANT_PREFIX}ci_b"
+DB_C="${TENANT_PREFIX}ci_c"
 RESTORE_DB="pos_ci_restore_check"
 WORK="$(mktemp -d)"
 
@@ -49,7 +50,7 @@ artisan() {
 drop_db() { psql_q postgres -c "DROP DATABASE IF EXISTS \"$1\" WITH (FORCE)" >/dev/null; }
 cleanup() {
   local code=$?
-  for db in "$RESTORE_DB" "$DB_A" "$DB_B" "$CENTRAL_DB"; do drop_db "$db" || true; done
+  for db in "$RESTORE_DB" "$DB_A" "$DB_B" "$DB_C" "$CENTRAL_DB"; do drop_db "$db" || true; done
   rm -rf "$WORK"
   exit $code
 }
@@ -64,38 +65,53 @@ row_counts() {
 }
 
 echo "== reset leftovers from a previous aborted run"
-for db in "$RESTORE_DB" "$DB_A" "$DB_B" "$CENTRAL_DB"; do drop_db "$db"; done
+for db in "$RESTORE_DB" "$DB_A" "$DB_B" "$DB_C" "$CENTRAL_DB"; do drop_db "$db"; done
 psql_q postgres -c "CREATE DATABASE \"$CENTRAL_DB\"" >/dev/null
 
-echo "== provision central + tenants ci-a (sample data) and ci-b"
+echo "== provision central + tenants ci-a (F&B sample), ci-c (Retail sample) and ci-b (empty)"
 artisan migrate --force --no-interaction >/dev/null
-artisan tenant:create ci-a "CI Tenant A" --admin-email=owner@ci-a.test --sample --no-interaction >/dev/null   # one-time password is intentionally discarded
+# One-time admin passwords are intentionally discarded.
+artisan tenant:create ci-a "CI Tenant A" --admin-email=owner@ci-a.test --sample --no-interaction >/dev/null
+artisan tenant:create ci-c "CI Tenant C" --admin-email=owner@ci-c.test --profile=retail_store --sample --no-interaction >/dev/null
 artisan tenant:create ci-b "CI Tenant B" --admin-email=owner@ci-b.test --no-interaction >/dev/null
 
-echo "== source counts"
-row_counts "$DB_A" > "$WORK/source.counts"
-[ -s "$WORK/source.counts" ] || fail "no tables found in $DB_A"
-[ "$(psql_q "$DB_A" -c "SELECT count(*) FROM users WHERE email = 'owner@ci-a.test'")" = "1" ] || fail "tenant ci-a admin missing in source"
-tables=$(wc -l < "$WORK/source.counts")
-echo "   $tables tables, $(awk -F'|' '{s+=$2} END {print s}' "$WORK/source.counts") rows"
+# check_tenant <slug> <db>: dump ONLY that tenant, restore into a separate database, assert identical row counts
+# and that nothing of tenant ci-b (or the central database) is in the backup.
+check_tenant() {
+  local slug="$1" db="$2" dump="$WORK/$1.dump"
+  echo "== [$slug] source counts"
+  row_counts "$db" > "$WORK/$slug.source"
+  [ -s "$WORK/$slug.source" ] || fail "no tables found in $db"
+  [ "$(psql_q "$db" -c "SELECT count(*) FROM users WHERE email = 'owner@$slug.test'")" = "1" ] || fail "tenant $slug admin missing in source"
+  local tables rows
+  tables=$(wc -l < "$WORK/$slug.source")
+  rows=$(awk -F'|' '{s+=$2} END {print s}' "$WORK/$slug.source")
+  echo "   $tables tables, $rows rows"
 
-echo "== dump ONLY $DB_A"
-pg pg_dump -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -Fc "$DB_A" > "$WORK/ci-a.dump"
-[ -s "$WORK/ci-a.dump" ] || fail "empty dump"
+  echo "== [$slug] dump ONLY $db, restore into $RESTORE_DB"
+  pg pg_dump -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -Fc "$db" > "$dump"
+  [ -s "$dump" ] || fail "empty dump of $db"
+  drop_db "$RESTORE_DB"
+  psql_q postgres -c "CREATE DATABASE \"$RESTORE_DB\"" >/dev/null
+  pg pg_restore -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$RESTORE_DB" --no-owner --exit-on-error < "$dump"
 
-echo "== restore into a separate database"
-psql_q postgres -c "CREATE DATABASE \"$RESTORE_DB\"" >/dev/null
-pg pg_restore -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$RESTORE_DB" --no-owner --exit-on-error < "$WORK/ci-a.dump"
+  echo "== [$slug] assert: restored row counts equal the source"
+  row_counts "$RESTORE_DB" > "$WORK/$slug.restored"
+  if ! diff -u "$WORK/$slug.source" "$WORK/$slug.restored"; then fail "[$slug] restored row counts differ from source"; fi
 
-echo "== assert: restored row counts equal the source"
-row_counts "$RESTORE_DB" > "$WORK/restored.counts"
-if ! diff -u "$WORK/source.counts" "$WORK/restored.counts"; then fail "restored row counts differ from source"; fi
+  echo "== [$slug] assert: tenant isolation in the backup (no ci-b data or references)"
+  [ "$(psql_q "$RESTORE_DB" -c "SELECT count(*) FROM users WHERE email = 'owner@$slug.test'")" = "1" ] || fail "restore is missing the $slug admin"
+  [ "$(psql_q "$RESTORE_DB" -c "SELECT count(*) FROM users WHERE email = 'owner@ci-b.test'")" = "0" ] || fail "restore of $slug contains tenant ci-b admin"
+  if grep -a -q -e "owner@ci-b.test" -e "$DB_B" -e "ci-b.localhost" "$dump"; then fail "dump of $slug references tenant ci-b"; fi
+  [ "$(psql_q "$RESTORE_DB" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('tenants','domains','platform_users')")" = "0" ] || fail "restore of $slug contains central/platform tables"
 
-echo "== assert: tenant isolation in the backup (no ci-b data or references)"
-[ "$(psql_q "$RESTORE_DB" -c "SELECT count(*) FROM users WHERE email = 'owner@ci-a.test'")" = "1" ] || fail "restore is missing the ci-a admin"
-[ "$(psql_q "$RESTORE_DB" -c "SELECT count(*) FROM users WHERE email = 'owner@ci-b.test'")" = "0" ] || fail "restore contains tenant ci-b admin"
-if grep -a -q -e "owner@ci-b.test" -e "$DB_B" -e "ci-b.localhost" "$WORK/ci-a.dump"; then fail "dump of ci-a references tenant ci-b"; fi
-[ "$(psql_q "$RESTORE_DB" -c "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('tenants','domains','platform_users')")" = "0" ] || fail "restore contains central/platform tables"
+  echo "OK: tenant $slug backed up and restored ($tables tables, $rows rows identical); no data of tenant ci-b in the backup."
+}
 
-echo "OK: tenant ci-a backed up and restored ($tables tables identical); no data of tenant ci-b in the backup."
-echo "Reminder: uploaded files live in storage/tenantci-a/ and must be backed up with the dump (docs/runbooks/tenancy.md)."
+check_tenant ci-a "$DB_A"
+check_tenant ci-c "$DB_C"
+
+# The Retail fixture must actually be Retail data (SKU + EAN-13 barcodes), not the F&B sample.
+[ "$(psql_q "$DB_C" -c "SELECT count(*) FROM products WHERE sku LIKE 'ELK-%' AND barcode ~ '^[0-9]{13}\$'")" -gt 0 ] || fail "ci-c does not hold the Retail sample"
+
+echo "Reminder: uploaded files live in storage/tenant<slug>/ and must be backed up with the dump (docs/runbooks/tenancy.md)."

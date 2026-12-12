@@ -12,6 +12,7 @@ use App\Models\User;
 use Closure;
 use Database\Seeders\Tenant\TenantBaselineSeeder;
 use Database\Seeders\Tenant\TenantDemoSeeder;
+use Database\Seeders\Tenant\TenantRetailDemoSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -312,7 +313,10 @@ class TenantProvisioner
             return;
         }
 
-        $this->seed($request->slug, TenantDemoSeeder::class);
+        // P3-01 (ADR-0003) will resolve sample data through the capability registry; until then pick by profile.
+        $this->seed($request->slug, $request->businessProfile === 'retail_store'
+            ? TenantRetailDemoSeeder::class
+            : TenantDemoSeeder::class);
     }
 
     /** Seeders run through tenants:seed so they get tenant context and a console command. */

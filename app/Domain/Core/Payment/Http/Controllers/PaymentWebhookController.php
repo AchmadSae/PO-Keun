@@ -65,13 +65,9 @@ class PaymentWebhookController extends Controller
 
             $newStatus = $this->mapMidtransStatus($transactionStatus, $fraudStatus);
 
-            $transaction->update([
-                'payment_status' => $newStatus,
-                'payment_reference' => $request->input('transaction_id') ?: $transaction->payment_reference,
-            ]);
-
-            // dispatch domain event for post-payment processing (stock commit, notifications)
-            event(new TransactionPaid($transaction));
+            if (! $this->applyStatus($transaction, $newStatus, $request->input('transaction_id'), 'midtrans')) {
+                return response()->json(['status' => 'success']);
+            }
 
             Log::info('Midtrans Webhook: Transaction updated', [
                 'provider' => 'midtrans',
@@ -159,13 +155,9 @@ class PaymentWebhookController extends Controller
             // Map Xendit status to our status
             $newStatus = $this->mapXenditStatus($status);
 
-            $transaction->update([
-                'payment_status' => $newStatus,
-                'payment_reference' => $paymentId ?: $transaction->payment_reference,
-            ]);
-
-            // dispatch domain event for post-payment processing (stock commit, notifications)
-            event(new TransactionPaid($transaction));
+            if (! $this->applyStatus($transaction, $newStatus, $paymentId, 'xendit')) {
+                return response()->json(['status' => 'success']);
+            }
 
             Log::info('Xendit Webhook: Transaction updated', [
                 'provider' => 'xendit',
@@ -188,6 +180,40 @@ class PaymentWebhookController extends Controller
 
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * Apply a provider status to the transaction (P3-05). Returns false when the notification is ignored.
+     *
+     * - `TransactionPaid` (stock commit, notifications) fires only on the transition into `paid`; pending,
+     *   failed or expired notifications never touch stock, and a repeated `paid` does not fire again.
+     * - A transaction that is already `paid` is never downgraded by a late or out-of-order notification.
+     */
+    private function applyStatus(Transaction $transaction, string $newStatus, ?string $reference, string $provider): bool
+    {
+        $previousStatus = $transaction->payment_status;
+
+        if ($previousStatus === 'paid' && $newStatus !== 'paid') {
+            Log::warning('Payment webhook: ignored status change on a paid transaction', [
+                'provider' => $provider,
+                'invoice' => $transaction->invoice,
+                'normalized_status' => $newStatus,
+                'error_category' => 'late_notification',
+            ]);
+
+            return false;
+        }
+
+        $transaction->update([
+            'payment_status' => $newStatus,
+            'payment_reference' => $reference ?: $transaction->payment_reference,
+        ]);
+
+        if ($newStatus === 'paid' && $previousStatus !== 'paid') {
+            event(new TransactionPaid($transaction));
+        }
+
+        return true;
     }
 
     /**

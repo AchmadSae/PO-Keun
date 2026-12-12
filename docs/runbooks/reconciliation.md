@@ -68,7 +68,9 @@ Invariant (b) therefore subtracted sold quantities explicitly.
 (reference = transaction) in the same database transaction; the deferred commit locks the transaction row so duplicate webhooks write it once. (b) is now ledger-only.
 Products created before this change and seeded tenants without an opening `product_create` row show up in (b); no production data existed, so no backfill.
 
-Already tracked: webhooks fire `TransactionPaid` regardless of payment status (#18); QR checkout trusts the client `grand_total` (#17).
+Already tracked: QR checkout trusts the client `grand_total` (#17).
+Fixed (P3-05, #18): webhooks fire `TransactionPaid` only on the transition into `paid`; pending/failed/expired never touch stock, and a paid
+transaction is not downgraded by a late notification (`PaymentWebhookStockCommitTest`).
 
 Tracked as F1 = #19 and F2 = #20:
 - `[Bug] Sales return reverses profit with line total instead of unit price (multi-unit lines)`

@@ -65,7 +65,7 @@ docker compose run --rm app php artisan test
 PG_RUNNER=compose ARTISAN_RUNNER=compose PGHOST=127.0.0.1 scripts/ci/tenant-backup-restore-check.sh
 ```
 
-Make `php`, `frontend` and `tenant-backup-restore` required status checks in the repository's branch protection to turn this into the merge gate. Runbooks: `docs/runbooks/` (tenancy, reconciliation, cutover-recovery).
+These three checks are the merge gate: repository ruleset `main-ci-gate` (P1-03) requires a pull request and all three checks green before anything lands on `main`, blocks force-push and deletion of `main`, and has no bypass, admins included. Runbooks: `docs/runbooks/` (tenancy, reconciliation, cutover-recovery).
 
 ## Architecture
 

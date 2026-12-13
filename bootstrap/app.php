@@ -3,6 +3,7 @@
 use App\Domain\Core\Cashier\Http\Middleware\EnsureActiveCashierShift;
 use App\Http\Middleware\EnforceAbsoluteSessionLifetime;
 use App\Http\Middleware\EnsureBotGuard;
+use App\Http\Middleware\EnsureCapability;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsurePublicRegistrationEnabled;
 use App\Http\Middleware\EnsureRecentPasswordConfirmation;
@@ -84,6 +85,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'bot.guard' => EnsureBotGuard::class,
             'step_up' => EnsureRecentPasswordConfirmation::class,
             'password.changed' => EnsurePasswordChanged::class,
+            'capability' => EnsureCapability::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -85,4 +85,4 @@ Realistic data, one fixture per business profile:
 
 CI uses both in `scripts/ci/tenant-backup-restore-check.sh` (tenants `ci-a` and `ci-c`), and
 `tests/Feature/Core/Reconciliation/RetailFixtureReconciliationTest.php` runs invariants (a), (b), (c) and (e) on the Retail fixture.
-Until P3-01 (ADR-0003) the seeder is chosen from the `business_profile` stored with the tenant at provisioning.
+The seeder follows the tenant's business profile, recorded at provisioning in the tenant DB (`tenant_profiles`, P3-01/ADR-0003).

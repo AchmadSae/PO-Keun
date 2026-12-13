@@ -85,6 +85,7 @@ These three checks are the merge gate: repository ruleset `main-ci-gate` (P1-03)
 ## Middleware & Access Control
 
 - **`permission`** (Spatie): every dashboard route is protected by a specific permission string
+- **`capability:<code>`** (ADR-0003, P3-01): each module route group also needs a tenant capability, e.g. `core.pos.checkout`, `core.returns.manage`, `fnb.qr_order.checkout` (codes `<vertical>.<module>.<action>`). Capabilities = registry ∩ business profile (`tenant_profiles` in the tenant DB) ∩ subscription plan, deny by default; super-admin does **not** bypass them. Denied: 403 on dashboard routes, 404 on `/api/*`. Business code asks `App\Domain\Shared\Capabilities\CapabilityChecker`; React uses `useCapabilities()` (`resources/js/Utils/Capability.jsx`) and menu items carry `capability`. Payment webhooks are not gated (they settle existing payments). Tenants created before P3-01: `php artisan tenants:migrate && php artisan tenant:backfill-profile`.
 - **`active_shift`**: required for all POS transaction actions (search product, cart CRUD, hold/resume, store). Blocks if cashier has no open shift
 - **`bot.guard`**: applied on login/register/forgot-password for throttle protection
 - **`registration.enabled`**: public registration is **off by default** (`AUTH_PUBLIC_REGISTRATION=false`)

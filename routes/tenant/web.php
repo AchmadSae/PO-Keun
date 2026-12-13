@@ -54,28 +54,28 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'pas
     Route::get('/regions/districts', [RegionController::class, 'districts'])->name('regions.districts');
     Route::get('/regions/villages', [RegionController::class, 'villages'])->name('regions.villages');
 
-    require app_path('Domain/Core/Catalog/routes.php');
+    Route::middleware('capability:core.catalog.manage')->group(app_path('Domain/Core/Catalog/routes.php'));
 
-    require app_path('Domain/Core/Inventory/routes.php');
+    Route::middleware('capability:core.inventory.manage')->group(app_path('Domain/Core/Inventory/routes.php'));
 
-    require app_path('Domain/Core/Audit/routes.php');
+    Route::middleware('capability:core.reports.view')->group(app_path('Domain/Core/Audit/routes.php'));
 
-    require app_path('Domain/Core/Cashier/routes.php');
+    Route::middleware('capability:core.pos.checkout')->group(app_path('Domain/Core/Cashier/routes.php'));
 
-    require app_path('Domain/Core/Customer/routes.php');
+    Route::middleware('capability:core.customer.manage')->group(app_path('Domain/Core/Customer/routes.php'));
 
-    require app_path('Domain/Core/Sales/routes.php');
+    Route::middleware('capability:core.pos.checkout')->group(app_path('Domain/Core/Sales/routes.php'));
 
-    require app_path('Domain/Core/Purchasing/routes.php');
+    Route::middleware('capability:core.purchasing.manage')->group(app_path('Domain/Core/Purchasing/routes.php'));
 
     // pdf documents
-    Route::get('/documents/transactions/{invoice}/pdf/invoice', [DocumentController::class, 'invoice'])->middleware('permission:transactions-access')->name('pdf.transactions.invoice');
-    Route::get('/documents/transactions/{invoice}/pdf/receipt/{size?}', [DocumentController::class, 'receipt'])->middleware('permission:transactions-access')->name('pdf.transactions.receipt');
-    Route::get('/documents/transactions/{invoice}/pdf/shipping', [DocumentController::class, 'shipping'])->middleware('permission:transactions-access')->name('pdf.transactions.shipping');
-    Route::get('/documents/receivables/{receivable}/pdf', [DocumentController::class, 'receivable'])->middleware('permission:receivables-access')->name('pdf.receivables.show');
-    Route::get('/documents/payables/{payable}/pdf', [DocumentController::class, 'payable'])->middleware('permission:payables-access')->name('pdf.payables.show');
+    Route::get('/documents/transactions/{invoice}/pdf/invoice', [DocumentController::class, 'invoice'])->middleware(['permission:transactions-access', 'capability:core.pos.checkout'])->name('pdf.transactions.invoice');
+    Route::get('/documents/transactions/{invoice}/pdf/receipt/{size?}', [DocumentController::class, 'receipt'])->middleware(['permission:transactions-access', 'capability:core.pos.checkout'])->name('pdf.transactions.receipt');
+    Route::get('/documents/transactions/{invoice}/pdf/shipping', [DocumentController::class, 'shipping'])->middleware(['permission:transactions-access', 'capability:core.pos.checkout'])->name('pdf.transactions.shipping');
+    Route::get('/documents/receivables/{receivable}/pdf', [DocumentController::class, 'receivable'])->middleware(['permission:receivables-access', 'capability:core.customer.manage'])->name('pdf.receivables.show');
+    Route::get('/documents/payables/{payable}/pdf', [DocumentController::class, 'payable'])->middleware(['permission:payables-access', 'capability:core.purchasing.manage'])->name('pdf.payables.show');
 
-    require app_path('Domain/Core/Payment/routes.php');
+    Route::middleware('capability:core.pos.checkout')->group(app_path('Domain/Core/Payment/routes.php'));
 
     require app_path('Domain/Core/Settings/routes.php');
 

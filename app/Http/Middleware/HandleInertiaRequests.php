@@ -10,6 +10,7 @@ use App\Domain\Core\Customer\Services\ReceivableService;
 use App\Domain\Core\Purchasing\Models\Payable;
 use App\Domain\Core\Purchasing\Services\PayableAgingService;
 use App\Domain\Core\Settings\Models\Setting;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Support\ProductionSecurityBaseline;
 use App\Support\TenantStorage;
 use Illuminate\Http\Request;
@@ -177,6 +178,9 @@ class HandleInertiaRequests extends Middleware
             'receivableAgingSummary' => $receivableAgingSummary,
             'activeCashierShift' => $activeCashierShift,
             'storeProfile' => $storeProfile,
+            // ADR-0003: the menu hides what the tenant cannot use; routes enforce it (capability middleware).
+            'capabilities' => app(CapabilityChecker::class)->all(),
+            'businessProfile' => app(CapabilityChecker::class)->profile(),
             'security' => [
                 'warnings' => $securityWarnings,
                 'publicRegistrationEnabled' => config('security.auth.public_registration'),

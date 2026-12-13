@@ -2,11 +2,12 @@
 
 namespace App\Domain\Platform\Provisioning;
 
+use App\Domain\Platform\Capabilities\TenantProfileAssigner;
+use App\Domain\Platform\Models\BusinessProfile;
 use App\Domain\Platform\Models\Domain;
 use App\Domain\Platform\Models\Plan;
 use App\Domain\Platform\Models\PlatformAuditEvent;
 use App\Domain\Platform\Models\ProvisioningRun;
-use App\Domain\Platform\Models\Subscription;
 use App\Domain\Platform\Models\Tenant;
 use App\Models\User;
 use Closure;
@@ -38,14 +39,13 @@ class TenantProvisioner
         'tenant', 'tenants', 'pos', 'pokeun', 'po-keun',
     ];
 
-    public const BUSINESS_PROFILES = ['fnb', 'retail_store'];
-
     /** Ordered steps. Each name is recorded in provisioning_runs.last_step when it completes. */
     public const STEPS = [
         'tenant_record',
         'domain',
         'database',
         'migrate',
+        'profile',
         'seed_baseline',
         'admin',
         'sample_data',
@@ -133,8 +133,12 @@ class TenantProvisioner
             throw new ProvisioningException('Email admin tidak valid.', 'invalid_admin_email');
         }
 
-        if (! in_array($request->businessProfile, self::BUSINESS_PROFILES, true)) {
-            throw new ProvisioningException('Business profile harus salah satu dari: '.implode(', ', self::BUSINESS_PROFILES).'.', 'invalid_profile');
+        $profiles = BusinessProfile::query()->where('active', true)->orderBy('code')->pluck('code')->all();
+        if ($profiles === []) {
+            throw new ProvisioningException('Registry profile bisnis kosong. Jalankan: php artisan db:seed --class=PlatformRegistrySeeder', 'registry_missing');
+        }
+        if (! in_array($request->businessProfile, $profiles, true)) {
+            throw new ProvisioningException('Business profile harus salah satu dari: '.implode(', ', $profiles).'.', 'invalid_profile');
         }
 
         if ($request->plan !== null && ! Plan::where('code', $request->plan)->where('active', true)->exists()) {
@@ -235,7 +239,7 @@ class TenantProvisioner
             'name' => $request->name,
             'status' => Tenant::STATUS_PROVISIONING,
             'tier' => $request->plan,
-            'business_profile' => $request->businessProfile, // stored in `data`; ADR-0003/0004 will move it
+            'business_profile' => $request->businessProfile, // central copy; the tenant DB row is written in stepProfile
         ]);
     }
 
@@ -277,6 +281,12 @@ class TenantProvisioner
         }
     }
 
+    /** Business profile assignment in the tenant DB (ADR-0003, ADR-0002 approved decision 2). */
+    private function stepProfile(ProvisioningRequest $request): void
+    {
+        app(TenantProfileAssigner::class)->assign($this->tenant($request), $request->businessProfile);
+    }
+
     private function stepSeedBaseline(ProvisioningRequest $request): void
     {
         $this->seed($request->slug, TenantBaselineSeeder::class);
@@ -313,7 +323,7 @@ class TenantProvisioner
             return;
         }
 
-        // P3-01 (ADR-0003) will resolve sample data through the capability registry; until then pick by profile.
+        // Sample data follows the tenant's business profile (same core flow, different demo catalog).
         $this->seed($request->slug, $request->businessProfile === 'retail_store'
             ? TenantRetailDemoSeeder::class
             : TenantDemoSeeder::class);
@@ -333,18 +343,10 @@ class TenantProvisioner
         }
     }
 
+    /** Capabilities are denied without a subscription (ADR-0003), so every tenant gets one: --plan or starter. */
     private function stepSubscription(ProvisioningRequest $request): void
     {
-        if ($request->plan === null) {
-            return;
-        }
-
-        $plan = Plan::where('code', $request->plan)->firstOrFail();
-
-        Subscription::firstOrCreate(
-            ['tenant_id' => $request->slug, 'plan_id' => $plan->id],
-            ['status' => 'trialing', 'trial_ends_at' => now()->addDays((int) config('tenancy.trial_days', 14))],
-        );
+        app(TenantProfileAssigner::class)->ensureSubscription($this->tenant($request), $request->plan);
     }
 
     private function stepActivate(ProvisioningRequest $request): void
@@ -357,7 +359,7 @@ class TenantProvisioner
 
         PlatformAuditEvent::record('tenant.provisioned', $request->slug, [
             'domain' => $this->domainFor($request),
-            'plan' => $request->plan,
+            'plan' => $request->plan ?? TenantProfileAssigner::DEFAULT_PLAN,
             'business_profile' => $request->businessProfile,
         ], 'cli');
     }

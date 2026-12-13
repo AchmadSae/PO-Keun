@@ -153,7 +153,7 @@ export default function ShippingLabel({ transaction, store = {} }) {
                             </div>
                             <div className="space-y-2">
                                 <div className="text-[11px] text-slate-600 line-clamp-3 font-medium leading-relaxed">
-                                    {transaction?.details?.map(item => `${item.product?.title} (x${item.qty})`).join(", ")}
+                                    {transaction?.details?.map(item => `${item.product_title ?? item.product?.title} (x${item.qty})`).join(", ")}
                                 </div>
                                 <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
                                     <span className="text-[10px] font-bold text-slate-400 uppercase">Total Bayar</span>

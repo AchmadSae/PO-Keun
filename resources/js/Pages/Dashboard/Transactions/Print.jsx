@@ -531,10 +531,9 @@ export default function Print({ transaction }) {
                                                     >
                                                         <td className="py-3">
                                                             <p className="font-medium text-slate-900 dark:text-white">
-                                                                {
+                                                                {item.product_title ??
                                                                     item.product
-                                                                        ?.title
-                                                                }
+                                                                        ?.title}
                                                             </p>
                                                             {hasPromo && (
                                                                 <p className="text-xs font-medium text-rose-500 dark:text-rose-400">
@@ -543,13 +542,13 @@ export default function Print({ transaction }) {
                                                                         "Promo aktif"}
                                                                 </p>
                                                             )}
-                                                            {item.product
-                                                                ?.barcode && (
+                                                            {(item.product_barcode ??
+                                                                item.product
+                                                                    ?.barcode) && (
                                                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                                                    {
+                                                                    {item.product_barcode ??
                                                                         item.product
-                                                                            .barcode
-                                                                    }
+                                                                            ?.barcode}
                                                                 </p>
                                                             )}
                                                         </td>

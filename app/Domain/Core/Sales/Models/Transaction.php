@@ -8,6 +8,7 @@ use App\Domain\Core\Customer\Models\CustomerCampaignLog;
 use App\Domain\Core\Customer\Models\CustomerVoucher;
 use App\Domain\Core\Customer\Models\Receivable;
 use App\Domain\Core\Payment\Models\BankAccount;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
 use Carbon\Carbon;
@@ -18,6 +19,19 @@ use Illuminate\Database\Eloquent\Model;
 class Transaction extends Model
 {
     use BelongsToOutlet, HasFactory;
+
+    /**
+     * ADR-0004/0005: a sale records the business profile it was sold under (the outlet's
+     * effective profile at checkout), so reports can filter by profile later on.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Transaction $transaction) {
+            if ($transaction->business_profile === null && app()->bound(CapabilityChecker::class)) {
+                $transaction->business_profile = app(CapabilityChecker::class)->profile();
+            }
+        });
+    }
 
     protected $casts = [
         'cashier_id' => 'integer',

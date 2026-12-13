@@ -125,13 +125,6 @@ class PricingRuleRequest extends FormRequest
             $validated['category_id'] = null;
         }
 
-        if (
-            $validated['discount_type'] === PricingRule::TYPE_PERCENTAGE
-            && (float) $validated['discount_value'] > 100
-        ) {
-            $this->validate(['discount_value' => ['max:100']]);
-        }
-
         $validated['outlet_id'] = isset($validated['outlet_id']) ? (int) $validated['outlet_id'] : null;
         $validated['is_active'] = (bool) ($validated['is_active'] ?? false);
         $validated['eligible_loyalty_tiers'] = $validated['customer_scope'] === PricingRule::SCOPE_MEMBER
@@ -177,6 +170,22 @@ class PricingRuleRequest extends FormRequest
         if ($validated['kind'] === PricingRule::KIND_BUY_X_GET_Y) {
             $validated['discount_type'] = PricingRule::TYPE_FIXED_AMOUNT;
             $validated['discount_value'] = 0;
+        }
+
+        // P3-14: a percentage discount is at most 100. Checked on the final discount type
+        // (bundle and buy-x-get-y rules overwrite it above). `numeric` makes max compare
+        // the value; without it Laravel measures the string length ("150" = 3).
+        if ($validated['discount_type'] === PricingRule::TYPE_PERCENTAGE) {
+            $this->validate(['discount_value' => ['numeric', 'max:100']]);
+        }
+
+        if ($validated['kind'] === PricingRule::KIND_QTY_BREAK) {
+            // Iterate the submitted breaks (not the sorted copy) so the error key matches the form row.
+            foreach ($this->validated('qty_breaks') ?? [] as $index => $break) {
+                if (($break['discount_type'] ?? null) === PricingRule::TYPE_PERCENTAGE) {
+                    $this->validate(["qty_breaks.{$index}.discount_value" => ['numeric', 'max:100']]);
+                }
+            }
         }
 
         return [

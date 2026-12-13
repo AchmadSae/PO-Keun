@@ -423,8 +423,7 @@ class PricingRuleTest extends TestCase
             'discount_value' => 10,
         ];
 
-        // A percentage above 100 is not rejected yet (P3-14): the extra max:100
-        // check runs without `numeric`, so it measures string length.
+        // Percentages above 100 are covered in PricingRuleValidationTest (P3-14).
         $this->actingAs($user)->post(route('pricing-rules.store'), [...$base, 'target_type' => 'product'])
             ->assertSessionHasErrors('product_id');
         $this->actingAs($user)->post(route('pricing-rules.store'), [

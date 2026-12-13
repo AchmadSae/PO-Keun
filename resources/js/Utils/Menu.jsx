@@ -36,11 +36,13 @@ import {
     IconSpeakerphone,
 } from "@tabler/icons-react";
 import hasAnyPermission from "./Permission";
+import useCapabilities from "./Capability";
 import React from "react";
 
 export default function Menu() {
     // define use page
     const { url } = usePage();
+    const { hasCapability } = useCapabilities();
 
     // define menu navigations
     const menuNavigation = [
@@ -62,6 +64,7 @@ export default function Menu() {
                 {
                     title: "Kategori",
                     href: route("categories.index"),
+                    capability: "core.catalog.manage",
                     active: url === "/dashboard/categories" ? true : false, // Update comparison here
                     icon: <IconFolder size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["categories-access"]),
@@ -69,6 +72,7 @@ export default function Menu() {
                 {
                     title: "Produk",
                     href: route("products.index"),
+                    capability: "core.catalog.manage",
                     active: url === "/dashboard/products" ? true : false, // Update comparison here
                     icon: <IconBox size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["products-access"]),
@@ -76,6 +80,7 @@ export default function Menu() {
                 {
                     title: "Pelanggan",
                     href: route("customers.index"),
+                    capability: "core.customer.manage",
                     active: url === "/dashboard/customers" ? true : false, // Update comparison here
                     icon: <IconUsersPlus size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["customers-access"]),
@@ -83,6 +88,7 @@ export default function Menu() {
                 {
                     title: "Supplier",
                     href: route("suppliers.index"),
+                    capability: "core.purchasing.manage",
                     active: url.startsWith("/dashboard/suppliers"),
                     icon: <IconBuildingWarehouse size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["suppliers-access"]),
@@ -95,6 +101,7 @@ export default function Menu() {
                 {
                     title: "Transaksi",
                     href: route("transactions.index"),
+                    capability: "core.pos.checkout",
                     active: url === "/dashboard/transactions" ? true : false, // Update comparison here
                     icon: <IconShoppingCart size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["transactions-access"]),
@@ -102,6 +109,7 @@ export default function Menu() {
                 {
                     title: "Riwayat Transaksi",
                     href: route("transactions.history"),
+                    capability: "core.pos.checkout",
                     active:
                         url === "/dashboard/transactions/history"
                             ? true
@@ -112,6 +120,7 @@ export default function Menu() {
                 {
                     title: "Retur Penjualan",
                     href: route("sales-returns.index"),
+                    capability: ["core.pos.checkout", "core.returns.manage"],
                     active: url.startsWith("/dashboard/sales-returns"),
                     icon: <IconFileCertificate size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["sales-returns-access"]),
@@ -119,6 +128,7 @@ export default function Menu() {
                 {
                     title: "Piutang",
                     href: route("receivables.index"),
+                    capability: "core.customer.manage",
                     active: url.startsWith("/dashboard/receivables"),
                     icon: <IconFileInvoice size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["receivables-access"]),
@@ -126,6 +136,7 @@ export default function Menu() {
                 {
                     title: "Aging & Pengingat",
                     href: route("aging.index"),
+                    capability: "core.customer.manage",
                     active: url.startsWith("/dashboard/aging"),
                     icon: <IconChartBar size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["receivables-access"]),
@@ -138,6 +149,7 @@ export default function Menu() {
                 {
                     title: "Stock Opname",
                     href: route("stock-opnames.index"),
+                    capability: "core.inventory.manage",
                     active: url.startsWith("/dashboard/stock-opnames"),
                     icon: <IconFileDescription size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["stock-opnames-access"]),
@@ -145,6 +157,7 @@ export default function Menu() {
                 {
                     title: "Mutasi Stok",
                     href: route("stock-mutations.index"),
+                    capability: "core.inventory.manage",
                     active: url.startsWith("/dashboard/stock-mutations"),
                     icon: (
                         <IconChartArrowsVertical size={20} strokeWidth={1.5} />
@@ -159,6 +172,7 @@ export default function Menu() {
                 {
                     title: "Purchase Order",
                     href: route("purchase-orders.index"),
+                    capability: "core.purchasing.manage",
                     active: url.startsWith("/dashboard/purchase-orders"),
                     icon: <IconClipboardCheck size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["purchase-orders-access"]),
@@ -166,6 +180,7 @@ export default function Menu() {
                 {
                     title: "Penerimaan Barang",
                     href: route("goods-receivings.index"),
+                    capability: "core.inventory.manage",
                     active: url.startsWith("/dashboard/goods-receivings"),
                     icon: <IconTruckDelivery size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["goods-receivings-access"]),
@@ -173,6 +188,7 @@ export default function Menu() {
                 {
                     title: "Retur Supplier",
                     href: route("supplier-returns.index"),
+                    capability: "core.purchasing.manage",
                     active: url.startsWith("/dashboard/supplier-returns"),
                     icon: <IconTruckReturn size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["supplier-returns-access"]),
@@ -180,6 +196,7 @@ export default function Menu() {
                 {
                     title: "Hutang Supplier",
                     href: route("payables.index"),
+                    capability: "core.purchasing.manage",
                     active: url.startsWith("/dashboard/payables"),
                     icon: <IconCurrencyDollar size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["payables-access"]),
@@ -192,6 +209,7 @@ export default function Menu() {
                 {
                     title: "Member",
                     href: route("members.index"),
+                    capability: "core.customer.manage",
                     active: url.startsWith("/dashboard/members"),
                     icon: <IconCrown size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["customers-access"]),
@@ -199,6 +217,7 @@ export default function Menu() {
                 {
                     title: "Promo Harga",
                     href: route("pricing-rules.index"),
+                    capability: "core.catalog.manage",
                     active: url.startsWith("/dashboard/pricing-rules"),
                     icon: <IconChartInfographic size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["pricing-rules-access"]),
@@ -206,6 +225,7 @@ export default function Menu() {
                 {
                     title: "Voucher Customer",
                     href: route("customer-vouchers.index"),
+                    capability: "core.customer.manage",
                     active: url.startsWith("/dashboard/customer-vouchers"),
                     icon: <IconCreditCard size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["customer-vouchers-access"]),
@@ -213,6 +233,7 @@ export default function Menu() {
                 {
                     title: "Segment Customer",
                     href: route("customer-segments.index"),
+                    capability: "core.customer.manage",
                     active: url.startsWith("/dashboard/customer-segments"),
                     icon: <IconUsers size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["customer-segments-access"]),
@@ -220,6 +241,7 @@ export default function Menu() {
                 {
                     title: "Campaign CRM",
                     href: route("crm-campaigns.index"),
+                    capability: "core.customer.manage",
                     active: url.startsWith("/dashboard/crm-campaigns"),
                     icon: <IconSpeakerphone size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["crm-campaigns-access"]),
@@ -227,6 +249,7 @@ export default function Menu() {
                 {
                     title: "Reminder CRM",
                     href: route("crm-reminders.index"),
+                    capability: "core.customer.manage",
                     active: url.startsWith("/dashboard/crm-reminders"),
                     icon: <IconClockHour6 size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["crm-reminders-access"]),
@@ -239,6 +262,7 @@ export default function Menu() {
                 {
                     title: "Laporan Penjualan",
                     href: route("reports.sales.index"),
+                    capability: ["core.pos.checkout", "core.reports.view"],
                     active: url.startsWith("/dashboard/reports/sales"),
                     icon: (
                         <IconChartArrowsVertical size={20} strokeWidth={1.5} />
@@ -248,6 +272,7 @@ export default function Menu() {
                 {
                     title: "Laporan Keuntungan",
                     href: route("reports.profits.index"),
+                    capability: ["core.pos.checkout", "core.reports.view"],
                     active: url.startsWith("/dashboard/reports/profits"),
                     icon: <IconChartBarPopular size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["profits-access"]),
@@ -255,6 +280,7 @@ export default function Menu() {
                 {
                     title: "Advanced Insights",
                     href: route("reports.insights.index"),
+                    capability: ["core.pos.checkout", "core.reports.view"],
                     active: url.startsWith("/dashboard/reports/insights"),
                     icon: <IconChartBar size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["reports-access"]),
@@ -267,6 +293,7 @@ export default function Menu() {
                 {
                     title: "Shift Kasir",
                     href: route("cashier-shifts.index"),
+                    capability: "core.pos.checkout",
                     active: url.startsWith("/dashboard/cashier-shifts"),
                     icon: <IconWallet size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["cashier-shifts-access"]),
@@ -274,6 +301,7 @@ export default function Menu() {
                 {
                     title: "Audit Log",
                     href: route("audit-logs.index"),
+                    capability: "core.reports.view",
                     active: url.startsWith("/dashboard/audit-logs"),
                     icon: <IconFileSearch size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["audit-logs-access"]),
@@ -331,6 +359,7 @@ export default function Menu() {
                 {
                     title: "Payment Gateway",
                     href: route("settings.payments.edit"),
+                    capability: "core.pos.checkout",
                     active: url === "/dashboard/settings/payments",
                     icon: <IconCreditCard size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["payment-settings-access"]),
@@ -345,6 +374,7 @@ export default function Menu() {
                 {
                     title: "Rekening Bank",
                     href: route("settings.bank-accounts.index"),
+                    capability: "core.pos.checkout",
                     active: url === "/dashboard/settings/bank-accounts",
                     icon: <IconCreditCard size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["payment-settings-access"]),
@@ -367,5 +397,26 @@ export default function Menu() {
         },
     ];
 
-    return menuNavigation;
+    // ADR-0003: an item is shown only when the user has the permission AND the tenant
+    // has every capability it needs (super-admin bypasses permissions, not capabilities).
+    const allowed = (item) => {
+        const required = [].concat(item.capability ?? []);
+        return item.permissions === true && required.every(hasCapability);
+    };
+
+    return menuNavigation.map((section) => ({
+        ...section,
+        details: section.details.map((detail) => ({
+            ...detail,
+            permissions: allowed(detail),
+            ...(detail.subdetails
+                ? {
+                      subdetails: detail.subdetails.map((sub) => ({
+                          ...sub,
+                          permissions: allowed(sub),
+                      })),
+                  }
+                : {}),
+        })),
+    }));
 }

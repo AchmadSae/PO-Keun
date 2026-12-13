@@ -25,7 +25,7 @@ app/Domain/
 │   └── Settings/      store settings, targets, loyalty settings
 ├── Fnb/               table, table session, QR order (F&B vertical)
 ├── Retail/            skeleton only; retail features (SKU, variant, UOM, transfer, traceability) are not built yet
-└── Shared/            cross-module primitives; empty until something is genuinely shared
+└── Shared/            cross-module contracts only (e.g. Capabilities/CapabilityChecker, resolved by Platform)
 ```
 
 Each context uses the same sub-folders where needed: `Models/`, `Services/`, `Repositories/`,

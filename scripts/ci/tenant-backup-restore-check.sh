@@ -70,6 +70,8 @@ psql_q postgres -c "CREATE DATABASE \"$CENTRAL_DB\"" >/dev/null
 
 echo "== provision central + tenants ci-a (F&B sample), ci-c (Retail sample) and ci-b (empty)"
 artisan migrate --force --no-interaction >/dev/null
+# Capability registry (profiles, capabilities, plans): provisioning validates against it (P3-01).
+artisan db:seed --class='Database\Seeders\PlatformRegistrySeeder' --force --no-interaction >/dev/null
 # One-time admin passwords are intentionally discarded.
 artisan tenant:create ci-a "CI Tenant A" --admin-email=owner@ci-a.test --sample --no-interaction >/dev/null
 artisan tenant:create ci-c "CI Tenant C" --admin-email=owner@ci-c.test --profile=retail_store --sample --no-interaction >/dev/null

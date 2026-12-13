@@ -41,6 +41,8 @@ class PricingRuleRequest extends FormRequest
             ])],
             'product_id' => ['nullable', 'integer', 'exists:products,id'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            // ADR-0004: null = every outlet.
+            'outlet_id' => ['nullable', 'integer', 'exists:outlets,id'],
             'customer_scope' => ['required', Rule::in([
                 PricingRule::SCOPE_ALL,
                 PricingRule::SCOPE_WALK_IN,
@@ -130,6 +132,7 @@ class PricingRuleRequest extends FormRequest
             $this->validate(['discount_value' => ['max:100']]);
         }
 
+        $validated['outlet_id'] = isset($validated['outlet_id']) ? (int) $validated['outlet_id'] : null;
         $validated['is_active'] = (bool) ($validated['is_active'] ?? false);
         $validated['eligible_loyalty_tiers'] = $validated['customer_scope'] === PricingRule::SCOPE_MEMBER
             ? array_values(array_unique($validated['eligible_loyalty_tiers'] ?? []))
@@ -186,6 +189,7 @@ class PricingRuleRequest extends FormRequest
                     'target_type',
                     'product_id',
                     'category_id',
+                    'outlet_id',
                     'customer_scope',
                     'eligible_loyalty_tiers',
                     'discount_type',

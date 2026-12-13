@@ -15,7 +15,7 @@ Amounts are integers in rupiah. Rows of other tenants cannot appear here by cons
 | # | Area | Invariant | Status |
 |---|---|---|---|
 | a | Transaction | `grand_total = Σ transaction_details.price − discount + shipping_cost` (detail `price` is the **line total**) | enforced by test |
-| b | Stock | `products.stock = Σ(stock_after − stock_before)` over `stock_mutations`: opening (`product_create`), sales (`sale`), returns, receiving, opname (F2 fixed by P3-07) | enforced by test |
+| b | Stock | Per outlet (ADR-0004, P3-02): `product_outlet_settings.stock = Σ(stock_after − stock_before)` over that outlet's `stock_mutations` — opening (`product_create`), sales (`sale`), returns, receiving, supplier returns, opname (F2 fixed by P3-07); and `products.stock = Σ` outlet stock | enforced by test |
 | c | Profit | `Σ profits.total = (Σ line − discount − Σ buy_price·qty) − net margin of returned units` per transaction | enforced by test, incl. multi-unit lines and order discount (F1 fixed by P3-06) |
 | d | Stock commit | A paid gateway/QR transaction decrements stock **exactly once**, even if the provider repeats the webhook; `stock_committed = true` | enforced by test |
 | e | Payment | `payment_status`/`payment_reference` match the outcome; gateway `gross_amount = grand_total`; cash sales are `paid` with no reference | enforced by test |
@@ -31,10 +31,17 @@ FROM transactions t JOIN transaction_details d ON d.transaction_id = t.id
 GROUP BY t.id HAVING t.grand_total <> sum(d.price) - t.discount + t.shipping_cost;
 -- note: loyalty/pricing-rule promotions change grand_total; for those rows compare against the stored promo snapshot instead.
 
--- (b) products whose stock is not explained by the ledger (expect 0 rows)
-SELECT p.id, p.title, p.stock, COALESCE(sum(m.stock_after - m.stock_before), 0) AS ledger
-FROM products p LEFT JOIN stock_mutations m ON m.product_id = p.id
-GROUP BY p.id HAVING p.stock <> COALESCE(sum(m.stock_after - m.stock_before), 0);
+-- (b) stock per outlet not explained by that outlet's ledger (expect 0 rows; ADR-0004, P3-02)
+SELECT s.product_id, s.outlet_id, s.stock,
+       COALESCE((SELECT sum(m.stock_after - m.stock_before) FROM stock_mutations m
+                 WHERE m.product_id = s.product_id AND m.outlet_id = s.outlet_id), 0) AS ledger
+FROM product_outlet_settings s
+WHERE s.stock <> COALESCE((SELECT sum(m.stock_after - m.stock_before) FROM stock_mutations m
+                           WHERE m.product_id = s.product_id AND m.outlet_id = s.outlet_id), 0);
+
+-- (b1) products.stock is the total over outlets (expect 0 rows)
+SELECT p.id, p.title, p.stock FROM products p
+WHERE p.stock <> COALESCE((SELECT sum(stock) FROM product_outlet_settings WHERE product_id = p.id), 0);
 
 -- (b2) sold quantities missing from the ledger (expect 0 rows): every sale writes one `sale` row per line
 SELECT d.transaction_id, d.product_id, d.qty

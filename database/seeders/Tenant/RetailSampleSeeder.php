@@ -4,6 +4,7 @@ namespace Database\Seeders\Tenant;
 
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Catalog\Models\ProductOutletSetting;
 use App\Domain\Core\Inventory\Models\StockMutation;
 use App\Domain\Core\Purchasing\Models\Supplier;
 use App\Domain\Core\Sales\Models\Profit;
@@ -103,6 +104,8 @@ class RetailSampleSeeder extends Seeder
                     'notes' => 'Restock sample retail', 'created_by' => $cashier->id,
                 ]);
                 $product->increment('stock', $qty);
+                // ADR-0004: the sample has one outlet (the default), which holds the stock.
+                ProductOutletSetting::query()->where('product_id', $product->id)->increment('stock', $qty);
             }
 
             foreach (self::SALES as $n => [$discount, $lines]) {

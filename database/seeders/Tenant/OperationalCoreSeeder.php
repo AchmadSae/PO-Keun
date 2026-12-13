@@ -287,15 +287,10 @@ class OperationalCoreSeeder extends Seeder
             'updated_at' => $completedAt,
         ]);
 
-        $stockBefore = (int) $product->stock;
-        $stockAfter = $stockBefore + $qtyReturn;
-        $product->update(['stock' => $stockAfter]);
-
         $stockMutationService->recordSalesReturnRestock(
             product: $product,
             salesReturn: $salesReturn,
-            stockBefore: $stockBefore,
-            stockAfter: $stockAfter,
+            qty: $qtyReturn,
             reason: $returnReason,
             userId: $cashier->id,
         );

@@ -53,6 +53,7 @@ class ReconciliationInvariantsTest extends TestCase
         $sale = $this->one("SELECT count(*) AS c, sum(qty) AS qty FROM stock_mutations
                             WHERE reference_type = 'sale' AND reference_id = ? AND mutation_type = 'out'", [$transaction->id]);
         $this->assertSame([1, $qty], [(int) $sale->c, (int) $sale->qty], '(b) the sale is in the ledger');
+        $this->assertOutletStockMatchesLedger();
 
         // (c) profit = (lines - discount - cost) - net margin of returned goods (the return writes a negative profit row).
         // Everything sold came back, so the sale's profit (discount included) is reversed exactly: 0.
@@ -216,6 +217,19 @@ class ReconciliationInvariantsTest extends TestCase
             'user_id' => $user->id, 'opened_by' => $user->id, 'opened_at' => now(),
             'opening_cash' => 100000, 'expected_cash' => 100000, 'status' => 'open',
         ]);
+    }
+
+    /** (b) per outlet (ADR-0004): outlet stock = that outlet's ledger, products.stock = sum over outlets. */
+    private function assertOutletStockMatchesLedger(): void
+    {
+        $mismatch = DB::select('SELECT s.product_id, s.outlet_id FROM product_outlet_settings s
+                                 WHERE s.stock <> COALESCE((SELECT sum(m.stock_after - m.stock_before) FROM stock_mutations m
+                                                            WHERE m.product_id = s.product_id AND m.outlet_id = s.outlet_id), 0)');
+        $this->assertSame([], $mismatch, '(b) outlet stock = outlet ledger');
+
+        $total = DB::select('SELECT p.id FROM products p
+                              WHERE p.stock <> COALESCE((SELECT sum(stock) FROM product_outlet_settings WHERE product_id = p.id), 0)');
+        $this->assertSame([], $total, '(b) products.stock = sum over outlets');
     }
 
     private function product(int $stock): Product

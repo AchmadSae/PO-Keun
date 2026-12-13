@@ -7,7 +7,7 @@ use App\Domain\Core\Sales\Models\Transaction;
 
 /**
  * Takes sold quantities out of stock and writes one `sale` row per line to the stock ledger (P3-07),
- * so `products.stock` is always explained by `stock_mutations`. Used by the POS checkout and by the
+ * so the outlet's stock is always explained by `stock_mutations` (products.stock is the total). Used by the POS checkout and by the
  * deferred commit of paid QR/gateway orders. Callers run it inside their database transaction.
  */
 class SaleStockService
@@ -22,22 +22,18 @@ class SaleStockService
 
         foreach ($transaction->details as $detail) {
             $qty = (int) $detail->qty;
-            $product = $detail->product()->lockForUpdate()->first();
+            $product = $detail->product;
 
             if (! $product || $qty <= 0) {
                 continue;
             }
 
-            $stockBefore = (int) $product->stock;
-            $stockAfter = $stockBefore - $qty;
-            $product->forceFill(['stock' => $stockAfter])->save();
-
+            // ADR-0004: stock leaves the outlet the sale belongs to.
             $this->stockMutationService->recordSale(
                 product: $product,
                 transactionId: $transaction->id,
+                outletId: $transaction->outlet_id,
                 qty: $qty,
-                stockBefore: $stockBefore,
-                stockAfter: $stockAfter,
                 invoice: $transaction->invoice,
                 userId: $userId,
             );

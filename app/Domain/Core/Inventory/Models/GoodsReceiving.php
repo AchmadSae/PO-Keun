@@ -4,15 +4,17 @@ namespace App\Domain\Core\Inventory\Models;
 
 use App\Domain\Core\Purchasing\Models\PurchaseOrder;
 use App\Domain\Core\Purchasing\Models\Supplier;
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class GoodsReceiving extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     protected $fillable = [
+        'outlet_id',
         'purchase_order_id',
         'supplier_id',
         'document_number',

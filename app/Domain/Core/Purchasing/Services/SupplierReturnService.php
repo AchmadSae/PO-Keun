@@ -77,16 +77,11 @@ class SupplierReturnService
             $return->load('items');
 
             foreach ($return->items as $item) {
-                $product = $item->product;
-                $stockBefore = (int) $product->stock;
-                $product->decrement('stock', $item->qty_returned);
-
+                // ADR-0004: stock leaves the outlet of the supplier return document.
                 $this->stockMutationService->recordSupplierReturnOut(
-                    product: $product,
+                    product: $item->product,
                     supplierReturn: $return,
-                    qty: $item->qty_returned,
-                    stockBefore: $stockBefore,
-                    stockAfter: (int) $product->stock,
+                    qty: (int) $item->qty_returned,
                     notes: $item->reason ?? 'Retur barang ke supplier',
                     userId: $return->created_by,
                 );

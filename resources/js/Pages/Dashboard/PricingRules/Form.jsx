@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Head, useForm } from "@inertiajs/react";
+import { Head, useForm, usePage } from "@inertiajs/react";
 import axios from "axios";
 import Button from "@/Components/Dashboard/Button";
 import {
@@ -61,6 +61,7 @@ export default function Form({
     kindOptions = [],
 }) {
     const isEdit = mode === "edit";
+    const { outlets = [] } = usePage().props;
     const { data, setData, post, put, processing, errors } = useForm({
         name: rule?.name ?? "",
         kind: rule?.kind ?? "standard_discount",
@@ -70,6 +71,7 @@ export default function Form({
         product_id: rule?.product_id ? String(rule.product_id) : "",
         category_id: rule?.category_id ? String(rule.category_id) : "",
         customer_scope: rule?.customer_scope ?? "all",
+        outlet_id: rule?.outlet_id ? String(rule.outlet_id) : "",
         eligible_loyalty_tiers: rule?.eligible_loyalty_tiers ?? [],
         discount_type: rule?.discount_type ?? "percentage",
         discount_value:
@@ -294,6 +296,26 @@ export default function Form({
                                         </option>
                                     ))}
                                 </select>
+                            </div>
+                            <div>
+                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Berlaku di Outlet
+                                </label>
+                                <select
+                                    value={data.outlet_id}
+                                    onChange={(event) =>
+                                        setData("outlet_id", event.target.value)
+                                    }
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                >
+                                    <option value="">Semua outlet</option>
+                                    {outlets.map((outlet) => (
+                                        <option key={outlet.id} value={outlet.id}>
+                                            {outlet.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <InputError message={errors.outlet_id} />
                             </div>
                             {data.target_type === "product" && (
                                 <div className="md:col-span-2">

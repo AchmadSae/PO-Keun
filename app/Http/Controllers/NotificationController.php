@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Catalog\Models\ProductNotificationRead;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
@@ -33,7 +34,10 @@ class NotificationController extends Controller
      */
     public function markAllLowStockRead(Request $request)
     {
-        $productIds = Product::where('stock', '<=', 0)->pluck('id')->all();
+        $productIds = Product::query()
+            ->whereStockAt(app(CurrentOutlet::class)->id(), '<=', 0)
+            ->pluck('id')
+            ->all();
 
         if (count($productIds) === 0) {
             return back();

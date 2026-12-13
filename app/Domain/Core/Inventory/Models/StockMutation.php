@@ -3,15 +3,17 @@
 namespace App\Domain\Core\Inventory\Models;
 
 use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class StockMutation extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     protected $fillable = [
+        'outlet_id',
         'product_id',
         'reference_type',
         'reference_id',

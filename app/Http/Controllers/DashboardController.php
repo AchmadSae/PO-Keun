@@ -11,6 +11,7 @@ use App\Domain\Core\Sales\Models\Profit;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Domain\Core\Settings\Models\Setting;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -68,15 +69,20 @@ class DashboardController extends Controller
                 ];
             });
 
-        // New: Low Stock Products (stock < 10)
-        $lowStockProducts = Product::where('stock', '<', 10)
-            ->orderBy('stock', 'asc')
+        // Low stock at the current outlet (ADR-0004), tenant total when no outlet is set.
+        $outletId = app(CurrentOutlet::class)->id();
+        $stockOf = fn ($product) => (int) ($outletId === null ? $product->stock : $product->outlet_stock);
+
+        $lowStockProducts = Product::query()
+            ->whereStockAt($outletId, '<', 10)
+            ->withOutletFigures($outletId)
+            ->orderBy($outletId === null ? 'stock' : 'outlet_stock', 'asc')
             ->take(5)
             ->get()
-            ->map(function ($product) {
+            ->map(function ($product) use ($stockOf) {
                 return [
                     'name' => $product->title,
-                    'stock' => (int) $product->stock,
+                    'stock' => $stockOf($product),
                     'image' => $product->image,
                 ];
             });
@@ -88,13 +94,14 @@ class DashboardController extends Controller
             ->pluck('product_id');
 
         $slowMovingProducts = Product::whereNotIn('id', $recentlySoldProductIds)
-            ->where('stock', '>', 0)
+            ->whereStockAt($outletId, '>', 0)
+            ->withOutletFigures($outletId)
             ->take(5)
             ->get()
-            ->map(function ($product) {
+            ->map(function ($product) use ($stockOf) {
                 return [
                     'name' => $product->title,
-                    'stock' => (int) $product->stock,
+                    'stock' => $stockOf($product),
                     'image' => $product->image,
                 ];
             });

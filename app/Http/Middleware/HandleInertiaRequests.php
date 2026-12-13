@@ -58,7 +58,11 @@ class HandleInertiaRequests extends Middleware
         if ($request->user()) {
             $userId = $request->user()->id;
 
-            $lowStockNotifications = Product::where('stock', '<=', 0)
+            $outletId = app(CurrentOutlet::class)->id();
+
+            $lowStockNotifications = Product::query()
+                ->whereStockAt($outletId, '<=', 0)
+                ->withOutletFigures($outletId)
                 ->whereNotExists(function ($query) use ($userId) {
                     $query->selectRaw('1')
                         ->from('product_notification_reads as pr')
@@ -66,14 +70,14 @@ class HandleInertiaRequests extends Middleware
                         ->where('pr.user_id', $userId)
                         ->whereColumn('pr.updated_at', '>=', 'products.updated_at');
                 })
-                ->orderByDesc('updated_at')
+                ->orderByDesc('products.updated_at')
                 ->limit(10)
-                ->get(['id', 'title', 'stock', 'updated_at'])
+                ->get()
                 ->map(function ($product) {
                     return [
                         'id' => $product->id,
                         'title' => $product->title,
-                        'stock' => (int) $product->stock,
+                        'stock' => (int) ($outletId === null ? $product->stock : $product->outlet_stock),
                         'time' => optional($product->updated_at)->diffForHumans(),
                     ];
                 });

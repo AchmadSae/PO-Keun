@@ -39,6 +39,7 @@ class PricingRule extends Model
     public const TYPE_FIXED_PRICE = 'fixed_price';
 
     protected $fillable = [
+        'outlet_id',
         'name',
         'kind',
         'is_active',

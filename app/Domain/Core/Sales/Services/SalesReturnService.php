@@ -115,25 +115,14 @@ class SalesReturnService
 
             foreach ($salesReturn->items as $item) {
                 if ($item->restock_to_inventory && $item->product) {
-                    $product = $item->product()->lockForUpdate()->first();
-
-                    if ($product) {
-                        $stockBefore = (int) $product->stock;
-                        $stockAfter = $stockBefore + (int) $item->qty_return;
-
-                        $product->update([
-                            'stock' => $stockAfter,
-                        ]);
-
-                        $this->stockMutationService->recordSalesReturnRestock(
-                            product: $product,
-                            salesReturn: $salesReturn,
-                            stockBefore: $stockBefore,
-                            stockAfter: $stockAfter,
-                            reason: $item->return_reason,
-                            userId: $userId,
-                        );
-                    }
+                    // ADR-0004: restock goes back to the outlet of the return (= of the original sale).
+                    $this->stockMutationService->recordSalesReturnRestock(
+                        product: $item->product,
+                        salesReturn: $salesReturn,
+                        qty: (int) $item->qty_return,
+                        reason: $item->return_reason,
+                        userId: $userId,
+                    );
                 }
 
                 $detail = $item->transactionDetail;

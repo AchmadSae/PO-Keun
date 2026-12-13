@@ -32,6 +32,8 @@ class SalesReturnService
     {
         return DB::transaction(function () use ($transaction, $payload, $cashierId) {
             $salesReturn = SalesReturn::create([
+                // ADR-0004: a return belongs to the outlet of the original sale.
+                'outlet_id' => $transaction->outlet_id,
                 'code' => $this->generateCode(),
                 'transaction_id' => $transaction->id,
                 'customer_id' => $transaction->customer_id,
@@ -139,6 +141,7 @@ class SalesReturnService
                 $margin = $this->returnedNetSales($detail, (int) $item->qty_return) - $buyPrice * (int) $item->qty_return;
 
                 Profit::create([
+                    'outlet_id' => $salesReturn->outlet_id,
                     'transaction_id' => $salesReturn->transaction_id,
                     'total' => -$margin,
                 ]);
@@ -342,7 +345,7 @@ class SalesReturnService
     {
         do {
             $code = 'SR-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4));
-        } while (SalesReturn::where('code', $code)->exists());
+        } while (SalesReturn::withoutOutletScope()->where('code', $code)->exists());
 
         return $code;
     }

@@ -129,6 +129,8 @@ class CheckoutService
             $changeAmount = $isCashPayment ? max(0, $cashAmount - $grandTotal) : 0;
 
             $transaction = Transaction::create([
+                // ADR-0004: a sale belongs to the outlet of the shift it is rung up in.
+                'outlet_id' => $activeShift->outlet_id,
                 'cashier_id' => $input->cashierId,
                 'cashier_shift_id' => $activeShift->id,
                 'customer_id' => $input->customerId,
@@ -178,6 +180,7 @@ class CheckoutService
                 $profits = $netSellPrice - $total_buy_price;
 
                 $transaction->profits()->create([
+                    'outlet_id' => $transaction->outlet_id,
                     'transaction_id' => $transaction->id,
                     'total' => $profits,
                 ]);
@@ -192,6 +195,7 @@ class CheckoutService
 
             if ($isPayLater) {
                 Receivable::create([
+                    'outlet_id' => $transaction->outlet_id,
                     'customer_id' => $input->customerId,
                     'transaction_id' => $transaction->id,
                     'invoice' => $invoice,

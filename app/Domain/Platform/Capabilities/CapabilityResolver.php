@@ -6,18 +6,20 @@ use App\Domain\Platform\Models\BusinessProfile;
 use App\Domain\Platform\Models\Subscription;
 use App\Domain\Platform\Models\TenantProfile;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * Resolves the capabilities of the current tenant (ADR-0003, deny by default):
  *
- *   active registry capabilities enabled by default for the tenant's effective profile
+ *   active registry capabilities enabled by default for the effective profile
+ *   (the current outlet's override when set, else the tenant default; ADR-0004)
  *   ∩ capabilities of the plan of its current subscription (allowed status only)
  *
  * Anything missing or invalid (no tenant, no profile row, profile not enabled or not active,
  * no subscription, plan inactive or not supporting the profile) resolves to nothing.
- * The outlet override of ADR-0004 joins in P3-02. User permissions are checked separately
- * by the `permission` middleware.
+ * An outlet override must be one of the tenant's enabled profiles, otherwise everything is
+ * denied for that outlet. User permissions are checked separately by the `permission` middleware.
  */
 class CapabilityResolver implements CapabilityChecker
 {
@@ -26,6 +28,11 @@ class CapabilityResolver implements CapabilityChecker
 
     /** @var array<string, array{profile: ?string, codes: string[]}> */
     private array $resolved = [];
+
+    /** @var array<string, string[]> */
+    private array $enabled = [];
+
+    public function __construct(private readonly CurrentOutlet $outlet) {}
 
     public function allows(string $code): bool
     {
@@ -42,9 +49,20 @@ class CapabilityResolver implements CapabilityChecker
         return $this->resolve()['profile'];
     }
 
+    public function enabledProfiles(): array
+    {
+        $tenant = tenant();
+        if (! $tenant || ! Schema::hasTable('tenant_profiles')) {
+            return [];
+        }
+
+        return $this->enabled[$tenant->getTenantKey()] ??= array_values(TenantProfile::current()?->enabled_business_profiles ?? []);
+    }
+
     public function forget(): void
     {
         $this->resolved = [];
+        $this->enabled = [];
     }
 
     /** @return array{profile: ?string, codes: string[]} */
@@ -56,11 +74,14 @@ class CapabilityResolver implements CapabilityChecker
             return ['profile' => null, 'codes' => []];
         }
 
-        return $this->resolved[$tenant->getTenantKey()] ??= $this->compute($tenant->getTenantKey());
+        $outletId = $this->outlet->id();
+        $key = $tenant->getTenantKey().'|'.($outletId ?? '-');
+
+        return $this->resolved[$key] ??= $this->compute($tenant->getTenantKey(), $outletId !== null ? $this->outlet->businessProfile() : null);
     }
 
     /** @return array{profile: ?string, codes: string[]} */
-    private function compute(string $tenantKey): array
+    private function compute(string $tenantKey, ?string $outletProfile): array
     {
         $denied = ['profile' => null, 'codes' => []];
 
@@ -73,7 +94,7 @@ class CapabilityResolver implements CapabilityChecker
             return $denied;
         }
 
-        $profileCode = $assignment->default_business_profile;
+        $profileCode = $outletProfile ?? $assignment->default_business_profile;
         if (! in_array($profileCode, $assignment->enabled_business_profiles ?? [], true)) {
             return $denied;
         }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Core\Cashier\Http\Middleware\EnsureActiveCashierShift;
+use App\Domain\Core\Outlet\Http\Middleware\ResolveCurrentOutlet;
 use App\Http\Middleware\EnforceAbsoluteSessionLifetime;
 use App\Http\Middleware\EnsureBotGuard;
 use App\Http\Middleware\EnsureCapability;
@@ -86,6 +87,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'step_up' => EnsureRecentPasswordConfirmation::class,
             'password.changed' => EnsurePasswordChanged::class,
             'capability' => EnsureCapability::class,
+            'outlet' => ResolveCurrentOutlet::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

@@ -7,10 +7,13 @@ use App\Domain\Core\Cashier\Services\CashierShiftService;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Customer\Models\Receivable;
 use App\Domain\Core\Customer\Services\ReceivableService;
+use App\Domain\Core\Outlet\Models\Outlet;
+use App\Domain\Core\Outlet\Services\OutletService;
 use App\Domain\Core\Purchasing\Models\Payable;
 use App\Domain\Core\Purchasing\Services\PayableAgingService;
 use App\Domain\Core\Settings\Models\Setting;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Support\ProductionSecurityBaseline;
 use App\Support\TenantStorage;
 use Illuminate\Http\Request;
@@ -119,7 +122,7 @@ class HandleInertiaRequests extends Middleware
                     ];
                 });
 
-            $activeShift = CashierShift::query()
+            $activeShift = CashierShift::withoutOutletScope()
                 ->with('user:id,name')
                 ->open()
                 ->where('user_id', $userId)
@@ -179,13 +182,28 @@ class HandleInertiaRequests extends Middleware
             'activeCashierShift' => $activeCashierShift,
             'storeProfile' => $storeProfile,
             // ADR-0003: the menu hides what the tenant cannot use; routes enforce it (capability middleware).
-            'capabilities' => app(CapabilityChecker::class)->all(),
-            'businessProfile' => app(CapabilityChecker::class)->profile(),
+            // Lazy: resolved at render time, after ResolveCurrentOutlet set the outlet (ADR-0004 override).
+            'capabilities' => fn () => app(CapabilityChecker::class)->all(),
+            'businessProfile' => fn () => app(CapabilityChecker::class)->profile(),
+            'currentOutlet' => fn () => $this->currentOutlet(),
+            'outlets' => fn () => $request->user() && Schema::hasTable('outlets')
+                ? app(OutletService::class)->accessibleFor($request->user())->map->only(['id', 'code', 'name'])->values()
+                : [],
             'security' => [
                 'warnings' => $securityWarnings,
                 'publicRegistrationEnabled' => config('security.auth.public_registration'),
                 'stepUpFreshUntil' => $stepUpFreshUntil,
             ],
         ];
+    }
+
+    private function currentOutlet(): ?array
+    {
+        $outletId = app(CurrentOutlet::class)->id();
+        if ($outletId === null) {
+            return null;
+        }
+
+        return Outlet::query()->find($outletId)?->only(['id', 'code', 'name', 'address', 'phone', 'business_profile']);
     }
 }

@@ -4,6 +4,7 @@ import { IconMenu2, IconMoon, IconSun, IconSearch } from "@tabler/icons-react";
 import AuthDropdown from "@/Components/Dashboard/AuthDropdown";
 import Menu from "@/Utils/Menu";
 import Notification from "@/Components/Dashboard/Notification";
+import OutletSwitcher from "@/Components/Dashboard/OutletSwitcher";
 
 export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
     const { auth } = usePage().props;
@@ -75,6 +76,9 @@ export default function Navbar({ toggleSidebar, themeSwitcher, darkMode }) {
 
             {/* Right Section */}
             <div className="flex items-center gap-2">
+                {/* Outlet (ADR-0004) */}
+                <OutletSwitcher />
+
                 {/* Theme Toggle */}
                 <button
                     onClick={themeSwitcher}

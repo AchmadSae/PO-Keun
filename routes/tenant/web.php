@@ -29,7 +29,7 @@ Route::get('/dashboard/access', function () {
 Route::get('/share/transactions/{invoice}', [DocumentController::class, 'publicInvoice'])
     ->name('transactions.public');
 
-Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'password.changed']], function () {
+Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'password.changed', 'outlet']], function () {
     Route::get('/', [DashboardController::class, 'index'])->middleware(['auth', 'verified', 'permission:dashboard-access'])->name('dashboard');
     Route::get('/permissions', [PermissionController::class, 'index'])->middleware('permission:permissions-access')->name('permissions.index');
     // roles route
@@ -53,6 +53,8 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'pas
     Route::get('/regions/regencies', [RegionController::class, 'regencies'])->name('regions.regencies');
     Route::get('/regions/districts', [RegionController::class, 'districts'])->name('regions.districts');
     Route::get('/regions/villages', [RegionController::class, 'villages'])->name('regions.villages');
+
+    require app_path('Domain/Core/Outlet/routes.php');
 
     Route::middleware('capability:core.catalog.manage')->group(app_path('Domain/Core/Catalog/routes.php'));
 

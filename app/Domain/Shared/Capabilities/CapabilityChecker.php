@@ -16,8 +16,14 @@ interface CapabilityChecker
     /** Every capability code active for the current tenant, sorted. */
     public function all(): array;
 
-    /** Effective business profile code of the current tenant, or null when none is assigned. */
+    /**
+     * Effective business profile code: the current outlet's override when it has one,
+     * otherwise the tenant default; null when none is assigned.
+     */
     public function profile(): ?string;
+
+    /** Business profiles enabled for the tenant (the only valid outlet overrides). */
+    public function enabledProfiles(): array;
 
     /** Drop memoized results (tenant switched, or its profile/subscription changed). */
     public function forget(): void;

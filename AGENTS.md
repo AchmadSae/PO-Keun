@@ -86,6 +86,7 @@ These three checks are the merge gate: repository ruleset `main-ci-gate` (P1-03)
 
 - **`permission`** (Spatie): every dashboard route is protected by a specific permission string
 - **`capability:<code>`** (ADR-0003, P3-01): each module route group also needs a tenant capability, e.g. `core.pos.checkout`, `core.returns.manage`, `fnb.qr_order.checkout` (codes `<vertical>.<module>.<action>`). Capabilities = registry ∩ business profile (`tenant_profiles` in the tenant DB) ∩ subscription plan, deny by default; super-admin does **not** bypass them. Denied: 403 on dashboard routes, 404 on `/api/*`. Business code asks `App\Domain\Shared\Capabilities\CapabilityChecker`; React uses `useCapabilities()` (`resources/js/Utils/Capability.jsx`) and menu items carry `capability`. Payment webhooks are not gated (they settle existing payments). Tenants created before P3-01: `php artisan tenants:migrate && php artisan tenant:backfill-profile`.
+- **`outlet`** (ADR-0004, P3-02): runs on every dashboard route after `auth` and before `capability`. Sets the current outlet: the outlet of the user's open shift, else the one chosen in the header switcher (session), else the default outlet. Super-admin may use every active outlet; other users the outlets assigned in `outlet_user`, or only the default outlet when none is assigned. Models with `App\Domain\Shared\Outlet\BelongsToOutlet` are filtered to that outlet; jobs, webhooks and console have no outlet context and are not filtered. An outlet's `business_profile` overrides the tenant default in the capability check and must be one of the tenant's enabled profiles, otherwise everything is denied at that outlet.
 - **`active_shift`**: required for all POS transaction actions (search product, cart CRUD, hold/resume, store). Blocks if cashier has no open shift
 - **`bot.guard`**: applied on login/register/forgot-password for throttle protection
 - **`registration.enabled`**: public registration is **off by default** (`AUTH_PUBLIC_REGISTRATION=false`)
@@ -133,6 +134,7 @@ These three checks are the merge gate: repository ruleset `main-ci-gate` (P1-03)
 | `/stock-opnames` | Stock opname (audit inventory) |
 | `/stock-mutations` | Stock mutation history |
 | `/cashier-shifts` | Open/close cashier shifts |
+| `/outlets` | Outlets, outlet access, outlet profile override (switcher in the header) |
 | `/audit-logs` | Activity audit trail |
 | `/settings/*` | Payments, bank accounts, store profile, targets |
 | `/reports/sales` | Sales report |

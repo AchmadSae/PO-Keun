@@ -14,7 +14,8 @@ class CashierShiftService
 {
     public function getActiveShiftForUser(int $userId): ?CashierShift
     {
-        return CashierShift::query()
+        // A user's own open shift is found in any outlet: it decides the outlet they work in.
+        return CashierShift::withoutOutletScope()
             ->with(['user:id,name', 'openedBy:id,name'])
             ->open()
             ->where('user_id', $userId)
@@ -24,7 +25,7 @@ class CashierShiftService
 
     public function requireActiveShiftForUser(int $userId, bool $lockForUpdate = false): CashierShift
     {
-        $query = CashierShift::query()
+        $query = CashierShift::withoutOutletScope()
             ->open()
             ->where('user_id', $userId)
             ->latest('opened_at');
@@ -44,9 +45,13 @@ class CashierShiftService
         return $shift;
     }
 
-    public function openShift(User $cashier, User $actor, int $openingCash, ?string $notes = null): CashierShift
+    /**
+     * One open shift per user across all outlets (ADR-0004). The shift belongs to $outletId,
+     * or to the current outlet when null.
+     */
+    public function openShift(User $cashier, User $actor, int $openingCash, ?string $notes = null, ?int $outletId = null): CashierShift
     {
-        $existing = CashierShift::query()
+        $existing = CashierShift::withoutOutletScope()
             ->open()
             ->where('user_id', $cashier->id)
             ->exists();
@@ -59,6 +64,7 @@ class CashierShiftService
 
         return CashierShift::create([
             'user_id' => $cashier->id,
+            'outlet_id' => $outletId,
             'opened_by' => $actor->id,
             'opened_at' => now(),
             'opening_cash' => $openingCash,
@@ -123,7 +129,7 @@ class CashierShiftService
         }
 
         return DB::transaction(function () use ($shift, $actor, $actualCash, $closeNotes, $forceClose) {
-            $lockedShift = CashierShift::query()->lockForUpdate()->findOrFail($shift->id);
+            $lockedShift = CashierShift::withoutOutletScope()->lockForUpdate()->findOrFail($shift->id);
 
             if (! $lockedShift->isOpen()) {
                 throw ValidationException::withMessages([

@@ -63,7 +63,7 @@ MD;
                         ->setTags(['F&B QR ordering']),
                     'api.qr.checkout' => $operation
                         ->summary('Checkout a QR order')
-                        ->description('Creates a draft QR transaction (`origin=qr`, no cashier shift) and returns the invoice and payment URL. Stock is committed only after the payment webhook marks the transaction paid. NOTE: `grand_total` is currently supplied by the client; server-side recomputation from the cart is a tracked follow-up.')
+                        ->description('Creates a draft QR transaction (`origin=qr`, no cashier shift) for an open table session and returns the invoice, the server-computed `grand_total` and the payment URL. Prices come from the catalog (sell price plus active standard/qty-break pricing rules); the client sends only `items` (product id + quantity) and cannot set any price or total. Stock is committed only after the payment webhook marks the transaction paid. 404 for an unknown session, 422 for a closed session or invalid items.')
                         ->setTags(['F&B QR ordering']),
                     default => null,
                 };

@@ -361,6 +361,117 @@ class PricingRuleTest extends TestCase
         $this->assertSame(23, $product->fresh()->stock);
     }
 
+    public function test_update_replaces_bundle_items_and_forces_fixed_price(): void
+    {
+        $user = $this->createUserWithPermissions(['pricing-rules-access', 'pricing-rules-update']);
+        $productA = $this->createProduct('Bundle Update A');
+        $productB = $this->createProduct('Bundle Update B');
+        $productC = $this->createProduct('Bundle Update C');
+        $rule = PricingRule::create([
+            'name' => 'Bundle Lama',
+            'kind' => PricingRule::KIND_BUNDLE_PRICE,
+            'is_active' => true,
+            'priority' => 10,
+            'target_type' => 'all',
+            'customer_scope' => 'all',
+            'discount_type' => 'fixed_price',
+            'discount_value' => 90000,
+        ]);
+        $rule->bundleItems()->createMany([
+            ['product_id' => $productA->id, 'quantity' => 1, 'sort_order' => 0],
+            ['product_id' => $productB->id, 'quantity' => 1, 'sort_order' => 1],
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('pricing-rules.update', $rule), [
+                'name' => 'Bundle Baru',
+                'kind' => PricingRule::KIND_BUNDLE_PRICE,
+                'priority' => 20,
+                'target_type' => 'all',
+                'customer_scope' => 'all',
+                'discount_type' => 'percentage',
+                'discount_value' => 80000,
+                'bundle_items' => [
+                    ['product_id' => $productB->id, 'quantity' => 2],
+                    ['product_id' => $productC->id, 'quantity' => 1],
+                ],
+            ])
+            ->assertRedirect(route('pricing-rules.index'));
+
+        $rule->refresh()->load('bundleItems');
+        $this->assertSame('Bundle Baru', $rule->name);
+        $this->assertSame('fixed_price', $rule->discount_type);
+        $this->assertFalse((bool) $rule->is_active);
+        $this->assertSame(
+            [[$productB->id, 2, 0], [$productC->id, 1, 1]],
+            $rule->bundleItems->sortBy('sort_order')->map(fn ($item) => [(int) $item->product_id, (int) $item->quantity, (int) $item->sort_order])->values()->all()
+        );
+        $this->assertDatabaseHas('audit_logs', ['event' => 'pricing_rule.updated', 'module' => 'pricing_rules']);
+    }
+
+    public function test_store_rejects_invalid_rule_combinations(): void
+    {
+        $user = $this->createUserWithPermissions(['pricing-rules-access', 'pricing-rules-create']);
+        $product = $this->createProduct('Validasi Produk');
+        $base = [
+            'name' => 'Promo Invalid',
+            'kind' => PricingRule::KIND_STANDARD_DISCOUNT,
+            'priority' => 1,
+            'target_type' => 'all',
+            'customer_scope' => 'all',
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+        ];
+
+        // A percentage above 100 is not rejected yet (P3-14): the extra max:100
+        // check runs without `numeric`, so it measures string length.
+        $this->actingAs($user)->post(route('pricing-rules.store'), [...$base, 'target_type' => 'product'])
+            ->assertSessionHasErrors('product_id');
+        $this->actingAs($user)->post(route('pricing-rules.store'), [
+            ...$base,
+            'kind' => PricingRule::KIND_BUNDLE_PRICE,
+            'bundle_items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertSessionHasErrors('bundle_items');
+        $this->actingAs($user)->post(route('pricing-rules.store'), [
+            ...$base,
+            'customer_scope' => 'member',
+            'eligible_loyalty_tiers' => ['not-a-tier'],
+        ])->assertSessionHasErrors('eligible_loyalty_tiers.0');
+
+        $this->assertDatabaseMissing('pricing_rules', ['name' => 'Promo Invalid']);
+    }
+
+    public function test_rule_preview_endpoint_prices_bundle_without_saving(): void
+    {
+        $user = $this->createUserWithPermissions(['pricing-rules-access']);
+        $productA = $this->createProduct('Preview Bundle A');
+        $productB = $this->createProduct('Preview Bundle B');
+
+        $response = $this->actingAs($user)->postJson(route('pricing-rules.preview'), [
+            'name' => 'Preview Bundle',
+            'kind' => PricingRule::KIND_BUNDLE_PRICE,
+            'is_active' => true,
+            'priority' => 1,
+            'target_type' => 'all',
+            'customer_scope' => 'all',
+            'discount_type' => 'percentage',
+            'discount_value' => 100000,
+            'bundle_items' => [
+                ['product_id' => $productA->id, 'quantity' => 1],
+                ['product_id' => $productB->id, 'quantity' => 1],
+            ],
+        ]);
+
+        // The discount itself is not asserted: preview carts collapse into one
+        // line because Cart::id is not fillable (known issue, P3-13 / #69).
+        $response->assertOk()->assertJsonPath('success', true);
+        $this->assertSame(60000, data_get($response->json(), 'data.items.0.base_unit_price'));
+        $this->assertDatabaseMissing('pricing_rules', ['name' => 'Preview Bundle']);
+
+        $this->actingAs($user)->postJson(route('pricing-rules.preview'), ['name' => 'x'])
+            ->assertStatus(422);
+    }
+
     private function createUserWithPermissions(array $permissions): User
     {
         $user = User::factory()->create();

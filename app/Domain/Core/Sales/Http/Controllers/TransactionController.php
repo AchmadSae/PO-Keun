@@ -3,38 +3,26 @@
 namespace App\Domain\Core\Sales\Http\Controllers;
 
 use App\Domain\Core\Audit\Services\AuditLogService;
-use App\Domain\Core\Cashier\Services\CashierShiftService;
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
-use App\Domain\Core\Catalog\Services\PricingService;
-use App\Domain\Core\Customer\Models\Customer;
-use App\Domain\Core\Customer\Models\CustomerVoucher;
-use App\Domain\Core\Customer\Models\Receivable;
-use App\Domain\Core\Customer\Services\LoyaltyService;
-use App\Domain\Core\Payment\Exceptions\PaymentGatewayException;
-use App\Domain\Core\Payment\Models\BankAccount;
-use App\Domain\Core\Payment\Models\PaymentSetting;
-use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
-use App\Domain\Core\Sales\Services\SaleStockService;
+use App\Domain\Core\Sales\Services\CartPricingService;
+use App\Domain\Core\Sales\Services\CheckoutInput;
+use App\Domain\Core\Sales\Services\CheckoutService;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class TransactionController extends Controller
 {
     public function __construct(
-        private readonly CashierShiftService $cashierShiftService,
         private readonly AuditLogService $auditLogService,
-        private readonly PricingService $pricingService,
-        private readonly LoyaltyService $loyaltyService,
-        private readonly SaleStockService $saleStockService
+        private readonly CartPricingService $cartPricing,
+        private readonly CheckoutService $checkoutService
     ) {}
 
     /**
@@ -45,7 +33,6 @@ class TransactionController extends Controller
     public function index()
     {
         $userId = auth()->user()->id;
-        $activeShift = $this->cashierShiftService->getActiveShiftForUser($userId);
 
         // Get active cart items (not held)
         $carts = Cart::with('product')
@@ -54,9 +41,7 @@ class TransactionController extends Controller
             ->latest()
             ->get();
 
-        $initialPricingPreview = $this->loyaltyService->previewCheckout(
-            $this->pricingService->previewCart($carts, null)
-        );
+        $initialPricingPreview = $this->cartPricing->initialPreview($carts);
 
         // Get held carts grouped by hold_id
         $heldCarts = Cart::with('product:id,title,sell_price,image')
@@ -78,7 +63,7 @@ class TransactionController extends Controller
             ->values();
 
         // get all customers
-        $customers = Customer::latest()->get();
+        $customers = $this->cartPricing->customers();
 
         // get all products with categories for product grid
         $products = Product::with('category:id,name')
@@ -86,7 +71,7 @@ class TransactionController extends Controller
             ->where('stock', '>', 0)
             ->orderBy('title')
             ->get();
-        $pricingBadges = $this->pricingService->previewProducts($products, null);
+        $pricingBadges = $this->cartPricing->productBadges($products);
         $products = $products->map(function (Product $product) use ($pricingBadges) {
             $pricing = $pricingBadges->get($product->id);
 
@@ -108,23 +93,13 @@ class TransactionController extends Controller
             ->orderBy('name')
             ->get();
 
-        $paymentSetting = PaymentSetting::first();
-
         $carts_total = 0;
         foreach ($carts as $cart) {
             $carts_total += $cart->price;
         }
 
-        $defaultGateway = $paymentSetting?->default_gateway ?? 'cash';
-        if (
-            $defaultGateway !== 'cash'
-            && (! $paymentSetting || ! $paymentSetting->isGatewayReady($defaultGateway))
-        ) {
-            $defaultGateway = 'cash';
-        }
-
-        // Get active bank accounts for bank transfer
-        $bankAccounts = BankAccount::active()->ordered()->get();
+        // Shift summary, payment gateways and bank accounts (CheckoutService owns the payment options).
+        $checkoutContext = $this->checkoutService->screenContext($userId);
 
         return Inertia::render('Dashboard/Transactions/Index', [
             'carts' => $carts,
@@ -134,11 +109,11 @@ class TransactionController extends Controller
             'products' => $products,
             'categories' => $categories,
             'initialPricingPreview' => $initialPricingPreview,
-            'paymentGateways' => $paymentSetting?->enabledGateways() ?? [],
-            'defaultPaymentGateway' => $defaultGateway,
-            'bankAccounts' => $bankAccounts,
-            'shiftSummary' => $this->cashierShiftService->summarizeForDisplay($activeShift),
-            'loyaltyTierOptions' => $this->loyaltyService->tierOptions(),
+            'paymentGateways' => $checkoutContext['paymentGateways'],
+            'defaultPaymentGateway' => $checkoutContext['defaultPaymentGateway'],
+            'bankAccounts' => $checkoutContext['bankAccounts'],
+            'shiftSummary' => $checkoutContext['shiftSummary'],
+            'loyaltyTierOptions' => $this->cartPricing->tierOptions(),
         ]);
     }
 
@@ -177,10 +152,10 @@ class TransactionController extends Controller
         ]);
 
         $customer = isset($validated['customer_id'])
-            ? Customer::find($validated['customer_id'])
+            ? $this->cartPricing->findCustomer((int) $validated['customer_id'])
             : null;
         $voucher = isset($validated['customer_voucher_id'])
-            ? CustomerVoucher::find($validated['customer_voucher_id'])
+            ? $this->cartPricing->findVoucher((int) $validated['customer_voucher_id'])
             : null;
 
         $carts = Cart::with('product.category')
@@ -189,16 +164,16 @@ class TransactionController extends Controller
             ->latest()
             ->get();
 
-        $pricingPreview = $this->pricingService->previewCart($carts, $customer);
+        [, $checkoutPreview] = $this->cartPricing->preview($carts, $customer, [
+            'manual_discount' => (int) ($validated['discount'] ?? 0),
+            'shipping_cost' => (int) ($validated['shipping_cost'] ?? 0),
+            'redeem_points' => (int) ($validated['redeem_points'] ?? 0),
+            'voucher' => $voucher,
+        ]);
 
         return response()->json([
             'success' => true,
-            'data' => $this->loyaltyService->previewCheckout($pricingPreview, $customer, [
-                'manual_discount' => (int) ($validated['discount'] ?? 0),
-                'shipping_cost' => (int) ($validated['shipping_cost'] ?? 0),
-                'redeem_points' => (int) ($validated['redeem_points'] ?? 0),
-                'voucher' => $voucher,
-            ]),
+            'data' => $checkoutPreview,
         ]);
     }
 
@@ -471,189 +446,39 @@ class TransactionController extends Controller
     }
 
     /**
-     * store
-     *
-     * @param  mixed  $request
-     * @return void
+     * store: POS checkout. The business rules live in CheckoutService (P3-09).
      */
-    public function store(Request $request, PaymentGatewayManager $paymentGatewayManager)
+    public function store(Request $request)
     {
-        $isPayLater = $request->boolean('pay_later');
-        $paymentGateway = $isPayLater ? null : $request->input('payment_gateway');
-        if ($paymentGateway) {
-            $paymentGateway = strtolower($paymentGateway);
-        }
-        $paymentSetting = null;
+        $result = $this->checkoutService->checkout(new CheckoutInput(
+            cashierId: auth()->user()->id,
+            payLater: $request->boolean('pay_later'),
+            paymentGateway: $request->input('payment_gateway'),
+            hasDueDate: $request->filled('due_date'),
+            dueDate: $request->due_date,
+            manualDiscount: (int) $request->input('discount', 0),
+            shippingCost: (int) $request->input('shipping_cost', 0),
+            redeemPoints: (int) $request->input('redeem_points', 0),
+            cash: (int) $request->cash,
+            customerId: $request->customer_id,
+            customerLookupId: $request->filled('customer_id') ? $request->integer('customer_id') : null,
+            voucherId: $request->filled('customer_voucher_id') ? $request->integer('customer_voucher_id') : null,
+            bankAccountId: $request->bank_account_id,
+        ));
 
-        if ($isPayLater && ! $request->filled('due_date')) {
+        if (! $result->transaction) {
             return redirect()
                 ->route('transactions.index')
-                ->with('error', 'Tanggal jatuh tempo wajib diisi untuk nota barang.');
+                ->with('error', $result->error);
         }
 
-        if ($paymentGateway) {
-            $paymentSetting = PaymentSetting::first();
-
-            if (! $paymentSetting || ! $paymentSetting->isGatewayReady($paymentGateway)) {
-                return redirect()
-                    ->route('transactions.index')
-                    ->with('error', 'Gateway pembayaran belum dikonfigurasi.');
-            }
+        if ($result->error) {
+            return redirect()
+                ->route('transactions.print', $result->transaction->invoice)
+                ->with('error', $result->error);
         }
 
-        $length = 10;
-        $random = '';
-        for ($i = 0; $i < $length; $i++) {
-            $random .= rand(0, 1) ? rand(0, 9) : chr(rand(ord('a'), ord('z')));
-        }
-
-        $invoice = 'TRX-'.Str::upper($random);
-        $isCashPayment = empty($paymentGateway) && ! $isPayLater;
-        $manualDiscount = max(0, (int) $request->input('discount', 0));
-        $shippingCost = max(0, (int) $request->input('shipping_cost', 0));
-        $requestedRedeemPoints = max(0, (int) $request->input('redeem_points', 0));
-        $cashAmount = $isCashPayment ? max(0, (int) $request->cash) : 0;
-        $customer = $request->filled('customer_id')
-            ? Customer::find($request->integer('customer_id'))
-            : null;
-        $voucher = $request->filled('customer_voucher_id')
-            ? CustomerVoucher::find($request->integer('customer_voucher_id'))
-            : null;
-
-        $transaction = DB::transaction(function () use (
-            $request,
-            $invoice,
-            $cashAmount,
-            $paymentGateway,
-            $isCashPayment,
-            $isPayLater,
-            $manualDiscount,
-            $shippingCost,
-            $requestedRedeemPoints,
-            $customer,
-            $voucher
-        ) {
-            $activeShift = $this->cashierShiftService->requireActiveShiftForUser(
-                auth()->user()->id,
-                lockForUpdate: true
-            );
-
-            $carts = Cart::with('product')
-                ->where('cashier_id', auth()->user()->id)
-                ->active()
-                ->get();
-
-            if ($carts->isEmpty()) {
-                abort(422, 'Keranjang kosong.');
-            }
-
-            $pricingPreview = $this->pricingService->previewCart($carts, $customer);
-            $checkoutPreview = $this->loyaltyService->previewCheckout($pricingPreview, $customer, [
-                'manual_discount' => $manualDiscount,
-                'shipping_cost' => $shippingCost,
-                'redeem_points' => $requestedRedeemPoints,
-                'voucher' => $voucher,
-            ]);
-            $pricingItems = collect($pricingPreview['items']);
-            $subtotalAfterPromo = (int) data_get($pricingPreview, 'summary.subtotal_after_promo', 0);
-            $voucherDiscount = (int) data_get($checkoutPreview, 'summary.voucher_discount_total', 0);
-            $loyaltyDiscount = (int) data_get($checkoutPreview, 'summary.loyalty_discount_total', 0);
-            $appliedManualDiscount = (int) data_get($checkoutPreview, 'summary.manual_discount_total', 0);
-            $grandTotal = (int) data_get($checkoutPreview, 'summary.grand_total', 0);
-            $changeAmount = $isCashPayment ? max(0, $cashAmount - $grandTotal) : 0;
-
-            $transaction = Transaction::create([
-                'cashier_id' => auth()->user()->id,
-                'cashier_shift_id' => $activeShift->id,
-                'customer_id' => $request->customer_id,
-                'invoice' => $invoice,
-                'cash' => $cashAmount,
-                'change' => $changeAmount,
-                'discount' => $appliedManualDiscount,
-                'loyalty_points_redeemed' => (int) data_get($checkoutPreview, 'summary.applied_redeem_points', 0),
-                'loyalty_discount_total' => $loyaltyDiscount,
-                'customer_voucher_discount' => $voucherDiscount,
-                'customer_voucher_code' => data_get($checkoutPreview, 'voucher.code'),
-                'customer_voucher_name' => data_get($checkoutPreview, 'voucher.name'),
-                'shipping_cost' => $shippingCost,
-                'grand_total' => $grandTotal,
-                'payment_method' => $isPayLater ? 'pay_later' : ($paymentGateway ?: 'cash'),
-                'payment_status' => $isCashPayment ? 'paid' : ($isPayLater ? 'unpaid' : 'pending'),
-                'bank_account_id' => $paymentGateway === 'bank_transfer' ? $request->bank_account_id : null,
-            ]);
-
-            foreach ($carts as $cart) {
-                $pricingItem = $pricingItems->firstWhere('cart_id', $cart->id);
-                $lineTotal = (int) data_get($pricingItem, 'line_total', $cart->price);
-                $linePromoDiscount = (int) data_get($pricingItem, 'line_discount_total', 0);
-                $baseUnitPrice = (int) data_get($pricingItem, 'base_unit_price', $cart->product->sell_price);
-                $unitPrice = (int) data_get($pricingItem, 'effective_unit_price', $cart->product->sell_price);
-
-                $transaction->details()->create([
-                    'transaction_id' => $transaction->id,
-                    'product_id' => $cart->product_id,
-                    'qty' => $cart->qty,
-                    'base_unit_price' => $baseUnitPrice,
-                    'unit_price' => $unitPrice,
-                    'price' => $lineTotal,
-                    'discount_total' => $linePromoDiscount,
-                    'pricing_rule_id' => data_get($pricingItem, 'pricing_rule.id'),
-                    'pricing_rule_name' => data_get($pricingItem, 'pricing_rule.name'),
-                    'pricing_rule_kind' => data_get($pricingItem, 'pricing_rule.kind'),
-                    'pricing_group_key' => data_get($pricingItem, 'pricing_group_key'),
-                    'pricing_group_label' => data_get($pricingItem, 'pricing_group_label'),
-                ]);
-
-                $total_buy_price = $cart->product->buy_price * $cart->qty;
-                $lineShare = $subtotalAfterPromo > 0 ? $lineTotal / $subtotalAfterPromo : 0;
-                $allocatedManualDiscount = (int) round($appliedManualDiscount * $lineShare);
-                $netSellPrice = max(0, $lineTotal - $allocatedManualDiscount);
-                $profits = $netSellPrice - $total_buy_price;
-
-                $transaction->profits()->create([
-                    'transaction_id' => $transaction->id,
-                    'total' => $profits,
-                ]);
-            }
-
-            // Stock out + one `sale` row per line in the stock ledger (P3-07), same database transaction.
-            $this->saleStockService->commit($transaction, auth()->user()->id);
-
-            Cart::where('cashier_id', auth()->user()->id)->active()->delete();
-
-            $this->loyaltyService->finalizeTransaction($transaction, $customer, $checkoutPreview);
-
-            if ($isPayLater) {
-                Receivable::create([
-                    'customer_id' => $request->customer_id,
-                    'transaction_id' => $transaction->id,
-                    'invoice' => $invoice,
-                    'total' => $grandTotal,
-                    'paid' => 0,
-                    'due_date' => $request->due_date,
-                    'status' => 'unpaid',
-                ]);
-            }
-
-            return $transaction->fresh(['customer']);
-        });
-
-        if ($paymentGateway) {
-            try {
-                $paymentResponse = $paymentGatewayManager->createPayment($transaction, $paymentGateway, $paymentSetting);
-
-                $transaction->update([
-                    'payment_reference' => $paymentResponse['reference'] ?? null,
-                    'payment_url' => $paymentResponse['payment_url'] ?? null,
-                ]);
-            } catch (PaymentGatewayException $exception) {
-                return redirect()
-                    ->route('transactions.print', $transaction->invoice)
-                    ->with('error', $exception->getMessage());
-            }
-        }
-
-        return to_route('transactions.print', $transaction->invoice);
+        return to_route('transactions.print', $result->transaction->invoice);
     }
 
     public function print($invoice)

@@ -126,7 +126,7 @@
         "/qr/{session}/checkout": {
             "post": {
                 "operationId": "qr.checkout",
-                "description": "Creates a draft QR transaction (`origin=qr`, no cashier shift) and returns the invoice and payment URL. Stock is committed only after the payment webhook marks the transaction paid. NOTE: `grand_total` is currently supplied by the client; server-side recomputation from the cart is a tracked follow-up.",
+                "description": "Creates a draft QR transaction (`origin=qr`, no cashier shift) for an open table session and returns the invoice, the server-computed `grand_total` and the payment URL. Prices come from the catalog (sell price plus active standard/qty-break pricing rules); the client sends only `items` (product id + quantity) and cannot set any price or total. Stock is committed only after the payment webhook marks the transaction paid. 404 for an unknown session, 422 for a closed session or invalid items.",
                 "summary": "Checkout a QR order",
                 "tags": [
                     "F&B QR ordering"
@@ -148,22 +148,42 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "items": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "product_id": {
+                                                    "type": "integer"
+                                                },
+                                                "qty": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 999
+                                                }
+                                            },
+                                            "required": [
+                                                "product_id",
+                                                "qty"
+                                            ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 100,
+                                        "uniqueItems": true
+                                    },
                                     "customer_id": {
                                         "type": [
                                             "integer",
                                             "null"
                                         ]
                                     },
-                                    "grand_total": {
-                                        "type": "integer",
-                                        "minimum": 0
-                                    },
                                     "payment_method": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "maxLength": 50
                                     }
                                 },
                                 "required": [
-                                    "grand_total",
+                                    "items",
                                     "payment_method"
                                 ]
                             }
@@ -187,6 +207,9 @@
                                                 "invoice": {
                                                     "type": "string"
                                                 },
+                                                "grand_total": {
+                                                    "type": "integer"
+                                                },
                                                 "payment_url": {
                                                     "type": [
                                                         "string",
@@ -196,6 +219,7 @@
                                             },
                                             "required": [
                                                 "invoice",
+                                                "grand_total",
                                                 "payment_url"
                                             ]
                                         }
@@ -210,6 +234,29 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Session not found"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             }

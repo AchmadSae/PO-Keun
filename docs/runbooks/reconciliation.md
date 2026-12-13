@@ -16,7 +16,7 @@ Amounts are integers in rupiah. Rows of other tenants cannot appear here by cons
 |---|---|---|---|
 | a | Transaction | `grand_total = Σ transaction_details.price − discount + shipping_cost` (detail `price` is the **line total**) | enforced by test |
 | b | Stock | `products.stock = Σ(stock_after − stock_before)` over `stock_mutations`: opening (`product_create`), sales (`sale`), returns, receiving, opname (F2 fixed by P3-07) | enforced by test |
-| c | Profit | `Σ profits.total = (Σ line − discount − Σ buy_price·qty) − margin of returned goods` per transaction | enforced for one-unit lines (see F1) |
+| c | Profit | `Σ profits.total = (Σ line − discount − Σ buy_price·qty) − net margin of returned units` per transaction | enforced by test, incl. multi-unit lines and order discount (F1 fixed by P3-06) |
 | d | Stock commit | A paid gateway/QR transaction decrements stock **exactly once**, even if the provider repeats the webhook; `stock_committed = true` | enforced by test |
 | e | Payment | `payment_status`/`payment_reference` match the outcome; gateway `gross_amount = grand_total`; cash sales are `paid` with no reference | enforced by test |
 | f | Audit | every `audit_logs.auditable_type` is a morph alias that resolves to a model class | enforced by test |
@@ -58,8 +58,11 @@ SELECT DISTINCT auditable_type FROM audit_logs WHERE auditable_type LIKE 'App\\%
 
 **F1 — Sales return reverses profit with the line total.** `SalesReturnController` computes `(detail.price − buy_price) × qty_return`, but
 `detail.price` is the line total. Selling 3 units (60.000 / cost 45.000) and returning 1 writes −135.000 instead of −15.000.
-One-unit lines (the only case the old tests covered) are right. Reproduction: `test_return_profit_reversal_for_multi_unit_lines` (skipped until fixed).
-The order-level discount is also not reversed proportionally.
+One-unit lines (the only case the old tests covered) are right. Reproduction: `test_return_profit_reversal_for_multi_unit_lines`.
+The order-level discount is also not reversed proportionally, and the draft return stored the line total as `unit_price` (refund of a whole line per unit).
+**Fixed (P3-06, #19):** return items store the per-unit price (`price / qty`) and a subtotal of the returned units; completing a return reverses
+`net line × qty_return / qty − buy_price × qty_return`, where net line = line total minus the order discount checkout allocated to it
+(same proportional rule). A full return now reverses the sale's profit exactly.
 
 **F2 — The stock ledger does not contain sales.** POS checkout (`TransactionController`) and the QR/webhook commit (`CommitTransactionStockJob`) change
 `products.stock` without a `stock_mutations` row, so the ledger alone cannot explain current stock and `stock_before` of the next mutation no longer equals the previous `stock_after`.
@@ -68,7 +71,9 @@ Invariant (b) therefore subtracted sold quantities explicitly.
 (reference = transaction) in the same database transaction; the deferred commit locks the transaction row so duplicate webhooks write it once. (b) is now ledger-only.
 Products created before this change and seeded tenants without an opening `product_create` row show up in (b); no production data existed, so no backfill.
 
-Already tracked: webhooks fire `TransactionPaid` regardless of payment status (#18); QR checkout trusts the client `grand_total` (#17).
+Fixed (P3-04, #17): QR checkout computes prices and the total on the server from the ordered items; a client `grand_total` is ignored (`QrOrderCheckoutTest`).
+Fixed (P3-05, #18): webhooks fire `TransactionPaid` only on the transition into `paid`; pending/failed/expired never touch stock, and a paid
+transaction is not downgraded by a late notification (`PaymentWebhookStockCommitTest`).
 
 Tracked as F1 = #19 and F2 = #20:
 - `[Bug] Sales return reverses profit with line total instead of unit price (multi-unit lines)`

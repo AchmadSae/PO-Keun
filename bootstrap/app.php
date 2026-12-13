@@ -17,6 +17,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
@@ -67,6 +68,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToPriorityList(
             after: StartSession::class,
             append: ScopeSessionToTenant::class,
+        );
+
+        // ADR-0004: the outlet scope must be in place before route-model binding loads a record,
+        // otherwise /stock-opnames/{id} etc. would load another outlet's record by id.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ResolveCurrentOutlet::class,
         );
 
         // Guests are sent to the login page of the side they are on: platform or tenant.

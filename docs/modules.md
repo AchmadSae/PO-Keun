@@ -21,10 +21,10 @@ app/Domain/
 │   ├── Purchasing/    suppliers, purchase orders, supplier returns, payables
 │   ├── Customer/      customers, members, vouchers, segments, CRM campaigns, loyalty, receivables, aging
 │   ├── Cashier/       cashier shifts, EnsureActiveCashierShift middleware
-│   ├── Outlet/        outlets, outlet access, ResolveCurrentOutlet middleware (ADR-0004)
+│   ├── Outlet/        outlets, outlet access, ResolveCurrentOutlet middleware (ADR-0004); stock/price per outlet live in Catalog (product_outlet_settings)
 │   ├── Audit/         audit log
 │   └── Settings/      store settings, targets, loyalty settings
-├── Fnb/               table, table session, QR order (F&B vertical)
+├── Fnb/               table (per outlet), table session, QR order (F&B vertical)
 ├── Retail/            skeleton only; retail features (SKU, variant, UOM, transfer, traceability) are not built yet
 └── Shared/            cross-module contracts only (Capabilities/CapabilityChecker resolved by Platform; Outlet/CurrentOutlet + BelongsToOutlet implemented by Core/Outlet)
 ```

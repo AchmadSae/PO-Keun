@@ -22,8 +22,7 @@ use Tests\TestCase;
  * audit reconciliation). Data is produced through the real flows (POS checkout, sales return, payment webhook)
  * and the invariants are asserted with plain SQL, exactly as an operator would run them on a tenant database.
  *
- * Only supported happy paths are asserted. Known gaps are tracked, not asserted:
- *  - QR checkout trusts client grand_total (#17).
+ * Only supported happy paths are asserted.
  */
 class ReconciliationInvariantsTest extends TestCase
 {

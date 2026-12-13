@@ -21,6 +21,17 @@ UI hanya terbuka di environment `local`/`staging`. Untuk production set `app.api
 
 Semua request di-resolve ke tenant dari host (`https://<slug>.<domain>/api/...`); tidak ada tenant id di request (ADR-0002). Dashboard merchant adalah aplikasi Inertia dan bukan bagian dari API ini.
 
+### QR checkout (P3-04)
+
+```json
+POST /api/qr/{session}/checkout
+{ "items": [{ "product_id": 12, "qty": 2 }], "customer_id": null, "payment_method": "midtrans" }
+
+200 { "success": true, "data": { "invoice": "QR-AB12CD34", "grand_total": 36000, "payment_url": "https://..." } }
+```
+
+Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif jenis diskon standar/grosir). Klien hanya mengirim produk dan jumlah; `grand_total` atau `discount` dari klien diabaikan. Sesi harus ada (404) dan masih terbuka, status `ordering`/`waiting_payment` (422).
+
 ## Memperbarui dokumentasi
 
 ```bash
@@ -33,5 +44,4 @@ Menambah endpoint baru: letakkan route di `app/Domain/<Module>/api.php`, pakai `
 
 ## Keterbatasan yang diketahui
 
-- `grand_total` pada QR checkout masih dikirim client (belum dihitung ulang dari cart).
 - Export dijalankan dari konteks central; kolom model tenant belum terbaca (3 warning `MD001`), tidak memengaruhi isi spec.

@@ -2,42 +2,87 @@
 
 namespace App\Domain\Fnb\Services;
 
+use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Catalog\Services\PricingService;
+use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Transaction;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class QrOrderService
 {
+    public function __construct(
+        private readonly PricingService $pricingService
+    ) {}
+
     /**
-     * Create a draft transaction for a table session (deferred stock commit)
-     * Optionally create payment via PaymentGatewayManager when a non-cash gateway is selected.
+     * Create a draft QR transaction for a table session (deferred stock commit, P3-04).
+     *
+     * Prices and the total are computed here from the catalog (sell price + active standard/qty-break pricing
+     * rules); nothing price-related is taken from the client. Optionally creates the gateway payment.
+     *
+     * @param  array{items: array<int, array{product_id: int, qty: int}>, customer_id?: int|null, payment_method: string}  $payload
      */
     public function createDraftTransactionFromCart(array $payload, ?PaymentGatewayManager $paymentGatewayManager = null): Transaction
     {
-        $invoice = 'QR-'.Str::upper(Str::random(8));
+        // Same product sent twice counts as one line with the summed quantity.
+        $quantities = [];
+        foreach ($payload['items'] as $item) {
+            $quantities[(int) $item['product_id']] = ($quantities[(int) $item['product_id']] ?? 0) + (int) $item['qty'];
+        }
 
-        // origin and stock_committed are not mass-assignable (POS-005): create() would silently
-        // drop them, saving a QR draft as a POS sale with its stock already marked committed.
-        $transaction = new Transaction;
-        $transaction->forceFill([
-            'cashier_id' => null,
-            'cashier_shift_id' => null,
-            'customer_id' => $payload['customer_id'] ?? null,
-            'invoice' => $invoice,
-            'cash' => 0,
-            'change' => 0,
-            'discount' => $payload['discount'] ?? 0,
-            'grand_total' => $payload['grand_total'] ?? 0,
-            'payment_method' => $payload['payment_method'] ?? 'midtrans',
-            'payment_status' => 'pending',
-            'origin' => 'qr',
-            'stock_committed' => false,
-        ])->save();
+        $transaction = DB::transaction(function () use ($quantities, $payload) {
+            $products = Product::query()->whereIn('id', array_keys($quantities))->get()->keyBy('id');
+            $rules = $this->pricingService->getActiveRules();
+            $customer = isset($payload['customer_id']) ? Customer::find($payload['customer_id']) : null;
+
+            $lines = [];
+            foreach ($quantities as $productId => $qty) {
+                $price = $this->pricingService->calculateProductPrice($products[$productId], $qty, $customer, $rules);
+                $lines[] = [
+                    'product_id' => $productId,
+                    'qty' => $qty,
+                    'base_unit_price' => (int) $price['base_unit_price'],
+                    'unit_price' => (int) round($price['line_total'] / max(1, $qty)),
+                    'price' => (int) $price['line_total'],
+                    'discount_total' => (int) $price['line_discount_total'],
+                    'pricing_rule_id' => data_get($price, 'pricing_rule.id'),
+                    'pricing_rule_name' => data_get($price, 'pricing_rule.name'),
+                    'pricing_rule_kind' => data_get($price, 'pricing_rule.kind'),
+                ];
+            }
+
+            // origin and stock_committed are not mass-assignable (POS-005): create() would silently
+            // drop them, saving a QR draft as a POS sale with its stock already marked committed.
+            $transaction = new Transaction;
+            $transaction->forceFill([
+                'cashier_id' => null,
+                'cashier_shift_id' => null,
+                'customer_id' => $payload['customer_id'] ?? null,
+                'invoice' => 'QR-'.Str::upper(Str::random(8)),
+                'cash' => 0,
+                'change' => 0,
+                'discount' => 0,
+                'shipping_cost' => 0,
+                'grand_total' => array_sum(array_column($lines, 'price')),
+                'payment_method' => $payload['payment_method'],
+                'payment_status' => 'pending',
+                'origin' => 'qr',
+                'stock_committed' => false,
+            ])->save();
+
+            foreach ($lines as $line) {
+                $transaction->details()->create($line);
+            }
+
+            return $transaction;
+        });
 
         // If a gateway is requested and manager provided, create the payment
-        $paymentMethod = $payload['payment_method'] ?? null;
-        if ($paymentMethod && $paymentMethod !== 'cash' && $paymentGatewayManager) {
+        $paymentMethod = $payload['payment_method'];
+        if ($paymentMethod !== 'cash' && $paymentGatewayManager) {
             $paymentSetting = PaymentSetting::first();
 
             try {
@@ -52,6 +97,6 @@ class QrOrderService
             }
         }
 
-        return $transaction->fresh();
+        return $transaction->fresh('details');
     }
 }

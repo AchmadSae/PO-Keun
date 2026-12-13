@@ -212,6 +212,23 @@ class OutletInventoryTest extends TestCase
         $outlet->forget();
     }
 
+    public function test_low_stock_notifications_use_the_stock_of_the_current_outlet(): void
+    {
+        $emptyHere = $this->product(stock: 50, title: 'Habis di cabang');
+        $this->stockAt($emptyHere, $this->branch, 0);
+        $stocked = $this->product(stock: 0, title: 'Ada di cabang');
+        $this->stockAt($stocked, $this->branch, 4);
+        $cashier = $this->cashierAt($this->branch);
+        $this->openShift($cashier, $this->branch);
+
+        $this->actingAs($cashier)->get(route('transactions.index'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('lowStockNotifications', 1)
+                ->where('lowStockNotifications.0.id', $emptyHere->id)
+                ->where('lowStockNotifications.0.stock', 0));
+    }
+
     private function assertStockIsTheSumOverOutlets(Product $product): void
     {
         $this->assertSame(

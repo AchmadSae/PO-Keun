@@ -8,6 +8,7 @@ use App\Domain\Core\Customer\Models\CustomerCampaignLog;
 use App\Domain\Core\Customer\Models\CustomerVoucher;
 use App\Domain\Core\Customer\Models\Receivable;
 use App\Domain\Core\Payment\Models\BankAccount;
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     protected $casts = [
         'cashier_id' => 'integer',
@@ -40,6 +41,7 @@ class Transaction extends Model
      * @var array
      */
     protected $fillable = [
+        'outlet_id',
         'cashier_id',
         'cashier_shift_id',
         'customer_id',

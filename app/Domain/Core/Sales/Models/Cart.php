@@ -3,12 +3,13 @@
 namespace App\Domain\Core\Sales\Models;
 
 use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Cart extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     /**
      * fillable
@@ -16,6 +17,7 @@ class Cart extends Model
      * @var array
      */
     protected $fillable = [
+        'outlet_id',
         'cashier_id', 'product_id', 'qty', 'price', 'hold_id', 'hold_label', 'held_at',
     ];
 

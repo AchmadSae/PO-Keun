@@ -2,6 +2,7 @@
 
 namespace App\Domain\Core\Sales\Models;
 
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Profit extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     /**
      * fillable
@@ -17,6 +18,7 @@ class Profit extends Model
      * @var array
      */
     protected $fillable = [
+        'outlet_id',
         'transaction_id', 'total',
     ];
 

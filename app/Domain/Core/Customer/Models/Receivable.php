@@ -3,14 +3,16 @@
 namespace App\Domain\Core\Customer\Models;
 
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Receivable extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     protected $fillable = [
+        'outlet_id',
         'customer_id',
         'transaction_id',
         'invoice',

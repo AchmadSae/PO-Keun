@@ -5,15 +5,17 @@ namespace App\Domain\Core\Sales\Models;
 use App\Domain\Core\Cashier\Models\CashierShift;
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Models\CustomerCredit;
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SalesReturn extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     protected $fillable = [
+        'outlet_id',
         'code',
         'transaction_id',
         'customer_id',

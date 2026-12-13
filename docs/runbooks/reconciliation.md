@@ -21,6 +21,7 @@ Amounts are integers in rupiah. Rows of other tenants cannot appear here by cons
 | e | Payment | `payment_status`/`payment_reference` match the outcome; gateway `gross_amount = grand_total`; cash sales are `paid` with no reference | enforced by test |
 | f | Audit | every `audit_logs.auditable_type` is a morph alias that resolves to a model class | enforced by test |
 | g | Isolation | another tenant's database has no rows of this tenant's flows | enforced by test |
+| h | Reports per outlet | sales/profit reports and the dashboard count **completed** sales only (`payment_status = paid`, or pay-later with a receivable; pending/failed/expired QR or gateway orders are not revenue), per outlet; the outlets add up to the tenant total (P3-08, `Sales\Services\ReportScope`) | enforced by test (`OutletReportReconciliationTest`) |
 
 ### SQL
 
@@ -56,6 +57,12 @@ SELECT id, invoice FROM transactions WHERE payment_status = 'paid' AND origin = 
 
 -- (e) paid non-cash transactions without a provider reference (expect 0 rows)
 SELECT id, invoice FROM transactions WHERE payment_status = 'paid' AND payment_method <> 'cash' AND payment_reference IS NULL;
+
+-- (h) completed sales per outlet: what the sales report shows for that outlet (P3-08)
+SELECT t.outlet_id, count(*) AS orders, sum(t.grand_total) AS revenue
+FROM transactions t
+WHERE t.payment_status = 'paid' OR EXISTS (SELECT 1 FROM receivables r WHERE r.transaction_id = t.id)
+GROUP BY t.outlet_id;
 
 -- (f) audit rows with a type that is not a morph alias (expect 0 rows; aliases: AppServiceProvider::registerMorphMap)
 SELECT DISTINCT auditable_type FROM audit_logs WHERE auditable_type LIKE 'App\\%';

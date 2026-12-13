@@ -6,6 +6,7 @@ use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Sales\Models\Profit;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
+use App\Domain\Core\Sales\Services\ReportScope;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Inertia\Inertia;
 
 class ProfitReportController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ReportScope $scope)
     {
         $filters = [
             'start_date' => $request->input('start_date'),
@@ -21,12 +22,13 @@ class ProfitReportController extends Controller
             'invoice' => $request->input('invoice'),
             'cashier_id' => $request->input('cashier_id'),
             'customer_id' => $request->input('customer_id'),
+            ...$scope->filters($request),
         ];
 
         $baseQuery = $this->applyFilters(
-            Transaction::query()
-                ->with(['cashier:id,name', 'customer:id,name'])
-                ->withSum('profits as total_profit', 'total')
+            $scope->transactions(Transaction::query(), $filters)
+                ->with(['cashier:id,name', 'customer:id,name', 'outlet:id,name'])
+                ->withSum(['profits as total_profit' => fn ($q) => $q->withoutGlobalScope('outlet')], 'total')
                 ->withSum('details as total_items', 'qty'),
             $filters
         )->orderByDesc('created_at');
@@ -38,7 +40,7 @@ class ProfitReportController extends Controller
         $transactionIds = (clone $baseQuery)->pluck('id');
 
         $profitTotal = $transactionIds->isNotEmpty()
-            ? Profit::whereIn('transaction_id', $transactionIds)->sum('total')
+            ? Profit::withoutOutletScope()->whereIn('transaction_id', $transactionIds)->sum('total')
             : 0;
 
         $revenueTotal = (clone $baseQuery)->sum('grand_total');
@@ -68,6 +70,7 @@ class ProfitReportController extends Controller
             'filters' => $filters,
             'cashiers' => User::select('id', 'name')->orderBy('name')->get(),
             'customers' => Customer::select('id', 'name')->orderBy('name')->get(),
+            'reportScope' => $scope->options($request),
         ]);
     }
 

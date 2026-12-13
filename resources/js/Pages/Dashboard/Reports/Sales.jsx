@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import ReportScopeFilter from "@/Components/Dashboard/ReportScopeFilter";
 import InputSelect from "@/Components/Dashboard/InputSelect";
 import Button from "@/Components/Dashboard/Button";
 import Table from "@/Components/Dashboard/Table";
@@ -49,6 +50,8 @@ const defaultFilterState = {
     invoice: "",
     cashier_id: "",
     customer_id: "",
+    outlet: "",
+    business_profile: "",
 };
 
 const formatCurrency = (value = 0) =>
@@ -61,7 +64,14 @@ const formatCurrency = (value = 0) =>
 const castFilterString = (value) =>
     typeof value === "number" ? String(value) : value ?? "";
 
-const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
+const Sales = ({
+    transactions,
+    summary,
+    filters,
+    cashiers,
+    customers,
+    reportScope,
+}) => {
     const [showFilters, setShowFilters] = useState(false);
     const [filterData, setFilterData] = useState({
         ...defaultFilterState,
@@ -70,6 +80,8 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
         invoice: castFilterString(filters?.invoice),
         cashier_id: castFilterString(filters?.cashier_id),
         customer_id: castFilterString(filters?.customer_id),
+        outlet: castFilterString(filters?.outlet),
+        business_profile: castFilterString(filters?.business_profile),
     });
 
     const cashierFromFilters = useMemo(
@@ -108,6 +120,8 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
             invoice: castFilterString(filters?.invoice),
             cashier_id: castFilterString(filters?.cashier_id),
             customer_id: castFilterString(filters?.customer_id),
+            outlet: castFilterString(filters?.outlet),
+            business_profile: castFilterString(filters?.business_profile),
         });
     }, [filters]);
 
@@ -154,7 +168,9 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
         filterData.start_date ||
         filterData.end_date ||
         filterData.cashier_id ||
-        filterData.customer_id;
+        filterData.customer_id ||
+        filterData.outlet ||
+        filterData.business_profile;
 
     const safeSummary = {
         orders_count: summary?.orders_count ?? 0,
@@ -294,6 +310,11 @@ const Sales = ({ transactions, summary, filters, cashiers, customers }) => {
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                 </div>
+                                <ReportScopeFilter
+                                    data={filterData}
+                                    onChange={handleChange}
+                                    options={reportScope}
+                                />
                                 <InputSelect
                                     label="Kasir"
                                     data={cashiers}

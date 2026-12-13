@@ -10,36 +10,42 @@ use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Sales\Models\Profit;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
+use App\Domain\Core\Sales\Services\ReportScope;
 use App\Domain\Core\Settings\Models\Setting;
 use App\Domain\Shared\Outlet\CurrentOutlet;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
-    public function index(CashierShiftService $cashierShiftService)
+    public function index(Request $request, CashierShiftService $cashierShiftService, ReportScope $reportScope)
     {
+        // P3-08: sales figures count completed sales of the current outlet (ReportScope).
+        $filters = $reportScope->filters($request);
+        $sales = fn () => $reportScope->transactions(Transaction::query(), $filters);
+        $profits = fn () => Profit::withoutOutletScope()->whereIn('transaction_id', $sales()->select('transactions.id'));
+
         $totalCategories = Category::count();
         $totalProducts = Product::count();
-        $totalTransactions = Transaction::count();
+        $totalTransactions = $sales()->count();
         $totalCustomers = Customer::count();
-        $totalRevenue = Transaction::sum('grand_total');
-        $totalProfit = Profit::sum('total');
-        $averageOrder = Transaction::avg('grand_total') ?? 0;
-        $todayTransactions = Transaction::whereDate('created_at', Carbon::today())->count();
+        $totalRevenue = $sales()->sum('grand_total');
+        $totalProfit = $profits()->sum('total');
+        $averageOrder = $sales()->avg('grand_total') ?? 0;
+        $todayTransactions = $sales()->whereDate('created_at', Carbon::today())->count();
 
-        // New: Today's Sales and Profit
-        $todaySales = Transaction::whereDate('created_at', Carbon::today())->sum('grand_total');
-        $todayProfit = Profit::whereDate('created_at', Carbon::today())->sum('total');
+        $todaySales = $sales()->whereDate('created_at', Carbon::today())->sum('grand_total');
+        $todayProfit = $profits()->whereDate('created_at', Carbon::today())->sum('total');
 
         // New: Monthly Target (from settings)
         $monthlyTarget = Setting::where('key', 'monthly_sales_target')->first()?->value ?? 0;
-        $currentMonthSales = Transaction::whereMonth('created_at', Carbon::now()->month)
+        $currentMonthSales = $sales()->whereMonth('created_at', Carbon::now()->month)
             ->whereYear('created_at', Carbon::now()->year)
             ->sum('grand_total');
 
-        $revenueTrend = Transaction::selectRaw('DATE(created_at) as date, SUM(grand_total) as total')
+        $revenueTrend = $sales()->selectRaw('DATE(created_at) as date, SUM(grand_total) as total')
             ->groupBy('date')
             ->orderBy('date', 'desc')
             ->take(12)
@@ -55,6 +61,7 @@ class DashboardController extends Controller
             ->values();
 
         $topProducts = TransactionDetail::select('product_id', DB::raw('SUM(qty) as qty'), DB::raw('SUM(price) as total'))
+            ->whereIn('transaction_id', $sales()->select('transactions.id'))
             ->with('product:id,title,sku')
             ->groupBy('product_id')
             ->orderByDesc('qty')
@@ -90,6 +97,7 @@ class DashboardController extends Controller
         // New: Slow Moving Products (no sales in 30 days)
         $thirtyDaysAgo = Carbon::now()->subDays(30);
         $recentlySoldProductIds = TransactionDetail::where('created_at', '>=', $thirtyDaysAgo)
+            ->whereIn('transaction_id', $sales()->select('transactions.id'))
             ->distinct()
             ->pluck('product_id');
 
@@ -120,7 +128,7 @@ class DashboardController extends Controller
                 ];
             });
 
-        $topCustomers = Transaction::select('customer_id', DB::raw('COUNT(*) as orders'), DB::raw('SUM(grand_total) as total'))
+        $topCustomers = $sales()->select('customer_id', DB::raw('COUNT(*) as orders'), DB::raw('SUM(grand_total) as total'))
             ->with('customer:id,name')
             ->whereNotNull('customer_id')
             ->groupBy('customer_id')
@@ -135,7 +143,7 @@ class DashboardController extends Controller
                 ];
             });
 
-        $topLocations = Transaction::join('customers', 'transactions.customer_id', '=', 'customers.id')
+        $topLocations = $sales()->join('customers', 'transactions.customer_id', '=', 'customers.id')
             ->select('customers.village_name', DB::raw('COUNT(*) as orders'))
             ->whereNotNull('customers.village_name')
             ->groupBy('customers.village_name')

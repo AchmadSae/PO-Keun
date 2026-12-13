@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Head, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import ReportScopeFilter from "@/Components/Dashboard/ReportScopeFilter";
 import InputSelect from "@/Components/Dashboard/InputSelect";
 import Pagination from "@/Components/Dashboard/Pagination";
 import {
@@ -45,6 +46,8 @@ const defaultFilters = {
     invoice: "",
     cashier_id: "",
     customer_id: "",
+    outlet: "",
+    business_profile: "",
 };
 
 const formatCurrency = (value = 0) =>
@@ -60,6 +63,7 @@ const ProfitReport = ({
     filters,
     cashiers,
     customers,
+    reportScope,
 }) => {
     const [showFilters, setShowFilters] = useState(false);
     const [filterData, setFilterData] = useState({
@@ -248,6 +252,11 @@ const ProfitReport = ({
                                         className="w-full h-11 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all"
                                     />
                                 </div>
+                                <ReportScopeFilter
+                                    data={filterData}
+                                    onChange={handleChange}
+                                    options={reportScope}
+                                />
                                 <InputSelect
                                     label="Kasir"
                                     data={cashiers}

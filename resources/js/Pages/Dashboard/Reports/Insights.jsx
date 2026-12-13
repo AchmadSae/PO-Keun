@@ -1,4 +1,5 @@
 import DashboardLayout from "@/Layouts/DashboardLayout";
+import ReportScopeFilter from "@/Components/Dashboard/ReportScopeFilter";
 import InputSelect from "@/Components/Dashboard/InputSelect";
 import Table from "@/Components/Dashboard/Table";
 import { Head, router } from "@inertiajs/react";
@@ -25,6 +26,8 @@ const defaultFilters = {
     cashier_id: "",
     customer_id: "",
     category_id: "",
+    outlet: "",
+    business_profile: "",
 };
 
 const formatCurrency = (value = 0) =>
@@ -171,6 +174,7 @@ export default function Insights({
     cashiers,
     customers,
     categories,
+    reportScope,
     summary,
     salesByHour,
     salesByDay,
@@ -436,6 +440,11 @@ export default function Insights({
                                         className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                     />
                                 </div>
+                                <ReportScopeFilter
+                                    data={filterData}
+                                    onChange={handleChange}
+                                    options={reportScope}
+                                />
                                 <InputSelect
                                     label="Kasir"
                                     data={cashiers}

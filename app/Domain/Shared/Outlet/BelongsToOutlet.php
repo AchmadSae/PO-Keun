@@ -3,6 +3,8 @@
 namespace App\Domain\Shared\Outlet;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * Outlet scoping for operational models (ADR-0004).
@@ -31,6 +33,15 @@ trait BelongsToOutlet
                 $builder->where($builder->getModel()->qualifyColumn('outlet_id'), $outletId);
             }
         });
+    }
+
+    /**
+     * The outlet of this record. Resolved through the `outlet` morph alias so Shared does not
+     * depend on the Outlet context (ADR-0001 dependency rules).
+     */
+    public function outlet(): BelongsTo
+    {
+        return $this->belongsTo(Relation::getMorphedModel('outlet'), 'outlet_id');
     }
 
     public static function withoutOutletScope(): Builder

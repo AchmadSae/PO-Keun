@@ -6,6 +6,7 @@ use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Sales\Models\Profit;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
+use App\Domain\Core\Sales\Services\ReportScope;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ class SalesReportController extends Controller
     /**
      * Display the sales report.
      */
-    public function index(Request $request)
+    public function index(Request $request, ReportScope $scope)
     {
         $filters = [
             'start_date' => $request->input('start_date'),
@@ -24,13 +25,14 @@ class SalesReportController extends Controller
             'invoice' => $request->input('invoice'),
             'cashier_id' => $request->input('cashier_id'),
             'customer_id' => $request->input('customer_id'),
+            ...$scope->filters($request),
         ];
 
         $baseListQuery = $this->applyFilters(
-            Transaction::query()
-                ->with(['cashier:id,name', 'customer:id,name'])
+            $scope->transactions(Transaction::query(), $filters)
+                ->with(['cashier:id,name', 'customer:id,name', 'outlet:id,name'])
                 ->withSum('details as total_items', 'qty')
-                ->withSum('profits as total_profit', 'total'),
+                ->withSum(['profits as total_profit' => fn ($q) => $q->withoutGlobalScope('outlet')], 'total'),
             $filters
         )->orderByDesc('created_at');
 
@@ -38,7 +40,7 @@ class SalesReportController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $aggregateQuery = $this->applyFilters(Transaction::query(), $filters);
+        $aggregateQuery = $this->applyFilters($scope->transactions(Transaction::query(), $filters), $filters);
 
         $totals = (clone $aggregateQuery)
             ->selectRaw('
@@ -55,7 +57,7 @@ class SalesReportController extends Controller
             : 0;
 
         $profitTotal = $transactionIds->isNotEmpty()
-            ? Profit::whereIn('transaction_id', $transactionIds)->sum('total')
+            ? Profit::withoutOutletScope()->whereIn('transaction_id', $transactionIds)->sum('total')
             : 0;
 
         $summary = [
@@ -75,6 +77,7 @@ class SalesReportController extends Controller
             'filters' => $filters,
             'cashiers' => User::select('id', 'name')->orderBy('name')->get(),
             'customers' => Customer::select('id', 'name')->orderBy('name')->get(),
+            'reportScope' => $scope->options($request),
         ]);
     }
 

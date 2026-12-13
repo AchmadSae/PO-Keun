@@ -500,7 +500,8 @@ class TransactionController extends Controller
     public function print($invoice)
     {
         // get transaction
-        $transaction = Transaction::with('details.product', 'details.pricingRule', 'cashier', 'customer', 'receivable', 'bankAccount')
+        // ADR-0004 (P3-08): the receipt shows the outlet of the sale.
+        $transaction = Transaction::with('details.product', 'details.pricingRule', 'cashier', 'customer', 'receivable', 'bankAccount', 'outlet:id,name,address,phone')
             ->where('invoice', $invoice)
             ->firstOrFail();
 

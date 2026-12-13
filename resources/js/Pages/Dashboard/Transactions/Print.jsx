@@ -64,16 +64,22 @@ export default function Print({ transaction }) {
         loyaltyDiscountTotal +
         voucherDiscountTotal;
 
+    // ADR-0004 (P3-08): the receipt shows the outlet of the sale; the store profile is the fallback.
+    const outlet = transaction?.outlet ?? null;
     const store = useMemo(
         () => ({
             name: storeProfile?.name || "Toko Anda",
+            outletName: outlet?.name || null,
+            receiptName: outlet?.name
+                ? `${storeProfile?.name || "Toko Anda"} - ${outlet.name}`
+                : storeProfile?.name || "Toko Anda",
             logo: storeProfile?.logo || null,
-            address: storeProfile?.address || "",
-            phone: storeProfile?.phone || "",
+            address: outlet?.address || storeProfile?.address || "",
+            phone: outlet?.phone || storeProfile?.phone || "",
             email: storeProfile?.email || "",
             website: storeProfile?.website || "",
         }),
-        [storeProfile]
+        [storeProfile, outlet]
     );
 
     const paymentLabels = {
@@ -300,7 +306,7 @@ export default function Print({ transaction }) {
                                 {printMode === "thermal80" ? (
                                     <ThermalReceipt
                                         transaction={transaction}
-                                        storeName={store.name}
+                                        storeName={store.receiptName}
                                         storeAddress={store.address}
                                         storePhone={store.phone}
                                         storeEmail={store.email}
@@ -309,7 +315,7 @@ export default function Print({ transaction }) {
                                 ) : (
                                     <ThermalReceipt58mm
                                         transaction={transaction}
-                                        storeName={store.name}
+                                        storeName={store.receiptName}
                                         storePhone={store.phone}
                                         storeEmail={store.email}
                                         storeWebsite={store.website}
@@ -355,6 +361,11 @@ export default function Print({ transaction }) {
                                             <p className="text-base sm:text-lg font-bold leading-tight">
                                                 {store.name}
                                             </p>
+                                            {store.outletName && (
+                                                <p className="text-sm font-medium">
+                                                    {store.outletName}
+                                                </p>
+                                            )}
                                             {store.address && (
                                                 <p className="text-[11px] sm:text-xs opacity-90 leading-snug break-words">
                                                     {store.address}

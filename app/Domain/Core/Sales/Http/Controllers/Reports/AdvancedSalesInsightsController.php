@@ -13,6 +13,7 @@ use App\Domain\Core\Customer\Models\CustomerSegment;
 use App\Domain\Core\Customer\Models\CustomerVoucher;
 use App\Domain\Core\Customer\Models\LoyaltyPointHistory;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Core\Sales\Services\ReportScope;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -23,6 +24,10 @@ use Inertia\Inertia;
 
 class AdvancedSalesInsightsController extends Controller
 {
+    public function __construct(
+        private readonly ReportScope $reportScope
+    ) {}
+
     public function index(Request $request)
     {
         $filters = [
@@ -31,6 +36,7 @@ class AdvancedSalesInsightsController extends Controller
             'cashier_id' => $request->input('cashier_id'),
             'customer_id' => $request->input('customer_id'),
             'category_id' => $request->input('category_id'),
+            ...$this->reportScope->filters($request),
         ];
 
         $transactionQuery = $this->applyTransactionFilters(
@@ -75,6 +81,7 @@ class AdvancedSalesInsightsController extends Controller
             'cashiers' => User::select('id', 'name')->orderBy('name')->get(),
             'customers' => Customer::select('id', 'name')->orderBy('name')->get(),
             'categories' => Category::select('id', 'name')->orderBy('name')->get(),
+            'reportScope' => $this->reportScope->options($request),
             'summary' => [
                 'orders_count' => (int) ($summaryRaw->orders_count ?? 0),
                 'revenue_total' => (int) ($summaryRaw->revenue_total ?? 0),
@@ -102,7 +109,8 @@ class AdvancedSalesInsightsController extends Controller
 
     protected function applyTransactionFilters(Builder $query, array $filters): Builder
     {
-        return $query
+        // P3-08: outlet, business profile and completed sales only (ReportScope).
+        return $this->reportScope->transactions($query, $filters)
             ->when($filters['cashier_id'] ?? null, fn (Builder $q, $cashierId) => $q->where('transactions.cashier_id', $cashierId))
             ->when($filters['customer_id'] ?? null, fn (Builder $q, $customerId) => $q->where('transactions.customer_id', $customerId))
             ->when($filters['start_date'] ?? null, fn (Builder $q, $startDate) => $q->whereDate('transactions.created_at', '>=', $startDate))
@@ -112,11 +120,32 @@ class AdvancedSalesInsightsController extends Controller
             });
     }
 
+    /**
+     * Stock column for $alias (a products table): the current outlet's stock (ADR-0004), or
+     * the tenant total when the report covers every outlet. Joins product_outlet_settings as pos.
+     */
+    protected function outletStock($query, array $filters, string $alias): string
+    {
+        $outletId = $this->reportScope->outletId($filters);
+        if ($outletId === null) {
+            return "{$alias}.stock";
+        }
+
+        $query->leftJoin('product_outlet_settings as pos', fn ($join) => $join
+            ->on('pos.product_id', '=', "{$alias}.id")
+            ->where('pos.outlet_id', $outletId));
+
+        return 'COALESCE(pos.stock, 0)';
+    }
+
     protected function detailMetricsQuery(array $filters)
     {
-        return DB::table('transaction_details as td')
+        $query = DB::table('transaction_details as td')
             ->join('transactions as t', 't.id', '=', 'td.transaction_id')
-            ->join('products as p', 'p.id', '=', 'td.product_id')
+            ->join('products as p', 'p.id', '=', 'td.product_id');
+
+        // Raw joins bypass the Eloquent outlet scope: the report rule is applied on alias t.
+        return $this->reportScope->apply($query, $filters, 't')
             ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
             ->when($filters['cashier_id'] ?? null, fn ($q, $cashierId) => $q->where('t.cashier_id', $cashierId))
             ->when($filters['customer_id'] ?? null, fn ($q, $customerId) => $q->where('t.customer_id', $customerId))
@@ -127,13 +156,16 @@ class AdvancedSalesInsightsController extends Controller
 
     protected function topSellingProducts(array $filters): array
     {
-        return $this->detailMetricsQuery($filters)
+        $query = $this->detailMetricsQuery($filters);
+        $stock = $this->outletStock($query, $filters, 'p');
+
+        return $query
             ->selectRaw('
                 td.product_id,
                 p.title as product_title,
                 p.sku as product_sku,
                 c.name as category_name,
-                p.stock as current_stock,
+                '.$stock.' as current_stock,
                 SUM(td.qty) as qty_sold,
                 SUM(td.price) as revenue_total,
                 SUM((td.price - ROUND((COALESCE(t.discount, 0) * td.price) / NULLIF(tx.subtotal_after_promo, 0))) - (p.buy_price * td.qty)) as profit_total,
@@ -146,7 +178,7 @@ class AdvancedSalesInsightsController extends Controller
                 'tx',
                 fn ($join) => $join->on('tx.transaction_id', '=', 'td.transaction_id')
             )
-            ->groupBy('td.product_id', 'p.title', 'p.sku', 'c.name', 'p.stock')
+            ->groupByRaw('td.product_id, p.title, p.sku, c.name, '.$stock)
             ->orderByDesc('qty_sold')
             ->orderByDesc('revenue_total')
             ->limit(10)
@@ -184,17 +216,20 @@ class AdvancedSalesInsightsController extends Controller
             )
             ->groupBy('td.product_id');
 
-        return Product::query()
+        $query = Product::query();
+        $stock = $this->outletStock($query, $filters, 'products');
+
+        return $query
             ->leftJoinSub($salesSubquery, 'sales', fn ($join) => $join->on('sales.product_id', '=', 'products.id'))
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->when($filters['category_id'] ?? null, fn ($q, $categoryId) => $q->where('products.category_id', $categoryId))
-            ->where('products.stock', '>', 0)
+            ->whereRaw($stock.' > 0')
             ->selectRaw('
                 products.id as product_id,
                 products.title as product_title,
                 products.sku as product_sku,
                 categories.name as category_name,
-                products.stock as current_stock,
+                '.$stock.' as current_stock,
                 COALESCE(sales.qty_sold, 0) as qty_sold,
                 COALESCE(sales.revenue_total, 0) as revenue_total,
                 COALESCE(sales.profit_total, 0) as profit_total,
@@ -202,7 +237,7 @@ class AdvancedSalesInsightsController extends Controller
             ')
             ->orderBy('qty_sold')
             ->orderBy('revenue_total')
-            ->orderByDesc('products.stock')
+            ->orderByRaw($stock.' desc')
             ->limit(10)
             ->get()
             ->map(fn ($row) => [
@@ -453,17 +488,20 @@ class AdvancedSalesInsightsController extends Controller
             ')
             ->groupBy('td.product_id');
 
-        $rows = Product::query()
+        $query = Product::query();
+        $stock = $this->outletStock($query, $filters, 'products');
+
+        $rows = $query
             ->leftJoinSub($salesSubquery, 'sales', fn ($join) => $join->on('sales.product_id', '=', 'products.id'))
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id')
             ->when($filters['category_id'] ?? null, fn ($q, $categoryId) => $q->where('products.category_id', $categoryId))
-            ->where('products.stock', '>', 0)
+            ->whereRaw($stock.' > 0')
             ->selectRaw('
                 products.id as product_id,
                 products.title as product_title,
                 products.sku as product_sku,
                 categories.name as category_name,
-                products.stock as current_stock,
+                '.$stock.' as current_stock,
                 COALESCE(sales.qty_sold, 0) as qty_sold,
                 COALESCE(sales.revenue_total, 0) as revenue_total,
                 sales.last_sold_at as last_sold_at

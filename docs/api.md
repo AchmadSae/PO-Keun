@@ -34,5 +34,4 @@ Menambah endpoint baru: letakkan route di `app/Domain/<Module>/api.php`, pakai `
 ## Keterbatasan yang diketahui
 
 - `grand_total` pada QR checkout masih dikirim client (belum dihitung ulang dari cart).
-- Webhook men-trigger `TransactionPaid` tanpa memeriksa status pembayaran akhir.
 - Export dijalankan dari konteks central; kolom model tenant belum terbaca (3 warning `MD001`), tidak memengaruhi isi spec.

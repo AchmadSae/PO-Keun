@@ -23,7 +23,7 @@ use Tests\TestCase;
  * and the invariants are asserted with plain SQL, exactly as an operator would run them on a tenant database.
  *
  * Only supported happy paths are asserted. Known gaps are tracked, not asserted:
- *  - webhooks dispatch TransactionPaid regardless of status (#18), QR checkout trusts client grand_total (#17).
+ *  - QR checkout trusts client grand_total (#17).
  */
 class ReconciliationInvariantsTest extends TestCase
 {

@@ -1,6 +1,7 @@
 # Config for the global /dev skill (~/.claude/skills/dev). One file per project.
 # Flat "key: value" lines are read by the skill's scripts; keep them on one line.
 
+profile: board                     # board = approval + board + Epics (light = issue -> PR, for small repos)
 repo: AchmadSae/PO-Keun            # always pass -R to gh
 board_owner: AchmadSae
 board_number: 6                    # https://github.com/users/AchmadSae/projects/6

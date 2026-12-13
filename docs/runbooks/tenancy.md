@@ -57,6 +57,13 @@ A deploy is not finished until `tenants:migrate` has succeeded for every active 
 ## Scheduled tenant jobs
 
 Tenant-scoped commands run once per active tenant through `php artisan tenants:each <command>` (see `routes/console.php`).
+Suspended and archived tenants are skipped. A tenant whose command throws or returns a non-zero exit code is printed as `[<tenant>] failed`; the other tenants still run, and `tenants:each` itself exits non-zero so the scheduler log shows the failure.
+
+Workers, queue and cache (P3-10, `tests/Feature/Platform/TenantWorkerCacheTest.php`):
+
+- A job dispatched inside a tenant carries `tenant_id` in its payload and runs in that tenant's database, even if the worker process was in another tenant. Dispatch as a statement inside `$tenant->run()` (AGENTS.md gotcha 8).
+- Cache calls are tagged per tenant: a key written in tenant A is not visible in B, and `Cache::flush()` in B leaves A alone. This needs a store with tags: `CACHE_STORE=redis` in production. The `database`/`file` stores cannot be used for tenant cache.
+- The Redis cases skip locally when Redis is down and fail in CI (`CI=true`).
 
 ## Backup and restore one tenant (TEN-007)
 

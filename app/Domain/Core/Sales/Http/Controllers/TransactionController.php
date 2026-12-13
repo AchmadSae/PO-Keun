@@ -247,17 +247,17 @@ class TransactionController extends Controller
      */
     public function destroyCart($cart_id)
     {
-        $cart = Cart::with('product')->whereId($cart_id)->first();
+        // P3-12: a cashier may only remove lines from their own cart. Another cashier's
+        // line answers the same as a missing one (404), like updateCart.
+        $cart = Cart::whereId($cart_id)
+            ->where('cashier_id', auth()->user()->id)
+            ->first();
 
-        if ($cart) {
-            $cart->delete();
+        abort_if(! $cart, 404);
 
-            return back();
-        } else {
-            // Handle case where no cart is found (e.g., redirect with error message)
-            return back()->withErrors(['message' => 'Cart not found']);
-        }
+        $cart->delete();
 
+        return back();
     }
 
     /**

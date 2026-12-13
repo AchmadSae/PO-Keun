@@ -8,13 +8,16 @@ use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class QrOrderService
 {
     public function __construct(
-        private readonly PricingService $pricingService
+        private readonly PricingService $pricingService,
+        private readonly CurrentOutlet $currentOutlet
     ) {}
 
     /**
@@ -25,16 +28,26 @@ class QrOrderService
      *
      * @param  array{items: array<int, array{product_id: int, qty: int}>, customer_id?: int|null, payment_method: string}  $payload
      */
-    public function createDraftTransactionFromCart(array $payload, ?PaymentGatewayManager $paymentGatewayManager = null): Transaction
+    public function createDraftTransactionFromCart(array $payload, ?PaymentGatewayManager $paymentGatewayManager = null, ?int $outletId = null): Transaction
     {
+        // ADR-0004: the order is placed in the outlet of the table (current outlet when not given).
+        $outletId ??= $this->currentOutlet->idOrDefault();
+
         // Same product sent twice counts as one line with the summed quantity.
         $quantities = [];
         foreach ($payload['items'] as $item) {
             $quantities[(int) $item['product_id']] = ($quantities[(int) $item['product_id']] ?? 0) + (int) $item['qty'];
         }
 
-        $transaction = DB::transaction(function () use ($quantities, $payload) {
+        $transaction = DB::transaction(function () use ($quantities, $payload, $outletId) {
             $products = Product::query()->whereIn('id', array_keys($quantities))->get()->keyBy('id');
+
+            // Only products the outlet sells can be ordered there.
+            $unavailable = $products->reject(fn (Product $product) => $product->isAvailableAt($outletId));
+            if ($unavailable->isNotEmpty()) {
+                throw ValidationException::withMessages(['items' => 'Produk tidak dijual di outlet ini: '.$unavailable->pluck('title')->implode(', ')]);
+            }
+
             $rules = $this->pricingService->getActiveRules();
             $customer = isset($payload['customer_id']) ? Customer::find($payload['customer_id']) : null;
 
@@ -60,6 +73,7 @@ class QrOrderService
             $transaction->forceFill([
                 'cashier_id' => null,
                 'cashier_shift_id' => null,
+                'outlet_id' => $outletId,
                 'customer_id' => $payload['customer_id'] ?? null,
                 'invoice' => 'QR-'.Str::upper(Str::random(8)),
                 'cash' => 0,

@@ -44,6 +44,7 @@ class RoleSeeder extends Seeder
         $this->createRoleWithPermissions('stock-mutations-access', '%stock-mutations%');
         $this->createRoleWithPermissions('sales-returns-access', '%sales-returns%');
         $this->createRoleWithPermissions('cashier-shifts-access', '%cashier-shifts%');
+        $this->createRoleWithPermissions('outlets-access', '%outlets%');
         $this->createRoleWithPermissions('audit-logs-access', '%audit-logs%');
         $this->createRoleWithPermissions('purchase-orders-access', '%purchase-orders%');
         $this->createRoleWithPermissions('goods-receivings-access', '%goods-receivings%');

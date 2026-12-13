@@ -26,6 +26,7 @@ use App\Domain\Core\Inventory\Models\GoodsReceivingItem;
 use App\Domain\Core\Inventory\Models\StockMutation;
 use App\Domain\Core\Inventory\Models\StockOpname;
 use App\Domain\Core\Inventory\Models\StockOpnameItem;
+use App\Domain\Core\Outlet\Models\Outlet;
 use App\Domain\Core\Payment\Models\BankAccount;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Purchasing\Models\Payable;
@@ -88,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'audit_log' => AuditLog::class,
             'cashier_shift' => CashierShift::class,
+            'outlet' => Outlet::class,
             'category' => Category::class,
             'pricing_rule' => PricingRule::class,
             'pricing_rule_bundle_item' => PricingRuleBundleItem::class,

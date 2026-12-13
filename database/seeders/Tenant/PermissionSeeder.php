@@ -103,6 +103,12 @@ class PermissionSeeder extends Seeder
         $create('sales-returns-create');
         $create('sales-returns-complete');
 
+        // outlets (ADR-0004)
+        $create('outlets-access');
+        $create('outlets-create');
+        $create('outlets-update');
+        $create('outlets-delete');
+
         // cashier shifts
         $create('cashier-shifts-access');
         $create('cashier-shifts-open');

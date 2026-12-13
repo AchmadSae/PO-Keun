@@ -13,6 +13,8 @@
     "Inventory->Catalog": 6,
     "Inventory->Purchasing": 7,
     "Inventory->Sales": 1,
+    "Outlet->Audit": 1,
+    "Outlet->Cashier": 1,
     "Payment->Audit": 2,
     "Payment->Sales": 6,
     "Purchasing->Audit": 2,

@@ -299,6 +299,14 @@ export default function Menu() {
                     permissions: hasAnyPermission(["cashier-shifts-access"]),
                 },
                 {
+                    title: "Outlet",
+                    href: route("outlets.index"),
+                    capability: "core.outlet.manage",
+                    active: url.startsWith("/dashboard/outlets"),
+                    icon: <IconBuildingStore size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["outlets-access"]),
+                },
+                {
                     title: "Audit Log",
                     href: route("audit-logs.index"),
                     capability: "core.reports.view",

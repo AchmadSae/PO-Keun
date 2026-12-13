@@ -22,6 +22,7 @@ class PlatformRegistrySeeder extends Seeder
         'core.customer.manage' => ['Customer/history/loyalty', 'core', ['fnb', 'retail_store']],
         'core.returns.manage' => ['Return/refund', 'core', ['fnb', 'retail_store']],
         'core.reports.view' => ['Reports/profit/audit', 'core', ['fnb', 'retail_store']],
+        'core.outlet.manage' => ['Outlet/outlet access', 'core', ['fnb', 'retail_store']],
         'fnb.table.manage' => ['Table/table session', 'fnb', ['fnb']],
         'fnb.qr_order.checkout' => ['QR self-order', 'fnb', ['fnb']],
         'fnb.queue.manage' => ['Queue/order number/display', 'fnb', ['fnb']],

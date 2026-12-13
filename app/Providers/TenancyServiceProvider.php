@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Core\Outlet\Services\OutletContext;
 use App\Domain\Platform\Capabilities\CapabilityResolver;
 use App\Domain\Platform\Models\Tenant;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Http\Middleware\EnsureTenantIsActive;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Event;
@@ -92,6 +94,9 @@ class TenancyServiceProvider extends ServiceProvider
     {
         // ADR-0003: business modules ask the Shared contract; Platform resolves it.
         $this->app->singleton(CapabilityChecker::class, CapabilityResolver::class);
+
+        // ADR-0004: the outlet of the current request, set by ResolveCurrentOutlet.
+        $this->app->singleton(CurrentOutlet::class, OutletContext::class);
     }
 
     /**
@@ -110,6 +115,7 @@ class TenancyServiceProvider extends ServiceProvider
 
         Log::shareContext(['tenant' => $tenantKey]);
 
+        app(CurrentOutlet::class)->forget();
         app(CapabilityChecker::class)->forget();
     }
 
@@ -121,6 +127,7 @@ class TenancyServiceProvider extends ServiceProvider
 
         Log::shareContext(['tenant' => null]);
 
+        app(CurrentOutlet::class)->forget();
         app(CapabilityChecker::class)->forget();
     }
 

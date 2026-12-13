@@ -248,7 +248,7 @@ class SalesReturnController extends Controller
 
                 $detail = $item->transactionDetail;
                 $buyPrice = (int) ($item->product?->buy_price ?? 0);
-                $margin = ((int) $detail->price - $buyPrice) * (int) $item->qty_return;
+                $margin = $this->returnedNetSales($detail, (int) $item->qty_return) - $buyPrice * (int) $item->qty_return;
 
                 Profit::create([
                     'transaction_id' => $salesReturn->transaction_id,
@@ -537,8 +537,9 @@ class SalesReturnController extends Controller
                     'qty_sold' => (int) $detail->qty,
                     'qty_returned_before' => $qtyReturnedBefore,
                     'qty_return' => $qtyReturn,
-                    'unit_price' => (int) $detail->price,
-                    'subtotal' => $qtyReturn * (int) $detail->price,
+                    // detail.price is the LINE total (after line promos); refund per unit, not per line (P3-06).
+                    'unit_price' => $this->unitPrice($detail),
+                    'subtotal' => $this->lineShare((int) $detail->price, $qtyReturn, (int) $detail->qty),
                     'return_reason' => trim($item['return_reason']),
                     'restock_to_inventory' => (bool) ($item['restock_to_inventory'] ?? true),
                 ];
@@ -658,5 +659,35 @@ class SalesReturnController extends Controller
         } while (SalesReturn::where('code', $code)->exists());
 
         return $code;
+    }
+
+    /** Effective price of one unit on a sold line (`transaction_details.price` is the line total). */
+    private function unitPrice(TransactionDetail $detail): int
+    {
+        return (int) round((int) $detail->price / max(1, (int) $detail->qty));
+    }
+
+    /** `$qty` of `$ofQty` units of `$amount`, rounded once so returning every unit gives back exactly `$amount`. */
+    private function lineShare(int $amount, int $qty, int $ofQty): int
+    {
+        return (int) round($amount * $qty / max(1, $ofQty));
+    }
+
+    /**
+     * Net sales value of `$qtyReturn` returned units (P3-06, finding F1): the line total minus the share of the
+     * order's manual discount that checkout allocated to this line (same proportional rule as
+     * TransactionController::store), taken per unit. Used to reverse exactly the profit the sale recorded.
+     */
+    private function returnedNetSales(TransactionDetail $detail, int $qtyReturn): int
+    {
+        $transaction = $detail->transaction()->with('details:id,transaction_id,price')->first();
+        $lineTotal = (int) $detail->price;
+        $linesTotal = (int) ($transaction?->details->sum('price') ?? 0);
+        $orderDiscount = (int) ($transaction?->discount ?? 0);
+
+        $allocatedDiscount = $linesTotal > 0 ? (int) round($orderDiscount * $lineTotal / $linesTotal) : 0;
+        $netLine = max(0, $lineTotal - $allocatedDiscount);
+
+        return $this->lineShare($netLine, $qtyReturn, (int) $detail->qty);
     }
 }

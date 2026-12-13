@@ -9,8 +9,8 @@ use Throwable;
 
 /**
  * Runs a tenant-scoped artisan command for every active tenant, one tenant at a time,
- * with tenancy initialized (ADR-0002 rule 7). A failure in one tenant is reported and
- * does not stop the others.
+ * with tenancy initialized (ADR-0002 rule 7). A failure in one tenant (an exception or a
+ * non-zero exit code) is reported and does not stop the others.
  */
 class TenantsRunScheduled extends Command
 {
@@ -24,7 +24,15 @@ class TenantsRunScheduled extends Command
 
         Tenant::query()->where('status', Tenant::STATUS_ACTIVE)->orderBy('id')->each(function (Tenant $tenant) use (&$failures) {
             try {
-                $tenant->run(fn () => Artisan::call($this->argument('commandName')));
+                $exitCode = $tenant->run(fn () => Artisan::call($this->argument('commandName')));
+
+                if ($exitCode !== self::SUCCESS) {
+                    $failures++;
+                    $this->error("[{$tenant->id}] failed: exit code {$exitCode}");
+
+                    return;
+                }
+
                 $this->line("[{$tenant->id}] ok");
             } catch (Throwable $e) {
                 $failures++;

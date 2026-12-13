@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Platform\Capabilities\CapabilityResolver;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Http\Middleware\EnsureTenantIsActive;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Support\Facades\Event;
@@ -88,7 +90,8 @@ class TenancyServiceProvider extends ServiceProvider
 
     public function register()
     {
-        //
+        // ADR-0003: business modules ask the Shared contract; Platform resolves it.
+        $this->app->singleton(CapabilityChecker::class, CapabilityResolver::class);
     }
 
     /**
@@ -106,6 +109,8 @@ class TenancyServiceProvider extends ServiceProvider
         $registrar->clearPermissionsCollection();
 
         Log::shareContext(['tenant' => $tenantKey]);
+
+        app(CapabilityChecker::class)->forget();
     }
 
     public static function scopeToCentral(Events\RevertedToCentralContext $event): void
@@ -115,6 +120,8 @@ class TenancyServiceProvider extends ServiceProvider
         $registrar->clearPermissionsCollection();
 
         Log::shareContext(['tenant' => null]);
+
+        app(CapabilityChecker::class)->forget();
     }
 
     public function boot()

@@ -9,31 +9,31 @@ use Illuminate\Database\Seeder;
 
 /**
  * Central registry baseline: business profiles, capability codes (PRD §3.3) and
- * starter plans. Data only — capability resolution belongs to ADR-0003.
+ * starter plans. Data only: CapabilityResolver (app/Domain/Platform/Capabilities) reads it.
  */
 class PlatformRegistrySeeder extends Seeder
 {
-    /** code => [name, vertical, profiles that enable it by default] */
+    /** code (<vertical>.<module>.<action>, ADR-0003) => [name, vertical, profiles that enable it by default] */
     private const CAPABILITIES = [
-        'core.catalog' => ['Catalog/category/product', 'core', ['fnb', 'retail_store']],
-        'core.pos' => ['Cart/checkout/payment/receipt', 'core', ['fnb', 'retail_store']],
-        'core.inventory' => ['Inventory/stock mutation/opname', 'core', ['fnb', 'retail_store']],
-        'core.purchasing' => ['Purchasing/supplier/receiving', 'core', ['fnb', 'retail_store']],
-        'core.customer' => ['Customer/history/loyalty', 'core', ['fnb', 'retail_store']],
-        'core.returns' => ['Return/refund', 'core', ['fnb', 'retail_store']],
-        'core.reports' => ['Reports/profit/audit', 'core', ['fnb', 'retail_store']],
-        'fnb.table' => ['Table/table session', 'fnb', ['fnb']],
-        'fnb.qr_order' => ['QR self-order', 'fnb', ['fnb']],
-        'fnb.queue' => ['Queue/order number/display', 'fnb', ['fnb']],
-        'fnb.kitchen' => ['Kitchen/KDS', 'fnb', ['fnb']],
-        'fnb.modifier' => ['Modifier/add-on', 'fnb', ['fnb']],
-        'fnb.reservation' => ['Reservation/pre-order', 'fnb', ['fnb']],
-        'retail.barcode' => ['SKU/barcode-first checkout', 'retail', ['retail_store']],
-        'retail.variant' => ['Product variant/attribute', 'retail', ['retail_store']],
-        'retail.uom' => ['UOM/conversion', 'retail', ['retail_store']],
-        'retail.stock_transfer' => ['Stock transfer antar outlet', 'retail', ['retail_store']],
-        'retail.exchange' => ['Return/exchange retail', 'retail', ['retail_store']],
-        'retail.traceability' => ['Serial/batch/expiry/warranty', 'retail', []],
+        'core.catalog.manage' => ['Catalog/category/product', 'core', ['fnb', 'retail_store']],
+        'core.pos.checkout' => ['Cart/checkout/payment/receipt', 'core', ['fnb', 'retail_store']],
+        'core.inventory.manage' => ['Inventory/stock mutation/opname', 'core', ['fnb', 'retail_store']],
+        'core.purchasing.manage' => ['Purchasing/supplier/receiving', 'core', ['fnb', 'retail_store']],
+        'core.customer.manage' => ['Customer/history/loyalty', 'core', ['fnb', 'retail_store']],
+        'core.returns.manage' => ['Return/refund', 'core', ['fnb', 'retail_store']],
+        'core.reports.view' => ['Reports/profit/audit', 'core', ['fnb', 'retail_store']],
+        'fnb.table.manage' => ['Table/table session', 'fnb', ['fnb']],
+        'fnb.qr_order.checkout' => ['QR self-order', 'fnb', ['fnb']],
+        'fnb.queue.manage' => ['Queue/order number/display', 'fnb', ['fnb']],
+        'fnb.kitchen.manage' => ['Kitchen/KDS', 'fnb', ['fnb']],
+        'fnb.modifier.manage' => ['Modifier/add-on', 'fnb', ['fnb']],
+        'fnb.reservation.manage' => ['Reservation/pre-order', 'fnb', ['fnb']],
+        'retail.barcode.scan' => ['SKU/barcode-first checkout', 'retail', ['retail_store']],
+        'retail.variant.manage' => ['Product variant/attribute', 'retail', ['retail_store']],
+        'retail.uom.manage' => ['UOM/conversion', 'retail', ['retail_store']],
+        'retail.stock_transfer.manage' => ['Stock transfer antar outlet', 'retail', ['retail_store']],
+        'retail.exchange.manage' => ['Return/exchange retail', 'retail', ['retail_store']],
+        'retail.traceability.manage' => ['Serial/batch/expiry/warranty', 'retail', []],
     ];
 
     public function run(): void

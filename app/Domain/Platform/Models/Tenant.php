@@ -45,7 +45,8 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     /** Real columns; everything else is stored in the `data` json column. */
     public static function getCustomColumns(): array
     {
-        return ['id', 'name', 'status', 'tier', 'timezone', 'locale', 'created_at', 'updated_at'];
+        // business_profile is a copy of the tenant DB assignment (tenant_profiles) for the platform overview.
+        return ['id', 'name', 'status', 'tier', 'business_profile', 'timezone', 'locale', 'created_at', 'updated_at'];
     }
 
     public static function databaseNameFor(string $slug): string

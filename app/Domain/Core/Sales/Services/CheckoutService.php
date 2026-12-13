@@ -1,0 +1,223 @@
+<?php
+
+namespace App\Domain\Core\Sales\Services;
+
+use App\Domain\Core\Cashier\Services\CashierShiftService;
+use App\Domain\Core\Customer\Models\Receivable;
+use App\Domain\Core\Payment\Exceptions\PaymentGatewayException;
+use App\Domain\Core\Payment\Models\BankAccount;
+use App\Domain\Core\Payment\Models\PaymentSetting;
+use App\Domain\Core\Payment\Services\PaymentGatewayManager;
+use App\Domain\Core\Sales\Models\Cart;
+use App\Domain\Core\Sales\Models\Transaction;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * POS checkout (P3-09, ADR-0001 rule 5; moved unchanged from TransactionController::store):
+ * locks the cashier's open shift, prices the cart, writes the transaction, its lines and
+ * profit rows, commits stock to the ledger, clears the cart, finalizes loyalty, opens a
+ * receivable for pay-later, then asks the payment gateway for a payment link.
+ */
+class CheckoutService
+{
+    public function __construct(
+        private readonly CashierShiftService $cashierShiftService,
+        private readonly CartPricingService $cartPricing,
+        private readonly SaleStockService $saleStockService,
+        private readonly PaymentGatewayManager $paymentGatewayManager,
+    ) {}
+
+    /** Shift summary and payment options for the POS screen of $userId. */
+    public function screenContext(int $userId): array
+    {
+        $activeShift = $this->cashierShiftService->getActiveShiftForUser($userId);
+        $paymentSetting = PaymentSetting::first();
+
+        $defaultGateway = $paymentSetting?->default_gateway ?? 'cash';
+        if (
+            $defaultGateway !== 'cash'
+            && (! $paymentSetting || ! $paymentSetting->isGatewayReady($defaultGateway))
+        ) {
+            $defaultGateway = 'cash';
+        }
+
+        return [
+            'paymentGateways' => $paymentSetting?->enabledGateways() ?? [],
+            'defaultPaymentGateway' => $defaultGateway,
+            // Active bank accounts for bank transfer
+            'bankAccounts' => BankAccount::active()->ordered()->get(),
+            'shiftSummary' => $this->cashierShiftService->summarizeForDisplay($activeShift),
+        ];
+    }
+
+    public function checkout(CheckoutInput $input): CheckoutResult
+    {
+        $isPayLater = $input->payLater;
+        $paymentGateway = $isPayLater ? null : $input->paymentGateway;
+        if ($paymentGateway) {
+            $paymentGateway = strtolower($paymentGateway);
+        }
+        $paymentSetting = null;
+
+        if ($isPayLater && ! $input->hasDueDate) {
+            return CheckoutResult::rejected('Tanggal jatuh tempo wajib diisi untuk nota barang.');
+        }
+
+        if ($paymentGateway) {
+            $paymentSetting = PaymentSetting::first();
+
+            if (! $paymentSetting || ! $paymentSetting->isGatewayReady($paymentGateway)) {
+                return CheckoutResult::rejected('Gateway pembayaran belum dikonfigurasi.');
+            }
+        }
+
+        $length = 10;
+        $random = '';
+        for ($i = 0; $i < $length; $i++) {
+            $random .= rand(0, 1) ? rand(0, 9) : chr(rand(ord('a'), ord('z')));
+        }
+
+        $invoice = 'TRX-'.Str::upper($random);
+        $isCashPayment = empty($paymentGateway) && ! $isPayLater;
+        $manualDiscount = max(0, $input->manualDiscount);
+        $shippingCost = max(0, $input->shippingCost);
+        $requestedRedeemPoints = max(0, $input->redeemPoints);
+        $cashAmount = $isCashPayment ? max(0, $input->cash) : 0;
+        $customer = $this->cartPricing->findCustomer($input->customerLookupId);
+        $voucher = $this->cartPricing->findVoucher($input->voucherId);
+
+        $transaction = DB::transaction(function () use (
+            $input,
+            $invoice,
+            $cashAmount,
+            $paymentGateway,
+            $isCashPayment,
+            $isPayLater,
+            $manualDiscount,
+            $shippingCost,
+            $requestedRedeemPoints,
+            $customer,
+            $voucher
+        ) {
+            $activeShift = $this->cashierShiftService->requireActiveShiftForUser(
+                $input->cashierId,
+                lockForUpdate: true
+            );
+
+            $carts = Cart::with('product')
+                ->where('cashier_id', $input->cashierId)
+                ->active()
+                ->get();
+
+            if ($carts->isEmpty()) {
+                abort(422, 'Keranjang kosong.');
+            }
+
+            [$pricingPreview, $checkoutPreview] = $this->cartPricing->preview($carts, $customer, [
+                'manual_discount' => $manualDiscount,
+                'shipping_cost' => $shippingCost,
+                'redeem_points' => $requestedRedeemPoints,
+                'voucher' => $voucher,
+            ]);
+            $pricingItems = collect($pricingPreview['items']);
+            $subtotalAfterPromo = (int) data_get($pricingPreview, 'summary.subtotal_after_promo', 0);
+            $voucherDiscount = (int) data_get($checkoutPreview, 'summary.voucher_discount_total', 0);
+            $loyaltyDiscount = (int) data_get($checkoutPreview, 'summary.loyalty_discount_total', 0);
+            $appliedManualDiscount = (int) data_get($checkoutPreview, 'summary.manual_discount_total', 0);
+            $grandTotal = (int) data_get($checkoutPreview, 'summary.grand_total', 0);
+            $changeAmount = $isCashPayment ? max(0, $cashAmount - $grandTotal) : 0;
+
+            $transaction = Transaction::create([
+                'cashier_id' => $input->cashierId,
+                'cashier_shift_id' => $activeShift->id,
+                'customer_id' => $input->customerId,
+                'invoice' => $invoice,
+                'cash' => $cashAmount,
+                'change' => $changeAmount,
+                'discount' => $appliedManualDiscount,
+                'loyalty_points_redeemed' => (int) data_get($checkoutPreview, 'summary.applied_redeem_points', 0),
+                'loyalty_discount_total' => $loyaltyDiscount,
+                'customer_voucher_discount' => $voucherDiscount,
+                'customer_voucher_code' => data_get($checkoutPreview, 'voucher.code'),
+                'customer_voucher_name' => data_get($checkoutPreview, 'voucher.name'),
+                'shipping_cost' => $shippingCost,
+                'grand_total' => $grandTotal,
+                'payment_method' => $isPayLater ? 'pay_later' : ($paymentGateway ?: 'cash'),
+                'payment_status' => $isCashPayment ? 'paid' : ($isPayLater ? 'unpaid' : 'pending'),
+                'bank_account_id' => $paymentGateway === 'bank_transfer' ? $input->bankAccountId : null,
+            ]);
+
+            foreach ($carts as $cart) {
+                $pricingItem = $pricingItems->firstWhere('cart_id', $cart->id);
+                $lineTotal = (int) data_get($pricingItem, 'line_total', $cart->price);
+                $linePromoDiscount = (int) data_get($pricingItem, 'line_discount_total', 0);
+                $baseUnitPrice = (int) data_get($pricingItem, 'base_unit_price', $cart->product->sell_price);
+                $unitPrice = (int) data_get($pricingItem, 'effective_unit_price', $cart->product->sell_price);
+
+                $transaction->details()->create([
+                    'transaction_id' => $transaction->id,
+                    'product_id' => $cart->product_id,
+                    'qty' => $cart->qty,
+                    'base_unit_price' => $baseUnitPrice,
+                    'unit_price' => $unitPrice,
+                    'price' => $lineTotal,
+                    'discount_total' => $linePromoDiscount,
+                    'pricing_rule_id' => data_get($pricingItem, 'pricing_rule.id'),
+                    'pricing_rule_name' => data_get($pricingItem, 'pricing_rule.name'),
+                    'pricing_rule_kind' => data_get($pricingItem, 'pricing_rule.kind'),
+                    'pricing_group_key' => data_get($pricingItem, 'pricing_group_key'),
+                    'pricing_group_label' => data_get($pricingItem, 'pricing_group_label'),
+                ]);
+
+                // The order's manual discount is allocated to lines by their share of the subtotal.
+                $total_buy_price = $cart->product->buy_price * $cart->qty;
+                $lineShare = $subtotalAfterPromo > 0 ? $lineTotal / $subtotalAfterPromo : 0;
+                $allocatedManualDiscount = (int) round($appliedManualDiscount * $lineShare);
+                $netSellPrice = max(0, $lineTotal - $allocatedManualDiscount);
+                $profits = $netSellPrice - $total_buy_price;
+
+                $transaction->profits()->create([
+                    'transaction_id' => $transaction->id,
+                    'total' => $profits,
+                ]);
+            }
+
+            // Stock out + one `sale` row per line in the stock ledger (P3-07), same database transaction.
+            $this->saleStockService->commit($transaction, $input->cashierId);
+
+            Cart::where('cashier_id', $input->cashierId)->active()->delete();
+
+            $this->cartPricing->finalize($transaction, $customer, $checkoutPreview);
+
+            if ($isPayLater) {
+                Receivable::create([
+                    'customer_id' => $input->customerId,
+                    'transaction_id' => $transaction->id,
+                    'invoice' => $invoice,
+                    'total' => $grandTotal,
+                    'paid' => 0,
+                    'due_date' => $input->dueDate,
+                    'status' => 'unpaid',
+                ]);
+            }
+
+            return $transaction->fresh(['customer']);
+        });
+
+        if ($paymentGateway) {
+            try {
+                $paymentResponse = $this->paymentGatewayManager->createPayment($transaction, $paymentGateway, $paymentSetting);
+
+                $transaction->update([
+                    'payment_reference' => $paymentResponse['reference'] ?? null,
+                    'payment_url' => $paymentResponse['payment_url'] ?? null,
+                ]);
+            } catch (PaymentGatewayException $exception) {
+                return new CheckoutResult($transaction, $exception->getMessage());
+            }
+        }
+
+        return new CheckoutResult($transaction);
+    }
+}

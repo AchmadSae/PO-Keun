@@ -6,10 +6,12 @@ use App\Domain\Platform\Models\Domain;
 use App\Domain\Platform\Models\PlatformAuditEvent;
 use App\Domain\Platform\Models\ProvisioningRun;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Platform\Models\TenantProfile;
 use App\Domain\Platform\Provisioning\ProvisioningException;
 use App\Domain\Platform\Provisioning\ProvisioningRequest;
 use App\Domain\Platform\Provisioning\TenantProvisioner;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use Spatie\Permission\Models\Role;
@@ -103,7 +105,7 @@ class TenantProvisioningTest extends TestCase
 
         $run = ProvisioningRun::where('tenant_id', 'prov-resume')->sole();
         $this->assertSame(ProvisioningRun::STATUS_FAILED, $run->status);
-        $this->assertSame('migrate', $run->last_step);
+        $this->assertSame('profile', $run->last_step);
         $this->assertSame(Tenant::STATUS_PROVISIONING, Tenant::find('prov-resume')->status);
 
         // A fresh provision of the same slug is refused; resume is the way forward.
@@ -141,7 +143,14 @@ class TenantProvisioningTest extends TestCase
             ->expectsOutputToContain('Password sementara admin')
             ->assertSuccessful();
 
-        $this->assertSame('retail_store', Tenant::find('prov-cli')->business_profile);
+        $tenant = Tenant::find('prov-cli');
+        $this->assertSame('retail_store', $tenant->business_profile);
+
+        // ADR-0003: the authoritative assignment lives in the tenant DB, and every tenant gets a subscription.
+        $this->assertSame('retail_store', $tenant->run(fn () => TenantProfile::current()?->default_business_profile));
+        $this->assertSame(['retail_store'], $tenant->run(fn () => TenantProfile::current()?->enabled_business_profiles));
+        $this->assertSame('starter', $tenant->subscriptions()->sole()->plan->code);
+        $this->assertArrayNotHasKey('business_profile', json_decode((string) DB::connection('central')->table('tenants')->where('id', 'prov-cli')->value('data'), true) ?? []);
 
         $this->artisan('tenant:create', ['slug' => 'www', 'name' => 'X'])->assertFailed();
     }

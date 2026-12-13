@@ -2,9 +2,11 @@
 
 namespace Tests;
 
+use App\Domain\Platform\Capabilities\TenantProfileAssigner;
 use App\Domain\Platform\Models\Domain;
 use App\Domain\Platform\Models\Tenant;
 use App\Support\BotGuard;
+use Database\Seeders\PlatformRegistrySeeder;
 use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Artisan;
@@ -85,9 +87,10 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * Create (once per process) a tenant with a migrated, empty database — no baseline seed,
-     * so tests start from the same state as a fresh migration.
+     * so tests start from the same state as a fresh migration. It gets business profile
+     * $profile and a starter subscription, so capability-gated routes are open (ADR-0003).
      */
-    protected function createBareTenant(string $slug): Tenant
+    protected function createBareTenant(string $slug, string $profile = 'fnb'): Tenant
     {
         $tenant = Tenant::find($slug) ?? Tenant::create([
             'id' => $slug,
@@ -105,6 +108,10 @@ abstract class TestCase extends BaseTestCase
         }
 
         Artisan::call('tenants:migrate', ['--tenants' => [$slug], '--force' => true]);
+
+        $assigner = app(TenantProfileAssigner::class);
+        $assigner->assign($tenant, $profile);
+        $assigner->ensureSubscription($tenant);
 
         return $tenant->fresh();
     }
@@ -127,6 +134,8 @@ abstract class TestCase extends BaseTestCase
         }
 
         Artisan::call('migrate:fresh', ['--database' => 'central', '--force' => true]);
+        // Capability registry: profiles, capabilities and plans (ADR-0003).
+        (new PlatformRegistrySeeder)->run();
 
         foreach (static::TEST_TENANTS as $slug) {
             $this->createBareTenant($slug);

@@ -193,6 +193,12 @@ class TransactionController extends Controller
      */
     public function addToCart(Request $request)
     {
+        // P3-11: only the product and quantity come from the client; the price is the server's.
+        $request->validate([
+            'product_id' => ['required', 'integer'],
+            'qty' => ['required', 'integer', 'min:1'],
+        ]);
+
         // Cari produk berdasarkan ID yang diberikan
         $product = Product::whereId($request->product_id)->first();
 
@@ -227,12 +233,12 @@ class TransactionController extends Controller
 
             $cart->save();
         } else {
-            // Insert ke keranjang
+            // Insert ke keranjang. Harga dari server (harga outlet), bukan sell_price kiriman klien.
             Cart::create([
                 'cashier_id' => auth()->user()->id,
-                'product_id' => $request->product_id,
-                'qty' => $request->qty,
-                'price' => $request->sell_price * $request->qty,
+                'product_id' => $product->id,
+                'qty' => (int) $request->qty,
+                'price' => $product->priceAt($outletId) * (int) $request->qty,
             ]);
         }
 

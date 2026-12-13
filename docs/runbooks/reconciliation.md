@@ -15,7 +15,7 @@ Amounts are integers in rupiah. Rows of other tenants cannot appear here by cons
 | # | Area | Invariant | Status |
 |---|---|---|---|
 | a | Transaction | `grand_total = Σ transaction_details.price − discount + shipping_cost` (detail `price` is the **line total**) | enforced by test |
-| b | Stock | `products.stock = opening − Σ sold qty + Σ(stock_after − stock_before)` over `stock_mutations` (see F2) | enforced by test |
+| b | Stock | `products.stock = Σ(stock_after − stock_before)` over `stock_mutations`: opening (`product_create`), sales (`sale`), returns, receiving, opname (F2 fixed by P3-07) | enforced by test |
 | c | Profit | `Σ profits.total = (Σ line − discount − Σ buy_price·qty) − margin of returned goods` per transaction | enforced for one-unit lines (see F1) |
 | d | Stock commit | A paid gateway/QR transaction decrements stock **exactly once**, even if the provider repeats the webhook; `stock_committed = true` | enforced by test |
 | e | Payment | `payment_status`/`payment_reference` match the outcome; gateway `gross_amount = grand_total`; cash sales are `paid` with no reference | enforced by test |
@@ -31,11 +31,15 @@ FROM transactions t JOIN transaction_details d ON d.transaction_id = t.id
 GROUP BY t.id HAVING t.grand_total <> sum(d.price) - t.discount + t.shipping_cost;
 -- note: loyalty/pricing-rule promotions change grand_total; for those rows compare against the stored promo snapshot instead.
 
--- (b) products whose stock cannot be explained, assuming `opening` = stock at creation (expect 0 rows once opening is known)
-SELECT p.id, p.title, p.stock,
-       COALESCE(sum(m.stock_after - m.stock_before), 0) AS ledger,
-       (SELECT COALESCE(sum(qty), 0) FROM transaction_details WHERE product_id = p.id) AS sold
-FROM products p LEFT JOIN stock_mutations m ON m.product_id = p.id GROUP BY p.id;
+-- (b) products whose stock is not explained by the ledger (expect 0 rows)
+SELECT p.id, p.title, p.stock, COALESCE(sum(m.stock_after - m.stock_before), 0) AS ledger
+FROM products p LEFT JOIN stock_mutations m ON m.product_id = p.id
+GROUP BY p.id HAVING p.stock <> COALESCE(sum(m.stock_after - m.stock_before), 0);
+
+-- (b2) sold quantities missing from the ledger (expect 0 rows): every sale writes one `sale` row per line
+SELECT d.transaction_id, d.product_id, d.qty
+FROM transaction_details d JOIN transactions t ON t.id = d.transaction_id AND t.stock_committed
+WHERE NOT EXISTS (SELECT 1 FROM stock_mutations m WHERE m.reference_type = 'sale' AND m.reference_id = d.transaction_id AND m.product_id = d.product_id);
 
 -- (c) profit per transaction
 SELECT t.id, sum(p.total) AS profit FROM transactions t JOIN profits p ON p.transaction_id = t.id GROUP BY t.id;
@@ -59,7 +63,10 @@ The order-level discount is also not reversed proportionally.
 
 **F2 — The stock ledger does not contain sales.** POS checkout (`TransactionController`) and the QR/webhook commit (`CommitTransactionStockJob`) change
 `products.stock` without a `stock_mutations` row, so the ledger alone cannot explain current stock and `stock_before` of the next mutation no longer equals the previous `stock_after`.
-Invariant (b) therefore subtracts sold quantities explicitly. Fix: record a `sale` mutation in both paths, then simplify (b).
+Invariant (b) therefore subtracted sold quantities explicitly.
+**Fixed (P3-07, #20):** both paths go through `SaleStockService`, which locks the product, takes the stock out and writes one `sale`/`out` row per line
+(reference = transaction) in the same database transaction; the deferred commit locks the transaction row so duplicate webhooks write it once. (b) is now ledger-only.
+Products created before this change and seeded tenants without an opening `product_create` row show up in (b); no production data existed, so no backfill.
 
 Already tracked: webhooks fire `TransactionPaid` regardless of payment status (#18); QR checkout trusts the client `grand_total` (#17).
 

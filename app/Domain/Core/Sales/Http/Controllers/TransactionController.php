@@ -17,6 +17,7 @@ use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Core\Sales\Services\SaleStockService;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -32,7 +33,8 @@ class TransactionController extends Controller
         private readonly CashierShiftService $cashierShiftService,
         private readonly AuditLogService $auditLogService,
         private readonly PricingService $pricingService,
-        private readonly LoyaltyService $loyaltyService
+        private readonly LoyaltyService $loyaltyService,
+        private readonly SaleStockService $saleStockService
     ) {}
 
     /**
@@ -612,11 +614,10 @@ class TransactionController extends Controller
                     'transaction_id' => $transaction->id,
                     'total' => $profits,
                 ]);
-
-                $product = Product::find($cart->product_id);
-                $product->stock = $product->stock - $cart->qty;
-                $product->save();
             }
+
+            // Stock out + one `sale` row per line in the stock ledger (P3-07), same database transaction.
+            $this->saleStockService->commit($transaction, auth()->user()->id);
 
             Cart::where('cashier_id', auth()->user()->id)->active()->delete();
 

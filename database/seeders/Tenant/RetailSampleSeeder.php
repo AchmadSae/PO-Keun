@@ -9,6 +9,7 @@ use App\Domain\Core\Purchasing\Models\Supplier;
 use App\Domain\Core\Sales\Models\Profit;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
+use App\Domain\Core\Sales\Services\SaleStockService;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -18,9 +19,9 @@ use Illuminate\Support\Facades\DB;
  * stock ledger, and cash sales with their profit rows. Used by `tenant:create --profile=retail_store --sample`,
  * the tenant backup/restore check and the reconciliation tests.
  *
- * Deterministic and offline (no image downloads). Sales are written the way the POS checkout writes them today:
- * products.stock is decremented without a stock_mutations row (finding F2, reconciliation.md), so the stock
- * invariant is `stock = opening - sold + ledger`.
+ * Deterministic and offline (no image downloads). Every stock movement is in the ledger, the way the app writes
+ * it: opening stock as `product_create`, the restock as `goods_receiving`, sales through SaleStockService as
+ * `sale` (P3-07). So the stock invariant is `stock = sum(stock_after - stock_before)`.
  */
 class RetailSampleSeeder extends Seeder
 {
@@ -86,6 +87,11 @@ class RetailSampleSeeder extends Seeder
                     'sell_price' => $sell,
                     'stock' => $stock,
                 ]);
+                StockMutation::create([
+                    'product_id' => $products[$sku]->id, 'reference_type' => 'product_create', 'reference_id' => $products[$sku]->id,
+                    'mutation_type' => 'in', 'qty' => $stock, 'stock_before' => 0, 'stock_after' => $stock,
+                    'notes' => 'Initial stock saat produk dibuat.', 'created_by' => $cashier->id,
+                ]);
             }
 
             foreach (self::RESTOCK as $sku => $qty) {
@@ -128,8 +134,8 @@ class RetailSampleSeeder extends Seeder
                         'qty' => $qty,
                         'price' => $products[$sku]->sell_price * $qty,
                     ]);
-                    $products[$sku]->decrement('stock', $qty);
                 }
+                app(SaleStockService::class)->commit($transaction, $cashier->id);
 
                 Profit::create(['transaction_id' => $transaction->id, 'total' => $margin - $discount]);
             }

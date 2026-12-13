@@ -130,10 +130,9 @@ class PricingRuleService
     }
 
     /**
-     * Known issues kept as-is (P3-13, #69): product/category targets match on
-     * the rule kind, so they fall through to the first three products; and
-     * Cart::id is not fillable, so every sample cart has a null id and the
-     * preview collapses them into one line.
+     * Sample carts for the rule preview (P3-13). Bundle and buy-x-get-y rules use
+     * their own items; every other kind uses the rule's target: the chosen product,
+     * up to three products of the chosen category, or the first three products.
      */
     private function buildPreviewCarts(PricingRule $rule): Collection
     {
@@ -144,6 +143,30 @@ class PricingRuleService
             PricingRule::KIND_BUY_X_GET_Y => Product::query()
                 ->whereIn('id', $rule->buyGetItems->pluck('product_id'))
                 ->get(),
+            default => $this->previewProductsForTarget($rule),
+        };
+
+        return $products
+            ->values()
+            ->map(function (Product $product, int $index) use ($rule) {
+                $qty = $this->previewQuantityForRule($rule, $product);
+                $cart = new Cart([
+                    'product_id' => $product->id,
+                    'qty' => $qty,
+                    'price' => (int) $product->sell_price * $qty,
+                ]);
+                // Cart::id is not mass assignable; set it directly so each sample line
+                // keeps its own (negative, never persisted) id instead of collapsing.
+                $cart->id = -($index + 1);
+                $cart->setRelation('product', $product);
+
+                return $cart;
+            });
+    }
+
+    private function previewProductsForTarget(PricingRule $rule): Collection
+    {
+        return match ($rule->target_type) {
             PricingRule::TARGET_PRODUCT => Product::query()
                 ->whereKey($rule->product_id)
                 ->get(),
@@ -154,21 +177,6 @@ class PricingRuleService
                 ->get(),
             default => Product::query()->orderBy('title')->limit(3)->get(),
         };
-
-        return $products
-            ->values()
-            ->map(function (Product $product, int $index) use ($rule) {
-                $qty = $this->previewQuantityForRule($rule, $product);
-                $cart = new Cart([
-                    'id' => -($index + 1),
-                    'product_id' => $product->id,
-                    'qty' => $qty,
-                    'price' => (int) $product->sell_price * $qty,
-                ]);
-                $cart->setRelation('product', $product);
-
-                return $cart;
-            });
     }
 
     private function previewQuantityForRule(PricingRule $rule, Product $product): int

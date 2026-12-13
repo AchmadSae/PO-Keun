@@ -462,10 +462,13 @@ class PricingRuleTest extends TestCase
             ],
         ]);
 
-        // The discount itself is not asserted: preview carts collapse into one
-        // line because Cart::id is not fillable (known issue, P3-13 / #69).
+        // P3-13: each bundle product is its own preview line, so the bundle price
+        // (100.000 for two products of 60.000) is applied.
         $response->assertOk()->assertJsonPath('success', true);
         $this->assertSame(60000, data_get($response->json(), 'data.items.0.base_unit_price'));
+        $this->assertCount(2, data_get($response->json(), 'data.items'));
+        $this->assertSame(20000, data_get($response->json(), 'data.summary.promo_discount_total'));
+        $this->assertCount(1, data_get($response->json(), 'data.applied_groups', []));
         $this->assertDatabaseMissing('pricing_rules', ['name' => 'Preview Bundle']);
 
         $this->actingAs($user)->postJson(route('pricing-rules.preview'), ['name' => 'x'])

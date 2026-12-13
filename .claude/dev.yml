@@ -1,0 +1,61 @@
+# Config for the global /dev skill (~/.claude/skills/dev). One file per project.
+# Flat "key: value" lines are read by the skill's scripts; keep them on one line.
+
+repo: AchmadSae/PO-Keun            # always pass -R to gh
+board_owner: AchmadSae
+board_number: 6                    # https://github.com/users/AchmadSae/projects/6
+approver: Ahmad                    # approves cards and squash-merges PRs; the agent never merges
+language: id                       # cards, PR text and reports in Bahasa Indonesia
+default_branch: main
+merge_method: squash               # by the approver, on GitHub
+
+# Board field names and status option names
+field_status: Status
+field_phase: Phase
+field_owner: Owner
+field_start: Start Date
+field_target: Target Date
+status_backlog: Backlog
+status_approved: Spec approved
+status_progress: In progress
+status_review: In review
+status_done: Done
+owner_agent: Agent
+owner_approver: Ahmad
+
+# Parent issue per phase ([PHASE n] issues). Phase 0 workflow cards hang under #8 [ROADMAP].
+phases:
+  0: 8      # [ROADMAP] Jadwal dan dashboard Phase 0-7 (Phase 0 issue #9 is closed)
+  1: 10
+  2: 11
+  3: 12
+  4: 13
+  5: 14
+  6: 15
+  7: 16
+phase_option_prefix: "Phase {phase}"   # board Phase option, e.g. "Phase 4 - F&B Vertical"
+
+# Naming
+code_card: "P{phase}-{nn}"             # P4-01
+code_epic: "P{phase}-{nn}"             # an epic takes the next free card number
+code_epic_child: "P{phase}-{nn}.{k}"   # P4-07.1, P4-07.2
+branch_pattern: "feature/po-keun/{issue}-{code_slug}-{slug}-100"   # code_slug: p4-07-2 (lowercase, dots -> dashes); issue number first (progress workflow reads it)
+title_pattern: "{code} · {title} (#{issue})"                     # commit subject and PR title
+pr_body_footer: "Closes #{issue}"
+
+# Labels
+label_feature: fitur
+label_bug: bug
+label_gate: gate
+label_epic: epic
+
+# Quality gate (run in the app container)
+cmd_lint: docker compose run --rm app vendor/bin/pint --test
+cmd_fix: docker compose run --rm app vendor/bin/pint
+cmd_test: docker compose run --rm app php artisan test
+cmd_test_filter: docker compose run --rm app php artisan test --filter={filter}
+cmd_frontend: npm run build
+required_checks: "PHP (Pint, tests on PostgreSQL); Frontend build; Tenant backup/restore"
+
+# Project docs the agent must follow (read before executing a card)
+docs: "AGENTS.md; docs/workflow.md; docs/modules.md"

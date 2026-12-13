@@ -45,8 +45,10 @@ Runbook: `docs/runbooks/tenancy.md`.
 ## Board dan alur kerja
 
 - Board: https://github.com/users/AchmadSae/projects/6, repo `AchmadSae/PO-Keun`. Selalu pakai `-R AchmadSae/PO-Keun` pada perintah `gh` (jangan mengandalkan repo default).
-- Fitur = sub-issue dari issue phase (`[PHASE n]`, #10 sampai #16), judul berkode `Pn-nn · …`. Status: `Backlog` (menunggu approve Ahmad) → `Spec approved` → `In progress` → `In review` → `Done`.
+- Fitur = sub-issue dari issue phase (`[PHASE n]`, #10 sampai #16), judul berkode `Pn-nn · …`. Fitur besar = Epic (label `epic`, `Pn-nn · …`) dengan sub-kartu `Pn-nn.k · …`. Status: `Backlog` (menunggu approve Ahmad) → `Spec approved` → `In progress` → `In review` → `Done`.
 - **Hanya kerjakan kartu `Spec approved`** saat diminta ("kerjakan Phase N"). Jangan mengerjakan `Backlog`. Satu branch dan satu PR per kartu: branch `feature/po-keun/<issue>-<kode>-<slug>-<pct>` (mis. `feature/po-keun/24-p1-03-wajibkan-ci-check-0`), commit dan judul PR `<Kode> · <judul kartu> (#<issue>)` (mis. `P1-03 · Gate: wajibkan CI check (branch protection) (#24)`). Tandai `In review` setelah PR terbuka dan CI hijau; jangan menandai `Done` sebelum Ahmad merge.
+- Agent tidak pernah merge PR, tidak merge ke `main` di lokal, dan tidak force-push. Ahmad squash merge di GitHub; setelahnya `main` lokal hanya di-`pull --ff-only`.
+- Perintah Claude Code `/dev` (skill global) menjalankan alur ini: `/dev <kode>`, `/dev rencana <ide>`, `/dev approve`, `/dev sync`, `/dev status`. Config repo ini: `.claude/dev.yml`.
 - Detail lengkap: `docs/workflow.md`.
 
 ## CI

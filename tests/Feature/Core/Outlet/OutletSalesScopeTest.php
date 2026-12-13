@@ -106,6 +106,23 @@ class OutletSalesScopeTest extends TestCase
         $this->actingAs($other)->get(route('sales-returns.show', $salesReturn))->assertNotFound();
     }
 
+    public function test_receivable_notifications_only_show_the_current_outlet(): void
+    {
+        $transaction = $this->checkout($this->cashierAt($this->branch), $this->branch, payLater: true);
+        Receivable::withoutOutletScope()->where('transaction_id', $transaction->id)->update(['due_date' => now()->toDateString()]);
+
+        $this->flushSession();
+        $this->actingAs($this->cashierAt($this->default))->get(route('transactions.history'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('receivableNotifications', []));
+
+        $this->flushSession();
+        $this->actingAs($this->cashierAt($this->branch))->withSession([ResolveCurrentOutlet::SESSION_KEY => $this->branch->id])
+            ->get(route('transactions.history'))
+            ->assertOk()
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('receivableNotifications', 1));
+    }
+
     public function test_jobs_and_webhooks_without_an_outlet_context_see_every_outlet(): void
     {
         $this->checkout($this->cashierAt($this->branch), $this->branch);

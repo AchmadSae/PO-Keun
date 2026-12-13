@@ -2,15 +2,17 @@
 
 namespace App\Domain\Core\Inventory\Models;
 
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class StockOpname extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     protected $fillable = [
+        'outlet_id',
         'code',
         'status',
         'notes',

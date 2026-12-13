@@ -21,6 +21,7 @@ use App\Domain\Core\Sales\Models\SalesReturn;
 use App\Domain\Core\Sales\Models\SalesReturnItem;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
+use App\Domain\Core\Sales\Services\SaleStockService;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -475,8 +476,10 @@ class SampleDataSeeder extends Seeder
                     'total' => $item['profit'],
                 ]);
 
-                $item['product']->decrement('stock', $item['qty']);
             }
+
+            // Stock leaves through the ledger, per outlet (P3-07, ADR-0004).
+            app(SaleStockService::class)->commit($transaction, $cashier->id);
         }
     }
 

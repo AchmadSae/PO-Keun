@@ -10,6 +10,7 @@ use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Services\CartPricingService;
 use App\Domain\Core\Sales\Services\CheckoutInput;
 use App\Domain\Core\Sales\Services\CheckoutService;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +23,8 @@ class TransactionController extends Controller
     public function __construct(
         private readonly AuditLogService $auditLogService,
         private readonly CartPricingService $cartPricing,
-        private readonly CheckoutService $checkoutService
+        private readonly CheckoutService $checkoutService,
+        private readonly CurrentOutlet $currentOutlet
     ) {}
 
     /**
@@ -66,11 +68,15 @@ class TransactionController extends Controller
         $customers = $this->cartPricing->customers();
 
         // get all products with categories for product grid
+        // ADR-0004: the grid shows stock and price of the outlet the cashier works in.
+        $outletId = $this->currentOutlet->id();
         $products = Product::with('category:id,name')
             ->select('id', 'barcode', 'title', 'description', 'image', 'buy_price', 'sell_price', 'stock', 'category_id')
-            ->where('stock', '>', 0)
+            ->inStockAt($outletId)
+            ->when($outletId !== null, fn ($query) => $query->withOutletFigures($outletId))
             ->orderBy('title')
-            ->get();
+            ->get()
+            ->each(fn (Product $product) => $this->applyOutletFigures($product, $outletId));
         $pricingBadges = $this->cartPricing->productBadges($products);
         $products = $products->map(function (Product $product) use ($pricingBadges) {
             $pricing = $pricingBadges->get($product->id);
@@ -129,6 +135,8 @@ class TransactionController extends Controller
         $product = Product::where('barcode', $request->barcode)->first();
 
         if ($product) {
+            $this->applyOutletFigures($product, $this->currentOutlet->id());
+
             return response()->json([
                 'success' => true,
                 'data' => $product,
@@ -193,8 +201,14 @@ class TransactionController extends Controller
             return redirect()->back()->with('error', 'Product not found.');
         }
 
-        // Cek stok produk
-        if ($product->stock < $request->qty) {
+        $outletId = $this->currentOutlet->id();
+
+        if (! $product->isAvailableAt($outletId)) {
+            return redirect()->back()->with('error', 'Produk tidak dijual di outlet ini.');
+        }
+
+        // Cek stok produk di outlet ini (ADR-0004)
+        if ($product->stockAt($outletId) < $request->qty) {
             return redirect()->back()->with('error', 'Out of Stock Product!.');
         }
 
@@ -209,7 +223,7 @@ class TransactionController extends Controller
             $cart->increment('qty', $request->qty);
 
             // Jumlahkan harga * kuantitas
-            $cart->price = $cart->product->sell_price * $cart->qty;
+            $cart->price = $cart->product->priceAt($outletId) * $cart->qty;
 
             $cart->save();
         } else {
@@ -270,17 +284,19 @@ class TransactionController extends Controller
             ], 404);
         }
 
-        // Check stock availability
-        if ($cart->product->stock < $request->qty) {
+        // Check stock availability at this outlet (ADR-0004)
+        $outletId = $this->currentOutlet->id();
+        $available = $cart->product->stockAt($outletId);
+        if ($available < $request->qty) {
             return response()->json([
                 'success' => false,
-                'message' => 'Stok tidak mencukupi. Tersedia: '.$cart->product->stock,
+                'message' => 'Stok tidak mencukupi. Tersedia: '.$available,
             ], 422);
         }
 
         // Update quantity and price
         $cart->qty = $request->qty;
-        $cart->price = $cart->product->sell_price * $request->qty;
+        $cart->price = $cart->product->priceAt($outletId) * $request->qty;
         $cart->save();
 
         return back()->with('success', 'Quantity updated successfully');
@@ -612,5 +628,22 @@ class TransactionController extends Controller
         return redirect()
             ->back()
             ->with('success', "Pembayaran untuk invoice {$transaction->invoice} berhasil dikonfirmasi.");
+    }
+
+    /** Show the product with the stock and price of $outletId (ADR-0004). */
+    private function applyOutletFigures(Product $product, ?int $outletId): void
+    {
+        if ($outletId === null) {
+            return;
+        }
+
+        $hasFigures = array_key_exists('outlet_stock', $product->getAttributes());
+        $stock = $hasFigures ? (int) $product->outlet_stock : $product->stockAt($outletId);
+        $price = $hasFigures ? ($product->outlet_sell_price ?? $product->sell_price) : $product->priceAt($outletId);
+
+        $product->setAttribute('stock', $stock);
+        $product->setAttribute('sell_price', (int) $price);
+        $product->offsetUnset('outlet_stock');
+        $product->offsetUnset('outlet_sell_price');
     }
 }

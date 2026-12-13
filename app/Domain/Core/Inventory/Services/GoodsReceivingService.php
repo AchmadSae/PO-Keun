@@ -55,16 +55,11 @@ class GoodsReceivingService
 
                 $poItem->increment('qty_received', $qtyReceived);
 
-                $product = $poItem->product;
-                $stockBefore = (int) $product->stock;
-                $product->increment('stock', $qtyReceived);
-
+                // ADR-0004: goods arrive in the outlet of the receiving document.
                 $this->stockMutationService->recordPurchaseInbound(
-                    product: $product,
+                    product: $poItem->product,
                     goodsReceiving: $receiving,
                     qty: $qtyReceived,
-                    stockBefore: $stockBefore,
-                    stockAfter: (int) $product->stock,
                     notes: 'Penerimaan dari PO '.$order->document_number,
                     userId: $userId,
                 );

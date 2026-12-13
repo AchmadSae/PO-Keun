@@ -96,6 +96,7 @@ class PricingRuleService
             'target_type' => $rule->target_type,
             'product_id' => $rule->product_id,
             'category_id' => $rule->category_id,
+            'outlet_id' => $rule->outlet_id,
             'customer_scope' => $rule->customer_scope,
             'eligible_loyalty_tiers' => $rule->eligible_loyalty_tiers,
             'discount_type' => $rule->discount_type,

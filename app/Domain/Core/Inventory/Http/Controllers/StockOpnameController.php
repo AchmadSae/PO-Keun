@@ -101,9 +101,11 @@ class StockOpnameController extends Controller
                         ->orWhereLike('sku', '%'.$productFilters['search'].'%');
                 })
                 ->whereNotIn('id', $selectedProductIds)
+                ->withOutletFigures($stockOpname->outlet_id)
                 ->orderBy('title')
                 ->limit(20)
-                ->get();
+                ->get()
+                ->each(fn (Product $product) => $product->setAttribute('stock', (int) $product->outlet_stock));
 
         return Inertia::render('Dashboard/StockOpnames/Show', [
             'stockOpname' => $stockOpname,
@@ -135,7 +137,8 @@ class StockOpnameController extends Controller
 
         $stockOpname->items()->create([
             'product_id' => $product->id,
-            'system_stock' => $product->stock,
+            // ADR-0004: the count is of the opname's outlet.
+            'system_stock' => $product->stockAt($stockOpname->outlet_id),
         ]);
 
         return back()->with('success', 'Produk berhasil ditambahkan ke stock opname.');
@@ -197,24 +200,16 @@ class StockOpnameController extends Controller
                     continue;
                 }
 
-                $product = $item->product()->lockForUpdate()->first();
+                $product = $item->product;
 
                 if (! $product) {
                     continue;
                 }
 
-                $stockBefore = (int) $product->stock;
-                $stockAfter = (int) $item->physical_stock;
-
-                $product->update([
-                    'stock' => $stockAfter,
-                ]);
-
                 $this->stockMutationService->recordStockOpnameAdjustment(
                     product: $product,
                     stockOpname: $stockOpname,
-                    stockBefore: $stockBefore,
-                    stockAfter: $stockAfter,
+                    physicalStock: (int) $item->physical_stock,
                     reason: $item->adjustment_reason,
                     userId: $request->user()?->id,
                 );

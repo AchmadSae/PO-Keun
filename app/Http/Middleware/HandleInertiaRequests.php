@@ -58,33 +58,41 @@ class HandleInertiaRequests extends Middleware
         if ($request->user()) {
             $userId = $request->user()->id;
 
-            $lowStockNotifications = Product::where('stock', '<=', 0)
-                ->whereNotExists(function ($query) use ($userId) {
-                    $query->selectRaw('1')
-                        ->from('product_notification_reads as pr')
-                        ->whereColumn('pr.product_id', 'products.id')
-                        ->where('pr.user_id', $userId)
-                        ->whereColumn('pr.updated_at', '>=', 'products.updated_at');
-                })
-                ->orderByDesc('updated_at')
-                ->limit(10)
-                ->get(['id', 'title', 'stock', 'updated_at'])
-                ->map(function ($product) {
-                    return [
-                        'id' => $product->id,
-                        'title' => $product->title,
-                        'stock' => (int) $product->stock,
-                        'time' => optional($product->updated_at)->diffForHumans(),
-                    ];
-                });
+            // Outlet-scoped props are lazy: share() runs before the `outlet` middleware has set
+            // the current outlet; closures are resolved when the response is built (ADR-0004).
+            $lowStockNotifications = function () use ($userId) {
+                $outletId = app(CurrentOutlet::class)->id();
+
+                return Product::query()
+                    ->whereStockAt($outletId, '<=', 0)
+                    ->withOutletFigures($outletId)
+                    ->whereNotExists(function ($query) use ($userId) {
+                        $query->selectRaw('1')
+                            ->from('product_notification_reads as pr')
+                            ->whereColumn('pr.product_id', 'products.id')
+                            ->where('pr.user_id', $userId)
+                            ->whereColumn('pr.updated_at', '>=', 'products.updated_at');
+                    })
+                    ->orderByDesc('products.updated_at')
+                    ->limit(10)
+                    ->get()
+                    ->map(function ($product) use ($outletId) {
+                        return [
+                            'id' => $product->id,
+                            'title' => $product->title,
+                            'stock' => (int) ($outletId === null ? $product->stock : $product->outlet_stock),
+                            'time' => optional($product->updated_at)->diffForHumans(),
+                        ];
+                    });
+            };
 
             $payableAgingService = new PayableAgingService;
             $receivableService = new ReceivableService;
 
             $payableAgingSummary = $payableAgingService->getAgingSummary();
-            $receivableAgingSummary = $receivableService->getAgingSummary();
+            $receivableAgingSummary = fn () => $receivableService->getAgingSummary();
 
-            $receivableNotifications = Receivable::whereNot('status', 'paid')
+            $receivableNotifications = fn () => Receivable::whereNot('status', 'paid')
                 ->whereNotNull('due_date')
                 ->whereDate('due_date', '<=', now()->addDays(3))
                 ->orderBy('due_date')

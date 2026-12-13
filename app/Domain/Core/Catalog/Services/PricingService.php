@@ -6,16 +6,22 @@ use App\Domain\Core\Catalog\Models\PricingRule;
 use App\Domain\Core\Catalog\Models\PricingRuleBuyGetItem;
 use App\Domain\Core\Catalog\Models\PricingRuleQtyBreak;
 use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Catalog\Models\ProductOutletSetting;
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Services\LoyaltyService;
 use App\Domain\Core\Sales\Models\Cart;
+use App\Domain\Shared\Outlet\CurrentOutlet;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 class PricingService
 {
+    /** @var array<string, array<int, int>> outlet price overrides per outlet: product id => price */
+    private array $outletPrices = [];
+
     public function __construct(
-        private readonly LoyaltyService $loyaltyService
+        private readonly LoyaltyService $loyaltyService,
+        private readonly CurrentOutlet $currentOutlet
     ) {}
 
     public function getActiveRules(?CarbonInterface $at = null): Collection
@@ -31,6 +37,11 @@ class PricingService
                 'buyGetItems.product:id,title,sell_price,category_id',
             ])
             ->where('is_active', true)
+            // ADR-0004: rules for every outlet (null) plus those limited to the current outlet.
+            ->where(function ($query) {
+                $query->whereNull('outlet_id')
+                    ->when($this->currentOutlet->id(), fn ($scoped, int $outletId) => $scoped->orWhere('outlet_id', $outletId));
+            })
             ->where(function ($query) use ($at) {
                 $query->whereNull('starts_at')->orWhere('starts_at', '<=', $at);
             })
@@ -134,11 +145,11 @@ class PricingService
             ->first();
 
         return [
-            'base_unit_price' => (int) $product->sell_price,
-            'effective_unit_price' => (int) $product->sell_price,
+            'base_unit_price' => $this->basePrice($product),
+            'effective_unit_price' => $this->basePrice($product),
             'quantity' => $quantity,
-            'line_base_total' => (int) $product->sell_price * $quantity,
-            'line_total' => (int) $product->sell_price * $quantity,
+            'line_base_total' => $this->basePrice($product) * $quantity,
+            'line_total' => $this->basePrice($product) * $quantity,
             'line_discount_total' => 0,
             'pricing_rule' => $complexRule ? $this->serializeRule($complexRule, false) : null,
         ];
@@ -157,7 +168,7 @@ class PricingService
     private function buildPreview(Collection $carts, ?Customer $customer, Collection $rules): array
     {
         $items = $carts->map(function (Cart $cart) {
-            $baseUnitPrice = (int) $cart->product->sell_price;
+            $baseUnitPrice = $this->basePrice($cart->product);
 
             return [
                 'cart_id' => $cart->id,
@@ -514,7 +525,7 @@ class PricingService
             return null;
         }
 
-        $baseUnitPrice = (int) $product->sell_price;
+        $baseUnitPrice = $this->basePrice($product);
         $lineBaseTotal = $baseUnitPrice * $quantity;
 
         if ($rule->kind === PricingRule::KIND_QTY_BREAK) {
@@ -661,5 +672,23 @@ class PricingService
         }
 
         return false;
+    }
+
+    /** Base price of $product at the current outlet: the outlet override when set (ADR-0004). */
+    private function basePrice(Product $product): int
+    {
+        $outletId = $this->currentOutlet->id();
+        if ($outletId === null) {
+            return (int) $product->sell_price;
+        }
+
+        $overrides = $this->outletPrices[$outletId] ??= ProductOutletSetting::query()
+            ->where('outlet_id', $outletId)
+            ->whereNotNull('sell_price')
+            ->pluck('sell_price', 'product_id')
+            ->map(fn ($price) => (int) $price)
+            ->all();
+
+        return $overrides[$product->id] ?? (int) $product->sell_price;
     }
 }

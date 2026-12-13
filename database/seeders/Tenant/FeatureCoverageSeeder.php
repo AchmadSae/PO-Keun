@@ -587,18 +587,10 @@ class FeatureCoverageSeeder extends Seeder
                     continue;
                 }
 
-                $stockBefore = (int) $product->stock;
-                $stockAfter = (int) $item->physical_stock;
-
-                $product->update([
-                    'stock' => $stockAfter,
-                ]);
-
                 $stockMutationService->recordStockOpnameAdjustment(
                     product: $product,
                     stockOpname: $finalizedOpname,
-                    stockBefore: $stockBefore,
-                    stockAfter: $stockAfter,
+                    physicalStock: (int) $item->physical_stock,
                     reason: $item->adjustment_reason,
                     userId: $admin->id,
                 );

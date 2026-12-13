@@ -3,15 +3,17 @@
 namespace App\Domain\Core\Purchasing\Models;
 
 use App\Domain\Core\Inventory\Models\GoodsReceiving;
+use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SupplierReturn extends Model
 {
-    use HasFactory;
+    use BelongsToOutlet, HasFactory;
 
     protected $fillable = [
+        'outlet_id',
         'supplier_id',
         'goods_receiving_id',
         'payable_id',

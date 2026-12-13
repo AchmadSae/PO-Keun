@@ -138,7 +138,7 @@ export default function ThermalReceipt({
                     return (
                         <div key={item.id || index} className="mb-1">
                             <p className="font-medium truncate">
-                                {item.product?.title}
+                                {item.product_title ?? item.product?.title}
                             </p>
                             {Number(item.discount_total || 0) > 0 &&
                                 baseUnitPrice > unitPrice && (
@@ -333,7 +333,7 @@ export function ThermalReceipt58mm({
 
                 return (
                     <div key={i} className="mb-1">
-                        <p className="truncate">{item.product?.title}</p>
+                        <p className="truncate">{item.product_title ?? item.product?.title}</p>
                         {Number(item.discount_total || 0) > 0 &&
                             baseUnitPrice > unitPrice && (
                                 <div className="flex justify-between text-[9px] text-slate-500">

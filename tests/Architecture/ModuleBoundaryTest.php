@@ -155,6 +155,25 @@ class ModuleBoundaryTest extends TestCase
     }
 
     /**
+     * ADR-0005: vertical snapshots are child records owned by their vertical; Core neither
+     * reads nor writes them. No Core file may name an F&B or Retail table (`fnb_*`, `retail_*`; the profile code `retail_store` is not a table).
+     */
+    #[Test]
+    public function core_does_not_touch_vertical_snapshot_tables(): void
+    {
+        $coreDir = dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'app'.DIRECTORY_SEPARATOR.'Domain'.DIRECTORY_SEPARATOR.'Core';
+        $offenders = [];
+
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($coreDir, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if ($file->getExtension() === 'php' && preg_match('/[\'"`](fnb_\w+|retail_(?!store\b)\w+)/', (string) file_get_contents($file->getPathname()), $match)) {
+                $offenders[] = substr($file->getPathname(), strlen($coreDir) + 1).': '.$match[0];
+            }
+        }
+
+        $this->assertSame([], $offenders, "Core references vertical tables:\n".implode("\n", $offenders));
+    }
+
+    /**
      * @return list<array{file: string, from: string, fromContext: string, to: string, toContext: string, target: string}>
      */
     private function edges(): array

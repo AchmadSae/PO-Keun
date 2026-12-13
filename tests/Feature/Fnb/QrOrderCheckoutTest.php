@@ -6,6 +6,8 @@ use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\PricingRule;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Fnb\Models\FnbOrderQueue;
+use App\Domain\Fnb\Models\FnbTransactionSnapshot;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Models\TableSession;
 use Illuminate\Support\Str;
@@ -77,6 +79,40 @@ class QrOrderCheckoutTest extends TestCase
         $detail = Transaction::with('details')->where('invoice', $checkout->json('data.invoice'))->firstOrFail()->details->first();
         $this->assertSame('Promo QR', $detail->pricing_rule_name);
         $this->assertSame(15000, (int) $detail->unit_price);
+    }
+
+    public function test_qr_checkout_writes_the_fnb_snapshot_and_queues_the_order(): void
+    {
+        $product = $this->product(12000);
+        $sessionUuid = $this->openSession();
+        $session = TableSession::with('table')->where('session_uuid', $sessionUuid)->sole();
+        $order = fn () => $this->postJson(route('api.qr.checkout', ['session' => $sessionUuid]), [
+            'items' => [['product_id' => $product->id, 'qty' => 1]],
+            'payment_method' => 'cash',
+        ])->assertOk()->json('data.invoice');
+
+        $first = Transaction::where('invoice', $order())->sole();
+        $second = Transaction::where('invoice', $order())->sole();
+
+        $snapshot = FnbTransactionSnapshot::where('transaction_id', $first->id)->sole();
+        $this->assertSame($session->id, $snapshot->table_session_id);
+        $this->assertSame($session->table->id, $snapshot->table_id);
+        $this->assertSame($session->table->name, $snapshot->table_name);
+        $this->assertSame($first->outlet_id, $snapshot->outlet_id);
+        $this->assertSame($sessionUuid, $snapshot->display['session_uuid']);
+
+        $queue = FnbOrderQueue::query()->whereIn('transaction_id', [$first->id, $second->id])->orderBy('queue_number')->get();
+        $this->assertSame([1, 2], $queue->pluck('queue_number')->all());
+        $this->assertSame([$first->id, $second->id], $queue->pluck('transaction_id')->all());
+        $this->assertSame(['queued', 'queued'], $queue->pluck('status')->all());
+
+        // One payment aggregate: payment stays on the transaction.
+        $this->assertSame('pending', $first->payment_status);
+        $this->assertSame('fnb', $first->business_profile);
+
+        // The line keeps the product as sold, even after the catalog changes.
+        $product->update(['title' => 'Menu baru']);
+        $this->assertSame('Menu 12000', $first->details()->first()->product_title);
     }
 
     public function test_unknown_or_closed_session_is_rejected(): void

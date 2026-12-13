@@ -8,6 +8,9 @@ use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Fnb\Models\FnbOrderQueue;
+use App\Domain\Fnb\Models\FnbTransactionSnapshot;
+use App\Domain\Fnb\Models\TableSession;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,10 +31,11 @@ class QrOrderService
      *
      * @param  array{items: array<int, array{product_id: int, qty: int}>, customer_id?: int|null, payment_method: string}  $payload
      */
-    public function createDraftTransactionFromCart(array $payload, ?PaymentGatewayManager $paymentGatewayManager = null, ?int $outletId = null): Transaction
+    public function createDraftTransactionFromCart(array $payload, ?PaymentGatewayManager $paymentGatewayManager = null, ?TableSession $session = null): Transaction
     {
-        // ADR-0004: the order is placed in the outlet of the table (current outlet when not given).
-        $outletId ??= $this->currentOutlet->idOrDefault();
+        // ADR-0004: the order is placed in the outlet of the table (current outlet when there is none).
+        $table = $session?->table;
+        $outletId = $table?->outlet_id ?? $this->currentOutlet->idOrDefault();
 
         // Same product sent twice counts as one line with the summed quantity.
         $quantities = [];
@@ -39,7 +43,7 @@ class QrOrderService
             $quantities[(int) $item['product_id']] = ($quantities[(int) $item['product_id']] ?? 0) + (int) $item['qty'];
         }
 
-        $transaction = DB::transaction(function () use ($quantities, $payload, $outletId) {
+        $transaction = DB::transaction(function () use ($quantities, $payload, $outletId, $session, $table) {
             $products = Product::query()->whereIn('id', array_keys($quantities))->get()->keyBy('id');
 
             // Only products the outlet sells can be ordered there.
@@ -91,6 +95,19 @@ class QrOrderService
                 $transaction->details()->create($line);
             }
 
+            // ADR-0005: F&B facts live in typed child records of the transaction, not in Core.
+            if ($session !== null) {
+                FnbTransactionSnapshot::create([
+                    'transaction_id' => $transaction->id,
+                    'outlet_id' => $outletId,
+                    'table_id' => $table?->id,
+                    'table_session_id' => $session->id,
+                    'table_name' => (string) ($table?->name ?? '-'),
+                    'display' => ['table_location' => $table?->location, 'session_uuid' => $session->session_uuid],
+                ]);
+            }
+            $this->enqueue($transaction, $outletId);
+
             return $transaction;
         });
 
@@ -112,5 +129,24 @@ class QrOrderService
         }
 
         return $transaction->fresh('details');
+    }
+
+    /** Next queue number of the outlet for today; the outlet row is locked so numbers are not reused. */
+    private function enqueue(Transaction $transaction, int $outletId): FnbOrderQueue
+    {
+        DB::table('outlets')->where('id', $outletId)->lockForUpdate()->first();
+        $today = now()->toDateString();
+        $next = (int) FnbOrderQueue::withoutOutletScope()
+            ->where('outlet_id', $outletId)
+            ->whereDate('queue_date', $today)
+            ->max('queue_number') + 1;
+
+        return FnbOrderQueue::create([
+            'transaction_id' => $transaction->id,
+            'outlet_id' => $outletId,
+            'queue_date' => $today,
+            'queue_number' => $next,
+            'status' => 'queued',
+        ]);
     }
 }

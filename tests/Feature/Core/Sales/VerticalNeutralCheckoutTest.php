@@ -7,7 +7,9 @@ use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -71,5 +73,12 @@ class VerticalNeutralCheckoutTest extends TestCase
         $response->assertRedirect(route('transactions.print', $transaction->invoice));
         $this->assertSame(1, $transaction->details()->count());
         $this->assertSame($product->stock - 1, $product->fresh()->stock);
+
+        // P3-03 (ADR-0005): a POS sale writes no vertical snapshot; Core keeps its own neutral snapshot.
+        $this->assertSame(0, DB::table('fnb_transaction_snapshots')->count());
+        $this->assertSame(0, DB::table('fnb_order_queues')->count());
+        $this->assertSame(app(CapabilityChecker::class)->profile(), $transaction->business_profile);
+        $this->assertNotNull($transaction->business_profile);
+        $this->assertSame('Produk Tanpa Meja', $transaction->details()->first()->product_title);
     }
 }

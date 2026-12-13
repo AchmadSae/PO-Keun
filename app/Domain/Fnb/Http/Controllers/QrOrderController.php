@@ -73,8 +73,8 @@ class QrOrderController extends Controller
         ]);
 
         // create draft transaction and return payment URL via existing PaymentGatewayManager flow
-        // ADR-0004: the order belongs to the outlet of the table.
-        $transaction = $this->qrOrderService->createDraftTransactionFromCart($payload, $paymentGatewayManager, $tableSession->table?->outlet_id);
+        // ADR-0004/0005: the order belongs to the outlet of the table and records its table and session.
+        $transaction = $this->qrOrderService->createDraftTransactionFromCart($payload, $paymentGatewayManager, $tableSession);
 
         return response()->json([
             'success' => true,

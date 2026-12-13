@@ -8,6 +8,7 @@ use App\Domain\Core\Catalog\Models\ProductOutletSetting;
 use App\Domain\Core\Outlet\Models\Outlet;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Services\SaleStockService;
+use App\Domain\Fnb\Models\FnbOrderQueue;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Platform\Capabilities\TenantProfileAssigner;
 use Illuminate\Support\Str;
@@ -42,6 +43,10 @@ class QrOrderOutletTest extends TestCase
 
         $transaction = Transaction::where('invoice', $checkout->json('data.invoice'))->firstOrFail();
         $this->assertSame($this->branch->id, $transaction->outlet_id);
+
+        // The order is queued at the outlet of the table.
+        $this->assertSame(1, FnbOrderQueue::withoutOutletScope()->where('transaction_id', $transaction->id)->value('queue_number'));
+        $this->assertSame($this->branch->id, FnbOrderQueue::withoutOutletScope()->where('transaction_id', $transaction->id)->value('outlet_id'));
 
         // When paid (webhook/job, no outlet context), stock leaves the table's outlet.
         app(SaleStockService::class)->commit($transaction);

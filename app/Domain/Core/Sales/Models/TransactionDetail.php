@@ -31,6 +31,21 @@ class TransactionDetail extends Model
         'pricing_group_label',
     ];
 
+    /** ADR-0005: a line keeps the product as it was sold (title, SKU, barcode); receipts read this first. */
+    protected static function booted(): void
+    {
+        static::creating(function (TransactionDetail $detail) {
+            if ($detail->product_title !== null || ! $detail->product_id) {
+                return;
+            }
+
+            $product = Product::query()->find($detail->product_id, ['id', 'title', 'sku', 'barcode']);
+            $detail->product_title = $product?->title;
+            $detail->product_sku = $product?->sku;
+            $detail->product_barcode = $product?->barcode;
+        });
+    }
+
     protected $casts = [
         'qty' => 'integer',
         'base_unit_price' => 'integer',

@@ -100,6 +100,20 @@ class CrossTenantIsolationTest extends TestCase
         $this->getJson('http://'.static::domainFor('iso-a').'/api/qr/'.$uuid)->assertOk();
     }
 
+    /** P4-01 (#34): a table session (and its public menu) is unknown on another tenant, even with the same UUID. */
+    public function test_qr_session_of_tenant_a_is_unknown_on_tenant_b(): void
+    {
+        $qrUuid = (string) Str::uuid();
+        $this->a->run(fn () => Table::create(['name' => 'Meja 1', 'qr_uuid' => $qrUuid]));
+
+        $sessionUuid = $this->getJson('http://'.static::domainFor('iso-a').'/api/qr/'.$qrUuid)
+            ->assertOk()
+            ->json('data.session.session_uuid');
+
+        $this->getJson('http://'.static::domainFor('iso-b').'/api/qr/'.$sessionUuid.'/menu')->assertNotFound();
+        $this->getJson('http://'.static::domainFor('iso-a').'/api/qr/'.$sessionUuid.'/menu')->assertOk();
+    }
+
     public function test_webhook_on_tenant_b_cannot_touch_tenant_a_transaction(): void
     {
         $invoice = 'INV-'.Str::upper(Str::random(10));

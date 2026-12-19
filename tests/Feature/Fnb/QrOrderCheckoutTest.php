@@ -115,16 +115,29 @@ class QrOrderCheckoutTest extends TestCase
         $this->assertSame('Menu 12000', $first->details()->first()->product_title);
     }
 
-    public function test_unknown_or_closed_session_is_rejected(): void
+    public function test_unknown_session_is_rejected(): void
     {
         $product = $this->product(8000);
         $body = ['items' => [['product_id' => $product->id, 'qty' => 1]], 'payment_method' => 'cash'];
 
         $this->postJson(route('api.qr.checkout', ['session' => (string) Str::uuid()]), $body)->assertNotFound();
 
-        $sessionUuid = $this->openSession();
-        TableSession::where('session_uuid', $sessionUuid)->update(['status' => 'closed']);
-        $this->postJson(route('api.qr.checkout', ['session' => $sessionUuid]), $body)->assertStatus(422);
+        $this->assertSame(0, Transaction::count());
+    }
+
+    /** P4-01: a closed or expired session can no longer be used, whether for the menu or checkout. */
+    public function test_closed_or_expired_session_is_rejected_with_410(): void
+    {
+        $product = $this->product(8000);
+        $body = ['items' => [['product_id' => $product->id, 'qty' => 1]], 'payment_method' => 'cash'];
+
+        $closedUuid = $this->openSession();
+        TableSession::where('session_uuid', $closedUuid)->update(['status' => 'closed']);
+        $this->postJson(route('api.qr.checkout', ['session' => $closedUuid]), $body)->assertStatus(410);
+
+        $expiredUuid = $this->openSession();
+        TableSession::where('session_uuid', $expiredUuid)->update(['expires_at' => now()->subMinute()]);
+        $this->postJson(route('api.qr.checkout', ['session' => $expiredUuid]), $body)->assertStatus(410);
 
         $this->assertSame(0, Transaction::count());
     }

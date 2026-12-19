@@ -59,6 +59,15 @@ class CapabilityResolver implements CapabilityChecker
         return $this->enabled[$tenant->getTenantKey()] ??= array_values(TenantProfile::current()?->enabled_business_profiles ?? []);
     }
 
+    public function config(string $key, mixed $default = null): mixed
+    {
+        if (! tenant() || ! Schema::hasTable('tenant_profiles')) {
+            return $default;
+        }
+
+        return data_get(TenantProfile::current()?->config, $key, $default);
+    }
+
     public function forget(): void
     {
         $this->resolved = [];

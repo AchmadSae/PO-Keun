@@ -22,4 +22,15 @@ class TableSession extends Model
     {
         return $this->belongsTo(Table::class);
     }
+
+    public function isExpired(): bool
+    {
+        return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    /** No longer usable for the menu or checkout: closed, or its time is up. */
+    public function isUnusable(): bool
+    {
+        return $this->status === 'closed' || $this->isExpired();
+    }
 }

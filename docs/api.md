@@ -17,6 +17,7 @@ UI hanya terbuka di environment `local`/`staging`. Untuk production set `app.api
 | GET | `/api/qr/{qr_uuid}` | Fnb | publik (QR UUID = capability) |
 | GET | `/api/qr/{session}/menu` | Fnb | publik (session UUID) |
 | POST | `/api/qr/{session}/checkout` | Fnb | publik (session UUID) |
+| GET | `/api/order-status/{token}` | Fnb | publik (token acak transaksi) |
 | POST | `/api/webhooks/midtrans` | Core/Payment | signature `sha512(order_id+status_code+gross_amount+server_key)` |
 | POST | `/api/webhooks/xendit` | Core/Payment | header `X-CALLBACK-TOKEN` |
 
@@ -40,16 +41,30 @@ GET /api/qr/{session}/menu
 
 Produk diambil dari outlet meja (harga dan stok per outlet; stok 0 tampil `out_of_stock: true`, bukan disembunyikan). Sesi harus ada (404), dan belum kedaluwarsa/ditutup (410). Masa berlaku sesi diatur server, bawaan 3600 detik, dapat diubah lewat `tenant_profiles.config.fnb.qr_session_ttl_seconds`. `modifier_groups` hanya tampil bila profil efektif tenant punya capability `fnb.modifier.manage` (mis. profil `retail_store` tidak pernah melihatnya); array kosong bila tidak.
 
-### QR checkout (P3-04, modifier P4-02)
+### QR checkout (P3-04, modifier P4-02, bayar P4-03)
 
 ```json
 POST /api/qr/{session}/checkout
 { "items": [{ "product_id": 12, "qty": 2, "modifier_ids": [2] }], "customer_id": null, "payment_method": "midtrans" }
 
-200 { "success": true, "data": { "invoice": "QR-AB12CD34", "grand_total": 36000, "payment_url": "https://..." } }
+200 { "success": true, "data": { "invoice": "QR-AB12CD34", "grand_total": 36000, "payment_url": "https://...", "status_url": "https://.../order-status/{token}" } }
 ```
 
 Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif jenis diskon standar/grosir + selisih harga modifier terpilih). Klien hanya mengirim produk, jumlah dan `modifier_ids`; harga modifier, `grand_total` atau `discount` dari klien diabaikan. Server menolak (422) bila grup modifier wajib tidak dipilih, jumlah pilihan di luar rentang min/maks grup, atau modifier bukan milik produk tersebut. Pilihan modifier disalin ke `transaction_detail_modifiers` saat baris dibuat (ADR-0005): mengubah atau menghapus modifier setelahnya tidak mengubah pesanan lama. Sesi harus ada (404), belum kedaluwarsa/ditutup (410), dan masih terbuka untuk pesanan baru, status `ordering`/`waiting_payment` (422 bila sudah dibayar/sedang disajikan).
+
+`payment_method` adalah `cash` atau gateway yang aktif di `PaymentSetting` tenant (`midtrans`/`xendit`); transaksi dibuat dengan status `pending`. Untuk gateway, tautan/token bayar dibuat pada request yang sama (di dalam transaksi DB yang sama dengan pesanan): bila gateway gagal atau belum dikonfigurasi, seluruh checkout dibatalkan (502), tidak ada pesanan yang tertinggal tanpa cara dibayar. Webhook `paid` (P3-05) mengurangi stok lewat `CommitTransactionStockJob` persis sekali; webhook yang sama dikirim ulang atau `failed`/`expired` tidak mengubah stok atau status `paid` yang sudah tercapai.
+
+### Status pesanan dan struk publik (P4-03)
+
+```json
+GET /api/order-status/{token}
+
+200 { "success": true, "data": { "invoice": "QR-AB12CD34", "payment_status": "paid", "payment_method": "midtrans",
+  "payment_url": null, "grand_total": 36000, "queue_number": 5, "outlet": { "name": "...", "address": "..." },
+  "items": [{ "product_title": "Kopi Susu", "qty": 2, "price": 36000, "modifiers": [{ "group_name": "Level Gula", "modifier_name": "Tanpa Gula", "price_delta": 0, "qty": 2 }] }] } }
+```
+
+`{token}` adalah `public_receipt_token` acak (40 karakter) yang dibuat saat checkout QR, bukan id transaksi atau invoice; tidak ada jalur untuk membuka pesanan lewat id/invoice di endpoint ini. Halaman publik (`GET /order-status/{token}`, Inertia, tanpa login) polling endpoint ini selama status `pending`; `payment_url` hanya tampil selagi menunggu bayar. Setelah `paid`, data yang sama berfungsi sebagai struk (nama/alamat outlet, item, modifier, total, nomor antrean).
 
 Semua endpoint QR publik dibatasi laju (`FNB_QR_RATE_LIMIT`, bawaan 60 request/menit per IP).
 

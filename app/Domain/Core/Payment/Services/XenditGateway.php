@@ -26,7 +26,11 @@ class XenditGateway
                     'email' => optional($customer)->email ?? config('mail.from.address'),
                     'mobile_number' => optional($customer)->no_telp,
                 ],
-                'success_redirect_url' => route('transactions.print', $transaction->invoice),
+                // P4-03: a QR order has no logged-in customer, so it returns to the public
+                // order-status page instead of the dashboard print view (which would require login).
+                'success_redirect_url' => $transaction->origin === 'qr'
+                    ? route('fnb.order.status', $transaction->public_receipt_token)
+                    : route('transactions.print', $transaction->invoice),
             ]);
 
         if ($response->failed()) {

@@ -79,13 +79,43 @@
                                                 },
                                                 "checkout_url": {
                                                     "type": "string"
+                                                },
+                                                "payment_gateways": {
+                                                    "type": "array",
+                                                    "description": "P4-03: the tenant's configured online gateways; cash at the register is a\nseparate, later feature and is not offered here.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "value": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "bank_transfer",
+                                                                    "midtrans",
+                                                                    "xendit"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "Transfer Bank",
+                                                                    "Midtrans",
+                                                                    "Xendit"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "value",
+                                                            "label"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
                                                 "table",
                                                 "session",
                                                 "menu_url",
-                                                "checkout_url"
+                                                "checkout_url",
+                                                "payment_gateways"
                                             ]
                                         }
                                     },
@@ -179,6 +209,16 @@
                                                     "type": "integer",
                                                     "minimum": 1,
                                                     "maximum": 999
+                                                },
+                                                "modifier_ids": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "description": "P4-02: only the ids are trusted; any price the client sends for a modifier is ignored.",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -187,8 +227,7 @@
                                             ]
                                         },
                                         "minItems": 1,
-                                        "maxItems": 100,
-                                        "uniqueItems": true
+                                        "maxItems": 100
                                     },
                                     "customer_id": {
                                         "type": [
@@ -234,18 +273,46 @@
                                                         "string",
                                                         "null"
                                                     ]
+                                                },
+                                                "status_url": {
+                                                    "type": "string",
+                                                    "description": "P4-03: the public order-status/receipt page, keyed by an opaque token."
                                                 }
                                             },
                                             "required": [
                                                 "invoice",
                                                 "grand_total",
-                                                "payment_url"
+                                                "payment_url",
+                                                "status_url"
                                             ]
                                         }
                                     },
                                     "required": [
                                         "success",
                                         "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Gagal membuat tautan pembayaran. Silakan coba lagi."
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
                                     ]
                                 }
                             }
@@ -706,6 +773,167 @@
                 }
             }
         },
+        "/order-status/{token}": {
+            "get": {
+                "operationId": "order.status",
+                "summary": "Order status and, once paid, receipt data (P4-03): looked up only by the opaque\n`public_receipt_token`, so a transaction cannot be reached by guessing its id or invoice",
+                "tags": [
+                    "PublicOrder"
+                ],
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "invoice": {
+                                                    "type": "string"
+                                                },
+                                                "payment_status": {
+                                                    "type": "string"
+                                                },
+                                                "payment_method": {
+                                                    "type": "string"
+                                                },
+                                                "payment_url": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "The payment link is only useful while the order is still waiting to be paid."
+                                                },
+                                                "grand_total": {
+                                                    "type": "integer"
+                                                },
+                                                "queue_number": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "queue_status": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "outlet": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "address": {
+                                                            "type": "string"
+                                                        },
+                                                        "phone": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "address",
+                                                        "phone"
+                                                    ]
+                                                },
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "created_at": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "invoice",
+                                                "payment_status",
+                                                "payment_method",
+                                                "payment_url",
+                                                "grand_total",
+                                                "queue_number",
+                                                "queue_status",
+                                                "outlet",
+                                                "items",
+                                                "created_at"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Pesanan tidak ditemukan"
+                                        }
+                                    },
+                                    "required": [
+                                        "success",
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/qr/{session}/menu": {
             "get": {
                 "operationId": "qr.menu",
@@ -778,71 +1006,7 @@
                                                 "categories": {
                                                     "type": "array",
                                                     "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": [
-                                                                    "string",
-                                                                    "null"
-                                                                ]
-                                                            },
-                                                            "name": {
-                                                                "anyOf": [
-                                                                    {
-                                                                        "type": "string"
-                                                                    },
-                                                                    {
-                                                                        "type": "string",
-                                                                        "enum": [
-                                                                            "Lainnya"
-                                                                        ]
-                                                                    }
-                                                                ]
-                                                            },
-                                                            "products": {
-                                                                "type": "array",
-                                                                "items": {
-                                                                    "type": "object",
-                                                                    "properties": {
-                                                                        "id": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "title": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "description": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "image": {
-                                                                            "type": "string"
-                                                                        },
-                                                                        "price": {
-                                                                            "type": "integer"
-                                                                        },
-                                                                        "stock": {
-                                                                            "type": "integer"
-                                                                        },
-                                                                        "out_of_stock": {
-                                                                            "type": "boolean"
-                                                                        }
-                                                                    },
-                                                                    "required": [
-                                                                        "id",
-                                                                        "title",
-                                                                        "description",
-                                                                        "image",
-                                                                        "price",
-                                                                        "stock",
-                                                                        "out_of_stock"
-                                                                    ]
-                                                                }
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "name",
-                                                            "products"
-                                                        ]
+                                                        "type": "string"
                                                     }
                                                 }
                                             },

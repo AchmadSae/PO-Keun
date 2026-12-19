@@ -2,6 +2,7 @@
 
 namespace App\Domain\Fnb\Http\Middleware;
 
+use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Models\TableSession;
 use App\Domain\Shared\Outlet\CurrentOutlet;
@@ -29,6 +30,11 @@ class ResolveTableOutlet
                 ->join('tables', 'tables.id', '=', 'table_sessions.table_id')
                 ->where('table_sessions.session_uuid', $request->route('session'))
                 ->value('tables.outlet_id'),
+            // P4-03: the public order-status/receipt endpoints identify the transaction by its
+            // opaque token; the outlet is the one the order was placed at.
+            $request->route('token') !== null => Transaction::query()
+                ->where('public_receipt_token', $request->route('token'))
+                ->value('outlet_id'),
             default => null,
         };
 

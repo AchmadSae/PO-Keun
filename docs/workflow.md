@@ -37,6 +37,9 @@ Skill global `/dev` (di `~/.claude/skills/dev/`) menjalankan alur di bawah tanpa
 | `/dev approve P4-07.1 P4-07.2` | Centang Approval, kartu → Spec approved |
 | `/dev sync` | Setelah kamu squash merge: pull `main`, hapus branch yang sudah masuk, perbaiki PR yang konflik, kartu → Done |
 | `/dev status [phase n]` | Yang perlu kamu merge, perlu kamu approve, siap dikerjakan |
+| `/dev review 87` | Review PR secara read-only (sebaiknya di sesi baru). Temuan diurutkan dari yang paling parah, dengan `file:baris` dan label terverifikasi/dugaan. Tidak ada kode yang diubah dan tidak ada komentar ke GitHub. |
+
+Repo ini memakai `profile: board`. Repo kecil lain (mis. portfolio-show) memakai `profile: light`: `/dev #N` langsung menjadi plan di `.ai/scratchpads/`, lalu branch, lalu PR, tanpa board dan tanpa approval. Profil ini menggantikan `/issue N` dan `/review N` dari ai-workflow-kit.
 
 ## Meminta agent mengerjakan
 

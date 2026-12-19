@@ -54,6 +54,12 @@ class PermissionSeeder extends Seeder
         $create('pricing-rules-update');
         $create('pricing-rules-delete');
 
+        // permission modifiers (P4-02)
+        $create('modifiers-access');
+        $create('modifiers-create');
+        $create('modifiers-update');
+        $create('modifiers-delete');
+
         // permission customers
         $create('customers-access');
         $create('customers-create');

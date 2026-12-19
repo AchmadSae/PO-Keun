@@ -105,8 +105,11 @@ class QrOrderController extends Controller
 
         $payload = $request->validate([
             'items' => 'required|array|min:1|max:100',
-            'items.*.product_id' => 'required|integer|distinct|exists:products,id',
+            'items.*.product_id' => 'required|integer|exists:products,id',
             'items.*.qty' => 'required|integer|min:1|max:999',
+            // P4-02: only the ids are trusted; any price the client sends for a modifier is ignored.
+            'items.*.modifier_ids' => 'nullable|array',
+            'items.*.modifier_ids.*' => 'integer|exists:modifiers,id',
             'customer_id' => 'nullable|integer|exists:customers,id',
             'payment_method' => 'required|string|max:50',
         ]);

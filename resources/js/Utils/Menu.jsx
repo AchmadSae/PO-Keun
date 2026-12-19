@@ -223,6 +223,14 @@ export default function Menu() {
                     permissions: hasAnyPermission(["pricing-rules-access"]),
                 },
                 {
+                    title: "Modifier & Add-on",
+                    href: route("modifier-groups.index"),
+                    capability: "fnb.modifier.manage",
+                    active: url.startsWith("/dashboard/modifier-groups"),
+                    icon: <IconChartInfographic size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["modifiers-access"]),
+                },
+                {
                     title: "Voucher Customer",
                     href: route("customer-vouchers.index"),
                     capability: "core.customer.manage",

@@ -4,6 +4,7 @@
  * F&B module API routes (ADR-0001): public QR ordering. Included from routes/tenant/api.php.
  */
 
+use App\Domain\Fnb\Http\Controllers\PublicOrderController;
 use App\Domain\Fnb\Http\Controllers\QrOrderController;
 use App\Domain\Fnb\Http\Middleware\ResolveTableOutlet;
 use Illuminate\Support\Facades\Route;
@@ -16,4 +17,8 @@ Route::middleware([ResolveTableOutlet::class, 'capability:fnb.qr_order.checkout'
     Route::get('/qr/{qr_uuid}', [QrOrderController::class, 'open'])->name('api.qr.open');
     Route::get('/qr/{session}/menu', [QrOrderController::class, 'menu'])->name('api.qr.menu');
     Route::post('/qr/{session}/checkout', [QrOrderController::class, 'checkout'])->name('api.qr.checkout');
+
+    // P4-03: public order-status/receipt data, polled by the customer's browser. The token is
+    // opaque and random (never the database id or the sequential invoice), so it cannot be guessed.
+    Route::get('/order-status/{token}', [PublicOrderController::class, 'status'])->name('api.order.status');
 });

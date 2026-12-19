@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Domain\Fnb\Services;
+
+use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Fnb\Models\FnbOrderQueue;
+use App\Domain\Fnb\Models\TransactionDetailModifier;
+
+/**
+ * Public order-status/receipt data for a QR order (P4-03), looked up only by its opaque
+ * `public_receipt_token` — never the database id or the sequential invoice. The same payload
+ * serves both the "waiting for payment" status view and, once paid, the receipt.
+ */
+class PublicOrderService
+{
+    public function findByToken(string $token): ?Transaction
+    {
+        return Transaction::query()
+            ->where('origin', 'qr')
+            ->where('public_receipt_token', $token)
+            ->with(['details.product:id,title', 'outlet:id,name,address,phone'])
+            ->first();
+    }
+
+    public function present(Transaction $transaction): array
+    {
+        $detailIds = $transaction->details->pluck('id');
+        $modifiersByDetail = TransactionDetailModifier::query()
+            ->whereIn('transaction_detail_id', $detailIds)
+            ->get()
+            ->groupBy('transaction_detail_id');
+
+        $queue = FnbOrderQueue::query()->where('transaction_id', $transaction->id)->first();
+
+        return [
+            'invoice' => $transaction->invoice,
+            'payment_status' => $transaction->payment_status,
+            'payment_method' => $transaction->payment_method,
+            // The payment link is only useful while the order is still waiting to be paid.
+            'payment_url' => $transaction->payment_status === 'pending' ? $transaction->payment_url : null,
+            'grand_total' => (int) $transaction->grand_total,
+            'queue_number' => $queue?->queue_number,
+            'queue_status' => $queue?->status,
+            'outlet' => $transaction->outlet ? [
+                'name' => $transaction->outlet->name,
+                'address' => $transaction->outlet->address,
+                'phone' => $transaction->outlet->phone,
+            ] : null,
+            'items' => $transaction->details->map(fn ($detail) => [
+                'product_title' => $detail->product_title ?? $detail->product?->title,
+                'qty' => (int) $detail->qty,
+                'unit_price' => (int) $detail->unit_price,
+                'price' => (int) $detail->price,
+                'modifiers' => ($modifiersByDetail->get($detail->id) ?? collect())->map(fn ($modifier) => [
+                    'group_name' => $modifier->group_name,
+                    'modifier_name' => $modifier->modifier_name,
+                    'price_delta' => (int) $modifier->price_delta,
+                    'qty' => (int) $modifier->qty,
+                ])->values(),
+            ])->values(),
+            'created_at' => $transaction->created_at,
+        ];
+    }
+}

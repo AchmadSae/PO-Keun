@@ -48,7 +48,7 @@ class QrOrderCheckoutTest extends TestCase
             'items' => [['product_id' => $coffee->id, 'qty' => 2], ['product_id' => $cake->id, 'qty' => 1]],
             'grand_total' => 0,          // tampered
             'discount' => 61000,         // not part of the contract
-            'payment_method' => 'midtrans',
+            'payment_method' => 'cash',
         ])->assertOk();
 
         $expected = 2 * 18000 + 25000;

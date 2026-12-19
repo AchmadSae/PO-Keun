@@ -5,11 +5,12 @@ namespace App\Domain\Fnb\Http\Controllers;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Fnb\Repositories\TableRepository;
 use App\Domain\Fnb\Repositories\TableSessionRepository;
+use App\Domain\Fnb\Services\QrMenuService;
 use App\Domain\Fnb\Services\QrOrderService;
 use App\Domain\Fnb\Services\TableService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\URL;
+use Inertia\Inertia;
 
 class QrOrderController extends Controller
 {
@@ -24,6 +25,15 @@ class QrOrderController extends Controller
     ) {}
 
     /**
+     * The public QR menu page shell (no login). The page itself fetches the session
+     * and menu through the API below; an unknown or disallowed table answers there.
+     */
+    public function page(string $qr_uuid)
+    {
+        return Inertia::render('Fnb/PublicMenu', ['qrUuid' => $qr_uuid]);
+    }
+
+    /**
      * Open or create a session by QR UUID and return initial menu data
      */
     public function open(Request $request, $qr_uuid)
@@ -36,14 +46,39 @@ class QrOrderController extends Controller
 
         $session = $this->tableService->openOrCreateSessionByQr($qr_uuid);
 
-        // Minimal data: table and session UUID; frontend will fetch menu via existing APIs
         return response()->json([
             'success' => true,
             'data' => [
                 'table' => $table,
                 'session' => $session,
-                'menu_url' => route('products.index'),
+                'menu_url' => route('api.qr.menu', ['session' => $session->session_uuid]),
                 'checkout_url' => route('api.qr.checkout', ['session' => $session->session_uuid]),
+            ],
+        ]);
+    }
+
+    /**
+     * The public menu for a table session (P4-01): products available at the table's
+     * outlet, with that outlet's price and stock, grouped by category.
+     */
+    public function menu(string $session, QrMenuService $qrMenuService)
+    {
+        $tableSession = $this->sessionRepository->findBySessionUuid($session);
+
+        if (! $tableSession) {
+            return response()->json(['success' => false, 'message' => 'Session not found'], 404);
+        }
+
+        if ($tableSession->isUnusable()) {
+            return response()->json(['success' => false, 'message' => 'Sesi sudah berakhir'], 410);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'table' => ['id' => $tableSession->table->id, 'name' => $tableSession->table->name, 'location' => $tableSession->table->location],
+                'session' => ['session_uuid' => $tableSession->session_uuid, 'status' => $tableSession->status, 'expires_at' => $tableSession->expires_at],
+                'categories' => $qrMenuService->forSession($tableSession),
             ],
         ]);
     }
@@ -60,8 +95,12 @@ class QrOrderController extends Controller
             return response()->json(['success' => false, 'message' => 'Session not found'], 404);
         }
 
+        if ($tableSession->isUnusable()) {
+            return response()->json(['success' => false, 'message' => 'Sesi sudah berakhir'], 410);
+        }
+
         if (! in_array($tableSession->status, self::CHECKOUT_STATUSES, true)) {
-            return response()->json(['success' => false, 'message' => 'Session is closed'], 422);
+            return response()->json(['success' => false, 'message' => 'Sesi tidak menerima pesanan baru'], 422);
         }
 
         $payload = $request->validate([

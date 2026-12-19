@@ -101,6 +101,20 @@ class Product extends Model
             || $this->outletSettings()->where('outlet_id', $outletId)->where('available', false)->doesntExist();
     }
 
+    /** Products not explicitly disabled at $outletId (every product, tenant-wide, when $outletId is null). */
+    public function scopeAvailableAt(Builder $query, ?int $outletId): Builder
+    {
+        if ($outletId === null) {
+            return $query;
+        }
+
+        return $query->whereNotExists(fn ($sub) => $sub->selectRaw('1')
+            ->from('product_outlet_settings as pos')
+            ->whereColumn('pos.product_id', 'products.id')
+            ->where('pos.outlet_id', $outletId)
+            ->where('pos.available', false));
+    }
+
     /** Adds outlet_stock and outlet_sell_price columns for $outletId (POS product lists). */
     public function scopeWithOutletFigures(Builder $query, ?int $outletId): Builder
     {

@@ -20,4 +20,8 @@ return [
     'step_up' => [
         'recent_password_timeout' => (int) env('AUTH_PASSWORD_TIMEOUT', 900),
     ],
+    'fnb' => [
+        // Public QR menu/checkout endpoints (P4-01): max attempts,decay minutes.
+        'qr_rate_limit' => env('FNB_QR_RATE_LIMIT', '60,1'),
+    ],
 ];

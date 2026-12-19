@@ -15,11 +15,26 @@ UI hanya terbuka di environment `local`/`staging`. Untuk production set `app.api
 | Method | Path | Modul | Auth |
 |---|---|---|---|
 | GET | `/api/qr/{qr_uuid}` | Fnb | publik (QR UUID = capability) |
+| GET | `/api/qr/{session}/menu` | Fnb | publik (session UUID) |
 | POST | `/api/qr/{session}/checkout` | Fnb | publik (session UUID) |
 | POST | `/api/webhooks/midtrans` | Core/Payment | signature `sha512(order_id+status_code+gross_amount+server_key)` |
 | POST | `/api/webhooks/xendit` | Core/Payment | header `X-CALLBACK-TOKEN` |
 
 Semua request di-resolve ke tenant dari host (`https://<slug>.<domain>/api/...`); tidak ada tenant id di request (ADR-0002). Dashboard merchant adalah aplikasi Inertia dan bukan bagian dari API ini.
+
+### QR menu publik (P4-01)
+
+```json
+GET /api/qr/{session}/menu
+
+200 { "success": true, "data": { "table": {...}, "session": {...}, "categories": [
+  { "id": 1, "name": "Minuman", "products": [
+    { "id": 12, "title": "Kopi Susu", "price": 15000, "stock": 20, "out_of_stock": false }
+  ] }
+] } }
+```
+
+Produk diambil dari outlet meja (harga dan stok per outlet; stok 0 tampil `out_of_stock: true`, bukan disembunyikan). Sesi harus ada (404), dan belum kedaluwarsa/ditutup (410). Masa berlaku sesi diatur server, bawaan 3600 detik, dapat diubah lewat `tenant_profiles.config.fnb.qr_session_ttl_seconds`.
 
 ### QR checkout (P3-04)
 
@@ -30,7 +45,9 @@ POST /api/qr/{session}/checkout
 200 { "success": true, "data": { "invoice": "QR-AB12CD34", "grand_total": 36000, "payment_url": "https://..." } }
 ```
 
-Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif jenis diskon standar/grosir). Klien hanya mengirim produk dan jumlah; `grand_total` atau `discount` dari klien diabaikan. Sesi harus ada (404) dan masih terbuka, status `ordering`/`waiting_payment` (422).
+Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif jenis diskon standar/grosir). Klien hanya mengirim produk dan jumlah; `grand_total` atau `discount` dari klien diabaikan. Sesi harus ada (404), belum kedaluwarsa/ditutup (410), dan masih terbuka untuk pesanan baru, status `ordering`/`waiting_payment` (422 bila sudah dibayar/sedang disajikan).
+
+Semua endpoint QR publik dibatasi laju (`FNB_QR_RATE_LIMIT`, bawaan 60 request/menit per IP).
 
 ## Memperbarui dokumentasi
 
@@ -44,4 +61,4 @@ Menambah endpoint baru: letakkan route di `app/Domain/<Module>/api.php`, pakai `
 
 ## Keterbatasan yang diketahui
 
-- Export dijalankan dari konteks central; kolom model tenant belum terbaca (3 warning `MD001`), tidak memengaruhi isi spec.
+- Export dijalankan dari konteks central; kolom model tenant belum terbaca (warning `MD001`), tidak memengaruhi isi spec.

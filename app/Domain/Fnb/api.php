@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Route;
 // Public QR ordering endpoints: no user login (the QR uuid identifies the table), but the tenant
 // must have the F&B QR capability (ADR-0003). Without it they answer 404. The outlet is the
 // table's (ADR-0004), resolved first so the capability check uses that outlet's profile.
-Route::middleware([ResolveTableOutlet::class, 'capability:fnb.qr_order.checkout'])->group(function () {
+// Rate limited (P4-01): these are open to anyone who can scan the table's QR code.
+Route::middleware([ResolveTableOutlet::class, 'capability:fnb.qr_order.checkout', 'throttle:'.config('security.fnb.qr_rate_limit')])->group(function () {
     Route::get('/qr/{qr_uuid}', [QrOrderController::class, 'open'])->name('api.qr.open');
+    Route::get('/qr/{session}/menu', [QrOrderController::class, 'menu'])->name('api.qr.menu');
     Route::post('/qr/{session}/checkout', [QrOrderController::class, 'checkout'])->name('api.qr.checkout');
 });

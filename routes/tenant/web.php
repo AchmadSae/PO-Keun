@@ -29,6 +29,9 @@ Route::get('/dashboard/access', function () {
 Route::get('/share/transactions/{invoice}', [DocumentController::class, 'publicInvoice'])
     ->name('transactions.public');
 
+// Public QR menu page (no login, P4-01)
+require app_path('Domain/Fnb/routes.php');
+
 Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'password.changed', 'outlet']], function () {
     Route::get('/', [DashboardController::class, 'index'])->middleware(['auth', 'verified', 'permission:dashboard-access'])->name('dashboard');
     Route::get('/permissions', [PermissionController::class, 'index'])->middleware('permission:permissions-access')->name('permissions.index');

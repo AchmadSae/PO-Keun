@@ -25,6 +25,9 @@ interface CapabilityChecker
     /** Business profiles enabled for the tenant (the only valid outlet overrides). */
     public function enabledProfiles(): array;
 
+    /** A value from the tenant's profile config (`tenant_profiles.config`), or $default when unset. */
+    public function config(string $key, mixed $default = null): mixed;
+
     /** Drop memoized results (tenant switched, or its profile/subscription changed). */
     public function forget(): void;
 }

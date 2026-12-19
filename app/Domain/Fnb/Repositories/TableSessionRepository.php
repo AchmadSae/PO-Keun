@@ -20,6 +20,7 @@ class TableSessionRepository
     {
         return TableSession::where('table_id', $tableId)
             ->whereIn('status', ['ordering', 'waiting_payment', 'paid', 'serving'])
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->latest()
             ->first();
     }

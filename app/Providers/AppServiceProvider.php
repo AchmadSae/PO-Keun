@@ -43,6 +43,7 @@ use App\Domain\Core\Sales\Models\SalesReturnItem;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Domain\Core\Settings\Models\Setting;
+use App\Domain\Fnb\Models\ModifierGroup;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Models\TableSession;
 use App\Support\ProductionSecurityBaseline;
@@ -130,6 +131,7 @@ class AppServiceProvider extends ServiceProvider
             'setting' => Setting::class,
             'table' => Table::class,
             'table_session' => TableSession::class,
+            'modifier_group' => ModifierGroup::class,
         ]);
     }
 }

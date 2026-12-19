@@ -22,30 +22,34 @@ UI hanya terbuka di environment `local`/`staging`. Untuk production set `app.api
 
 Semua request di-resolve ke tenant dari host (`https://<slug>.<domain>/api/...`); tidak ada tenant id di request (ADR-0002). Dashboard merchant adalah aplikasi Inertia dan bukan bagian dari API ini.
 
-### QR menu publik (P4-01)
+### QR menu publik (P4-01, modifier P4-02)
 
 ```json
 GET /api/qr/{session}/menu
 
 200 { "success": true, "data": { "table": {...}, "session": {...}, "categories": [
   { "id": 1, "name": "Minuman", "products": [
-    { "id": 12, "title": "Kopi Susu", "price": 15000, "stock": 20, "out_of_stock": false }
+    { "id": 12, "title": "Kopi Susu", "price": 15000, "stock": 20, "out_of_stock": false,
+      "modifier_groups": [
+        { "id": 1, "name": "Level Gula", "min_select": 1, "max_select": 1, "is_required": true,
+          "modifiers": [{ "id": 1, "name": "Normal", "price_delta": 0 }, { "id": 2, "name": "Tanpa Gula", "price_delta": 0 }] }
+      ] }
   ] }
 ] } }
 ```
 
-Produk diambil dari outlet meja (harga dan stok per outlet; stok 0 tampil `out_of_stock: true`, bukan disembunyikan). Sesi harus ada (404), dan belum kedaluwarsa/ditutup (410). Masa berlaku sesi diatur server, bawaan 3600 detik, dapat diubah lewat `tenant_profiles.config.fnb.qr_session_ttl_seconds`.
+Produk diambil dari outlet meja (harga dan stok per outlet; stok 0 tampil `out_of_stock: true`, bukan disembunyikan). Sesi harus ada (404), dan belum kedaluwarsa/ditutup (410). Masa berlaku sesi diatur server, bawaan 3600 detik, dapat diubah lewat `tenant_profiles.config.fnb.qr_session_ttl_seconds`. `modifier_groups` hanya tampil bila profil efektif tenant punya capability `fnb.modifier.manage` (mis. profil `retail_store` tidak pernah melihatnya); array kosong bila tidak.
 
-### QR checkout (P3-04)
+### QR checkout (P3-04, modifier P4-02)
 
 ```json
 POST /api/qr/{session}/checkout
-{ "items": [{ "product_id": 12, "qty": 2 }], "customer_id": null, "payment_method": "midtrans" }
+{ "items": [{ "product_id": 12, "qty": 2, "modifier_ids": [2] }], "customer_id": null, "payment_method": "midtrans" }
 
 200 { "success": true, "data": { "invoice": "QR-AB12CD34", "grand_total": 36000, "payment_url": "https://..." } }
 ```
 
-Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif jenis diskon standar/grosir). Klien hanya mengirim produk dan jumlah; `grand_total` atau `discount` dari klien diabaikan. Sesi harus ada (404), belum kedaluwarsa/ditutup (410), dan masih terbuka untuk pesanan baru, status `ordering`/`waiting_payment` (422 bila sudah dibayar/sedang disajikan).
+Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif jenis diskon standar/grosir + selisih harga modifier terpilih). Klien hanya mengirim produk, jumlah dan `modifier_ids`; harga modifier, `grand_total` atau `discount` dari klien diabaikan. Server menolak (422) bila grup modifier wajib tidak dipilih, jumlah pilihan di luar rentang min/maks grup, atau modifier bukan milik produk tersebut. Pilihan modifier disalin ke `transaction_detail_modifiers` saat baris dibuat (ADR-0005): mengubah atau menghapus modifier setelahnya tidak mengubah pesanan lama. Sesi harus ada (404), belum kedaluwarsa/ditutup (410), dan masih terbuka untuk pesanan baru, status `ordering`/`waiting_payment` (422 bila sudah dibayar/sedang disajikan).
 
 Semua endpoint QR publik dibatasi laju (`FNB_QR_RATE_LIMIT`, bawaan 60 request/menit per IP).
 

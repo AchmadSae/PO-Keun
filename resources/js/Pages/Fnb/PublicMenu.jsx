@@ -11,6 +11,7 @@ import {
     IconAlertTriangle,
     IconCircleCheck,
     IconLoader2,
+    IconAdjustmentsHorizontal,
 } from "@tabler/icons-react";
 
 const formatPrice = (value = 0) =>
@@ -20,9 +21,24 @@ const formatPrice = (value = 0) =>
         minimumFractionDigits: 0,
     });
 
+/** A cart line is one product with one exact modifier choice; a different choice is a new line. */
+function lineKey(productId, modifierIds) {
+    return `${productId}:${[...modifierIds].sort((a, b) => a - b).join(",")}`;
+}
+
+function modifierMapFor(product) {
+    const map = new Map();
+    (product.modifier_groups || []).forEach((group) => {
+        group.modifiers.forEach((modifier) => map.set(modifier.id, { ...modifier, group_name: group.name }));
+    });
+
+    return map;
+}
+
 /**
- * Public QR menu (P4-01, no login). The cart lives only in this component's state;
- * the server only ever receives product_id and qty when the order is placed.
+ * Public QR menu (P4-01/P4-02, no login). The cart lives only in this component's state;
+ * the server only ever receives product_id, qty and modifier_ids when the order is placed
+ * — never a modifier's price, which it looks up itself from the catalog.
  */
 export default function PublicMenu({ qrUuid }) {
     const [status, setStatus] = useState("loading"); // loading | error | ready
@@ -35,6 +51,7 @@ export default function PublicMenu({ qrUuid }) {
     const [cartOpen, setCartOpen] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [order, setOrder] = useState(null);
+    const [modifierProduct, setModifierProduct] = useState(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -82,33 +99,55 @@ export default function PublicMenu({ qrUuid }) {
     const cartItems = useMemo(
         () =>
             Object.entries(cart)
-                .map(([productId, qty]) => {
-                    const product = products.find((p) => p.id === Number(productId));
+                .map(([key, line]) => {
+                    const product = products.find((p) => p.id === line.productId);
+                    if (!product) return null;
 
-                    return product ? { product, qty } : null;
+                    const modifierMap = modifierMapFor(product);
+                    const modifiers = line.modifierIds.map((id) => modifierMap.get(id)).filter(Boolean);
+                    const unitPrice = product.price + modifiers.reduce((sum, m) => sum + m.price_delta, 0);
+
+                    return { key, product, modifiers, qty: line.qty, unitPrice };
                 })
                 .filter(Boolean),
         [cart, products],
     );
 
     const cartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
-    const cartTotal = cartItems.reduce((sum, item) => sum + item.qty * item.product.price, 0);
+    const cartTotal = cartItems.reduce((sum, item) => sum + item.qty * item.unitPrice, 0);
+
+    function addLine(productId, modifierIds, qty = 1) {
+        const key = lineKey(productId, modifierIds);
+        setCart((prev) => ({
+            ...prev,
+            [key]: {
+                productId,
+                modifierIds,
+                qty: (prev[key]?.qty || 0) + qty,
+            },
+        }));
+    }
 
     function addToCart(product) {
         if (product.out_of_stock) return;
 
-        setCart((prev) => ({ ...prev, [product.id]: (prev[product.id] || 0) + 1 }));
+        if ((product.modifier_groups || []).length > 0) {
+            setModifierProduct(product);
+            return;
+        }
+
+        addLine(product.id, []);
     }
 
-    function changeQty(productId, delta) {
+    function changeQty(key, delta) {
         setCart((prev) => {
             const next = { ...prev };
-            const qty = (next[productId] || 0) + delta;
+            const qty = (next[key]?.qty || 0) + delta;
 
             if (qty <= 0) {
-                delete next[productId];
+                delete next[key];
             } else {
-                next[productId] = qty;
+                next[key] = { ...next[key], qty };
             }
 
             return next;
@@ -121,7 +160,11 @@ export default function PublicMenu({ qrUuid }) {
         setSubmitting(true);
         try {
             const response = await window.axios.post(checkoutUrl, {
-                items: cartItems.map((item) => ({ product_id: item.product.id, qty: item.qty })),
+                items: cartItems.map((item) => ({
+                    product_id: item.product.id,
+                    qty: item.qty,
+                    modifier_ids: item.modifiers.map((m) => m.id),
+                })),
                 payment_method: "cash",
             });
 
@@ -204,7 +247,10 @@ export default function PublicMenu({ qrUuid }) {
                                     <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">{category.name}</h2>
                                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         {category.products.map((product) => {
-                                            const qty = cart[product.id] || 0;
+                                            const hasModifiers = (product.modifier_groups || []).length > 0;
+                                            const qty = !hasModifiers
+                                                ? cart[lineKey(product.id, [])]?.qty || 0
+                                                : 0;
 
                                             return (
                                                 <div
@@ -230,6 +276,12 @@ export default function PublicMenu({ qrUuid }) {
                                                         {product.description && (
                                                             <p className="truncate text-xs text-slate-500">{product.description}</p>
                                                         )}
+                                                        {hasModifiers && !product.out_of_stock && (
+                                                            <p className="mt-0.5 flex items-center gap-1 text-[11px] text-primary-600">
+                                                                <IconAdjustmentsHorizontal size={12} />
+                                                                Bisa disesuaikan
+                                                            </p>
+                                                        )}
                                                         <div className="mt-auto flex items-center justify-between pt-2">
                                                             <span className="text-sm font-semibold text-primary-600">
                                                                 {formatPrice(product.price)}
@@ -239,17 +291,24 @@ export default function PublicMenu({ qrUuid }) {
                                                                 <span className="rounded-full bg-danger-50 px-2 py-1 text-xs font-medium text-danger-600">
                                                                     Habis
                                                                 </span>
+                                                            ) : hasModifiers ? (
+                                                                <button
+                                                                    onClick={() => addToCart(product)}
+                                                                    className="rounded-full bg-primary-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-600"
+                                                                >
+                                                                    Pilih
+                                                                </button>
                                                             ) : qty > 0 ? (
                                                                 <div className="flex items-center gap-2">
                                                                     <button
-                                                                        onClick={() => changeQty(product.id, -1)}
+                                                                        onClick={() => changeQty(lineKey(product.id, []), -1)}
                                                                         className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600"
                                                                     >
                                                                         <IconMinus size={14} />
                                                                     </button>
                                                                     <span className="w-4 text-center text-sm font-semibold">{qty}</span>
                                                                     <button
-                                                                        onClick={() => changeQty(product.id, 1)}
+                                                                        onClick={() => changeQty(lineKey(product.id, []), 1)}
                                                                         className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-500 text-white"
                                                                     >
                                                                         <IconPlus size={14} />
@@ -298,21 +357,26 @@ export default function PublicMenu({ qrUuid }) {
 
                                     <div className="space-y-3">
                                         {cartItems.map((item) => (
-                                            <div key={item.product.id} className="flex items-center justify-between gap-3">
+                                            <div key={item.key} className="flex items-center justify-between gap-3">
                                                 <div className="min-w-0 flex-1">
                                                     <p className="truncate text-sm font-medium text-slate-900">{item.product.title}</p>
-                                                    <p className="text-xs text-slate-500">{formatPrice(item.product.price)}</p>
+                                                    {item.modifiers.length > 0 && (
+                                                        <p className="truncate text-xs text-slate-500">
+                                                            {item.modifiers.map((m) => m.name).join(", ")}
+                                                        </p>
+                                                    )}
+                                                    <p className="text-xs text-slate-500">{formatPrice(item.unitPrice)}</p>
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <button
-                                                        onClick={() => changeQty(item.product.id, -1)}
+                                                        onClick={() => changeQty(item.key, -1)}
                                                         className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-slate-600"
                                                     >
                                                         <IconMinus size={14} />
                                                     </button>
                                                     <span className="w-4 text-center text-sm font-semibold">{item.qty}</span>
                                                     <button
-                                                        onClick={() => changeQty(item.product.id, 1)}
+                                                        onClick={() => changeQty(item.key, 1)}
                                                         className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-500 text-white"
                                                     >
                                                         <IconPlus size={14} />
@@ -338,9 +402,135 @@ export default function PublicMenu({ qrUuid }) {
                                 </div>
                             </div>
                         )}
+
+                        {modifierProduct && (
+                            <ModifierPicker
+                                product={modifierProduct}
+                                onClose={() => setModifierProduct(null)}
+                                onConfirm={(modifierIds) => {
+                                    addLine(modifierProduct.id, modifierIds);
+                                    setModifierProduct(null);
+                                }}
+                            />
+                        )}
                     </>
                 )}
             </div>
         </>
+    );
+}
+
+/** Lets the customer pick from each of a product's modifier groups before it is added to the cart. */
+function ModifierPicker({ product, onClose, onConfirm }) {
+    const [selections, setSelections] = useState(() =>
+        Object.fromEntries((product.modifier_groups || []).map((group) => [group.id, []])),
+    );
+
+    const groups = product.modifier_groups || [];
+
+    const toggle = (group, modifierId) => {
+        setSelections((prev) => {
+            const current = prev[group.id] || [];
+            const isSelected = current.includes(modifierId);
+
+            if (group.max_select === 1) {
+                return { ...prev, [group.id]: isSelected ? [] : [modifierId] };
+            }
+
+            if (isSelected) {
+                return { ...prev, [group.id]: current.filter((id) => id !== modifierId) };
+            }
+
+            if (current.length >= group.max_select) {
+                return prev;
+            }
+
+            return { ...prev, [group.id]: [...current, modifierId] };
+        });
+    };
+
+    const isValid = groups.every((group) => {
+        const count = (selections[group.id] || []).length;
+        const min = group.is_required ? Math.max(1, group.min_select) : group.min_select;
+
+        return count >= min && count <= group.max_select;
+    });
+
+    const extraTotal = Object.values(selections)
+        .flat()
+        .reduce((sum, modifierId) => {
+            const modifier = groups.flatMap((g) => g.modifiers).find((m) => m.id === modifierId);
+
+            return sum + (modifier?.price_delta || 0);
+        }, 0);
+
+    return (
+        <div className="fixed inset-0 z-40 flex flex-col justify-end bg-black/40">
+            <div className="max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5">
+                <div className="mb-4 flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-slate-900">{product.title}</h2>
+                    <button onClick={onClose} className="text-slate-400">
+                        <IconX size={22} />
+                    </button>
+                </div>
+
+                <div className="space-y-5">
+                    {groups.map((group) => (
+                        <div key={group.id}>
+                            <div className="mb-2 flex items-center justify-between">
+                                <h3 className="text-sm font-semibold text-slate-800">{group.name}</h3>
+                                <span className="text-xs text-slate-400">
+                                    {group.is_required ? "Wajib dipilih" : "Opsional"}
+                                    {group.max_select > 1 ? ` · maks ${group.max_select}` : ""}
+                                </span>
+                            </div>
+                            <div className="space-y-2">
+                                {group.modifiers.map((modifier) => {
+                                    const checked = (selections[group.id] || []).includes(modifier.id);
+
+                                    return (
+                                        <label
+                                            key={modifier.id}
+                                            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
+                                                checked ? "border-primary-400 bg-primary-50" : "border-slate-200 bg-white"
+                                            }`}
+                                        >
+                                            <span className="flex items-center gap-2">
+                                                <input
+                                                    type={group.max_select === 1 ? "radio" : "checkbox"}
+                                                    name={`group-${group.id}`}
+                                                    checked={checked}
+                                                    onChange={() => toggle(group, modifier.id)}
+                                                />
+                                                {modifier.name}
+                                            </span>
+                                            {modifier.price_delta !== 0 && (
+                                                <span className="text-xs text-slate-500">
+                                                    {modifier.price_delta > 0 ? "+" : ""}
+                                                    {formatPrice(modifier.price_delta)}
+                                                </span>
+                                            )}
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <span className="font-semibold text-slate-700">Harga</span>
+                    <span className="text-lg font-bold text-slate-900">{formatPrice(product.price + extraTotal)}</span>
+                </div>
+
+                <button
+                    onClick={() => onConfirm(Object.values(selections).flat())}
+                    disabled={!isValid}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white disabled:opacity-40"
+                >
+                    Tambah ke Keranjang
+                </button>
+            </div>
+        </div>
     );
 }

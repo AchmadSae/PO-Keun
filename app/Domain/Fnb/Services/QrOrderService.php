@@ -11,6 +11,7 @@ use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Fnb\Models\FnbOrderQueue;
 use App\Domain\Fnb\Models\FnbTransactionSnapshot;
 use App\Domain\Fnb\Models\TableSession;
+use App\Domain\Fnb\Models\TransactionDetailModifier;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -20,7 +21,8 @@ class QrOrderService
 {
     public function __construct(
         private readonly PricingService $pricingService,
-        private readonly CurrentOutlet $currentOutlet
+        private readonly CurrentOutlet $currentOutlet,
+        private readonly ModifierGroupService $modifierGroupService
     ) {}
 
     /**
@@ -29,7 +31,7 @@ class QrOrderService
      * Prices and the total are computed here from the catalog (sell price + active standard/qty-break pricing
      * rules); nothing price-related is taken from the client. Optionally creates the gateway payment.
      *
-     * @param  array{items: array<int, array{product_id: int, qty: int}>, customer_id?: int|null, payment_method: string}  $payload
+     * @param  array{items: array<int, array{product_id: int, qty: int, modifier_ids?: array<int, int>}>, customer_id?: int|null, payment_method: string}  $payload
      */
     public function createDraftTransactionFromCart(array $payload, ?PaymentGatewayManager $paymentGatewayManager = null, ?TableSession $session = null): Transaction
     {
@@ -37,14 +39,19 @@ class QrOrderService
         $table = $session?->table;
         $outletId = $table?->outlet_id ?? $this->currentOutlet->idOrDefault();
 
-        // Same product sent twice counts as one line with the summed quantity.
+        // Same product and the same modifier choice sent twice counts as one line with the
+        // summed quantity (P4-02); a different modifier choice is a separate line.
         $quantities = [];
         foreach ($payload['items'] as $item) {
-            $quantities[(int) $item['product_id']] = ($quantities[(int) $item['product_id']] ?? 0) + (int) $item['qty'];
+            $modifierIds = collect($item['modifier_ids'] ?? [])->map(fn ($id) => (int) $id)->unique()->sort()->values()->all();
+            $key = $item['product_id'].'|'.implode(',', $modifierIds);
+            $quantities[$key] ??= ['product_id' => (int) $item['product_id'], 'qty' => 0, 'modifier_ids' => $modifierIds];
+            $quantities[$key]['qty'] += (int) $item['qty'];
         }
 
         $transaction = DB::transaction(function () use ($quantities, $payload, $outletId, $session, $table) {
-            $products = Product::query()->whereIn('id', array_keys($quantities))->get()->keyBy('id');
+            $productIds = collect($quantities)->pluck('product_id')->unique();
+            $products = Product::query()->whereIn('id', $productIds)->get()->keyBy('id');
 
             // Only products the outlet sells can be ordered there.
             $unavailable = $products->reject(fn (Product $product) => $product->isAvailableAt($outletId));
@@ -56,18 +63,31 @@ class QrOrderService
             $customer = isset($payload['customer_id']) ? Customer::find($payload['customer_id']) : null;
 
             $lines = [];
-            foreach ($quantities as $productId => $qty) {
-                $price = $this->pricingService->calculateProductPrice($products[$productId], $qty, $customer, $rules);
+            $modifierGrandTotal = 0;
+            foreach ($quantities as $line) {
+                $product = $products[$line['product_id']];
+                $qty = $line['qty'];
+                $price = $this->pricingService->calculateProductPrice($product, $qty, $customer, $rules);
+
+                // P4-02: modifier price deltas come only from the catalog, the client's
+                // modifier_ids are only ever looked up against it, never trusted for price.
+                $modifiers = $this->modifierGroupService->validateSelection($product, $line['modifier_ids']);
+                $lineModifierTotal = (int) $modifiers->sum('price_delta') * $qty;
+                $modifierGrandTotal += $lineModifierTotal;
+
                 $lines[] = [
-                    'product_id' => $productId,
-                    'qty' => $qty,
-                    'base_unit_price' => (int) $price['base_unit_price'],
-                    'unit_price' => (int) round($price['line_total'] / max(1, $qty)),
-                    'price' => (int) $price['line_total'],
-                    'discount_total' => (int) $price['line_discount_total'],
-                    'pricing_rule_id' => data_get($price, 'pricing_rule.id'),
-                    'pricing_rule_name' => data_get($price, 'pricing_rule.name'),
-                    'pricing_rule_kind' => data_get($price, 'pricing_rule.kind'),
+                    'detail' => [
+                        'product_id' => $product->id,
+                        'qty' => $qty,
+                        'base_unit_price' => (int) $price['base_unit_price'],
+                        'unit_price' => (int) round($price['line_total'] / max(1, $qty)),
+                        'price' => (int) $price['line_total'],
+                        'discount_total' => (int) $price['line_discount_total'],
+                        'pricing_rule_id' => data_get($price, 'pricing_rule.id'),
+                        'pricing_rule_name' => data_get($price, 'pricing_rule.name'),
+                        'pricing_rule_kind' => data_get($price, 'pricing_rule.kind'),
+                    ],
+                    'modifiers' => $modifiers,
                 ];
             }
 
@@ -84,7 +104,8 @@ class QrOrderService
                 'change' => 0,
                 'discount' => 0,
                 'shipping_cost' => 0,
-                'grand_total' => array_sum(array_column($lines, 'price')),
+                // P4-02: grand total = product lines + modifier selections (reconciliation).
+                'grand_total' => array_sum(array_column(array_column($lines, 'detail'), 'price')) + $modifierGrandTotal,
                 'payment_method' => $payload['payment_method'],
                 'payment_status' => 'pending',
                 'origin' => 'qr',
@@ -92,7 +113,19 @@ class QrOrderService
             ])->save();
 
             foreach ($lines as $line) {
-                $transaction->details()->create($line);
+                $detail = $transaction->details()->create($line['detail']);
+
+                foreach ($line['modifiers'] as $modifier) {
+                    TransactionDetailModifier::create([
+                        'transaction_detail_id' => $detail->id,
+                        'modifier_group_id' => $modifier->modifier_group_id,
+                        'modifier_id' => $modifier->id,
+                        'group_name' => $modifier->modifierGroup->name,
+                        'modifier_name' => $modifier->name,
+                        'price_delta' => (int) $modifier->price_delta,
+                        'qty' => $detail->qty,
+                    ]);
+                }
             }
 
             // ADR-0005: F&B facts live in typed child records of the transaction, not in Core.

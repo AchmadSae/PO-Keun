@@ -31,7 +31,11 @@ class MidtransGateway
                 'phone' => optional($customer)->no_telp,
             ],
             'callbacks' => [
-                'finish' => route('transactions.print', $transaction->invoice),
+                // P4-03: a QR order has no logged-in customer, so it returns to the public
+                // order-status page instead of the dashboard print view (which would require login).
+                'finish' => $transaction->origin === 'qr'
+                    ? route('fnb.order.status', $transaction->public_receipt_token)
+                    : route('transactions.print', $transaction->invoice),
             ],
         ];
 

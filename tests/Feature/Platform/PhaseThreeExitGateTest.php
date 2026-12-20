@@ -119,7 +119,7 @@ class PhaseThreeExitGateTest extends TestCase
         if ($withQr) {
             $sessionUuid = $open->assertOk()->json('data.session.session_uuid');
             $invoice = $this->postJson(route('api.qr.checkout', ['session' => $sessionUuid]), [
-                'items' => [['product_id' => $product->id, 'qty' => 2]], 'payment_method' => 'midtrans',
+                'items' => [['product_id' => $product->id, 'qty' => 2]], 'payment_method' => 'cash',
             ])->assertOk()->json('data.invoice');
             $qr = Transaction::withoutOutletScope()->where('invoice', $invoice)->sole();
             $this->assertSame($branch->id, $qr->outlet_id);

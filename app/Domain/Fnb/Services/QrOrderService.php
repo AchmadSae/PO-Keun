@@ -5,6 +5,7 @@ namespace App\Domain\Fnb\Services;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Catalog\Services\PricingService;
 use App\Domain\Core\Customer\Models\Customer;
+use App\Domain\Core\Payment\Exceptions\PaymentGatewayException;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Transaction;
@@ -49,7 +50,7 @@ class QrOrderService
             $quantities[$key]['qty'] += (int) $item['qty'];
         }
 
-        $transaction = DB::transaction(function () use ($quantities, $payload, $outletId, $session, $table) {
+        $transaction = DB::transaction(function () use ($quantities, $payload, $outletId, $session, $table, $paymentGatewayManager) {
             $productIds = collect($quantities)->pluck('product_id')->unique();
             $products = Product::query()->whereIn('id', $productIds)->get()->keyBy('id');
 
@@ -91,8 +92,9 @@ class QrOrderService
                 ];
             }
 
-            // origin and stock_committed are not mass-assignable (POS-005): create() would silently
-            // drop them, saving a QR draft as a POS sale with its stock already marked committed.
+            // origin, stock_committed and public_receipt_token are not mass-assignable (POS-005):
+            // create() would silently drop them, saving a QR draft as a POS sale with its stock
+            // already committed, or leaving the public receipt token empty.
             $transaction = new Transaction;
             $transaction->forceFill([
                 'cashier_id' => null,
@@ -110,6 +112,9 @@ class QrOrderService
                 'payment_status' => 'pending',
                 'origin' => 'qr',
                 'stock_committed' => false,
+                // P4-03: the customer's order-status/receipt link uses this opaque token, never
+                // the database id or the invoice (which other staff can read on screen).
+                'public_receipt_token' => Str::random(40),
             ])->save();
 
             foreach ($lines as $line) {
@@ -141,25 +146,25 @@ class QrOrderService
             }
             $this->enqueue($transaction, $outletId);
 
-            return $transaction;
-        });
-
-        // If a gateway is requested and manager provided, create the payment
-        $paymentMethod = $payload['payment_method'];
-        if ($paymentMethod !== 'cash' && $paymentGatewayManager) {
-            $paymentSetting = PaymentSetting::first();
-
-            try {
+            // P4-03: the gateway payment is created in the same transaction as the order. A
+            // gateway failure (misconfigured tenant, provider down) rolls the whole order back
+            // instead of leaving a pending transaction with no way for the customer to pay.
+            $paymentMethod = $payload['payment_method'];
+            if ($paymentMethod !== 'cash' && $paymentGatewayManager) {
+                $paymentSetting = PaymentSetting::first();
+                if (! $paymentSetting) {
+                    throw new PaymentGatewayException('Pembayaran online belum dikonfigurasi.');
+                }
                 $response = $paymentGatewayManager->createPayment($transaction, $paymentMethod, $paymentSetting);
 
                 $transaction->update([
                     'payment_reference' => $response['reference'] ?? null,
                     'payment_url' => $response['payment_url'] ?? ($response['invoice_url'] ?? null),
                 ]);
-            } catch (\Throwable $e) {
-                // Log and continue; frontend will handle errors
             }
-        }
+
+            return $transaction;
+        });
 
         return $transaction->fresh('details');
     }

@@ -47,6 +47,8 @@ export default function PublicMenu({ qrUuid }) {
     const [menuUrl, setMenuUrl] = useState(null);
     const [checkoutUrl, setCheckoutUrl] = useState(null);
     const [categories, setCategories] = useState([]);
+    const [paymentGateways, setPaymentGateways] = useState([]);
+    const [selectedGateway, setSelectedGateway] = useState(null);
     const [cart, setCart] = useState({});
     const [cartOpen, setCartOpen] = useState(false);
     const [submitting, setSubmitting] = useState(false);
@@ -61,10 +63,12 @@ export default function PublicMenu({ qrUuid }) {
                 const open = await window.axios.get(`/api/qr/${qrUuid}`);
                 if (cancelled) return;
 
-                const { table, menu_url, checkout_url } = open.data.data;
+                const { table, menu_url, checkout_url, payment_gateways } = open.data.data;
                 setTable(table);
                 setMenuUrl(menu_url);
                 setCheckoutUrl(checkout_url);
+                setPaymentGateways(payment_gateways || []);
+                setSelectedGateway(payment_gateways?.[0]?.value || null);
 
                 const menu = await window.axios.get(menu_url);
                 if (cancelled) return;
@@ -165,12 +169,22 @@ export default function PublicMenu({ qrUuid }) {
                     qty: item.qty,
                     modifier_ids: item.modifiers.map((m) => m.id),
                 })),
-                payment_method: "cash",
+                // P4-03: pay through the tenant's configured gateway when one is available;
+                // otherwise the order is recorded as cash (settled at the register, out of scope here).
+                payment_method: selectedGateway || "cash",
             });
 
-            setOrder(response.data.data);
+            const data = response.data.data;
             setCart({});
             setCartOpen(false);
+
+            if (data.payment_url) {
+                // Hand off to the gateway's own payment page; it returns to the order-status page.
+                window.location.href = data.payment_url;
+                return;
+            }
+
+            setOrder(data);
         } catch (e) {
             const code = e.response?.status;
 
@@ -178,6 +192,8 @@ export default function PublicMenu({ qrUuid }) {
                 toast.error("Sesi meja ini sudah berakhir. Silakan pindai ulang QR di meja.");
             } else if (code === 422) {
                 toast.error(e.response?.data?.message || "Pesanan tidak bisa diproses, periksa kembali keranjang.");
+            } else if (code === 502) {
+                toast.error(e.response?.data?.message || "Gagal membuat tautan pembayaran. Silakan coba lagi.");
             } else {
                 toast.error("Gagal mengirim pesanan. Silakan coba lagi.");
             }
@@ -213,6 +229,11 @@ export default function PublicMenu({ qrUuid }) {
                             Invoice <span className="font-semibold">{order.invoice}</span> · {formatPrice(order.grand_total)}
                         </p>
                         <p className="text-sm text-slate-500">Pesanan Anda sedang diproses dapur. Tunjukkan invoice ini ke kasir bila diminta.</p>
+                        {order.status_url && (
+                            <a href={order.status_url} className="text-sm font-semibold text-primary-600 underline">
+                                Lihat status pesanan
+                            </a>
+                        )}
                         <button
                             onClick={() => setOrder(null)}
                             className="mt-4 rounded-xl bg-primary-500 px-6 py-3 text-sm font-semibold text-white hover:bg-primary-600"
@@ -386,6 +407,29 @@ export default function PublicMenu({ qrUuid }) {
                                         ))}
                                     </div>
 
+                                    {paymentGateways.length > 0 && (
+                                        <div className="mt-4 border-t border-slate-100 pt-4">
+                                            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                                Metode pembayaran
+                                            </p>
+                                            <div className="flex flex-wrap gap-2">
+                                                {paymentGateways.map((gateway) => (
+                                                    <button
+                                                        key={gateway.value}
+                                                        onClick={() => setSelectedGateway(gateway.value)}
+                                                        className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+                                                            selectedGateway === gateway.value
+                                                                ? "bg-primary-500 text-white"
+                                                                : "bg-slate-100 text-slate-600"
+                                                        }`}
+                                                    >
+                                                        {gateway.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
                                     <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                                         <span className="font-semibold text-slate-700">Total</span>
                                         <span className="text-lg font-bold text-slate-900">{formatPrice(cartTotal)}</span>
@@ -393,11 +437,11 @@ export default function PublicMenu({ qrUuid }) {
 
                                     <button
                                         onClick={placeOrder}
-                                        disabled={submitting || cartItems.length === 0}
+                                        disabled={submitting || cartItems.length === 0 || (paymentGateways.length > 0 && !selectedGateway)}
                                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-500 py-3 font-semibold text-white disabled:opacity-60"
                                     >
                                         {submitting && <IconLoader2 size={18} className="animate-spin" />}
-                                        Pesan Sekarang
+                                        {paymentGateways.length > 0 ? "Lanjut Bayar" : "Pesan Sekarang"}
                                     </button>
                                 </div>
                             </div>

@@ -2,6 +2,8 @@
 
 namespace App\Domain\Fnb\Http\Controllers;
 
+use App\Domain\Core\Payment\Exceptions\PaymentGatewayException;
+use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Fnb\Repositories\TableRepository;
 use App\Domain\Fnb\Repositories\TableSessionRepository;
@@ -53,6 +55,9 @@ class QrOrderController extends Controller
                 'session' => $session,
                 'menu_url' => route('api.qr.menu', ['session' => $session->session_uuid]),
                 'checkout_url' => route('api.qr.checkout', ['session' => $session->session_uuid]),
+                // P4-03: the tenant's configured online gateways; cash at the register is a
+                // separate, later feature and is not offered here.
+                'payment_gateways' => $this->qrPaymentGateways(),
             ],
         ]);
     }
@@ -116,7 +121,13 @@ class QrOrderController extends Controller
 
         // create draft transaction and return payment URL via existing PaymentGatewayManager flow
         // ADR-0004/0005: the order belongs to the outlet of the table and records its table and session.
-        $transaction = $this->qrOrderService->createDraftTransactionFromCart($payload, $paymentGatewayManager, $tableSession);
+        try {
+            $transaction = $this->qrOrderService->createDraftTransactionFromCart($payload, $paymentGatewayManager, $tableSession);
+        } catch (PaymentGatewayException $e) {
+            // P4-03: the order is never left pending with no way to pay; the whole checkout
+            // fails and the customer can retry instead of being stuck with a dead order.
+            return response()->json(['success' => false, 'message' => 'Gagal membuat tautan pembayaran. Silakan coba lagi.'], 502);
+        }
 
         return response()->json([
             'success' => true,
@@ -124,7 +135,25 @@ class QrOrderController extends Controller
                 'invoice' => $transaction->invoice,
                 'grand_total' => (int) $transaction->grand_total,
                 'payment_url' => $transaction->payment_url ?? null,
+                // P4-03: the public order-status/receipt page, keyed by an opaque token.
+                'status_url' => route('fnb.order.status', $transaction->public_receipt_token),
             ],
         ]);
+    }
+
+    /** @return array<int, array{value: string, label: string}> */
+    private function qrPaymentGateways(): array
+    {
+        $setting = PaymentSetting::first();
+
+        if (! $setting) {
+            return [];
+        }
+
+        return collect($setting->enabledGateways())
+            ->whereIn('value', [PaymentSetting::GATEWAY_MIDTRANS, PaymentSetting::GATEWAY_XENDIT])
+            ->map(fn (array $gateway) => ['value' => $gateway['value'], 'label' => $gateway['label']])
+            ->values()
+            ->all();
     }
 }

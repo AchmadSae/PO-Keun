@@ -65,6 +65,8 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'pas
 
     Route::middleware('capability:fnb.kitchen.manage')->group(app_path('Domain/Fnb/kitchen.php'));
 
+    Route::middleware('capability:fnb.reservation.manage')->group(app_path('Domain/Fnb/reservation.php'));
+
     Route::middleware('capability:core.inventory.manage')->group(app_path('Domain/Core/Inventory/routes.php'));
 
     Route::middleware('capability:core.reports.view')->group(app_path('Domain/Core/Audit/routes.php'));

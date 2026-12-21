@@ -44,6 +44,7 @@ use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Domain\Core\Settings\Models\Setting;
 use App\Domain\Fnb\Models\FnbOrderQueue;
+use App\Domain\Fnb\Models\FnbReservation;
 use App\Domain\Fnb\Models\ModifierGroup;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Models\TableSession;
@@ -134,6 +135,7 @@ class AppServiceProvider extends ServiceProvider
             'table_session' => TableSession::class,
             'modifier_group' => ModifierGroup::class,
             'fnb_order_queue' => FnbOrderQueue::class,
+            'fnb_reservation' => FnbReservation::class,
         ]);
     }
 }

@@ -46,7 +46,7 @@ Produk diambil dari outlet meja (harga dan stok per outlet; stok 0 tampil `out_o
 
 ```json
 POST /api/qr/{session}/checkout
-{ "items": [{ "product_id": 12, "qty": 2, "modifier_ids": [2] }], "customer_id": null, "payment_method": "midtrans" }
+{ "items": [{ "product_id": 12, "qty": 2, "modifier_ids": [2] }], "customer_id": null, "payment_method": "midtrans", "pickup_at": null }
 
 200 { "success": true, "data": { "invoice": "QR-AB12CD34", "grand_total": 36000, "payment_url": "https://...", "status_url": "https://.../order-status/{token}" } }
 ```
@@ -54,6 +54,8 @@ POST /api/qr/{session}/checkout
 Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif jenis diskon standar/grosir + selisih harga modifier terpilih). Klien hanya mengirim produk, jumlah dan `modifier_ids`; harga modifier, `grand_total` atau `discount` dari klien diabaikan. Server menolak (422) bila grup modifier wajib tidak dipilih, jumlah pilihan di luar rentang min/maks grup, atau modifier bukan milik produk tersebut. Pilihan modifier disalin ke `transaction_detail_modifiers` saat baris dibuat (ADR-0005): mengubah atau menghapus modifier setelahnya tidak mengubah pesanan lama. Sesi harus ada (404), belum kedaluwarsa/ditutup (410), dan masih terbuka untuk pesanan baru, status `ordering`/`waiting_payment` (422 bila sudah dibayar/sedang disajikan).
 
 `payment_method` adalah `cash` atau gateway yang aktif di `PaymentSetting` tenant (`midtrans`/`xendit`); transaksi dibuat dengan status `pending`. Untuk gateway, tautan/token bayar dibuat pada request yang sama (di dalam transaksi DB yang sama dengan pesanan): bila gateway gagal atau belum dikonfigurasi, seluruh checkout dibatalkan (502), tidak ada pesanan yang tertinggal tanpa cara dibayar. Webhook `paid` (P3-05) mengurangi stok lewat `CommitTransactionStockJob` persis sekali; webhook yang sama dikirim ulang atau `failed`/`expired` tidak mengubah stok atau status `paid` yang sudah tercapai.
+
+`pickup_at` (opsional, P4-06) menjadikan pesanan pre-order: harus berupa waktu di masa depan, ditafsirkan sebagai jam dinding tenant (zona waktu tenant), bukan UTC/server. Pesanan tetap dibuat dan bernomor antrean seperti biasa sekarang juga, tetapi disembunyikan dari layar dapur (P4-05) dan layar antrean publik (di atas) sampai `pickup_at` tiba.
 
 ### Status pesanan dan struk publik (P4-03)
 

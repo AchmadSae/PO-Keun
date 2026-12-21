@@ -117,6 +117,9 @@ class QrOrderController extends Controller
             'items.*.modifier_ids.*' => 'integer|exists:modifiers,id',
             'customer_id' => 'nullable|integer|exists:customers,id',
             'payment_method' => 'required|string|max:50',
+            // P4-06: pre-order, a pickup time in the future; the order still queues now,
+            // it only stays off the kitchen/queue screens until that time (QrOrderService).
+            'pickup_at' => 'nullable|date|after:now',
         ]);
 
         // create draft transaction and return payment URL via existing PaymentGatewayManager flow

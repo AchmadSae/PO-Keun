@@ -124,6 +124,9 @@ class PermissionSeeder extends Seeder
         // audit logs
         $create('audit-logs-access');
 
+        // kitchen screen (P4-05)
+        $create('kitchen-access');
+
         // purchase orders
         $create('purchase-orders-access');
         $create('purchase-orders-create');

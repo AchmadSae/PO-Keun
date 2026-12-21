@@ -21,6 +21,7 @@ import {
     IconSchool,
     IconShoppingCart,
     IconTable,
+    IconToolsKitchen2,
     IconUserBolt,
     IconUserShield,
     IconUserSquare,
@@ -116,6 +117,14 @@ export default function Menu() {
                             : false,
                     icon: <IconClockHour6 size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["transactions-access"]),
+                },
+                {
+                    title: "Dapur",
+                    href: route("kitchen.index"),
+                    capability: "fnb.kitchen.manage",
+                    active: url.startsWith("/dashboard/kitchen"),
+                    icon: <IconToolsKitchen2 size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["kitchen-access"]),
                 },
                 {
                     title: "Retur Penjualan",

@@ -10,6 +10,7 @@ use App\Domain\Core\Catalog\Models\ProductOutletSetting;
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Services\LoyaltyService;
 use App\Domain\Core\Sales\Models\Cart;
+use App\Domain\Shared\Catalog\VariantLookup;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -21,7 +22,8 @@ class PricingService
 
     public function __construct(
         private readonly LoyaltyService $loyaltyService,
-        private readonly CurrentOutlet $currentOutlet
+        private readonly CurrentOutlet $currentOutlet,
+        private readonly VariantLookup $variantLookup
     ) {}
 
     public function getActiveRules(?CarbonInterface $at = null): Collection
@@ -168,7 +170,7 @@ class PricingService
     private function buildPreview(Collection $carts, ?Customer $customer, Collection $rules): array
     {
         $items = $carts->map(function (Cart $cart) {
-            $baseUnitPrice = $this->basePrice($cart->product);
+            $baseUnitPrice = $this->unitPriceFor($cart);
 
             return [
                 'cart_id' => $cart->id,
@@ -190,6 +192,16 @@ class PricingService
         $remainingQuantities = $items
             ->mapWithKeys(fn (array $item, int|string $cartId) => [(int) $cartId => (int) $item['qty']])
             ->all();
+
+        // P5-01: a Retail variant line is priced at its own unit price only; promo rules
+        // (bundle, buy-get, qty-break, standard discount) are out of scope for a variant line
+        // in this card, so it takes no further part below (every stage here skips a cart id
+        // whose remaining quantity is 0).
+        foreach ($carts as $cart) {
+            if ($cart->product_variant_id !== null) {
+                $remainingQuantities[$cart->id] = 0;
+            }
+        }
 
         $eligibleRules = $rules
             ->filter(fn (PricingRule $rule) => $this->matchesCustomerScope($rule, $customer))
@@ -690,5 +702,17 @@ class PricingService
             ->all();
 
         return $overrides[$product->id] ?? (int) $product->sell_price;
+    }
+
+    /** Unit price of a cart line: the variant's own price (P5-01) when it carries one, else basePrice(). */
+    private function unitPriceFor(Cart $cart): int
+    {
+        if ($cart->product_variant_id !== null) {
+            $variant = $this->variantLookup->get((int) $cart->product_variant_id, $this->currentOutlet->id());
+
+            return $variant['sell_price'] ?? 0;
+        }
+
+        return $this->basePrice($cart->product);
     }
 }

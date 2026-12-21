@@ -10,6 +10,7 @@ use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Shared\Catalog\VariantLookup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -26,6 +27,7 @@ class CheckoutService
         private readonly CartPricingService $cartPricing,
         private readonly SaleStockService $saleStockService,
         private readonly PaymentGatewayManager $paymentGatewayManager,
+        private readonly VariantLookup $variantLookup,
     ) {}
 
     /** Shift summary and payment options for the POS screen of $userId. */
@@ -157,9 +159,18 @@ class CheckoutService
                 $baseUnitPrice = (int) data_get($pricingItem, 'base_unit_price', $cart->product->sell_price);
                 $unitPrice = (int) data_get($pricingItem, 'effective_unit_price', $cart->product->sell_price);
 
-                $transaction->details()->create([
+                // P5-01: a sold variant keeps its own sku/barcode/buy_price on the line, same as
+                // ADR-0005 already does for a plain product (TransactionDetail::booted).
+                $variant = $cart->product_variant_id
+                    ? $this->variantLookup->get($cart->product_variant_id, $transaction->outlet_id)
+                    : null;
+                $buyPrice = $variant ? (int) $variant['buy_price'] : (int) $cart->product->buy_price;
+
+                $detail = $transaction->details()->make([
                     'transaction_id' => $transaction->id,
                     'product_id' => $cart->product_id,
+                    'product_variant_id' => $cart->product_variant_id,
+                    'variant_label' => $variant['variant_label'] ?? null,
                     'qty' => $cart->qty,
                     'base_unit_price' => $baseUnitPrice,
                     'unit_price' => $unitPrice,
@@ -172,8 +183,19 @@ class CheckoutService
                     'pricing_group_label' => data_get($pricingItem, 'pricing_group_label'),
                 ]);
 
+                if ($variant) {
+                    // product_title/sku/barcode are not mass-assignable (ADR-0005 sets them only
+                    // through TransactionDetail::booted()); set directly so the variant's own
+                    // sku/barcode survive instead of being overwritten by the parent product's.
+                    $detail->product_title = $cart->product->title;
+                    $detail->product_sku = $variant['sku'];
+                    $detail->product_barcode = $variant['barcode'];
+                }
+
+                $detail->save();
+
                 // The order's manual discount is allocated to lines by their share of the subtotal.
-                $total_buy_price = $cart->product->buy_price * $cart->qty;
+                $total_buy_price = $buyPrice * $cart->qty;
                 $lineShare = $subtotalAfterPromo > 0 ? $lineTotal / $subtotalAfterPromo : 0;
                 $allocatedManualDiscount = (int) round($appliedManualDiscount * $lineShare);
                 $netSellPrice = max(0, $lineTotal - $allocatedManualDiscount);

@@ -10,6 +10,8 @@ use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Services\CartPricingService;
 use App\Domain\Core\Sales\Services\CheckoutInput;
 use App\Domain\Core\Sales\Services\CheckoutService;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Catalog\VariantLookup;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,7 +26,9 @@ class TransactionController extends Controller
         private readonly AuditLogService $auditLogService,
         private readonly CartPricingService $cartPricing,
         private readonly CheckoutService $checkoutService,
-        private readonly CurrentOutlet $currentOutlet
+        private readonly CurrentOutlet $currentOutlet,
+        private readonly CapabilityChecker $capabilities,
+        private readonly VariantLookup $variantLookup
     ) {}
 
     /**
@@ -42,6 +46,14 @@ class TransactionController extends Controller
             ->active()
             ->latest()
             ->get();
+
+        // P5-01: the title shown for a variant line adds its attribute label (e.g. "Merah / L").
+        $carts->each(function (Cart $cart) {
+            if ($cart->product_variant_id) {
+                $variant = $this->variantLookup->get($cart->product_variant_id, null);
+                $cart->setAttribute('variant_label', $variant['variant_label'] ?? null);
+            }
+        });
 
         $initialPricingPreview = $this->cartPricing->initialPreview($carts);
 
@@ -77,6 +89,14 @@ class TransactionController extends Controller
             ->orderBy('title')
             ->get()
             ->each(fn (Product $product) => $this->applyOutletFigures($product, $outletId));
+
+        // P5-01: a product with variants is not directly sellable (the grid tile has no variant
+        // picker yet); it is reachable only through barcode/SKU search, which resolves the variant.
+        $variantProductIds = $this->variantLookup->productIdsWithVariants($products->pluck('id')->all());
+        if ($variantProductIds !== []) {
+            $products = $products->reject(fn (Product $product) => in_array($product->id, $variantProductIds, true))->values();
+        }
+
         $pricingBadges = $this->cartPricing->productBadges($products);
         $products = $products->map(function (Product $product) use ($pricingBadges) {
             $pricing = $pricingBadges->get($product->id);
@@ -131,16 +151,35 @@ class TransactionController extends Controller
      */
     public function searchProduct(Request $request)
     {
-        // find product by barcode
-        $product = Product::where('barcode', $request->barcode)->first();
+        $code = trim((string) $request->barcode);
+        $outletId = $this->currentOutlet->id();
 
-        if ($product) {
-            $this->applyOutletFigures($product, $this->currentOutlet->id());
+        // P5-01: SKU and variant lookup is a retail capability; without it this behaves
+        // exactly as before (plain barcode-only match against a simple product).
+        $skuAndVariantAllowed = $this->capabilities->allows('retail.barcode.scan');
+
+        $product = Product::where('barcode', $code)
+            ->when($skuAndVariantAllowed, fn (Builder $query) => $query->orWhere('sku', $code))
+            ->first();
+
+        if ($product && $this->variantLookup->productIdsWithVariants([$product->id]) === []) {
+            $this->applyOutletFigures($product, $outletId);
 
             return response()->json([
                 'success' => true,
                 'data' => $product,
             ]);
+        }
+
+        if ($skuAndVariantAllowed) {
+            $variantMatch = $this->variantLookup->findByCode($code, $outletId);
+
+            if ($variantMatch) {
+                return response()->json([
+                    'success' => true,
+                    'data' => $variantMatch,
+                ]);
+            }
         }
 
         return response()->json([
@@ -196,6 +235,7 @@ class TransactionController extends Controller
         // P3-11: only the product and quantity come from the client; the price is the server's.
         $request->validate([
             'product_id' => ['required', 'integer'],
+            'product_variant_id' => ['nullable', 'integer'],
             'qty' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -208,19 +248,38 @@ class TransactionController extends Controller
         }
 
         $outletId = $this->currentOutlet->id();
+        $variantId = $request->integer('product_variant_id') ?: null;
 
-        if (! $product->isAvailableAt($outletId)) {
-            return redirect()->back()->with('error', 'Produk tidak dijual di outlet ini.');
+        if ($variantId) {
+            // P5-01: a variant carries its own stock/price; the parent product's are not used for selling.
+            $variant = $this->variantLookup->get($variantId, $outletId);
+
+            if (! $variant || $variant['product_id'] !== $product->id) {
+                return redirect()->back()->with('error', 'Varian tidak ditemukan.');
+            }
+
+            if ($variant['stock'] < $request->qty) {
+                return redirect()->back()->with('error', 'Out of Stock Product!.');
+            }
+
+            $unitPrice = $variant['sell_price'];
+        } else {
+            if (! $product->isAvailableAt($outletId)) {
+                return redirect()->back()->with('error', 'Produk tidak dijual di outlet ini.');
+            }
+
+            // Cek stok produk di outlet ini (ADR-0004)
+            if ($product->stockAt($outletId) < $request->qty) {
+                return redirect()->back()->with('error', 'Out of Stock Product!.');
+            }
+
+            $unitPrice = $product->priceAt($outletId);
         }
 
-        // Cek stok produk di outlet ini (ADR-0004)
-        if ($product->stockAt($outletId) < $request->qty) {
-            return redirect()->back()->with('error', 'Out of Stock Product!.');
-        }
-
-        // Cek keranjang
+        // Cek keranjang (satu baris per produk DAN varian, agar varian berbeda tidak tergabung)
         $cart = Cart::with('product')
             ->where('product_id', $request->product_id)
+            ->where('product_variant_id', $variantId)
             ->where('cashier_id', auth()->user()->id)
             ->first();
 
@@ -229,7 +288,7 @@ class TransactionController extends Controller
             $cart->increment('qty', $request->qty);
 
             // Jumlahkan harga * kuantitas
-            $cart->price = $cart->product->priceAt($outletId) * $cart->qty;
+            $cart->price = $unitPrice * $cart->qty;
 
             $cart->save();
         } else {
@@ -237,8 +296,9 @@ class TransactionController extends Controller
             Cart::create([
                 'cashier_id' => auth()->user()->id,
                 'product_id' => $product->id,
+                'product_variant_id' => $variantId,
                 'qty' => (int) $request->qty,
-                'price' => $product->priceAt($outletId) * (int) $request->qty,
+                'price' => $unitPrice * (int) $request->qty,
             ]);
         }
 
@@ -292,7 +352,16 @@ class TransactionController extends Controller
 
         // Check stock availability at this outlet (ADR-0004)
         $outletId = $this->currentOutlet->id();
-        $available = $cart->product->stockAt($outletId);
+
+        if ($cart->product_variant_id) {
+            $variant = $this->variantLookup->get($cart->product_variant_id, $outletId);
+            $available = $variant['stock'] ?? 0;
+            $unitPrice = $variant['sell_price'] ?? 0;
+        } else {
+            $available = $cart->product->stockAt($outletId);
+            $unitPrice = $cart->product->priceAt($outletId);
+        }
+
         if ($available < $request->qty) {
             return response()->json([
                 'success' => false,
@@ -302,7 +371,7 @@ class TransactionController extends Controller
 
         // Update quantity and price
         $cart->qty = $request->qty;
-        $cart->price = $cart->product->priceAt($outletId) * $request->qty;
+        $cart->price = $unitPrice * $request->qty;
         $cart->save();
 
         return back()->with('success', 'Quantity updated successfully');

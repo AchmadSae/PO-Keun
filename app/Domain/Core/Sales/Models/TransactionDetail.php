@@ -19,6 +19,8 @@ class TransactionDetail extends Model
     protected $fillable = [
         'transaction_id',
         'product_id',
+        'product_variant_id',
+        'variant_label',
         'qty',
         'base_unit_price',
         'unit_price',

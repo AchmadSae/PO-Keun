@@ -4,6 +4,7 @@ import { Head, useForm, usePage, Link } from "@inertiajs/react";
 import Input from "@/Components/Dashboard/Input";
 import Textarea from "@/Components/Dashboard/TextArea";
 import InputSelect from "@/Components/Dashboard/InputSelect";
+import VariantManager from "@/Components/Products/VariantManager";
 import toast from "react-hot-toast";
 import {
     IconPackage,
@@ -261,6 +262,8 @@ export default function Edit({ categories, product }) {
                                 </div>
                             )}
                         </div>
+
+                        <VariantManager product={product} />
 
                         <div className="flex justify-end gap-3">
                             <Link

@@ -127,6 +127,11 @@ class PermissionSeeder extends Seeder
         // kitchen screen (P4-05)
         $create('kitchen-access');
 
+        // reservations (P4-06)
+        $create('reservations-access');
+        $create('reservations-create');
+        $create('reservations-update');
+
         // purchase orders
         $create('purchase-orders-access');
         $create('purchase-orders-create');

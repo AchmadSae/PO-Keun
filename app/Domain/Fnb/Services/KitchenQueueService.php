@@ -32,6 +32,8 @@ class KitchenQueueService
         $queues = FnbOrderQueue::query()
             ->where('outlet_id', $outletId)
             ->whereIn('status', ['queued', 'preparing', 'ready'])
+            // P4-06: a pre-order stays off the kitchen screen until its pickup time arrives.
+            ->where(fn ($query) => $query->whereNull('pickup_at')->orWhere('pickup_at', '<=', now()))
             ->whereHas('transaction', fn ($query) => $query->where('payment_status', 'paid'))
             ->with('transaction.details.product:id,title')
             ->oldest('queue_number')

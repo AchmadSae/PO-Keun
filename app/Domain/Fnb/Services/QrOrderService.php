@@ -14,6 +14,7 @@ use App\Domain\Fnb\Models\FnbTransactionSnapshot;
 use App\Domain\Fnb\Models\TableSession;
 use App\Domain\Fnb\Models\TransactionDetailModifier;
 use App\Domain\Shared\Outlet\CurrentOutlet;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -32,7 +33,7 @@ class QrOrderService
      * Prices and the total are computed here from the catalog (sell price + active standard/qty-break pricing
      * rules); nothing price-related is taken from the client. Optionally creates the gateway payment.
      *
-     * @param  array{items: array<int, array{product_id: int, qty: int, modifier_ids?: array<int, int>}>, customer_id?: int|null, payment_method: string}  $payload
+     * @param  array{items: array<int, array{product_id: int, qty: int, modifier_ids?: array<int, int>}>, customer_id?: int|null, payment_method: string, pickup_at?: string|null}  $payload
      */
     public function createDraftTransactionFromCart(array $payload, ?PaymentGatewayManager $paymentGatewayManager = null, ?TableSession $session = null): Transaction
     {
@@ -152,7 +153,17 @@ class QrOrderService
                     'display' => ['table_location' => $table?->location, 'session_uuid' => $session->session_uuid],
                 ]);
             }
-            $this->enqueue($transaction, $outletId);
+            // P4-06: a timezone-naive pickup_at from the customer means the tenant's own
+            // wall-clock time (the restaurant's local time), not the server's/UTC's. Converted
+            // to the app's own timezone right away: Eloquent's datetime cast formats a Carbon
+            // instance for storage in whatever timezone it already carries, without converting
+            // it first, so leaving it in the tenant's timezone here would silently store the
+            // wrong instant (off by the tenant's UTC offset) once it round-trips through the DB.
+            $pickupAt = isset($payload['pickup_at'])
+                ? Carbon::parse($payload['pickup_at'], tenant('timezone') ?: config('app.timezone'))
+                    ->setTimezone(config('app.timezone'))
+                : null;
+            $this->enqueue($transaction, $outletId, $pickupAt);
 
             // P4-03: the gateway payment is created in the same transaction as the order. A
             // gateway failure (misconfigured tenant, provider down) rolls the whole order back
@@ -180,8 +191,12 @@ class QrOrderService
     /**
      * Next queue number of the outlet for today. The outlet row is already locked for this
      * transaction (see the top of createDraftTransactionFromCart), so numbers are not reused.
+     *
+     * P4-06: a pre-order still gets its number and row now (today's numbering stays simple
+     * and atomic), it just carries a future pickup_at; the kitchen and queue-display screens
+     * (KitchenQueueService, QueueDisplayService) filter it out until that time arrives.
      */
-    private function enqueue(Transaction $transaction, int $outletId): FnbOrderQueue
+    private function enqueue(Transaction $transaction, int $outletId, ?Carbon $pickupAt = null): FnbOrderQueue
     {
         // P4-04: the day the queue resets on is the tenant's own calendar day, not the server's.
         $today = now(tenant('timezone') ?: config('app.timezone'))->toDateString();
@@ -196,6 +211,7 @@ class QrOrderService
             'queue_date' => $today,
             'queue_number' => $next,
             'status' => 'queued',
+            'pickup_at' => $pickupAt,
         ]);
     }
 }

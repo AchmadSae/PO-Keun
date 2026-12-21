@@ -22,6 +22,8 @@ class QueueDisplayService
             ->where('outlet_id', $outletId)
             ->whereDate('queue_date', $today)
             ->whereIn('status', ['queued', 'preparing', 'ready'])
+            // P4-06: a pre-order stays off the screen until its pickup time arrives.
+            ->where(fn ($query) => $query->whereNull('pickup_at')->orWhere('pickup_at', '<=', now()))
             ->whereHas('transaction', fn ($query) => $query->where('payment_status', 'paid'))
             ->orderBy('queue_number')
             ->get();

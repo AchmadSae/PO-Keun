@@ -17,12 +17,13 @@ class FnbOrderQueue extends Model
     public const STATUSES = ['queued', 'preparing', 'ready', 'served', 'cancelled'];
 
     protected $fillable = [
-        'transaction_id', 'outlet_id', 'queue_date', 'queue_number', 'status',
+        'transaction_id', 'outlet_id', 'queue_date', 'queue_number', 'status', 'pickup_at',
     ];
 
     protected $casts = [
         'queue_date' => 'date',
         'queue_number' => 'integer',
+        'pickup_at' => 'datetime',
     ];
 
     public function transaction()

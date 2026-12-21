@@ -238,6 +238,14 @@
                                     "payment_method": {
                                         "type": "string",
                                         "maxLength": 50
+                                    },
+                                    "pickup_at": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time",
+                                        "description": "P4-06: pre-order, a pickup time in the future; the order still queues now,\nit only stays off the kitchen/queue screens until that time (QrOrderService)."
                                     }
                                 },
                                 "required": [

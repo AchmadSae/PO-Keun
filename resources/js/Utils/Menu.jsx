@@ -22,6 +22,7 @@ import {
     IconShoppingCart,
     IconTable,
     IconToolsKitchen2,
+    IconCalendarEvent,
     IconUserBolt,
     IconUserShield,
     IconUserSquare,
@@ -125,6 +126,14 @@ export default function Menu() {
                     active: url.startsWith("/dashboard/kitchen"),
                     icon: <IconToolsKitchen2 size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["kitchen-access"]),
+                },
+                {
+                    title: "Reservasi",
+                    href: route("reservations.index"),
+                    capability: "fnb.reservation.manage",
+                    active: url.startsWith("/dashboard/reservations"),
+                    icon: <IconCalendarEvent size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["reservations-access"]),
                 },
                 {
                     title: "Retur Penjualan",

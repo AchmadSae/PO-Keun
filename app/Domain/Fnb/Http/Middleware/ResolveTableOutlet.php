@@ -3,6 +3,7 @@
 namespace App\Domain\Fnb\Http\Middleware;
 
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Fnb\Models\FnbQueueDisplay;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Models\TableSession;
 use App\Domain\Shared\Outlet\CurrentOutlet;
@@ -34,6 +35,10 @@ class ResolveTableOutlet
             // opaque token; the outlet is the one the order was placed at.
             $request->route('token') !== null => Transaction::query()
                 ->where('public_receipt_token', $request->route('token'))
+                ->value('outlet_id'),
+            // P4-04: the queue display screen identifies its outlet by its own opaque token.
+            $request->route('display_token') !== null => FnbQueueDisplay::query()
+                ->where('token', $request->route('display_token'))
                 ->value('outlet_id'),
             default => null,
         };

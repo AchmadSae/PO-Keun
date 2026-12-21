@@ -13,6 +13,8 @@ use App\Domain\Fnb\Models\TransactionDetailModifier;
  */
 class PublicOrderService
 {
+    public function __construct(private readonly QueueNumberFormatter $queueNumberFormatter) {}
+
     public function findByToken(string $token): ?Transaction
     {
         return Transaction::query()
@@ -39,7 +41,8 @@ class PublicOrderService
             // The payment link is only useful while the order is still waiting to be paid.
             'payment_url' => $transaction->payment_status === 'pending' ? $transaction->payment_url : null,
             'grand_total' => (int) $transaction->grand_total,
-            'queue_number' => $queue?->queue_number,
+            // P4-04: the customer-facing number ("INV-001"), not the raw integer.
+            'queue_number' => $queue ? $this->queueNumberFormatter->format($queue->queue_number) : null,
             'queue_status' => $queue?->status,
             'outlet' => $transaction->outlet ? [
                 'name' => $transaction->outlet->name,

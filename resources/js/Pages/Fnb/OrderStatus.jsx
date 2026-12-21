@@ -83,7 +83,7 @@ export default function OrderStatus({ token }) {
                                 <p className="text-lg font-bold text-slate-900">{order.invoice}</p>
                                 {order.queue_number && (
                                     <p className="mt-1 text-sm text-slate-500">
-                                        Nomor antrean <span className="font-semibold text-slate-700">#{order.queue_number}</span>
+                                        Nomor antrean <span className="font-semibold text-slate-700">{order.queue_number}</span>
                                     </p>
                                 )}
 

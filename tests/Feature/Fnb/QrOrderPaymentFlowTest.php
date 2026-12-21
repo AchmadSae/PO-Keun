@@ -8,6 +8,7 @@ use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Fnb\Models\FnbOrderQueue;
 use App\Domain\Fnb\Models\Table;
+use App\Domain\Fnb\Services\QueueNumberFormatter;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -86,7 +87,8 @@ class QrOrderPaymentFlowTest extends TestCase
             ->assertJsonPath('data.outlet.name', fn ($name) => filled($name));
 
         $queue = FnbOrderQueue::where('transaction_id', $transaction->id)->sole();
-        $receipt->assertJsonPath('data.queue_number', $queue->queue_number);
+        // P4-04: the customer-facing number is formatted ("INV-001"), not the raw integer.
+        $receipt->assertJsonPath('data.queue_number', app(QueueNumberFormatter::class)->format($queue->queue_number));
     }
 
     public function test_xendit_qr_order_end_to_end_to_paid(): void

@@ -211,6 +211,14 @@ class SalesReturnService
                     ]);
                 }
 
+                // P5-01: retur untuk item yang dijual sebagai varian Retail belum didukung
+                // (restock dan margin di sini memakai data produk induk, bukan varian).
+                if ($detail->product_variant_id !== null) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Retur untuk item varian belum didukung di kartu ini.',
+                    ]);
+                }
+
                 $qtyReturn = (int) ($item['qty_return'] ?? 0);
 
                 if ($qtyReturn < 1) {

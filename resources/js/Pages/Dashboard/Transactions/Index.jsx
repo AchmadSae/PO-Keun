@@ -113,7 +113,10 @@ export default function Index({
         setPricingPreview(initialPricingPreview);
     }, [initialPricingPreview]);
 
-    // Barcode scanner integration
+    // Barcode scanner integration. A plain product is matched client-side (fast path, no
+    // change from before); a code that is not in the preloaded grid falls back to the server,
+    // which also resolves a Retail variant by its own barcode/SKU (P5-01) when the tenant's
+    // capability allows it — a variant is never preloaded into `products`.
     const handleBarcodeScan = useCallback(
         (barcode) => {
             const product = products.find(
@@ -127,9 +130,36 @@ export default function Index({
                 } else {
                     toast.error(`${product.title} stok habis`);
                 }
-            } else {
-                toast.error(`Produk tidak ditemukan: ${barcode}`);
+
+                return;
             }
+
+            axios
+                .post(route("transactions.searchProduct"), { barcode })
+                .then((response) => {
+                    const match = response.data?.data;
+
+                    if (!match) {
+                        toast.error(`Produk tidak ditemukan: ${barcode}`);
+                        return;
+                    }
+
+                    if (match.stock > 0) {
+                        handleAddToCart(match);
+                        toast.success(
+                            `${match.title}${
+                                match.variant_label
+                                    ? " — " + match.variant_label
+                                    : ""
+                            } ditambahkan (barcode)`
+                        );
+                    } else {
+                        toast.error(`${match.title} stok habis`);
+                    }
+                })
+                .catch(() => {
+                    toast.error(`Produk tidak ditemukan: ${barcode}`);
+                });
         },
         [products]
     );
@@ -301,14 +331,18 @@ export default function Index({
 
     // Handle add product to cart
     const handleAddToCart = async (product) => {
-        if (!product?.id) return;
+        // A variant match from barcode/SKU search (P5-01) carries product_id/product_variant_id
+        // instead of id; a plain grid product only has id.
+        const productId = product?.product_id ?? product?.id;
+        if (!productId) return;
 
-        setAddingProductId(product.id);
+        setAddingProductId(productId);
 
         router.post(
             route("transactions.addToCart"),
             {
-                product_id: product.id,
+                product_id: productId,
+                product_variant_id: product.product_variant_id ?? null,
                 sell_price: product.sell_price,
                 qty: 1,
             },
@@ -785,6 +819,12 @@ export default function Index({
                                                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
                                                     {item.product?.title ||
                                                         "Produk"}
+                                                    {item.variant_label && (
+                                                        <span className="font-normal text-slate-500">
+                                                            {" "}
+                                                            — {item.variant_label}
+                                                        </span>
+                                                    )}
                                                 </p>
                                                 <div className="text-xs text-slate-500">
                                                     {pricingRule &&

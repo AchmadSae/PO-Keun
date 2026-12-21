@@ -48,6 +48,10 @@ use App\Domain\Fnb\Models\FnbReservation;
 use App\Domain\Fnb\Models\ModifierGroup;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Models\TableSession;
+use App\Domain\Retail\Catalog\Models\ProductAttribute;
+use App\Domain\Retail\Catalog\Models\ProductVariant;
+use App\Domain\Retail\Catalog\Services\ProductVariantLookup;
+use App\Domain\Shared\Catalog\VariantLookup;
 use App\Support\ProductionSecurityBaseline;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Log;
@@ -60,7 +64,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // P5-01: Core resolves this contract without importing Retail (Shared\Outlet\CurrentOutlet pattern).
+        $this->app->singleton(VariantLookup::class, ProductVariantLookup::class);
     }
 
     /**
@@ -136,6 +141,8 @@ class AppServiceProvider extends ServiceProvider
             'modifier_group' => ModifierGroup::class,
             'fnb_order_queue' => FnbOrderQueue::class,
             'fnb_reservation' => FnbReservation::class,
+            'retail_product_attribute' => ProductAttribute::class,
+            'retail_product_variant' => ProductVariant::class,
         ]);
     }
 }

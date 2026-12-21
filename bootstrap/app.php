@@ -52,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // Module commands live with their module (ADR-0001). Laravel only auto-loads app/Console/Commands.
     ->withCommands([
         app_path('Domain/Core/Customer/Console'),
+        app_path('Domain/Fnb/Console'),
         app_path('Domain/Platform/Console'),
     ])
     ->withMiddleware(function (Middleware $middleware) {

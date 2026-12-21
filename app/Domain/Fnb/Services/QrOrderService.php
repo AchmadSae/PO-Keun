@@ -51,6 +51,14 @@ class QrOrderService
         }
 
         $transaction = DB::transaction(function () use ($quantities, $payload, $outletId, $session, $table, $paymentGatewayManager) {
+            // P4-04: lock the outlet row before anything else in this transaction so much as
+            // reads or references it. Every insert below (transactions.outlet_id, the F&B
+            // snapshot, the queue row) takes its own implicit FK lock on this same outlet row;
+            // locking it any later here would race that implicit lock and could deadlock two
+            // concurrent orders against each other (each holding the other's weaker lock while
+            // waiting to upgrade it for `enqueue()`).
+            DB::table('outlets')->where('id', $outletId)->lockForUpdate()->first();
+
             $productIds = collect($quantities)->pluck('product_id')->unique();
             $products = Product::query()->whereIn('id', $productIds)->get()->keyBy('id');
 
@@ -169,11 +177,14 @@ class QrOrderService
         return $transaction->fresh('details');
     }
 
-    /** Next queue number of the outlet for today; the outlet row is locked so numbers are not reused. */
+    /**
+     * Next queue number of the outlet for today. The outlet row is already locked for this
+     * transaction (see the top of createDraftTransactionFromCart), so numbers are not reused.
+     */
     private function enqueue(Transaction $transaction, int $outletId): FnbOrderQueue
     {
-        DB::table('outlets')->where('id', $outletId)->lockForUpdate()->first();
-        $today = now()->toDateString();
+        // P4-04: the day the queue resets on is the tenant's own calendar day, not the server's.
+        $today = now(tenant('timezone') ?: config('app.timezone'))->toDateString();
         $next = (int) FnbOrderQueue::withoutOutletScope()
             ->where('outlet_id', $outletId)
             ->whereDate('queue_date', $today)

@@ -18,7 +18,7 @@ class Cart extends Model
      */
     protected $fillable = [
         'outlet_id',
-        'cashier_id', 'product_id', 'product_variant_id', 'qty', 'price', 'hold_id', 'hold_label', 'held_at',
+        'cashier_id', 'product_id', 'product_variant_id', 'product_unit_id', 'qty', 'price', 'hold_id', 'hold_label', 'held_at',
     ];
 
     /**

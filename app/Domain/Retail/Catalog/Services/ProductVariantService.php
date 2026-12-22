@@ -4,6 +4,7 @@ namespace App\Domain\Retail\Catalog\Services;
 
 use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Retail\Catalog\Models\ProductUnit;
 use App\Domain\Retail\Catalog\Models\ProductVariant;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use Illuminate\Support\Facades\DB;
@@ -137,9 +138,10 @@ class ProductVariantService
         if ($barcode !== null && $barcode !== '') {
             $usedByProduct = Product::where('barcode', $barcode)->exists();
             $usedByVariant = ProductVariant::where('barcode', $barcode)->when($excludeVariantId, fn ($q, $id) => $q->whereKeyNot($id))->exists();
+            $usedByUnit = ProductUnit::where('barcode', $barcode)->exists();
 
-            if ($usedByProduct || $usedByVariant) {
-                throw ValidationException::withMessages(['barcode' => 'Barcode ini sudah dipakai produk atau varian lain.']);
+            if ($usedByProduct || $usedByVariant || $usedByUnit) {
+                throw ValidationException::withMessages(['barcode' => 'Barcode ini sudah dipakai produk, varian, atau satuan lain.']);
             }
         }
     }

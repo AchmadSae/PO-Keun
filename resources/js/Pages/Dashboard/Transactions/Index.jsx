@@ -146,11 +146,11 @@ export default function Index({
 
                     if (match.stock > 0) {
                         handleAddToCart(match);
+                        const label =
+                            match.variant_label || match.unit_label;
                         toast.success(
                             `${match.title}${
-                                match.variant_label
-                                    ? " — " + match.variant_label
-                                    : ""
+                                label ? " — " + label : ""
                             } ditambahkan (barcode)`
                         );
                     } else {
@@ -343,6 +343,7 @@ export default function Index({
             {
                 product_id: productId,
                 product_variant_id: product.product_variant_id ?? null,
+                product_unit_id: product.product_unit_id ?? null,
                 sell_price: product.sell_price,
                 qty: 1,
             },
@@ -819,10 +820,13 @@ export default function Index({
                                                 <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate">
                                                     {item.product?.title ||
                                                         "Produk"}
-                                                    {item.variant_label && (
+                                                    {(item.variant_label ||
+                                                        item.unit_label) && (
                                                         <span className="font-normal text-slate-500">
                                                             {" "}
-                                                            — {item.variant_label}
+                                                            —{" "}
+                                                            {item.variant_label ||
+                                                                item.unit_label}
                                                         </span>
                                                     )}
                                                 </p>

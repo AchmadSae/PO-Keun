@@ -23,11 +23,20 @@ function ProductCard({ product, onAddToCart, isAdding }) {
     const basePrice = Number(promoBadge?.base_price || product.sell_price || 0);
     const showPromo = promoBadge && promoPrice > 0 && promoPrice < basePrice;
     const showBadge = Boolean(promoBadge?.label);
+    const units = product.units || [];
 
     return (
-        <button
+        <div
+            role="button"
+            tabIndex={hasStock ? 0 : -1}
             onClick={() => hasStock && onAddToCart(product)}
-            disabled={!hasStock || isAdding}
+            onKeyDown={(e) => {
+                if (hasStock && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    onAddToCart(product);
+                }
+            }}
+            aria-disabled={!hasStock || isAdding}
             className={`
                 group relative flex flex-col bg-white dark:bg-slate-900
                 rounded-2xl border border-slate-200 dark:border-slate-800
@@ -109,9 +118,36 @@ function ProductCard({ product, onAddToCart, isAdding }) {
                         </p>
                     )}
                 </div>
+
+                {/* P5-02: alternate selling units (e.g. "Dus"), each its own price */}
+                {units.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1">
+                        {units.map((unit) => (
+                            <button
+                                key={unit.product_unit_id}
+                                type="button"
+                                disabled={isAdding}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onAddToCart({
+                                        ...product,
+                                        product_id: product.id,
+                                        product_unit_id:
+                                            unit.product_unit_id,
+                                        title: product.title,
+                                        sell_price: unit.sell_price,
+                                    });
+                                }}
+                                className="px-2 py-1 text-[11px] rounded-full border border-primary-200 dark:border-primary-800 text-primary-600 dark:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30"
+                            >
+                                + {unit.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
 
-        </button>
+        </div>
     );
 }
 

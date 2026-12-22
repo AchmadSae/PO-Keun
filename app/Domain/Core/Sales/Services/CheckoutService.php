@@ -10,6 +10,7 @@ use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,6 +29,7 @@ class CheckoutService
         private readonly SaleStockService $saleStockService,
         private readonly PaymentGatewayManager $paymentGatewayManager,
         private readonly VariantLookup $variantLookup,
+        private readonly UnitLookup $unitLookup,
     ) {}
 
     /** Shift summary and payment options for the POS screen of $userId. */
@@ -164,13 +166,22 @@ class CheckoutService
                 $variant = $cart->product_variant_id
                     ? $this->variantLookup->get($cart->product_variant_id, $transaction->outlet_id)
                     : null;
-                $buyPrice = $variant ? (int) $variant['buy_price'] : (int) $cart->product->buy_price;
+                // P5-02: a line sold by an alternate unit (e.g. "Dus" of 12) costs as many base
+                // units as the conversion factor says, even though qty here counts units sold.
+                $unit = $cart->product_unit_id ? $this->unitLookup->get($cart->product_unit_id) : null;
+                $buyPrice = match (true) {
+                    (bool) $variant => (int) $variant['buy_price'],
+                    (bool) $unit => (int) $cart->product->buy_price * (int) $unit['conversion_factor'],
+                    default => (int) $cart->product->buy_price,
+                };
 
                 $detail = $transaction->details()->make([
                     'transaction_id' => $transaction->id,
                     'product_id' => $cart->product_id,
                     'product_variant_id' => $cart->product_variant_id,
                     'variant_label' => $variant['variant_label'] ?? null,
+                    'product_unit_id' => $cart->product_unit_id,
+                    'unit_label' => $unit['name'] ?? null,
                     'qty' => $cart->qty,
                     'base_unit_price' => $baseUnitPrice,
                     'unit_price' => $unitPrice,

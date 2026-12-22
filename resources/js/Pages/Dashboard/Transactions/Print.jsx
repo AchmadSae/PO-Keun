@@ -545,6 +545,12 @@ export default function Print({ transaction }) {
                                                                 {item.product_title ??
                                                                     item.product
                                                                         ?.title}
+                                                                {item.unit_label && (
+                                                                    <span className="font-normal text-slate-500">
+                                                                        {" "}
+                                                                        ({item.unit_label})
+                                                                    </span>
+                                                                )}
                                                             </p>
                                                             {hasPromo && (
                                                                 <p className="text-xs font-medium text-rose-500 dark:text-rose-400">

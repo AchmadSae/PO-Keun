@@ -8,6 +8,7 @@ use App\Domain\Core\Catalog\Models\ProductOutletSetting;
 use App\Domain\Core\Inventory\Models\GoodsReceiving;
 use App\Domain\Core\Inventory\Models\StockMutation;
 use App\Domain\Core\Inventory\Models\StockOpname;
+use App\Domain\Core\Inventory\Models\StockTransfer;
 use App\Domain\Core\Purchasing\Models\SupplierReturn;
 use App\Domain\Core\Sales\Models\SalesReturn;
 use App\Domain\Shared\Outlet\CurrentOutlet;
@@ -218,6 +219,66 @@ class StockMutationService
             'notes' => $invoice ? 'Penjualan '.$invoice : 'Penjualan',
             'created_by' => $userId,
         ]);
+    }
+
+    /** Stock leaving the source outlet of a transfer (P5-03). */
+    public function recordStockTransferOut(
+        Product $product,
+        StockTransfer $stockTransfer,
+        int $qty,
+        ?int $userId = null
+    ): StockMutation {
+        [$outletId, $stockBefore, $stockAfter] = $this->move($product, $stockTransfer->from_outlet_id, -$qty);
+
+        $mutation = StockMutation::create([
+            'outlet_id' => $outletId,
+            'product_id' => $product->id,
+            'reference_type' => 'stock_transfer',
+            'reference_id' => $stockTransfer->id,
+            'mutation_type' => 'out',
+            'qty' => $qty,
+            'stock_before' => $stockBefore,
+            'stock_after' => $stockAfter,
+            'notes' => 'Transfer keluar '.$stockTransfer->code,
+            'created_by' => $userId,
+        ]);
+
+        $this->audit($product, $mutation, 'Stok keluar untuk transfer '.$stockTransfer->code, $stockBefore, $stockAfter, null, $stockTransfer->code, [
+            'stock_transfer_id' => $stockTransfer->id,
+            'document_number' => $stockTransfer->code,
+        ]);
+
+        return $mutation;
+    }
+
+    /** Stock arriving at the destination outlet of a transfer (P5-03). */
+    public function recordStockTransferIn(
+        Product $product,
+        StockTransfer $stockTransfer,
+        int $qty,
+        ?int $userId = null
+    ): StockMutation {
+        [$outletId, $stockBefore, $stockAfter] = $this->move($product, $stockTransfer->to_outlet_id, $qty);
+
+        $mutation = StockMutation::create([
+            'outlet_id' => $outletId,
+            'product_id' => $product->id,
+            'reference_type' => 'stock_transfer',
+            'reference_id' => $stockTransfer->id,
+            'mutation_type' => 'in',
+            'qty' => $qty,
+            'stock_before' => $stockBefore,
+            'stock_after' => $stockAfter,
+            'notes' => 'Transfer masuk '.$stockTransfer->code,
+            'created_by' => $userId,
+        ]);
+
+        $this->audit($product, $mutation, 'Stok masuk dari transfer '.$stockTransfer->code, $stockBefore, $stockAfter, null, $stockTransfer->code, [
+            'stock_transfer_id' => $stockTransfer->id,
+            'document_number' => $stockTransfer->code,
+        ]);
+
+        return $mutation;
     }
 
     /**

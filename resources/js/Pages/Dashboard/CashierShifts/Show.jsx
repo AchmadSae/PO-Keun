@@ -163,6 +163,10 @@ export default function Show({ cashierShift, canForceClose = false }) {
                                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Refund Non Tunai</p>
                                 <p className="mt-2 text-sm text-slate-900 dark:text-white">{formatCurrency(cashierShift.non_cash_refund_total)}</p>
                             </div>
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tambahan Bayar Tukar Barang</p>
+                                <p className="mt-2 text-sm text-slate-900 dark:text-white">{formatCurrency(cashierShift.extra_payment_total)}</p>
+                            </div>
                         </div>
 
                         <div className="mt-5 grid gap-4 md:grid-cols-2">

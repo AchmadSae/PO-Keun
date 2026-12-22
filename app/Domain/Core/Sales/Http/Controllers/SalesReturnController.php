@@ -3,18 +3,23 @@
 namespace App\Domain\Core\Sales\Http\Controllers;
 
 use App\Domain\Core\Audit\Services\AuditLogService;
+use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Sales\Http\Requests\StoreSalesReturnRequest;
 use App\Domain\Core\Sales\Http\Requests\UpdateSalesReturnRequest;
 use App\Domain\Core\Sales\Models\SalesReturn;
+use App\Domain\Core\Sales\Models\SalesReturnExchangeItem;
 use App\Domain\Core\Sales\Models\SalesReturnItem;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Domain\Core\Sales\Services\SalesReturnService;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Catalog\VariantLookup;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -24,7 +29,9 @@ class SalesReturnController extends Controller
 {
     public function __construct(
         private readonly SalesReturnService $salesReturnService,
-        private readonly AuditLogService $auditLogService
+        private readonly AuditLogService $auditLogService,
+        private readonly CapabilityChecker $capabilities,
+        private readonly VariantLookup $variantLookup,
     ) {}
 
     public function index(Request $request): Response
@@ -76,6 +83,9 @@ class SalesReturnController extends Controller
 
         return Inertia::render('Dashboard/SalesReturns/Create', [
             'transaction' => $this->transformTransactionForEditor($transaction),
+            'canExchange' => $this->canExchange(),
+            'exchangeProducts' => $this->searchExchangeProducts($request, $transaction),
+            'exchangeProductFilters' => ['search' => $request->input('exchange_product_search', '')],
         ]);
     }
 
@@ -87,7 +97,7 @@ class SalesReturnController extends Controller
         $payload = $this->salesReturnService->prepareDraftPayload($transaction, $request->validated());
         $salesReturn = $this->salesReturnService->createDraft($transaction, $payload, $request->user()?->id);
 
-        $salesReturn->load('items.product');
+        $salesReturn->load(['items.product', 'exchangeItems.product']);
         $this->auditLogService->log(
             event: 'sales_return.created',
             module: 'sales_returns',
@@ -108,6 +118,9 @@ class SalesReturnController extends Controller
         return Inertia::render('Dashboard/SalesReturns/Show', [
             'salesReturn' => $this->transformSalesReturn($salesReturn),
             'transaction' => $this->transformTransactionForEditor($salesReturn->transaction, $salesReturn),
+            'canExchange' => $this->canExchange(),
+            'exchangeProducts' => $this->searchExchangeProducts($request, $salesReturn->transaction),
+            'exchangeProductFilters' => ['search' => $request->input('exchange_product_search', '')],
         ]);
     }
 
@@ -123,7 +136,7 @@ class SalesReturnController extends Controller
         $this->salesReturnService->updateDraft($salesReturn, $payload);
 
         $salesReturn->refresh();
-        $salesReturn->load('items.product');
+        $salesReturn->load(['items.product', 'exchangeItems.product']);
         $this->auditLogService->log(
             event: 'sales_return.updated',
             module: 'sales_returns',
@@ -147,7 +160,7 @@ class SalesReturnController extends Controller
         $this->salesReturnService->complete($salesReturn, $request->user()->id);
 
         $salesReturn->refresh();
-        $salesReturn->load('items.product');
+        $salesReturn->load(['items.product', 'exchangeItems.product']);
         $this->auditLogService->log(
             event: 'sales_return.completed',
             module: 'sales_returns',
@@ -169,6 +182,8 @@ class SalesReturnController extends Controller
             'refund_amount' => (int) $salesReturn->refund_amount,
             'credited_amount' => (int) $salesReturn->credited_amount,
             'total_return_amount' => (int) $salesReturn->total_return_amount,
+            'total_exchange_amount' => (int) $salesReturn->total_exchange_amount,
+            'extra_payment_amount' => (int) $salesReturn->extra_payment_amount,
             'transaction_id' => (int) $salesReturn->transaction_id,
             'items_summary' => $salesReturn->items->map(fn (SalesReturnItem $item) => [
                 'product_id' => $item->product_id,
@@ -177,7 +192,56 @@ class SalesReturnController extends Controller
                 'subtotal_return' => (int) $item->subtotal_return,
                 'restock_to_inventory' => (bool) $item->restock_to_inventory,
             ])->values()->all(),
+            'exchange_items_summary' => $salesReturn->exchangeItems->map(fn (SalesReturnExchangeItem $item) => [
+                'product_id' => $item->product_id,
+                'product_title' => $item->product?->title,
+                'qty' => (int) $item->qty,
+                'subtotal' => (int) $item->subtotal,
+            ])->values()->all(),
         ];
+    }
+
+    /** Exchange (tukar barang) is a retail_store-only rule (P5-04), not a capability code. */
+    private function canExchange(): bool
+    {
+        return $this->capabilities->profile() === 'retail_store';
+    }
+
+    /** Barcode/title/SKU search for exchange replacement items, outlet-scoped, variant products excluded (P5-01 parity). */
+    private function searchExchangeProducts(Request $request, Transaction $transaction): Collection
+    {
+        $search = $request->input('exchange_product_search', '');
+
+        if (! $this->canExchange() || blank($search)) {
+            return collect();
+        }
+
+        $outletId = $transaction->outlet_id;
+
+        $products = Product::query()
+            ->with('category:id,name')
+            ->where(function (Builder $builder) use ($search) {
+                $builder
+                    ->whereLike('title', '%'.$search.'%')
+                    ->orWhereLike('barcode', '%'.$search.'%')
+                    ->orWhereLike('sku', '%'.$search.'%');
+            })
+            ->withOutletFigures($outletId)
+            ->orderBy('title')
+            ->limit(20)
+            ->get()
+            ->each(function (Product $product) use ($outletId) {
+                $product->setAttribute('stock', (int) $product->outlet_stock);
+                $product->setAttribute('price', $product->priceAt($outletId));
+            });
+
+        $variantProductIds = $this->variantLookup->productIdsWithVariants($products->pluck('id')->all());
+
+        if ($variantProductIds !== []) {
+            $products = $products->reject(fn (Product $product) => in_array($product->id, $variantProductIds, true))->values();
+        }
+
+        return $products;
     }
 
     private function resolveAccessibleTransaction(Request $request, int $transactionId): Transaction
@@ -207,6 +271,7 @@ class SalesReturnController extends Controller
                 'transaction.details.salesReturnItems.salesReturn:id,status',
                 'items.product:id,title,barcode,sku,buy_price',
                 'items.transactionDetail:id,transaction_id,product_id,qty,price',
+                'exchangeItems.product:id,title,barcode,sku,buy_price',
             ])
             ->when(! $request->user()->isSuperAdmin(), function (Builder $query) use ($request) {
                 $query->whereHas('transaction', fn (Builder $builder) => $builder->where('cashier_id', $request->user()->id));
@@ -243,6 +308,20 @@ class SalesReturnController extends Controller
                 'status' => $transaction->receivable->status,
                 'remaining' => (int) $transaction->receivable->remaining,
             ] : null,
+            'draft_exchange_items' => collect($salesReturn?->exchangeItems ?? [])
+                ->map(fn (SalesReturnExchangeItem $item) => [
+                    'product_id' => $item->product_id,
+                    'product' => $item->product ? [
+                        'id' => $item->product->id,
+                        'title' => $item->product->title,
+                        'barcode' => $item->product->barcode,
+                        'sku' => $item->product->sku,
+                    ] : null,
+                    'qty' => (int) $item->qty,
+                    'unit_price' => (int) $item->unit_price,
+                    'subtotal' => (int) $item->subtotal,
+                ])
+                ->values(),
             'details' => $transaction->details->map(function (TransactionDetail $detail) use ($draftItems) {
                 $completedReturnedQty = (int) $detail->salesReturnItems
                     ->filter(fn (SalesReturnItem $item) => $item->salesReturn?->status === 'completed')
@@ -285,6 +364,8 @@ class SalesReturnController extends Controller
             'refund_amount' => (int) $salesReturn->refund_amount,
             'credited_amount' => (int) $salesReturn->credited_amount,
             'total_return_amount' => (int) $salesReturn->total_return_amount,
+            'total_exchange_amount' => (int) $salesReturn->total_exchange_amount,
+            'extra_payment_amount' => (int) $salesReturn->extra_payment_amount,
             'notes' => $salesReturn->notes,
             'created_at' => optional($salesReturn->created_at)?->toISOString(),
             'completed_at' => optional($salesReturn->completed_at)?->toISOString(),
@@ -317,6 +398,21 @@ class SalesReturnController extends Controller
                     'subtotal' => (int) $item->subtotal,
                     'return_reason' => $item->return_reason,
                     'restock_to_inventory' => (bool) $item->restock_to_inventory,
+                ];
+            })->values(),
+            'exchange_items' => $salesReturn->exchangeItems->map(function (SalesReturnExchangeItem $item) {
+                return [
+                    'id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'product' => $item->product ? [
+                        'id' => $item->product->id,
+                        'title' => $item->product->title,
+                        'barcode' => $item->product->barcode,
+                        'sku' => $item->product->sku,
+                    ] : null,
+                    'qty' => (int) $item->qty,
+                    'unit_price' => (int) $item->unit_price,
+                    'subtotal' => (int) $item->subtotal,
                 ];
             })->values(),
         ];

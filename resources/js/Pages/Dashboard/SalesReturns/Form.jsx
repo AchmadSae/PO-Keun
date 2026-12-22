@@ -1,9 +1,16 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Head, Link, router, useForm } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Button from "@/Components/Dashboard/Button";
 import Table from "@/Components/Dashboard/Table";
-import { IconArrowLeft, IconCheck, IconDeviceFloppy } from "@tabler/icons-react";
+import {
+    IconArrowLeft,
+    IconCheck,
+    IconDeviceFloppy,
+    IconPlus,
+    IconSearch,
+    IconTrash,
+} from "@tabler/icons-react";
 import toast from "react-hot-toast";
 
 const formatCurrency = (value = 0) =>
@@ -30,7 +37,13 @@ export default function SalesReturnForm({
     canEdit = true,
     canComplete = false,
     completeRoute = null,
+    canExchange = false,
+    exchangeProducts = [],
+    exchangeProductFilters = { search: "" },
 }) {
+    const exchangeAvailable =
+        canExchange && transaction.payment_method !== "pay_later";
+
     const itemDefaults = useMemo(
         () =>
             transaction.details.map((detail) => ({
@@ -43,25 +56,121 @@ export default function SalesReturnForm({
         [transaction.details]
     );
 
+    const exchangeItemDefaults = useMemo(
+        () =>
+            (transaction.draft_exchange_items || []).map((item) => ({
+                product_id: item.product_id,
+                title: item.product?.title || "-",
+                unit_price: item.unit_price,
+                qty: item.qty,
+            })),
+        [transaction.draft_exchange_items]
+    );
+
+    const resolveReturnType = () =>
+        salesReturn?.return_type === "exchange" && exchangeAvailable
+            ? "exchange"
+            : salesReturn?.return_type && transaction.customer
+              ? salesReturn.return_type
+              : "refund_cash";
+
+    const resolveExchangeRefundType = () =>
+        salesReturn?.return_type === "exchange" &&
+        Number(salesReturn?.credited_amount || 0) > 0
+            ? "store_credit"
+            : "refund_cash";
+
     const form = useForm({
-        return_type:
-            salesReturn?.return_type && transaction.customer
-                ? salesReturn.return_type
-                : "refund_cash",
+        return_type: resolveReturnType(),
         notes: salesReturn?.notes ?? "",
         items: itemDefaults,
+        exchange_items: exchangeItemDefaults,
+        exchange_refund_type: resolveExchangeRefundType(),
     });
+
+    form.transform((data) => ({
+        ...data,
+        exchange_items: data.exchange_items.map(({ product_id, qty }) => ({
+            product_id,
+            qty,
+        })),
+    }));
 
     useEffect(() => {
         form.setData({
-            return_type:
-                salesReturn?.return_type && transaction.customer
-                    ? salesReturn.return_type
-                    : "refund_cash",
+            return_type: resolveReturnType(),
             notes: salesReturn?.notes ?? "",
             items: itemDefaults,
+            exchange_items: exchangeItemDefaults,
+            exchange_refund_type: resolveExchangeRefundType(),
         });
-    }, [salesReturn, itemDefaults]);
+    }, [salesReturn, itemDefaults, exchangeItemDefaults]);
+
+    const [exchangeSearch, setExchangeSearch] = useState(
+        exchangeProductFilters.search || ""
+    );
+
+    useEffect(() => {
+        setExchangeSearch(exchangeProductFilters.search || "");
+    }, [exchangeProductFilters.search]);
+
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
+            if (exchangeSearch === (exchangeProductFilters.search || "")) {
+                return;
+            }
+
+            router.reload({
+                data: { exchange_product_search: exchangeSearch },
+                only: ["exchangeProducts", "exchangeProductFilters"],
+                preserveState: true,
+                preserveScroll: true,
+            });
+        }, 800);
+
+        return () => clearTimeout(timeoutId);
+    }, [exchangeSearch, exchangeProductFilters.search]);
+
+    const addExchangeItem = (product) => {
+        if (
+            form.data.exchange_items.some(
+                (item) => item.product_id === product.id
+            )
+        ) {
+            toast.error("Barang pengganti sudah ada di daftar");
+            return;
+        }
+
+        form.setData("exchange_items", [
+            ...form.data.exchange_items,
+            {
+                product_id: product.id,
+                title: product.title,
+                unit_price: product.price,
+                qty: 1,
+            },
+        ]);
+    };
+
+    const updateExchangeItemQty = (productId, qty) => {
+        form.setData(
+            "exchange_items",
+            form.data.exchange_items.map((item) =>
+                item.product_id === productId
+                    ? { ...item, qty: Math.max(1, Number(qty) || 1) }
+                    : item
+            )
+        );
+    };
+
+    const removeExchangeItem = (productId) => {
+        form.setData(
+            "exchange_items",
+            form.data.exchange_items.filter(
+                (item) => item.product_id !== productId
+            )
+        );
+    };
 
     const itemStates = useMemo(() => {
         const itemMap = new Map(
@@ -87,6 +196,21 @@ export default function SalesReturnForm({
         });
     }, [form.data.items, transaction.details]);
 
+    const exchangeItemStates = useMemo(
+        () =>
+            form.data.exchange_items.map((item) => ({
+                ...item,
+                subtotal: Number(item.qty || 0) * Number(item.unit_price || 0),
+            })),
+        [form.data.exchange_items]
+    );
+
+    const totalExchangeAmount = useMemo(
+        () =>
+            exchangeItemStates.reduce((carry, item) => carry + item.subtotal, 0),
+        [exchangeItemStates]
+    );
+
     const summary = useMemo(() => {
         const selectedItems = itemStates.filter((item) => item.qty_return > 0);
         const totalItems = selectedItems.reduce(
@@ -103,29 +227,58 @@ export default function SalesReturnForm({
             0
         );
 
-        let receivableAfter = null;
-        let settlementAmount = 0;
-
-        if (
-            transaction.payment_method === "pay_later" &&
-            transaction.receivable
-        ) {
-            receivableAfter = Math.max(
-                0,
-                Number(transaction.receivable.total || 0) - totalAmount
-            );
-            settlementAmount = Math.max(
-                0,
-                Number(transaction.receivable.paid || 0) - receivableAfter
-            );
-        } else if (transaction.payment_status === "paid") {
-            settlementAmount = totalAmount;
-        }
-
         const effectiveReturnType =
-            !transaction.customer && form.data.return_type === "store_credit"
-                ? "refund_cash"
-                : form.data.return_type;
+            form.data.return_type === "exchange"
+                ? "exchange"
+                : !transaction.customer && form.data.return_type === "store_credit"
+                  ? "refund_cash"
+                  : form.data.return_type;
+
+        let refundAmount = 0;
+        let creditedAmount = 0;
+        let extraPaymentAmount = 0;
+        let receivableAfter = null;
+
+        if (effectiveReturnType === "exchange") {
+            const net = totalExchangeAmount - totalAmount;
+
+            if (net > 0) {
+                extraPaymentAmount = net;
+            } else if (net < 0) {
+                const settleType = transaction.customer
+                    ? form.data.exchange_refund_type
+                    : "refund_cash";
+
+                if (settleType === "store_credit") {
+                    creditedAmount = Math.abs(net);
+                } else {
+                    refundAmount = Math.abs(net);
+                }
+            }
+        } else {
+            let settlementAmount = 0;
+
+            if (
+                transaction.payment_method === "pay_later" &&
+                transaction.receivable
+            ) {
+                receivableAfter = Math.max(
+                    0,
+                    Number(transaction.receivable.total || 0) - totalAmount
+                );
+                settlementAmount = Math.max(
+                    0,
+                    Number(transaction.receivable.paid || 0) - receivableAfter
+                );
+            } else if (transaction.payment_status === "paid") {
+                settlementAmount = totalAmount;
+            }
+
+            refundAmount =
+                effectiveReturnType === "refund_cash" ? settlementAmount : 0;
+            creditedAmount =
+                effectiveReturnType === "store_credit" ? settlementAmount : 0;
+        }
 
         return {
             selectedItemsCount: selectedItems.length,
@@ -133,15 +286,20 @@ export default function SalesReturnForm({
             totalAmount,
             restockQty,
             receivableAfter,
-            refundAmount:
-                effectiveReturnType === "refund_cash" ? settlementAmount : 0,
-            creditedAmount:
-                effectiveReturnType === "store_credit" ? settlementAmount : 0,
-            hasSelectedItems: selectedItems.length > 0,
+            refundAmount,
+            creditedAmount,
+            extraPaymentAmount,
+            hasSelectedItems:
+                selectedItems.length > 0 &&
+                (effectiveReturnType !== "exchange" ||
+                    exchangeItemStates.length > 0),
         };
     }, [
         itemStates,
+        exchangeItemStates,
+        totalExchangeAmount,
         form.data.return_type,
+        form.data.exchange_refund_type,
         transaction.customer,
         transaction.payment_method,
         transaction.payment_status,
@@ -260,6 +418,7 @@ export default function SalesReturnForm({
                     onSubmit={submit}
                     className="grid gap-6 xl:grid-cols-[1.7fr_1fr]"
                 >
+                    <div className="space-y-6">
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                         <div className="mb-4 flex items-center justify-between">
                             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -372,6 +531,164 @@ export default function SalesReturnForm({
                         )}
                     </div>
 
+                    {form.data.return_type === "exchange" && (
+                        <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                            <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
+                                Barang Pengganti
+                            </h2>
+
+                            {canEdit && (
+                                <div className="mb-4">
+                                    <div className="relative mb-3">
+                                        <input
+                                            type="text"
+                                            value={exchangeSearch}
+                                            onChange={(event) =>
+                                                setExchangeSearch(event.target.value)
+                                            }
+                                            placeholder="Cari nama produk, barcode, atau SKU..."
+                                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 pr-11 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                        />
+                                        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
+                                            <IconSearch size={18} />
+                                        </div>
+                                    </div>
+
+                                    {exchangeSearch.trim() !== "" && (
+                                        exchangeProducts.length > 0 ? (
+                                            <div className="max-h-56 space-y-2 overflow-y-auto pr-1 dashboard-scrollbar">
+                                                {exchangeProducts.map((product) => (
+                                                    <button
+                                                        key={product.id}
+                                                        type="button"
+                                                        onClick={() => addExchangeItem(product)}
+                                                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-primary-300 hover:bg-primary-50/50 dark:border-slate-700 dark:hover:border-primary-700 dark:hover:bg-primary-950/20"
+                                                    >
+                                                        <div>
+                                                            <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                                                                {product.title}
+                                                            </p>
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                                Stok: {product.stock} •{" "}
+                                                                {formatCurrency(product.price)}
+                                                            </p>
+                                                        </div>
+                                                        <IconPlus size={18} className="text-primary-500" />
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <p className="text-sm text-slate-500 dark:text-slate-400">
+                                                Tidak ada produk yang cocok.
+                                            </p>
+                                        )
+                                    )}
+                                </div>
+                            )}
+
+                            <Table>
+                                <Table.Thead>
+                                    <tr>
+                                        <Table.Th>Produk</Table.Th>
+                                        <Table.Th>Qty</Table.Th>
+                                        <Table.Th>Harga</Table.Th>
+                                        <Table.Th>Subtotal</Table.Th>
+                                        <Table.Th className="w-16 text-center">Hapus</Table.Th>
+                                    </tr>
+                                </Table.Thead>
+                                <Table.Tbody>
+                                    {exchangeItemStates.length > 0 ? (
+                                        exchangeItemStates.map((item) => (
+                                            <tr key={item.product_id}>
+                                                <Table.Td>{item.title}</Table.Td>
+                                                <Table.Td>
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        value={item.qty}
+                                                        disabled={!canEdit}
+                                                        onChange={(event) =>
+                                                            updateExchangeItemQty(
+                                                                item.product_id,
+                                                                event.target.value
+                                                            )
+                                                        }
+                                                        className="h-10 w-24 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                    />
+                                                </Table.Td>
+                                                <Table.Td>
+                                                    {formatCurrency(item.unit_price)}
+                                                </Table.Td>
+                                                <Table.Td>
+                                                    {formatCurrency(item.subtotal)}
+                                                </Table.Td>
+                                                <Table.Td className="text-center">
+                                                    {canEdit && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                removeExchangeItem(item.product_id)
+                                                            }
+                                                            className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-2 text-danger-500 transition hover:border-danger-300 dark:border-slate-700 dark:bg-slate-800"
+                                                        >
+                                                            <IconTrash size={16} />
+                                                        </button>
+                                                    )}
+                                                </Table.Td>
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <Table.Empty
+                                            colSpan={5}
+                                            message={
+                                                <div className="text-slate-500 dark:text-slate-400">
+                                                    Belum ada barang pengganti ditambahkan.
+                                                </div>
+                                            }
+                                        />
+                                    )}
+                                </Table.Tbody>
+                            </Table>
+
+                            {form.errors.exchange_items && (
+                                <p className="mt-3 text-sm text-danger-600">
+                                    {form.errors.exchange_items}
+                                </p>
+                            )}
+
+                            <div className="mt-4">
+                                <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Jika Ada Kembalian
+                                </label>
+                                <select
+                                    value={form.data.exchange_refund_type}
+                                    disabled={!canEdit || !transaction.customer}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            "exchange_refund_type",
+                                            event.target.value
+                                        )
+                                    }
+                                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                >
+                                    <option value="refund_cash">Refund Tunai</option>
+                                    {transaction.customer && (
+                                        <option value="store_credit">
+                                            Saldo Toko / Credit
+                                        </option>
+                                    )}
+                                </select>
+                                {!transaction.customer && (
+                                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                                        Transaksi tanpa pelanggan hanya dapat
+                                        memakai refund tunai bila ada kembalian.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    )}
+                    </div>
+
                     <div className="space-y-6">
                         <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
                             <h2 className="mb-4 text-lg font-semibold text-slate-900 dark:text-white">
@@ -385,7 +702,11 @@ export default function SalesReturnForm({
                                     </label>
                                     <select
                                         value={form.data.return_type}
-                                        disabled={!canEdit || !transaction.customer}
+                                        disabled={
+                                            !canEdit ||
+                                            (!transaction.customer &&
+                                                !exchangeAvailable)
+                                        }
                                         onChange={(event) =>
                                             form.setData(
                                                 "return_type",
@@ -402,11 +723,22 @@ export default function SalesReturnForm({
                                                 Saldo Toko / Credit
                                             </option>
                                         )}
+                                        {exchangeAvailable && (
+                                            <option value="exchange">
+                                                Tukar Barang
+                                            </option>
+                                        )}
                                     </select>
                                     {!transaction.customer && (
                                         <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                                            Transaksi tanpa pelanggan hanya
-                                            dapat memakai refund tunai.
+                                            Transaksi tanpa pelanggan tidak
+                                            dapat memakai saldo toko.
+                                        </p>
+                                    )}
+                                    {canExchange && !exchangeAvailable && (
+                                        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                                            Tukar barang tidak tersedia untuk
+                                            transaksi bayar nanti (pay later).
                                         </p>
                                     )}
                                 </div>
@@ -450,6 +782,12 @@ export default function SalesReturnForm({
                                     label="Stok kembali"
                                     value={`${summary.restockQty} item`}
                                 />
+                                {form.data.return_type === "exchange" && (
+                                    <PreviewRow
+                                        label="Nilai barang pengganti"
+                                        value={formatCurrency(totalExchangeAmount)}
+                                    />
+                                )}
                                 <PreviewRow
                                     label="Refund"
                                     value={formatCurrency(summary.refundAmount)}
@@ -460,6 +798,14 @@ export default function SalesReturnForm({
                                         summary.creditedAmount
                                     )}
                                 />
+                                {form.data.return_type === "exchange" && (
+                                    <PreviewRow
+                                        label="Tambahan bayar dari pelanggan"
+                                        value={formatCurrency(
+                                            summary.extraPaymentAmount
+                                        )}
+                                    />
+                                )}
                                 {transaction.receivable && (
                                     <>
                                         <PreviewRow

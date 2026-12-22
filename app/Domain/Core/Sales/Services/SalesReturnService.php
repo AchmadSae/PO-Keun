@@ -3,6 +3,7 @@
 namespace App\Domain\Core\Sales\Services;
 
 use App\Domain\Core\Cashier\Services\CashierShiftService;
+use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Customer\Models\CustomerCredit;
 use App\Domain\Core\Inventory\Services\StockMutationService;
 use App\Domain\Core\Sales\Models\Profit;
@@ -10,6 +11,8 @@ use App\Domain\Core\Sales\Models\SalesReturn;
 use App\Domain\Core\Sales\Models\SalesReturnItem;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Catalog\VariantLookup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +29,8 @@ class SalesReturnService
     public function __construct(
         private readonly StockMutationService $stockMutationService,
         private readonly CashierShiftService $cashierShiftService,
+        private readonly CapabilityChecker $capabilities,
+        private readonly VariantLookup $variantLookup,
     ) {}
 
     public function createDraft(Transaction $transaction, array $payload, ?int $cashierId): SalesReturn
@@ -43,10 +48,13 @@ class SalesReturnService
                 'refund_amount' => $payload['refund_amount'],
                 'credited_amount' => $payload['credited_amount'],
                 'total_return_amount' => $payload['total_return_amount'],
+                'total_exchange_amount' => $payload['total_exchange_amount'],
+                'extra_payment_amount' => $payload['extra_payment_amount'],
                 'notes' => $payload['notes'],
             ]);
 
             $salesReturn->items()->createMany($payload['items']);
+            $salesReturn->exchangeItems()->createMany($payload['exchange_items']);
 
             return $salesReturn;
         });
@@ -60,11 +68,16 @@ class SalesReturnService
                 'refund_amount' => $payload['refund_amount'],
                 'credited_amount' => $payload['credited_amount'],
                 'total_return_amount' => $payload['total_return_amount'],
+                'total_exchange_amount' => $payload['total_exchange_amount'],
+                'extra_payment_amount' => $payload['extra_payment_amount'],
                 'notes' => $payload['notes'],
             ]);
 
             $salesReturn->items()->delete();
             $salesReturn->items()->createMany($payload['items']);
+
+            $salesReturn->exchangeItems()->delete();
+            $salesReturn->exchangeItems()->createMany($payload['exchange_items']);
         });
     }
 
@@ -88,11 +101,18 @@ class SalesReturnService
                 'transaction.receivable',
                 'items.product',
                 'items.transactionDetail',
+                'exchangeItems.product',
             ]);
 
             if ($salesReturn->items->isEmpty()) {
                 throw ValidationException::withMessages([
                     'sales_return' => 'Draft retur belum memiliki item.',
+                ]);
+            }
+
+            if ($salesReturn->return_type === 'exchange' && $salesReturn->exchangeItems->isEmpty()) {
+                throw ValidationException::withMessages([
+                    'sales_return' => 'Draft tukar barang belum memiliki barang pengganti.',
                 ]);
             }
 
@@ -120,6 +140,15 @@ class SalesReturnService
                 }
             }
 
+            // Validate every exchange item has enough stock BEFORE any mutation is applied (atomicity).
+            foreach ($salesReturn->exchangeItems as $exchangeItem) {
+                if (! $exchangeItem->product || $exchangeItem->product->stockAt($salesReturn->outlet_id) < $exchangeItem->qty) {
+                    throw ValidationException::withMessages([
+                        'sales_return' => 'Stok barang pengganti tidak mencukupi di outlet ini.',
+                    ]);
+                }
+            }
+
             foreach ($salesReturn->items as $item) {
                 if ($item->restock_to_inventory && $item->product) {
                     // ADR-0004: restock goes back to the outlet of the return (= of the original sale).
@@ -143,42 +172,70 @@ class SalesReturnService
                 ]);
             }
 
+            // Each replacement item is a new "forward" sale: stock out + its own positive margin.
+            foreach ($salesReturn->exchangeItems as $exchangeItem) {
+                $this->stockMutationService->recordSalesReturnExchangeOut(
+                    product: $exchangeItem->product,
+                    salesReturn: $salesReturn,
+                    qty: (int) $exchangeItem->qty,
+                    userId: $userId,
+                );
+
+                $buyPrice = (int) ($exchangeItem->product?->buy_price ?? 0);
+                $margin = ((int) $exchangeItem->unit_price - $buyPrice) * (int) $exchangeItem->qty;
+
+                Profit::create([
+                    'outlet_id' => $salesReturn->outlet_id,
+                    'transaction_id' => $salesReturn->transaction_id,
+                    'total' => $margin,
+                ]);
+            }
+
             $salesReturn->loadMissing('transaction.receivable');
-            $settlement = $this->calculateSettlement(
-                $salesReturn->transaction,
-                (int) $salesReturn->total_return_amount,
-                $salesReturn->return_type
-            );
 
-            $salesReturn->update([
-                'cashier_shift_id' => $activeShift->id,
-                'return_type' => $settlement['return_type'],
-                'refund_amount' => $settlement['refund_amount'],
-                'credited_amount' => $settlement['credited_amount'],
-                'status' => 'completed',
-                'completed_at' => now(),
-            ]);
+            // Exchange's settlement is computed and trusted at draft time (prepareExchangePayload);
+            // calculateSettlement() does not know about it and pay_later is out of scope for exchange.
+            if ($salesReturn->return_type === 'exchange') {
+                $salesReturn->update([
+                    'cashier_shift_id' => $activeShift->id,
+                    'status' => 'completed',
+                    'completed_at' => now(),
+                ]);
+            } else {
+                $settlement = $this->calculateSettlement(
+                    $salesReturn->transaction,
+                    (int) $salesReturn->total_return_amount,
+                    $salesReturn->return_type
+                );
 
-            if ($salesReturn->transaction->payment_method === 'pay_later' && $salesReturn->transaction->receivable) {
-                $receivable = $salesReturn->transaction->receivable()->lockForUpdate()->first();
+                $salesReturn->update([
+                    'cashier_shift_id' => $activeShift->id,
+                    'return_type' => $settlement['return_type'],
+                    'refund_amount' => $settlement['refund_amount'],
+                    'credited_amount' => $settlement['credited_amount'],
+                    'status' => 'completed',
+                    'completed_at' => now(),
+                ]);
 
-                if ($receivable) {
-                    $receivable->update([
-                        'total' => $settlement['receivable_total_after'],
-                        'status' => $this->determineReceivableStatus(
-                            total: $settlement['receivable_total_after'],
-                            paid: (int) $receivable->paid,
-                            dueDate: $receivable->due_date,
-                        ),
-                    ]);
+                if ($salesReturn->transaction->payment_method === 'pay_later' && $salesReturn->transaction->receivable) {
+                    $receivable = $salesReturn->transaction->receivable()->lockForUpdate()->first();
+
+                    if ($receivable) {
+                        $receivable->update([
+                            'total' => $settlement['receivable_total_after'],
+                            'status' => $this->determineReceivableStatus(
+                                total: $settlement['receivable_total_after'],
+                                paid: (int) $receivable->paid,
+                                dueDate: $receivable->due_date,
+                            ),
+                        ]);
+                    }
                 }
             }
 
-            if (
-                $salesReturn->return_type === 'store_credit'
-                && $salesReturn->customer_id
-                && $salesReturn->credited_amount > 0
-            ) {
+            // credited_amount is only ever set when the settlement truly is store credit
+            // (plain store_credit returns, or an exchange whose net difference is credited).
+            if ($salesReturn->customer_id && $salesReturn->credited_amount > 0) {
                 CustomerCredit::create([
                     'customer_id' => $salesReturn->customer_id,
                     'sales_return_id' => $salesReturn->id,
@@ -197,7 +254,8 @@ class SalesReturnService
 
         $returnType = $validated['return_type'];
 
-        if (! $transaction->customer_id) {
+        // Only store_credit needs a customer to settle against; exchange does not.
+        if (! $transaction->customer_id && $returnType === 'store_credit') {
             $returnType = 'refund_cash';
         }
 
@@ -263,6 +321,11 @@ class SalesReturnService
         }
 
         $totalReturnAmount = (int) $items->sum('subtotal');
+
+        if ($returnType === 'exchange') {
+            return $this->prepareExchangePayload($transaction, $validated, $items->all(), $totalReturnAmount);
+        }
+
         $settlement = $this->calculateSettlement($transaction, $totalReturnAmount, $returnType);
 
         return [
@@ -272,6 +335,103 @@ class SalesReturnService
             'credited_amount' => $settlement['credited_amount'],
             'total_return_amount' => $totalReturnAmount,
             'items' => $items->all(),
+            'exchange_items' => [],
+            'total_exchange_amount' => 0,
+            'extra_payment_amount' => 0,
+        ];
+    }
+
+    /**
+     * P5-04: tukar barang (retail_store only). Returned items settle against replacement
+     * items' value instead of a plain refund/credit — net difference becomes an extra cash
+     * payment (replacement pricier) or a refund/credit (replacement cheaper). pay_later
+     * transactions are out of scope so the result here can be trusted as-is at complete() time.
+     */
+    private function prepareExchangePayload(Transaction $transaction, array $validated, array $items, int $totalReturnAmount): array
+    {
+        if ($this->capabilities->profile() !== 'retail_store') {
+            throw ValidationException::withMessages([
+                'return_type' => 'Tukar barang hanya tersedia untuk outlet berprofil retail_store.',
+            ]);
+        }
+
+        if ($transaction->payment_method === 'pay_later') {
+            throw ValidationException::withMessages([
+                'return_type' => 'Tukar barang tidak didukung untuk transaksi bayar nanti (pay_later).',
+            ]);
+        }
+
+        $exchangeInput = collect($validated['exchange_items'] ?? []);
+        $exchangeProductIds = $exchangeInput->pluck('product_id')->map(fn ($id) => (int) $id)->all();
+        $variantProductIds = $this->variantLookup->productIdsWithVariants($exchangeProductIds);
+        $products = Product::query()->whereIn('id', $exchangeProductIds)->get()->keyBy('id');
+
+        $exchangeItems = $exchangeInput
+            ->map(function (array $item) use ($products, $variantProductIds, $transaction) {
+                $productId = (int) $item['product_id'];
+                $product = $products->get($productId);
+
+                if (! $product) {
+                    throw ValidationException::withMessages([
+                        'exchange_items' => 'Ada barang pengganti yang tidak ditemukan.',
+                    ]);
+                }
+
+                if (in_array($productId, $variantProductIds, true)) {
+                    throw ValidationException::withMessages([
+                        'exchange_items' => 'Barang pengganti dengan varian belum didukung di kartu ini.',
+                    ]);
+                }
+
+                $qty = (int) $item['qty'];
+                $unitPrice = $product->priceAt($transaction->outlet_id);
+
+                return [
+                    'product_id' => $productId,
+                    'qty' => $qty,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $unitPrice * $qty,
+                ];
+            })
+            ->values();
+
+        if ($exchangeItems->isEmpty()) {
+            throw ValidationException::withMessages([
+                'exchange_items' => 'Pilih minimal satu barang pengganti untuk tukar barang.',
+            ]);
+        }
+
+        $totalExchangeAmount = (int) $exchangeItems->sum('subtotal');
+        $net = $totalExchangeAmount - $totalReturnAmount;
+
+        $refundAmount = 0;
+        $creditedAmount = 0;
+        $extraPaymentAmount = 0;
+
+        if ($net > 0) {
+            $extraPaymentAmount = $net;
+        } elseif ($net < 0) {
+            $exchangeRefundType = $transaction->customer_id
+                ? ($validated['exchange_refund_type'] ?? 'refund_cash')
+                : 'refund_cash';
+
+            if ($exchangeRefundType === 'store_credit') {
+                $creditedAmount = abs($net);
+            } else {
+                $refundAmount = abs($net);
+            }
+        }
+
+        return [
+            'return_type' => 'exchange',
+            'notes' => $validated['notes'] ?? null,
+            'refund_amount' => $refundAmount,
+            'credited_amount' => $creditedAmount,
+            'total_return_amount' => $totalReturnAmount,
+            'items' => $items,
+            'exchange_items' => $exchangeItems->all(),
+            'total_exchange_amount' => $totalExchangeAmount,
+            'extra_payment_amount' => $extraPaymentAmount,
         ];
     }
 

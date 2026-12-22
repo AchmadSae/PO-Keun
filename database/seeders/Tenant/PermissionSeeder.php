@@ -151,6 +151,13 @@ class PermissionSeeder extends Seeder
         $create('supplier-returns-create');
         $create('supplier-returns-update');
 
+        // stock transfers (P5-03)
+        $create('stock-transfers-access');
+        $create('stock-transfers-create');
+        $create('stock-transfers-send');
+        $create('stock-transfers-receive');
+        $create('stock-transfers-cancel');
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

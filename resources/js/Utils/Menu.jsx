@@ -1,5 +1,6 @@
 import { usePage } from "@inertiajs/react";
 import {
+    IconArrowsExchange,
     IconBooks,
     IconBox,
     IconCategory,
@@ -182,6 +183,14 @@ export default function Menu() {
                         <IconChartArrowsVertical size={20} strokeWidth={1.5} />
                     ),
                     permissions: hasAnyPermission(["stock-mutations-access"]),
+                },
+                {
+                    title: "Transfer Stok",
+                    href: route("stock-transfers.index"),
+                    capability: "core.inventory.manage",
+                    active: url.startsWith("/dashboard/stock-transfers"),
+                    icon: <IconArrowsExchange size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["stock-transfers-access"]),
                 },
             ],
         },

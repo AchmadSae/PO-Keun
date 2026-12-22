@@ -53,6 +53,7 @@ class RoleSeeder extends Seeder
         $this->createRoleWithPermissions('purchase-orders-access', '%purchase-orders%');
         $this->createRoleWithPermissions('goods-receivings-access', '%goods-receivings%');
         $this->createRoleWithPermissions('supplier-returns-access', '%supplier-returns%');
+        $this->createRoleWithPermissions('stock-transfers-access', '%stock-transfers%');
 
         $superAdminRole = Role::firstOrCreate(['name' => 'super-admin']);
         $superAdminRole->syncPermissions(Permission::all());

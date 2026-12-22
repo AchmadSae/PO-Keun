@@ -8,6 +8,7 @@ use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Models\Receivable;
+use App\Domain\Core\Sales\Models\Profit;
 use App\Domain\Core\Sales\Models\SalesReturn;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Platform\Capabilities\TenantProfileAssigner;
@@ -363,7 +364,7 @@ class SalesReturnExchangeTest extends TestCase
         $this->assertSame(5, $product->fresh()->stock);
         $this->assertSame(0, $replacement->fresh()->stock);
         // Only the original sale's profit row exists; the failed completion added none (atomicity).
-        $this->assertSame(1, \App\Domain\Core\Sales\Models\Profit::where('transaction_id', $transaction->id)->count());
+        $this->assertSame(1, Profit::where('transaction_id', $transaction->id)->count());
         $this->assertDatabaseMissing('stock_mutations', [
             'reference_type' => 'sales_return_exchange',
             'reference_id' => $salesReturn->id,

@@ -4,6 +4,7 @@ namespace App\Domain\Core\Sales\Services;
 
 use App\Domain\Core\Inventory\Services\StockMutationService;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
 
 /**
@@ -14,12 +15,16 @@ use App\Domain\Shared\Catalog\VariantLookup;
  * P5-01: a line sold as a Retail variant deducts from the variant's own ledger instead (the
  * parent product's stock is not touched once it has variants), via VariantLookup so Core does
  * not import Retail.
+ *
+ * P5-02: a line sold by an alternate unit (e.g. "Dus") still deducts from the SAME product's
+ * base-unit stock, scaled by the unit's conversion factor — there is no separate ledger for units.
  */
 class SaleStockService
 {
     public function __construct(
         private readonly StockMutationService $stockMutationService,
-        private readonly VariantLookup $variantLookup
+        private readonly VariantLookup $variantLookup,
+        private readonly UnitLookup $unitLookup
     ) {}
 
     public function commit(Transaction $transaction, ?int $userId = null): void
@@ -50,6 +55,11 @@ class SaleStockService
 
             if (! $product) {
                 continue;
+            }
+
+            if ($detail->product_unit_id) {
+                $unit = $this->unitLookup->get($detail->product_unit_id);
+                $qty *= max(1, (int) ($unit['conversion_factor'] ?? 1));
             }
 
             // ADR-0004: stock leaves the outlet the sale belongs to.

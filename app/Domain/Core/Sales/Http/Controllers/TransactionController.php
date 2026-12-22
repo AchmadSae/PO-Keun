@@ -11,6 +11,7 @@ use App\Domain\Core\Sales\Services\CartPricingService;
 use App\Domain\Core\Sales\Services\CheckoutInput;
 use App\Domain\Core\Sales\Services\CheckoutService;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Http\Controllers\Controller;
@@ -28,7 +29,8 @@ class TransactionController extends Controller
         private readonly CheckoutService $checkoutService,
         private readonly CurrentOutlet $currentOutlet,
         private readonly CapabilityChecker $capabilities,
-        private readonly VariantLookup $variantLookup
+        private readonly VariantLookup $variantLookup,
+        private readonly UnitLookup $unitLookup
     ) {}
 
     /**
@@ -48,10 +50,16 @@ class TransactionController extends Controller
             ->get();
 
         // P5-01: the title shown for a variant line adds its attribute label (e.g. "Merah / L").
+        // P5-02: a line sold by an alternate unit (e.g. "Dus") shows that unit's name the same way.
         $carts->each(function (Cart $cart) {
             if ($cart->product_variant_id) {
                 $variant = $this->variantLookup->get($cart->product_variant_id, null);
                 $cart->setAttribute('variant_label', $variant['variant_label'] ?? null);
+            }
+
+            if ($cart->product_unit_id) {
+                $unit = $this->unitLookup->get($cart->product_unit_id);
+                $cart->setAttribute('unit_label', $unit['name'] ?? null);
             }
         });
 
@@ -97,12 +105,20 @@ class TransactionController extends Controller
             $products = $products->reject(fn (Product $product) => in_array($product->id, $variantProductIds, true))->values();
         }
 
+        // P5-02: a product with alternate selling units (e.g. "Dus") carries them so the grid can
+        // offer a unit picker; without the capability (or for a product with none) this is empty,
+        // and the tile behaves exactly as before.
+        $unitsByProduct = $this->capabilities->allows('retail.uom.manage')
+            ? $this->unitLookup->unitsForProducts($products->pluck('id')->all())
+            : [];
+
         $pricingBadges = $this->cartPricing->productBadges($products);
-        $products = $products->map(function (Product $product) use ($pricingBadges) {
+        $products = $products->map(function (Product $product) use ($pricingBadges, $unitsByProduct) {
             $pricing = $pricingBadges->get($product->id);
 
             return [
                 ...$product->toArray(),
+                'units' => $unitsByProduct[$product->id] ?? [],
                 'pricing_badge' => $pricing && ! empty($pricing['pricing_rule']) ? [
                     'label' => $pricing['pricing_rule']['label'],
                     'promo_price' => $pricing['pricing_rule']['price_context']
@@ -180,6 +196,29 @@ class TransactionController extends Controller
                     'data' => $variantMatch,
                 ]);
             }
+
+            // P5-02: a code can also be an alternate unit's own barcode (e.g. a "Dus" label).
+            $unitMatch = $this->unitLookup->findByCode($code);
+
+            if ($unitMatch) {
+                $unitProduct = Product::find($unitMatch['product_id']);
+
+                if ($unitProduct) {
+                    $this->applyOutletFigures($unitProduct, $outletId);
+
+                    return response()->json([
+                        'success' => true,
+                        'data' => [
+                            'product_id' => $unitProduct->id,
+                            'product_unit_id' => $unitMatch['product_unit_id'],
+                            'title' => $unitProduct->title,
+                            'unit_label' => $unitMatch['name'],
+                            'sell_price' => $unitMatch['sell_price'],
+                            'stock' => intdiv($unitProduct->stock, max(1, $unitMatch['conversion_factor'])),
+                        ],
+                    ]);
+                }
+            }
         }
 
         return response()->json([
@@ -236,6 +275,7 @@ class TransactionController extends Controller
         $request->validate([
             'product_id' => ['required', 'integer'],
             'product_variant_id' => ['nullable', 'integer'],
+            'product_unit_id' => ['nullable', 'integer'],
             'qty' => ['required', 'integer', 'min:1'],
         ]);
 
@@ -249,6 +289,11 @@ class TransactionController extends Controller
 
         $outletId = $this->currentOutlet->id();
         $variantId = $request->integer('product_variant_id') ?: null;
+        $unitId = $request->integer('product_unit_id') ?: null;
+
+        if ($variantId && $unitId) {
+            return redirect()->back()->with('error', 'Varian dan satuan jual tidak bisa dipilih bersamaan.');
+        }
 
         if ($variantId) {
             // P5-01: a variant carries its own stock/price; the parent product's are not used for selling.
@@ -263,6 +308,24 @@ class TransactionController extends Controller
             }
 
             $unitPrice = $variant['sell_price'];
+        } elseif ($unitId) {
+            // P5-02: the chosen quantity is in the unit's own packaging; stock is still the
+            // product's own base-unit stock, so the check multiplies by the conversion factor.
+            if (! $this->capabilities->allows('retail.uom.manage')) {
+                return redirect()->back()->with('error', 'Satuan jual tidak tersedia.');
+            }
+
+            $unit = $this->unitLookup->get($unitId);
+
+            if (! $unit || $unit['product_id'] !== $product->id) {
+                return redirect()->back()->with('error', 'Satuan jual tidak ditemukan.');
+            }
+
+            if ($product->stockAt($outletId) < $request->qty * $unit['conversion_factor']) {
+                return redirect()->back()->with('error', 'Out of Stock Product!.');
+            }
+
+            $unitPrice = $unit['sell_price'];
         } else {
             if (! $product->isAvailableAt($outletId)) {
                 return redirect()->back()->with('error', 'Produk tidak dijual di outlet ini.');
@@ -276,10 +339,11 @@ class TransactionController extends Controller
             $unitPrice = $product->priceAt($outletId);
         }
 
-        // Cek keranjang (satu baris per produk DAN varian, agar varian berbeda tidak tergabung)
+        // Cek keranjang (satu baris per produk, varian DAN satuan, agar baris berbeda tidak tergabung)
         $cart = Cart::with('product')
             ->where('product_id', $request->product_id)
             ->where('product_variant_id', $variantId)
+            ->where('product_unit_id', $unitId)
             ->where('cashier_id', auth()->user()->id)
             ->first();
 
@@ -297,6 +361,7 @@ class TransactionController extends Controller
                 'cashier_id' => auth()->user()->id,
                 'product_id' => $product->id,
                 'product_variant_id' => $variantId,
+                'product_unit_id' => $unitId,
                 'qty' => (int) $request->qty,
                 'price' => $unitPrice * (int) $request->qty,
             ]);
@@ -357,6 +422,13 @@ class TransactionController extends Controller
             $variant = $this->variantLookup->get($cart->product_variant_id, $outletId);
             $available = $variant['stock'] ?? 0;
             $unitPrice = $variant['sell_price'] ?? 0;
+        } elseif ($cart->product_unit_id) {
+            // P5-02: qty is in the unit's own packaging; availability divides the product's
+            // base-unit stock by the conversion factor.
+            $unit = $this->unitLookup->get($cart->product_unit_id);
+            $factor = max(1, (int) ($unit['conversion_factor'] ?? 1));
+            $available = intdiv($cart->product->stockAt($outletId), $factor);
+            $unitPrice = $unit['sell_price'] ?? 0;
         } else {
             $available = $cart->product->stockAt($outletId);
             $unitPrice = $cart->product->priceAt($outletId);

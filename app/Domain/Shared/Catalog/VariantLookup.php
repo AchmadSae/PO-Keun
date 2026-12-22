@@ -35,4 +35,13 @@ interface VariantLookup
         ?string $invoice = null,
         ?int $userId = null
     ): void;
+
+    /**
+     * Variants of $productId, one row per $outletIds entry each (P5-02 price list). Empty when
+     * the product has no variants. Each row: product_variant_id, label, sku, prices (outlet id => price).
+     */
+    public function priceListRows(int $productId, array $outletIds): array;
+
+    /** Sets the outlet price override of one variant (P5-02 price list). */
+    public function updatePrice(int $productVariantId, int $outletId, int $sellPrice): void;
 }

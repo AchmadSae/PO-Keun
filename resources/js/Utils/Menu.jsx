@@ -36,6 +36,7 @@ import {
     IconTruckDelivery,
     IconTruckReturn,
     IconSpeakerphone,
+    IconTag,
 } from "@tabler/icons-react";
 import hasAnyPermission from "./Permission";
 import useCapabilities from "./Capability";
@@ -239,6 +240,14 @@ export default function Menu() {
                     active: url.startsWith("/dashboard/pricing-rules"),
                     icon: <IconChartInfographic size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["pricing-rules-access"]),
+                },
+                {
+                    title: "Daftar Harga",
+                    href: route("price-lists.index"),
+                    capability: "core.catalog.manage",
+                    active: url.startsWith("/dashboard/price-lists"),
+                    icon: <IconTag size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["price-lists-access"]),
                 },
                 {
                     title: "Modifier & Add-on",

@@ -69,6 +69,38 @@ class ProductVariantLookup implements VariantLookup
         $this->variantStockService->recordSale($variant, $transactionId, $outletId, $qty, $invoice, $userId);
     }
 
+    public function priceListRows(int $productId, array $outletIds): array
+    {
+        return ProductVariant::query()
+            ->where('product_id', $productId)
+            ->with('values')
+            ->get()
+            ->map(function (ProductVariant $variant) use ($outletIds) {
+                $prices = [];
+                foreach ($outletIds as $outletId) {
+                    $prices[$outletId] = $variant->priceAt($outletId);
+                }
+
+                return [
+                    'product_variant_id' => $variant->id,
+                    'label' => $variant->label(),
+                    'sku' => $variant->sku,
+                    'prices' => $prices,
+                ];
+            })
+            ->all();
+    }
+
+    public function updatePrice(int $productVariantId, int $outletId, int $sellPrice): void
+    {
+        $variant = ProductVariant::findOrFail($productVariantId);
+
+        $variant->outletSettings()->updateOrCreate(
+            ['outlet_id' => $outletId],
+            ['sell_price' => $sellPrice]
+        );
+    }
+
     private function toArray(ProductVariant $variant, ?int $outletId): array
     {
         $product = $variant->product;

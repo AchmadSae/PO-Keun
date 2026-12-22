@@ -7,6 +7,7 @@
  */
 
 use App\Domain\Core\Catalog\Http\Controllers\CategoryController;
+use App\Domain\Core\Catalog\Http\Controllers\PriceListController;
 use App\Domain\Core\Catalog\Http\Controllers\PricingRuleController;
 use App\Domain\Core\Catalog\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
@@ -30,3 +31,10 @@ Route::resource('pricing-rules', PricingRuleController::class)
 Route::post('pricing-rules/preview', [PricingRuleController::class, 'preview'])
     ->middleware('permission:pricing-rules-access')
     ->name('pricing-rules.preview');
+
+Route::get('price-lists', [PriceListController::class, 'index'])
+    ->middleware('permission:price-lists-access')
+    ->name('price-lists.index');
+Route::put('price-lists', [PriceListController::class, 'update'])
+    ->middleware('permission:price-lists-edit')
+    ->name('price-lists.update');

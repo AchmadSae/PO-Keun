@@ -1,8 +1,13 @@
 # Retail (ADR-0001)
 
-Skeleton only. Retail/store features are not built yet.
-
 Planned scope from ADR-0001: barcode/SKU, variant, UOM, transfer, exchange, traceability.
+
+Built so far (Phase 5): barcode/SKU-first POS search, product variants/attributes (P5-01), and
+optional alternate selling units (UOM, P5-02) — see `app/Domain/Retail/Catalog/`. A per-outlet
+price list covering both plain products and variants lives in Core (`PriceListController`), since
+the underlying per-outlet price override (ADR-0004) is tenant-wide, not Retail-specific.
+
+Not built yet: stock transfer, exchange, traceability.
 
 Rules:
 - Retail uses Core contracts. It must not import `App\Domain\Fnb` and Fnb must not import this module.

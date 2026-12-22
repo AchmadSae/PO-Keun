@@ -21,6 +21,8 @@ class TransactionDetail extends Model
         'product_id',
         'product_variant_id',
         'variant_label',
+        'product_unit_id',
+        'unit_label',
         'qty',
         'base_unit_price',
         'unit_price',

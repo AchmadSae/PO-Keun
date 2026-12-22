@@ -54,6 +54,10 @@ class PermissionSeeder extends Seeder
         $create('pricing-rules-update');
         $create('pricing-rules-delete');
 
+        // permission price lists (P5-02)
+        $create('price-lists-access');
+        $create('price-lists-edit');
+
         // permission modifiers (P4-02)
         $create('modifiers-access');
         $create('modifiers-create');

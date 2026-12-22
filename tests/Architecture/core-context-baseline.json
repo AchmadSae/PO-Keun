@@ -4,6 +4,7 @@
     "Catalog->Audit": 3,
     "Catalog->Customer": 4,
     "Catalog->Inventory": 3,
+    "Catalog->Outlet": 1,
     "Catalog->Sales": 3,
     "Customer->Audit": 1,
     "Customer->Payment": 2,

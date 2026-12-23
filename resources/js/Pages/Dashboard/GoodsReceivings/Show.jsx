@@ -23,6 +23,11 @@ const formatDateTime = (value) =>
           }).format(new Date(value))
         : "-";
 
+const formatDate = (value) =>
+    value
+        ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value))
+        : "-";
+
 export default function Show({ receiving }) {
     return (
         <>
@@ -66,6 +71,7 @@ export default function Show({ receiving }) {
                                 <Table.Th>Qty Diterima</Table.Th>
                                 <Table.Th>Harga Satuan</Table.Th>
                                 <Table.Th>Subtotal</Table.Th>
+                                <Table.Th>Batch & Kedaluwarsa</Table.Th>
                                 <Table.Th>Catatan</Table.Th>
                             </tr>
                         </Table.Thead>
@@ -84,12 +90,22 @@ export default function Show({ receiving }) {
                                             <Table.Td className="font-semibold">{item.qty_received}</Table.Td>
                                             <Table.Td>{formatCurrency(unitPrice)}</Table.Td>
                                             <Table.Td className="font-semibold">{formatCurrency(item.qty_received * unitPrice)}</Table.Td>
+                                            <Table.Td className="text-xs">
+                                                {item.batch_number ? (
+                                                    <>
+                                                        <p className="font-medium text-slate-700 dark:text-slate-300">{item.batch_number}</p>
+                                                        <p className="text-slate-500">Exp. {formatDate(item.expiry_date)}</p>
+                                                    </>
+                                                ) : (
+                                                    <span className="text-slate-400">-</span>
+                                                )}
+                                            </Table.Td>
                                             <Table.Td className="text-xs text-slate-500">{item.notes || "-"}</Table.Td>
                                         </tr>
                                     );
                                 })
                             ) : (
-                                <Table.Empty colSpan={5} message={
+                                <Table.Empty colSpan={6} message={
                                     <div className="text-slate-500 dark:text-slate-400">Tidak ada item pada penerimaan ini.</div>
                                 }>
                                     <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">

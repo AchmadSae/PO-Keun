@@ -28,6 +28,7 @@ export default function Create({ categories }) {
         buy_price: "",
         sell_price: "",
         stock: "",
+        requires_batch_tracking: false,
     });
 
     const [selectedCategory, setSelectedCategory] = useState(null);
@@ -216,6 +217,21 @@ export default function Create({ categories }) {
                                     placeholder="0"
                                 />
                             </div>
+
+                            <label className="mt-4 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                                <input
+                                    type="checkbox"
+                                    checked={data.requires_batch_tracking}
+                                    onChange={(e) =>
+                                        setData(
+                                            "requires_batch_tracking",
+                                            e.target.checked
+                                        )
+                                    }
+                                    className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                                />
+                                Perlu lacak batch/lot &amp; kedaluwarsa saat penerimaan barang
+                            </label>
 
                             {/* Profit Estimation */}
                             {data.buy_price > 0 && data.sell_price > 0 && (

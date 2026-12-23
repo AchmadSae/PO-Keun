@@ -11,7 +11,7 @@
     "Customer->Sales": 12,
     "Customer->Settings": 1,
     "Inventory->Audit": 4,
-    "Inventory->Catalog": 9,
+    "Inventory->Catalog": 10,
     "Inventory->Outlet": 2,
     "Inventory->Purchasing": 7,
     "Inventory->Sales": 1,

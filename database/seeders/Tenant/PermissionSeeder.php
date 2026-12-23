@@ -158,6 +158,9 @@ class PermissionSeeder extends Seeder
         $create('stock-transfers-receive');
         $create('stock-transfers-cancel');
 
+        // product batches & expiry (P5-05)
+        $create('product-batches-access');
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

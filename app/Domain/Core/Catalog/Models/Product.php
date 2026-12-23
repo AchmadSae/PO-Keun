@@ -41,6 +41,7 @@ class Product extends Model
         'buy_price' => 'integer',
         'sell_price' => 'integer',
         'stock' => 'integer',
+        'requires_batch_tracking' => 'boolean',
     ];
 
     /**
@@ -58,6 +59,7 @@ class Product extends Model
         'sell_price',
         'category_id',
         'stock',
+        'requires_batch_tracking',
     ];
 
     /**

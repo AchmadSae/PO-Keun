@@ -36,6 +36,7 @@ import {
     IconFileSearch,
     IconTruckDelivery,
     IconTruckReturn,
+    IconCalendarTime,
     IconSpeakerphone,
     IconTag,
 } from "@tabler/icons-react";
@@ -191,6 +192,14 @@ export default function Menu() {
                     active: url.startsWith("/dashboard/stock-transfers"),
                     icon: <IconArrowsExchange size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["stock-transfers-access"]),
+                },
+                {
+                    title: "Batch & Kedaluwarsa",
+                    href: route("product-batches.index"),
+                    capability: "core.inventory.manage",
+                    active: url.startsWith("/dashboard/product-batches"),
+                    icon: <IconCalendarTime size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["product-batches-access"]),
                 },
             ],
         },

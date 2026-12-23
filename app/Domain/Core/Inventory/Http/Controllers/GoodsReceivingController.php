@@ -45,7 +45,7 @@ class GoodsReceivingController extends Controller
 
         $orders = PurchaseOrder::with([
             'supplier:id,name',
-            'items.product:id,title,sku',
+            'items.product:id,title,sku,requires_batch_tracking',
         ])->whereIn('status', ['ordered', 'partial_received'])
             ->orderByDesc('created_at')
             ->get();
@@ -68,9 +68,11 @@ class GoodsReceivingController extends Controller
             'items.*.purchase_order_item_id' => ['required', 'exists:purchase_order_items,id'],
             'items.*.qty_received' => ['required', 'integer', 'min:1'],
             'items.*.notes' => ['nullable', 'string', 'max:500'],
+            'items.*.batch_number' => ['nullable', 'string', 'max:100'],
+            'items.*.expiry_date' => ['nullable', 'date'],
         ]);
 
-        $order = PurchaseOrder::with('items')->findOrFail($data['purchase_order_id']);
+        $order = PurchaseOrder::with('items.product:id,title,requires_batch_tracking')->findOrFail($data['purchase_order_id']);
 
         foreach ($data['items'] as $item) {
             $poItem = $order->items->firstWhere('id', $item['purchase_order_item_id']);
@@ -80,6 +82,9 @@ class GoodsReceivingController extends Controller
             $outstanding = $poItem->qty_ordered - $poItem->qty_received;
             if ($item['qty_received'] > $outstanding) {
                 return back()->with('error', "Qty diterima melebihi sisa item {$poItem->product_id}.");
+            }
+            if ($poItem->product?->requires_batch_tracking && (empty($item['batch_number']) || empty($item['expiry_date']))) {
+                return back()->with('error', "Nomor batch dan tanggal kedaluwarsa wajib diisi untuk {$poItem->product->title}.");
             }
         }
 
@@ -100,7 +105,7 @@ class GoodsReceivingController extends Controller
         $goodsReceiving->load([
             'purchaseOrder:id,document_number,status',
             'supplier:id,name',
-            'items.product:id,title,sku',
+            'items.product:id,title,sku,requires_batch_tracking',
             'items.purchaseOrderItem:id,unit_price',
             'receiver:id,name',
         ]);

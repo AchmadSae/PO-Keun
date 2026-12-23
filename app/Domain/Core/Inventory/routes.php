@@ -7,6 +7,7 @@
  */
 
 use App\Domain\Core\Inventory\Http\Controllers\GoodsReceivingController;
+use App\Domain\Core\Inventory\Http\Controllers\ProductBatchController;
 use App\Domain\Core\Inventory\Http\Controllers\StockMutationController;
 use App\Domain\Core\Inventory\Http\Controllers\StockOpnameController;
 use App\Domain\Core\Inventory\Http\Controllers\StockTransferController;
@@ -21,6 +22,7 @@ Route::post('stock-opnames/{stockOpname}/items', [StockOpnameController::class, 
 Route::patch('stock-opnames/{stockOpname}/items/{item}', [StockOpnameController::class, 'updateItem'])->middleware('permission:stock-opnames-create')->name('stock-opnames.items.update');
 Route::post('stock-opnames/{stockOpname}/finalize', [StockOpnameController::class, 'finalize'])->middleware('permission:stock-opnames-finalize')->name('stock-opnames.finalize');
 Route::get('stock-mutations', [StockMutationController::class, 'index'])->middleware('permission:stock-mutations-access')->name('stock-mutations.index');
+Route::get('product-batches', [ProductBatchController::class, 'index'])->middleware('permission:product-batches-access')->name('product-batches.index');
 
 // route goods receivings
 Route::get('/goods-receivings', [GoodsReceivingController::class, 'index'])->middleware('permission:goods-receivings-access')->name('goods-receivings.index');

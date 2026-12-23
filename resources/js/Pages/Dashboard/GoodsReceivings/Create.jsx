@@ -31,11 +31,14 @@ export default function Create({ orders }) {
                     purchase_order_item_id: item.id,
                     product_title: item.product?.title || "Produk #" + item.product_id,
                     product_sku: item.product?.sku || "-",
+                    product_requires_batch: item.product?.requires_batch_tracking || false,
                     qty_ordered: item.qty_ordered,
                     qty_received_already: item.qty_received || 0,
                     outstanding: item.qty_ordered - (item.qty_received || 0),
                     qty_received: item.qty_ordered - (item.qty_received || 0),
                     notes: "",
+                    batch_number: "",
+                    expiry_date: "",
                 }));
             setData({
                 purchase_order_id: poId,
@@ -61,6 +64,15 @@ export default function Create({ orders }) {
         const validItems = data.items.filter((item) => item.qty_received > 0);
         if (validItems.length === 0) {
             toast.error("Terima minimal satu item.");
+            return;
+        }
+        const missingBatch = validItems.find(
+            (item) => item.product_requires_batch && (!item.batch_number || !item.expiry_date)
+        );
+        if (missingBatch) {
+            toast.error(
+                `Nomor batch dan tanggal kedaluwarsa wajib diisi untuk ${missingBatch.product_title}.`
+            );
             return;
         }
         setData("items", validItems);
@@ -121,6 +133,7 @@ export default function Create({ orders }) {
                                             <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Sudah Diterima</th>
                                             <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Sisa</th>
                                             <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Qty Diterima</th>
+                                            <th className="px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-200">Batch & Kedaluwarsa</th>
                                             <th className="px-3 py-2 text-right font-semibold text-slate-700 dark:text-slate-200">Catatan</th>
                                         </tr>
                                     </thead>
@@ -143,6 +156,35 @@ export default function Create({ orders }) {
                                                         onChange={(e) => updateItem(index, e.target.value)}
                                                         className="h-10 w-24 rounded-lg border border-slate-200 bg-slate-50 px-3 text-right text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                                                     />
+                                                </td>
+                                                <td className="px-3 py-3">
+                                                    {item.product_requires_batch ? (
+                                                        <div className="flex flex-col gap-1.5">
+                                                            <input
+                                                                type="text"
+                                                                value={item.batch_number}
+                                                                onChange={(e) => {
+                                                                    const items = [...data.items];
+                                                                    items[index] = { ...items[index], batch_number: e.target.value };
+                                                                    setData("items", items);
+                                                                }}
+                                                                placeholder="No. batch/lot *"
+                                                                className="h-9 w-36 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                            />
+                                                            <input
+                                                                type="date"
+                                                                value={item.expiry_date}
+                                                                onChange={(e) => {
+                                                                    const items = [...data.items];
+                                                                    items[index] = { ...items[index], expiry_date: e.target.value };
+                                                                    setData("items", items);
+                                                                }}
+                                                                className="h-9 w-36 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-800 outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                                                            />
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-sm text-slate-400">-</span>
+                                                    )}
                                                 </td>
                                                 <td className="px-3 py-3 text-right">
                                                     <input

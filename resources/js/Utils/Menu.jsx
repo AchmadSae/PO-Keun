@@ -338,6 +338,14 @@ export default function Menu() {
                     icon: <IconChartBar size={20} strokeWidth={1.5} />,
                     permissions: hasAnyPermission(["reports-access"]),
                 },
+                {
+                    title: "Laporan Retail",
+                    href: route("reports.retail.index"),
+                    capability: "retail.reports.view",
+                    active: url.startsWith("/dashboard/reports/retail"),
+                    icon: <IconBuildingStore size={20} strokeWidth={1.5} />,
+                    permissions: hasAnyPermission(["retail-reports-access"]),
+                },
             ],
         },
         {

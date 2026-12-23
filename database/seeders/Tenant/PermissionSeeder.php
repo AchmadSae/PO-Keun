@@ -161,6 +161,9 @@ class PermissionSeeder extends Seeder
         // product batches & expiry (P5-05)
         $create('product-batches-access');
 
+        // retail report (P5-06)
+        $create('retail-reports-access');
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

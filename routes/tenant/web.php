@@ -65,6 +65,8 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'pas
 
     Route::middleware('capability:retail.uom.manage')->group(app_path('Domain/Retail/Catalog/units.php'));
 
+    Route::middleware('capability:retail.reports.view')->group(app_path('Domain/Retail/Reports/routes.php'));
+
     Route::middleware('capability:fnb.modifier.manage')->group(app_path('Domain/Fnb/dashboard.php'));
 
     Route::middleware('capability:fnb.kitchen.manage')->group(app_path('Domain/Fnb/kitchen.php'));

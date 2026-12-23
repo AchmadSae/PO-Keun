@@ -17,10 +17,13 @@ class GoodsReceivingItem extends Model
         'product_id',
         'qty_received',
         'notes',
+        'batch_number',
+        'expiry_date',
     ];
 
     protected $casts = [
         'qty_received' => 'integer',
+        'expiry_date' => 'date',
     ];
 
     public function goodsReceiving()

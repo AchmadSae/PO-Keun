@@ -72,6 +72,7 @@ class ProductController extends Controller
             'buy_price' => 'required',
             'sell_price' => 'required',
             'stock' => 'required|integer|min:0',
+            'requires_batch_tracking' => 'nullable|boolean',
         ]);
         // upload image
         $image = $request->file('image');
@@ -88,6 +89,7 @@ class ProductController extends Controller
             'buy_price' => $request->buy_price,
             'sell_price' => $request->sell_price,
             'stock' => $request->stock,
+            'requires_batch_tracking' => $request->boolean('requires_batch_tracking'),
         ]);
 
         $this->stockMutationService->recordInitialStock($product, $request->user()?->id);
@@ -141,6 +143,7 @@ class ProductController extends Controller
             'category_id' => 'required',
             'buy_price' => 'required',
             'sell_price' => 'required',
+            'requires_batch_tracking' => 'nullable|boolean',
         ]);
 
         // check image update
@@ -163,6 +166,7 @@ class ProductController extends Controller
                 'category_id' => $request->category_id,
                 'buy_price' => $request->buy_price,
                 'sell_price' => $request->sell_price,
+                'requires_batch_tracking' => $request->boolean('requires_batch_tracking'),
             ]);
 
             $this->logProductUpdate($product, $before);
@@ -179,6 +183,7 @@ class ProductController extends Controller
             'category_id' => $request->category_id,
             'buy_price' => $request->buy_price,
             'sell_price' => $request->sell_price,
+            'requires_batch_tracking' => $request->boolean('requires_batch_tracking'),
         ]);
 
         $this->logProductUpdate($product, $before);
@@ -261,6 +266,7 @@ class ProductController extends Controller
             'sell_price',
             'stock',
             'category_id',
+            'requires_batch_tracking',
         ]);
     }
 }

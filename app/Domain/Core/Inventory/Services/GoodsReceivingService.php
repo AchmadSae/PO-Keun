@@ -51,6 +51,8 @@ class GoodsReceivingService
                     'product_id' => $poItem->product_id,
                     'qty_received' => $qtyReceived,
                     'notes' => $item['notes'] ?? null,
+                    'batch_number' => $item['batch_number'] ?? null,
+                    'expiry_date' => $item['expiry_date'] ?? null,
                 ]);
 
                 $poItem->increment('qty_received', $qtyReceived);

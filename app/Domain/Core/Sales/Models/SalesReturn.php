@@ -26,6 +26,8 @@ class SalesReturn extends Model
         'refund_amount',
         'credited_amount',
         'total_return_amount',
+        'total_exchange_amount',
+        'extra_payment_amount',
         'notes',
         'completed_at',
     ];
@@ -38,6 +40,8 @@ class SalesReturn extends Model
         'refund_amount' => 'integer',
         'credited_amount' => 'integer',
         'total_return_amount' => 'integer',
+        'total_exchange_amount' => 'integer',
+        'extra_payment_amount' => 'integer',
         'completed_at' => 'datetime',
     ];
 
@@ -64,6 +68,11 @@ class SalesReturn extends Model
     public function items()
     {
         return $this->hasMany(SalesReturnItem::class);
+    }
+
+    public function exchangeItems()
+    {
+        return $this->hasMany(SalesReturnExchangeItem::class);
     }
 
     public function customerCredits()

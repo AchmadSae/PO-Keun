@@ -25,7 +25,7 @@
     "Purchasing->Payment": 2,
     "Sales->Audit": 3,
     "Sales->Cashier": 4,
-    "Sales->Catalog": 10,
+    "Sales->Catalog": 13,
     "Sales->Customer": 20,
     "Sales->Inventory": 2,
     "Sales->Payment": 5,

@@ -13,6 +13,7 @@ Mengoreksi transaksi penjualan yang sudah terjadi melalui retur parsial atau pen
 - complete retur
 - refund tunai
 - store credit
+- tukar barang (exchange), khusus outlet berprofil `retail_store` (P5-04)
 - restock ke inventory
 - koreksi receivable untuk transaksi `pay_later`
 - histori retur penjualan
@@ -47,23 +48,30 @@ Mengoreksi transaksi penjualan yang sudah terjadi melalui retur parsial atau pen
 
 - `sales_returns`
 - `sales_return_items`
+- `sales_return_exchange_items`
 - `customer_credits`
 - `transactions`
 - `transaction_details`
 - `profits`
 - `receivables`
 - `stock_mutations`
+- `cashier_shifts` (`extra_payment_total`)
 
 ## Efek Bisnis Penting
 
 - retur completed bisa menambah stok kembali
 - retur pada transaksi piutang bisa mengurangi total receivable
 - overpayment dari piutang dapat berubah menjadi refund atau customer credit
+- tukar barang: item pengganti mengurangi stok outlet dan mencatat profit tersendiri
+  (margin barang pengganti); selisih nilai terhadap barang yang diretur menjadi
+  tambahan bayar tunai (dicatat di `expected_cash` shift kasir), refund tunai, atau
+  saldo toko, tergantung tanda selisihnya
 
 ## Batasan Saat Ini
 
 - fitur ini bergantung pada migration tabel retur
-- flow tukar barang tidak termasuk
+- tukar barang hanya untuk outlet berprofil `retail_store`, dan tidak didukung untuk
+  transaksi `pay_later` atau barang bervarian Retail (P5-01)
 - shipping cost tidak menjadi bagian nominal retur
 
 ## File Sentral

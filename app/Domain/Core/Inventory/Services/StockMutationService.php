@@ -132,6 +132,36 @@ class StockMutationService
         return $mutation;
     }
 
+    /** Stock leaving through the replacement item of an exchange return (P5-04). */
+    public function recordSalesReturnExchangeOut(
+        Product $product,
+        SalesReturn $salesReturn,
+        int $qty,
+        ?int $userId = null
+    ): StockMutation {
+        [$outletId, $stockBefore, $stockAfter] = $this->move($product, $salesReturn->outlet_id, -$qty);
+
+        $mutation = StockMutation::create([
+            'outlet_id' => $outletId,
+            'product_id' => $product->id,
+            'reference_type' => 'sales_return_exchange',
+            'reference_id' => $salesReturn->id,
+            'mutation_type' => 'out',
+            'qty' => $qty,
+            'stock_before' => $stockBefore,
+            'stock_after' => $stockAfter,
+            'notes' => 'Barang pengganti tukar retur '.$salesReturn->code,
+            'created_by' => $userId,
+        ]);
+
+        $this->audit($product, $mutation, 'Stok keluar untuk barang pengganti tukar retur '.$salesReturn->code, $stockBefore, $stockAfter, null, $salesReturn->code, [
+            'sales_return_id' => $salesReturn->id,
+            'document_number' => $salesReturn->code,
+        ]);
+
+        return $mutation;
+    }
+
     public function recordPurchaseInbound(
         Product $product,
         GoodsReceiving $goodsReceiving,

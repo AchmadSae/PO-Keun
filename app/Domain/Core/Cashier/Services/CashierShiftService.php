@@ -92,23 +92,30 @@ class CashierShiftService
             ->where('payment_method', '!=', 'cash')
             ->sum('grand_total');
 
+        // refund_amount is also set for an exchange whose net difference is refunded in cash (P5-04).
         $cashRefundTotal = (int) (clone $salesReturns)
-            ->where('return_type', 'refund_cash')
-            ->sum('refund_amount');
+            ->whereIn('return_type', ['refund_cash', 'exchange'])
+            ->sum(DB::raw('COALESCE(refund_amount, 0)'));
 
         $nonCashRefundTotal = (int) (clone $salesReturns)
             ->where('return_type', '!=', 'refund_cash')
             ->sum(DB::raw('COALESCE(credited_amount, 0)'));
 
+        // Cash collected when an exchange's replacement items are worth more than the returned ones.
+        $extraPaymentTotal = (int) (clone $salesReturns)
+            ->where('return_type', 'exchange')
+            ->sum(DB::raw('COALESCE(extra_payment_amount, 0)'));
+
         $transactionsCount = (int) (clone $transactions)->count();
         $salesReturnsCount = (int) (clone $salesReturns)->count();
-        $expectedCash = (int) $shift->opening_cash + $cashSalesTotal - $cashRefundTotal;
+        $expectedCash = (int) $shift->opening_cash + $cashSalesTotal + $extraPaymentTotal - $cashRefundTotal;
 
         return [
             'cash_sales_total' => $cashSalesTotal,
             'non_cash_sales_total' => $nonCashSalesTotal,
             'cash_refund_total' => $cashRefundTotal,
             'non_cash_refund_total' => $nonCashRefundTotal,
+            'extra_payment_total' => $extraPaymentTotal,
             'transactions_count' => $transactionsCount,
             'sales_returns_count' => $salesReturnsCount,
             'expected_cash' => $expectedCash,

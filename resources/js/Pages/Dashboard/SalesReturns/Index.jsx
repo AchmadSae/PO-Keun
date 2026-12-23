@@ -124,6 +124,7 @@ export default function Index({ salesReturns, filters }) {
                             <option value="">Semua metode</option>
                             <option value="refund_cash">Refund Tunai</option>
                             <option value="store_credit">Saldo Toko</option>
+                            <option value="exchange">Tukar Barang</option>
                         </select>
                         <button
                             type="submit"
@@ -167,7 +168,9 @@ export default function Index({ salesReturns, filters }) {
                                         <td className="px-4 py-4">
                                             {item.return_type === "store_credit"
                                                 ? "Saldo Toko"
-                                                : "Refund Tunai"}
+                                                : item.return_type === "exchange"
+                                                  ? "Tukar Barang"
+                                                  : "Refund Tunai"}
                                         </td>
                                         <td className="px-4 py-4 text-right font-medium text-slate-900 dark:text-white">
                                             {formatCurrency(

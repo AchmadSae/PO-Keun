@@ -10,6 +10,10 @@ class SubscriptionInvoice extends Model
 {
     use CentralConnection;
 
+    public const STATUS_OPEN = 'open';
+
+    public const STATUS_PAID = 'paid';
+
     protected $fillable = [
         'subscription_id', 'tenant_id', 'number', 'amount', 'currency', 'status',
         'provider_ref', 'due_at', 'paid_at', 'plan_snapshot',

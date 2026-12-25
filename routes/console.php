@@ -11,3 +11,6 @@ Artisan::command('inspire', function () {
 // CRM jobs are tenant-scoped: run them inside every active tenant (ADR-0002).
 Schedule::command('tenants:each crm:sync-segments')->dailyAt('01:00')->withoutOverlapping();
 Schedule::command('tenants:each crm:generate-reminders')->dailyAt('01:15')->withoutOverlapping();
+
+// Subscription lifecycle is central, not tenant-scoped (P6-01): bill, then past_due -> grace -> suspended.
+Schedule::command('subscriptions:advance')->hourly()->withoutOverlapping();

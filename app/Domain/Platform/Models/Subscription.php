@@ -11,6 +11,16 @@ class Subscription extends Model
 {
     use CentralConnection;
 
+    public const STATUS_TRIALING = 'trialing';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_PAST_DUE = 'past_due';
+
+    public const STATUS_GRACE = 'grace';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
     protected $fillable = [
         'tenant_id', 'plan_id', 'status', 'provider', 'provider_ref',
         'trial_ends_at', 'current_period_start', 'current_period_end', 'grace_ends_at', 'cancelled_at',

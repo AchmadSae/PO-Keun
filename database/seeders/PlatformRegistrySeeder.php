@@ -35,6 +35,7 @@ class PlatformRegistrySeeder extends Seeder
         'retail.stock_transfer.manage' => ['Stock transfer antar outlet', 'retail', ['retail_store']],
         'retail.exchange.manage' => ['Return/exchange retail', 'retail', ['retail_store']],
         'retail.traceability.manage' => ['Serial/batch/expiry/warranty', 'retail', []],
+        'retail.reports.view' => ['SKU/varian/margin/retur report', 'retail', ['retail_store']],
     ];
 
     public function run(): void

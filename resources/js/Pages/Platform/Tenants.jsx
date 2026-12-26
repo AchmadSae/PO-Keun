@@ -1,4 +1,4 @@
-import { Head, router, usePage } from "@inertiajs/react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
 
 const statusClass = {
     active: "bg-success-100 text-success-700",
@@ -38,6 +38,9 @@ export default function Tenants({ tenants, orphanRuns, health = [], centralBacku
                             <p className="text-sm text-slate-500">Data metadata central saja; data operasional tetap di database tenant.</p>
                         </div>
                         <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
+                            <Link href={route("platform.audit.index")} className="text-primary-600 hover:underline">
+                                Audit
+                            </Link>
                             <span>{platform?.user?.email}</span>
                             <button onClick={() => router.post(route("platform.logout"))} className="text-primary-600 hover:underline">
                                 Keluar
@@ -85,7 +88,12 @@ export default function Tenants({ tenants, orphanRuns, health = [], centralBacku
                                 )}
                                 {tenants.map((t) => (
                                     <tr key={t.id} className="border-b border-slate-100 dark:border-slate-800">
-                                        <td className="p-3 font-mono">{t.id}</td>
+                                        <td className="p-3 font-mono">
+                                            {t.id}
+                                            <Link href={route("platform.audit.index", { tenant: t.id })} className="ml-2 text-xs font-sans text-primary-600 hover:underline">
+                                                audit
+                                            </Link>
+                                        </td>
                                         <td className="p-3">{t.name}</td>
                                         <td className="p-3">{t.domains.join(", ")}</td>
                                         <td className="p-3">{t.business_profile ?? "-"}</td>

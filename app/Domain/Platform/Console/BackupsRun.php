@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Console;
 
+use App\Domain\Platform\Audit\IdentifiesOperator;
 use App\Domain\Platform\Backup\BackupService;
 use App\Domain\Platform\Models\BackupRun;
 use App\Domain\Platform\Models\Tenant;
@@ -15,7 +16,9 @@ use Illuminate\Console\Command;
  */
 class BackupsRun extends Command
 {
-    protected $signature = 'backups:run {--tenant= : Back up only this tenant (no central dump, no pruning)}';
+    use IdentifiesOperator;
+
+    protected $signature = 'backups:run {--tenant= : Back up only this tenant (no central dump, no pruning)} {--operator= : Email of the platform operator running this (audit log); default: your user@host}';
 
     protected $description = 'Back up the central database and every tenant database, then prune old backups';
 
@@ -23,6 +26,13 @@ class BackupsRun extends Command
     {
         $slug = $this->option('tenant');
         $runs = [];
+
+        // The nightly scheduler passes neither option: its events stay `system`. A run by hand is attributed.
+        $manual = $slug || $this->option('operator');
+
+        if ($manual && ! $this->identifyOperator()) {
+            return self::FAILURE;
+        }
 
         if ($slug) {
             $tenant = Tenant::query()->find($slug);
@@ -55,6 +65,14 @@ class BackupsRun extends Command
                 $failed++;
                 $this->error("[{$label}] failed: {$run->error_summary}");
             }
+        }
+
+        if ($manual) {
+            $this->audit('backup.run', $slug ?: null, [
+                'scope' => $slug ? 'tenant' : 'all',
+                'completed' => count($runs) - $failed,
+                'failed' => $failed,
+            ]);
         }
 
         return $failed === 0 ? self::SUCCESS : self::FAILURE;

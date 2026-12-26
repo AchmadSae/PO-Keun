@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Console;
 
+use App\Domain\Platform\Audit\IdentifiesOperator;
 use App\Domain\Platform\Billing\SubscriptionException;
 use App\Domain\Platform\Billing\SubscriptionLifecycle;
 use App\Domain\Platform\Models\SubscriptionInvoice;
@@ -13,12 +14,18 @@ use Illuminate\Console\Command;
  */
 class SubscriptionsMarkPaid extends Command
 {
-    protected $signature = 'subscriptions:mark-paid {number : Invoice number, e.g. INV-20270101-1-001} {--provider-ref= : Provider reference to keep on the invoice}';
+    use IdentifiesOperator;
+
+    protected $signature = 'subscriptions:mark-paid {number : Invoice number, e.g. INV-20270101-1-001} {--provider-ref= : Provider reference to keep on the invoice} {--operator= : Email of the platform operator running this (audit log); default: your user@host}';
 
     protected $description = 'Mark a subscription invoice as paid (reactivates a suspended subscription)';
 
     public function handle(SubscriptionLifecycle $lifecycle): int
     {
+        if (! $this->identifyOperator()) {
+            return self::FAILURE;
+        }
+
         $invoice = SubscriptionInvoice::query()->where('number', $this->argument('number'))->first();
 
         if (! $invoice) {
@@ -34,6 +41,12 @@ class SubscriptionsMarkPaid extends Command
 
             return self::FAILURE;
         }
+
+        $this->audit('subscription.invoice_marked_paid', $invoice->tenant_id, [
+            'invoice' => $invoice->number,
+            'amount' => $invoice->amount,
+            'provider_ref' => $invoice->provider_ref,
+        ]);
 
         $this->info("[{$invoice->tenant_id}] {$invoice->number} is {$invoice->status}; subscription is {$invoice->subscription()->value('status')}.");
 

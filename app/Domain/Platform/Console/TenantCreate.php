@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Console;
 
+use App\Domain\Platform\Audit\IdentifiesOperator;
 use App\Domain\Platform\Provisioning\ProvisioningException;
 use App\Domain\Platform\Provisioning\ProvisioningRequest;
 use App\Domain\Platform\Provisioning\TenantProvisioner;
@@ -16,6 +17,8 @@ use Throwable;
  */
 class TenantCreate extends Command
 {
+    use IdentifiesOperator;
+
     protected $signature = 'tenant:create
         {slug? : Immutable tenant slug, ^[a-z][a-z0-9-]{2,29}$}
         {name? : Business name}
@@ -25,12 +28,17 @@ class TenantCreate extends Command
         {--domain= : Full domain (default <slug>.TENANT_BASE_DOMAIN)}
         {--profile=fnb : Default business profile: fnb | retail_store}
         {--sample : Seed demo/sample data (development only)}
-        {--resume= : Resume a failed provisioning run for this slug}';
+        {--resume= : Resume a failed provisioning run for this slug}
+        {--operator= : Email of the platform operator running this (audit log); default: your user@host}';
 
     protected $description = 'Provision a tenant: central record, domain, database pos_t_<slug>, migrations, baseline seed and admin (idempotent, resumable)';
 
     public function handle(TenantProvisioner $provisioner): int
     {
+        if (! $this->identifyOperator()) {
+            return self::FAILURE;
+        }
+
         $provisioner->reporter = function (string $step, string $state) {
             if ($state === 'done') {
                 $this->components->task($step);
@@ -40,6 +48,7 @@ class TenantCreate extends Command
         try {
             if ($slug = $this->option('resume')) {
                 $this->components->info("Resuming provisioning for '{$slug}'");
+                $this->audit('tenant.provisioning_started', $slug, ['resume' => true]);
                 $result = $provisioner->resume($slug);
             } else {
                 $slug = (string) $this->argument('slug');
@@ -51,6 +60,12 @@ class TenantCreate extends Command
                     return self::INVALID;
                 }
 
+                $this->audit('tenant.provisioning_started', $slug, [
+                    'resume' => false,
+                    'plan' => $this->option('plan') ?: null,
+                    'business_profile' => (string) $this->option('profile'),
+                    'sample_data' => (bool) $this->option('sample'),
+                ]);
                 $result = $provisioner->provision(new ProvisioningRequest(
                     slug: $slug,
                     name: $name,

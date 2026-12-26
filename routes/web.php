@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Platform\Http\Controllers\PlatformAuditController;
 use App\Domain\Platform\Http\Controllers\PlatformAuthController;
 use App\Domain\Platform\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
@@ -30,5 +31,6 @@ Route::prefix('platform')->name('platform.')->group(function () {
     Route::middleware('auth:platform')->group(function () {
         Route::post('/logout', [PlatformAuthController::class, 'destroy'])->name('logout');
         Route::get('/', [TenantController::class, 'index'])->name('tenants.index');
+        Route::get('/audit', [PlatformAuditController::class, 'index'])->name('audit.index');
     });
 });

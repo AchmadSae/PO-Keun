@@ -45,6 +45,10 @@ class PlatformAuthController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        if ($user = Auth::guard('platform')->user()) {
+            PlatformAuditEvent::record('platform.logout', null, [], 'platform_user', (string) $user->id);
+        }
+
         Auth::guard('platform')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

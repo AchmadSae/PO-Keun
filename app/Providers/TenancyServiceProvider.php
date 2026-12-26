@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Core\Outlet\Services\OutletContext;
+use App\Domain\Platform\Backup\DatabaseDumper;
+use App\Domain\Platform\Backup\PgDumper;
 use App\Domain\Platform\Capabilities\CapabilityResolver;
 use App\Domain\Platform\Models\Tenant;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
@@ -94,6 +96,9 @@ class TenancyServiceProvider extends ServiceProvider
     {
         // ADR-0003: business modules ask the Shared contract; Platform resolves it.
         $this->app->singleton(CapabilityChecker::class, CapabilityResolver::class);
+
+        // P6-04: PostgreSQL client tools behind backups; tests bind a fake.
+        $this->app->bind(DatabaseDumper::class, PgDumper::class);
 
         // ADR-0004: the outlet of the current request, set by ResolveCurrentOutlet.
         $this->app->singleton(CurrentOutlet::class, OutletContext::class);

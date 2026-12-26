@@ -95,6 +95,10 @@ These three checks are the merge gate: repository ruleset `main-ci-gate` (P1-03)
 - **Tenant middleware** (`routes/tenant.php`): `InitializeTenancyByDomain`, `PreventAccessFromCentralDomains`, `EnsureTenantIsActive`. `ScopeSessionToTenant` binds sessions to their tenant.
 - **`password.changed`**: provisioned admins must replace their one-time password before using the dashboard
 
+## Backups and monitoring (P6-04)
+
+Nightly `backups:run` (02:00, scheduler) dumps the central DB and every tenant DB to the `backups` disk and records `backup_runs`; `backups:run --tenant=<slug>` before `tenants:migrate`; `backups:drill <slug>` restores the newest backup into a throwaway DB; hourly `ops:check` alerts (log, and e-mail with `OPS_ALERT_EMAIL`). The scheduler (`schedule:run`) must run in production. Runbook: `docs/runbooks/backups.md`.
+
 ## Critical Gotchas
 
 1. **Permission cache stale after seeding** — after seeding a tenant, logout + login again to refresh Spatie's permission cache (the cache key is per tenant)

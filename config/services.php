@@ -31,13 +31,10 @@ return [
     'xendit' => [
         'secret_key' => env('XENDIT_SECRET_KEY'),
         'callback_token' => env('XENDIT_CALLBACK_TOKEN'),
-        // The platform's own account for subscription invoices (P6-02), never a tenant's PaymentSetting.
-        'billing_callback_token' => env('XENDIT_BILLING_CALLBACK_TOKEN'),
     ],
 
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
-        'billing_server_key' => env('MIDTRANS_BILLING_SERVER_KEY'),
     ],
 
     'slack' => [

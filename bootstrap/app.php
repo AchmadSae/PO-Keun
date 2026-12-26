@@ -41,11 +41,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 Route::middleware('web')
                     ->domain($domain)
                     ->group(base_path('routes/web.php'));
-
-                // Platform webhooks: same central domains, `api` group (no session or CSRF), never a tenant.
-                Route::middleware('api')
-                    ->domain($domain)
-                    ->group(app_path('Domain/Platform/api.php'));
             }
         },
     )

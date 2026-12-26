@@ -22,15 +22,6 @@ UI hanya terbuka di environment `local`/`staging`. Untuk production set `app.api
 | POST | `/api/webhooks/midtrans` | Core/Payment | signature `sha512(order_id+status_code+gross_amount+server_key)` |
 | POST | `/api/webhooks/xendit` | Core/Payment | header `X-CALLBACK-TOKEN` |
 
-Webhook billing langganan platform (P6-02) bukan bagian dari API tenant: dilayani di **domain pusat** (tanpa tenant, tanpa sesi/CSRF) dan tidak ada di `openapi.json`.
-
-| Method | Path | Modul | Auth |
-|---|---|---|---|
-| POST | `/billing/webhooks/midtrans` | Platform | signature `sha512(order_id+status_code+gross_amount+MIDTRANS_BILLING_SERVER_KEY)` |
-| POST | `/billing/webhooks/xendit` | Platform | header `X-CALLBACK-TOKEN` = `XENDIT_BILLING_CALLBACK_TOKEN` |
-
-Kredensial billing platform terpisah dari `PaymentSetting` tenant. Notifikasi terverifikasi selalu dijawab 200 (idempoten per provider + id event); signature salah 403, provider belum dikonfigurasi 503. Detail: [runbook subscription](runbooks/subscription.md).
-
 Semua request di-resolve ke tenant dari host (`https://<slug>.<domain>/api/...`); tidak ada tenant id di request (ADR-0002). Dashboard merchant adalah aplikasi Inertia dan bukan bagian dari API ini.
 
 ### QR menu publik (P4-01, modifier P4-02)

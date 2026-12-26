@@ -44,6 +44,13 @@ return [
             'throw' => false,
         ],
 
+        // Database dumps and tenant file archives (P6-04). Outside the web root; see config/backup.php.
+        'backups' => [
+            'driver' => 'local',
+            'root' => env('BACKUP_PATH', storage_path('app/backups')),
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

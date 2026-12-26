@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Core\Outlet\Services\OutletContext;
+use App\Domain\Platform\Backup\DatabaseDumper;
+use App\Domain\Platform\Backup\PgDumper;
 use App\Domain\Platform\Capabilities\CapabilityResolver;
 use App\Domain\Platform\Capabilities\PlanLimitResolver;
 use App\Domain\Platform\Models\Tenant;
@@ -99,6 +101,9 @@ class TenancyServiceProvider extends ServiceProvider
 
         // P6-03: numeric plan limits (outlets, users), same subscription as the capabilities.
         $this->app->singleton(PlanLimits::class, PlanLimitResolver::class);
+
+        // P6-04: PostgreSQL client tools behind backups; tests bind a fake.
+        $this->app->bind(DatabaseDumper::class, PgDumper::class);
 
         // ADR-0004: the outlet of the current request, set by ResolveCurrentOutlet.
         $this->app->singleton(CurrentOutlet::class, OutletContext::class);

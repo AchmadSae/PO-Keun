@@ -4,6 +4,7 @@ namespace App\Domain\Platform\Http\Controllers;
 
 use App\Domain\Platform\Models\ProvisioningRun;
 use App\Domain\Platform\Models\Tenant;
+use App\Domain\Platform\Ops\OpsHealth;
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,8 +15,10 @@ use Inertia\Response;
  */
 class TenantController extends Controller
 {
-    public function index(): Response
+    public function index(OpsHealth $health): Response
     {
+        $backups = $health->backupStatuses();
+
         $latestRuns = ProvisioningRun::query()
             ->whereIn('id', ProvisioningRun::query()->selectRaw('max(id)')->groupBy('tenant_id'))
             ->get()
@@ -32,6 +35,7 @@ class TenantController extends Controller
                 'tier' => $tenant->tier,
                 'business_profile' => $tenant->business_profile,
                 'domains' => $tenant->domains->pluck('domain'),
+                'backup' => $backups[$tenant->id] ?? null,
                 'created_at' => optional($tenant->created_at)->toDateTimeString(),
                 'provisioning' => optional($latestRuns->get($tenant->id), fn (ProvisioningRun $run) => [
                     'status' => $run->status,
@@ -48,6 +52,9 @@ class TenantController extends Controller
 
         return Inertia::render('Platform/Tenants', [
             'tenants' => $tenants,
+            // P6-04: health checks and the central backup, read from central metadata only.
+            'health' => $health->checks(),
+            'centralBackup' => $backups['central'],
             'orphanRuns' => $orphanRuns,
         ]);
     }

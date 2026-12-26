@@ -29,6 +29,8 @@ Approved targets:
 | Retention | 30 days |
 | Off-site target | S3-compatible object storage; provider chosen in Phase 6 |
 
+The scheduled implementation (nightly `backups:run`, retention, `backups:drill`, `ops:check`) is described in [backups.md](backups.md).
+
 ## 3. Restore
 
 - One tenant: restore the dump into a **new** database, verify (row counts + reconciliation), then repoint/rename; never restore over a live database.

@@ -7,7 +7,24 @@ const statusClass = {
     failed: "bg-danger-100 text-danger-700",
 };
 
-export default function Tenants({ tenants, orphanRuns }) {
+const healthClass = {
+    ok: "bg-success-100 text-success-700",
+    warn: "bg-warning-100 text-warning-700",
+    fail: "bg-danger-100 text-danger-700",
+};
+
+const backupLabel = { ok: "Segar", stale: "Basi", missing: "Belum ada", failed: "Terakhir gagal" };
+const backupClass = { ok: healthClass.ok, stale: healthClass.fail, missing: healthClass.fail, failed: healthClass.warn };
+
+function formatBackup(backup) {
+    if (!backup) return "-";
+    const parts = [];
+    if (backup.finished_at) parts.push(new Date(backup.finished_at).toLocaleString("id-ID"));
+    if (backup.size_bytes) parts.push(`${(backup.size_bytes / 1024 / 1024).toFixed(1)} MB`);
+    return parts.join(" · ");
+}
+
+export default function Tenants({ tenants, orphanRuns, health = [], centralBackup = null }) {
     const { platform } = usePage().props;
 
     return (
@@ -28,6 +45,23 @@ export default function Tenants({ tenants, orphanRuns }) {
                         </div>
                     </div>
 
+                    <div className="mb-6 bg-white dark:bg-slate-900 rounded-xl shadow p-4">
+                        <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Kesehatan operasional</h2>
+                        <ul className="space-y-2 text-sm">
+                            {health.map((check) => (
+                                <li key={check.key} className="flex items-start gap-3">
+                                    <span className={`px-2 py-0.5 rounded-full text-xs ${healthClass[check.status]}`}>{check.status}</span>
+                                    <span className="text-slate-700 dark:text-slate-300">
+                                        <span className="font-mono text-xs text-slate-500">{check.key}</span> {check.message}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="mt-3 text-xs text-slate-500">
+                            Backup database pusat: {centralBackup ? `${backupLabel[centralBackup.status]} · ${formatBackup(centralBackup)}` : "-"}
+                        </p>
+                    </div>
+
                     <div className="overflow-x-auto bg-white dark:bg-slate-900 rounded-xl shadow">
                         <table className="min-w-full text-sm">
                             <thead className="text-left text-slate-500 border-b border-slate-200 dark:border-slate-800">
@@ -38,12 +72,13 @@ export default function Tenants({ tenants, orphanRuns }) {
                                     <th className="p-3">Profile</th>
                                     <th className="p-3">Status</th>
                                     <th className="p-3">Provisioning</th>
+                                    <th className="p-3">Backup terakhir</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {tenants.length === 0 && (
                                     <tr>
-                                        <td colSpan={6} className="p-6 text-center text-slate-500">
+                                        <td colSpan={7} className="p-6 text-center text-slate-500">
                                             Belum ada tenant. Buat dengan <code>php artisan tenant:create</code>.
                                         </td>
                                     </tr>
@@ -63,6 +98,24 @@ export default function Tenants({ tenants, orphanRuns }) {
                                             {t.provisioning
                                                 ? `${t.provisioning.status} · ${t.provisioning.last_step ?? "-"}${t.provisioning.error_code ? ` · ${t.provisioning.error_code}` : ""}`
                                                 : "-"}
+                                        </td>
+                                        <td className="p-3 text-slate-600">
+                                            {t.backup ? (
+                                                <>
+                                                    <span className={`px-2 py-0.5 rounded-full text-xs ${backupClass[t.backup.status]}`}>
+                                                        {backupLabel[t.backup.status]}
+                                                    </span>{" "}
+                                                    <span className="text-xs">{formatBackup(t.backup)}</span>
+                                                    {t.backup.verified_at && (
+                                                        <span className="block text-xs text-slate-500">
+                                                            Restore teruji {new Date(t.backup.verified_at).toLocaleDateString("id-ID")}
+                                                        </span>
+                                                    )}
+                                                    {t.backup.error && <span className="block text-xs text-danger-600">{t.backup.error}</span>}
+                                                </>
+                                            ) : (
+                                                "-"
+                                            )}
                                         </td>
                                     </tr>
                                 ))}

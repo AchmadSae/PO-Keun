@@ -9441,7 +9441,7 @@
                                 "roles"
                             ]
                         },
-                        "description": "Simpan Roles baru\n\n**Route:** roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif\n\nCatatan review: controller memakai `App\\Http\\Requests\\RoleRequest` yang tidak ada di repo, sehingga endpoint ini (dan `PUT`) menjawab 500. Body di sini mengikuti field yang dibaca controller (`name`, `selectedPermission`).",
+                        "description": "Simpan Roles baru\n\n**Route:** roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`selectedPermission` berisi id atau nama permission (dashboard mengirim id); array kosong berarti tanpa permission. Butuh `POST /confirm-password` lebih dulu.\n\n| Field | Aturan |\n|---|---|\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |\n| `selectedPermission` | present, array |\n| `selectedPermission.*` | required, (closure) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Peran\",\n    \"selectedPermission\": [\n        \"dashboard-access\"\n    ]\n}",
@@ -9524,7 +9524,7 @@
                                 "{{role}}"
                             ]
                         },
-                        "description": "Ubah Roles\n\n**Route:** roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif\n\nLihat `POST /dashboard/roles`: 500 karena `RoleRequest` tidak ada.",
+                        "description": "Ubah Roles\n\n**Route:** roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif\n\nSama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403).\n\n| Field | Aturan |\n|---|---|\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |\n| `selectedPermission` | present, array |\n| `selectedPermission.*` | required, (closure) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Peran\",\n    \"selectedPermission\": [\n        \"dashboard-access\"\n    ]\n}",
@@ -9568,7 +9568,7 @@
                                 "{{role}}"
                             ]
                         },
-                        "description": "Hapus Roles\n\n**Route:** roles.destroy · RoleController@destroy\n**Permission:** roles-delete\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Hapus Roles\n\n**Route:** roles.destroy · RoleController@destroy\n**Permission:** roles-delete\n**Syarat:** email terverifikasi, langganan aktif\n\nPeran `super-admin` tidak bisa dihapus (403). Butuh `POST /confirm-password` lebih dulu."
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false

@@ -363,7 +363,7 @@
           "dashboard-access"
         ]
       },
-      "notes": "Catatan review: controller memakai `App\\Http\\Requests\\RoleRequest` yang tidak ada di repo, sehingga endpoint ini (dan `PUT`) menjawab 500. Body di sini mengikuti field yang dibaca controller (`name`, `selectedPermission`)."
+      "notes": "`selectedPermission` berisi id atau nama permission (dashboard mengirim id); array kosong berarti tanpa permission. Butuh `POST /confirm-password` lebih dulu."
     },
     "PUT /dashboard/roles/{role}": {
       "body": {
@@ -372,7 +372,10 @@
           "dashboard-access"
         ]
       },
-      "notes": "Lihat `POST /dashboard/roles`: 500 karena `RoleRequest` tidak ada."
+      "notes": "Sama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403)."
+    },
+    "DELETE /dashboard/roles/{role}": {
+      "notes": "Peran `super-admin` tidak bisa dihapus (403). Butuh `POST /confirm-password` lebih dulu."
     },
     "GET /dashboard/receivables/aging": {
       "notes": "Catatan review: di PostgreSQL error 500 (`column \"total_receivable\" does not exist`): alias dipakai di dalam `COALESCE` pada `ORDER BY`."

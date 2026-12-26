@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Core\Outlet\Services\OutletContext;
+use App\Domain\Platform\Audit\OperatorContext;
 use App\Domain\Platform\Backup\DatabaseDumper;
 use App\Domain\Platform\Backup\PgDumper;
 use App\Domain\Platform\Capabilities\CapabilityResolver;
@@ -98,6 +99,9 @@ class TenancyServiceProvider extends ServiceProvider
     {
         // ADR-0003: business modules ask the Shared contract; Platform resolves it.
         $this->app->singleton(CapabilityChecker::class, CapabilityResolver::class);
+
+        // P6-05: who an operator command acts as, for the audit log. One per application.
+        $this->app->singleton(OperatorContext::class);
 
         // P6-03: numeric plan limits (outlets, users), same subscription as the capabilities.
         $this->app->singleton(PlanLimits::class, PlanLimitResolver::class);

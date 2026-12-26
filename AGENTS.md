@@ -100,6 +100,10 @@ These three checks are the merge gate: repository ruleset `main-ci-gate` (P1-03)
 
 Nightly `backups:run` (02:00, scheduler) dumps the central DB and every tenant DB to the `backups` disk and records `backup_runs`; `backups:run --tenant=<slug>` before `tenants:migrate`; `backups:drill <slug>` restores the newest backup into a throwaway DB; hourly `ops:check` alerts (log, and e-mail with `OPS_ALERT_EMAIL`). The scheduler (`schedule:run`) must run in production. Runbook: `docs/runbooks/backups.md`.
 
+## Platform operator audit (P6-05)
+
+Every state-changing platform action (operator login/logout, `tenant:*`, `subscriptions:mark-paid`, manual `backups:run --tenant` / `backups:drill`) is recorded in the append-only `platform_audit_events` (model and DB trigger refuse update/delete; secrets redacted). Record new operator actions with `PlatformAuditEvent::record()`; commands take `--operator=<email>` through the `IdentifiesOperator` trait, otherwise the actor is the OS `user@host`. Read at `/platform/audit`. Runbook: `docs/runbooks/platform-audit.md`.
+
 ## Critical Gotchas
 
 1. **Permission cache stale after seeding** — after seeding a tenant, logout + login again to refresh Spatie's permission cache (the cache key is per tenant)

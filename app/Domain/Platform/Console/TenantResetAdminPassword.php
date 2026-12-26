@@ -2,6 +2,7 @@
 
 namespace App\Domain\Platform\Console;
 
+use App\Domain\Platform\Audit\IdentifiesOperator;
 use App\Domain\Platform\Models\PlatformAuditEvent;
 use App\Domain\Platform\Models\Tenant;
 use App\Models\User;
@@ -11,12 +12,18 @@ use Illuminate\Support\Str;
 /** Issue a new one-time password for a tenant user (operator recovery). Printed once, never logged. */
 class TenantResetAdminPassword extends Command
 {
-    protected $signature = 'tenant:reset-admin-password {tenant : Tenant slug} {email : Tenant user email}';
+    use IdentifiesOperator;
+
+    protected $signature = 'tenant:reset-admin-password {tenant : Tenant slug} {email : Tenant user email} {--operator= : Email of the platform operator running this (audit log); default: your user@host}';
 
     protected $description = 'Issue a new one-time password (must be changed on login) for a user inside a tenant';
 
     public function handle(): int
     {
+        if (! $this->identifyOperator()) {
+            return self::FAILURE;
+        }
+
         $tenant = Tenant::find($this->argument('tenant'));
 
         if (! $tenant) {

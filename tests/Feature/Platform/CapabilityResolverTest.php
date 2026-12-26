@@ -82,8 +82,10 @@ class CapabilityResolverTest extends TestCase
             app(CapabilityChecker::class)->forget();
 
             $this->assertSame([], app(CapabilityChecker::class)->all(), "status {$status} still grants capabilities");
-            // Super-admin bypasses permissions, never capabilities.
-            $this->actingAs($user)->get(route('products.index'))->assertForbidden();
+            // Super-admin bypasses permissions, never capabilities. Pages lead to the subscription page (P6-03);
+            // a request that wants JSON gets a plain 403.
+            $this->actingAs($user)->get(route('products.index'))->assertRedirect(route('subscription.show'));
+            $this->actingAs($user)->getJson(route('products.index'))->assertForbidden();
         }
 
         Subscription::query()->where('tenant_id', $this->current->id)->delete();

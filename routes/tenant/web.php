@@ -32,7 +32,7 @@ Route::get('/share/transactions/{invoice}', [DocumentController::class, 'publicI
 // Public QR menu page (no login, P4-01)
 require app_path('Domain/Fnb/routes.php');
 
-Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'password.changed', 'outlet']], function () {
+Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'password.changed', 'outlet', 'subscription']], function () {
     Route::get('/', [DashboardController::class, 'index'])->middleware(['auth', 'verified', 'permission:dashboard-access'])->name('dashboard');
     Route::get('/permissions', [PermissionController::class, 'index'])->middleware('permission:permissions-access')->name('permissions.index');
     // roles route
@@ -56,6 +56,9 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'pas
     Route::get('/regions/regencies', [RegionController::class, 'regencies'])->name('regions.regencies');
     Route::get('/regions/districts', [RegionController::class, 'districts'])->name('regions.districts');
     Route::get('/regions/villages', [RegionController::class, 'villages'])->name('regions.villages');
+
+    // Subscription status page: reachable while the subscription gate redirects everything else here (P6-03).
+    require app_path('Domain/Platform/dashboard.php');
 
     require app_path('Domain/Core/Outlet/routes.php');
 

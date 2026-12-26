@@ -23,7 +23,11 @@ use Illuminate\Support\Facades\Schema;
  */
 class CapabilityResolver implements CapabilityChecker
 {
-    /** Subscription statuses that still grant the plan's capabilities. Lifecycle rules come with Phase 6. */
+    /**
+     * Subscription statuses that still grant the plan's capabilities (P6-03): past_due and grace keep
+     * full access (the dashboard shows a warning), suspended/cancelled/expired grant nothing.
+     * The lifecycle that moves a subscription between them is SubscriptionLifecycle (P6-01).
+     */
     public const GRANTING_STATUSES = ['trialing', 'active', 'past_due', 'grace'];
 
     /** @var array<string, array{profile: ?string, codes: string[]}> */

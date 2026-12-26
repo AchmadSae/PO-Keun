@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Core\Audit\Services\AuditLogService;
+use App\Domain\Shared\Capabilities\PlanLimits;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -56,8 +57,11 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(UserRequest $request)
+    public function store(UserRequest $request, PlanLimits $planLimits)
     {
+        // The plan caps the number of users (`limits.users`, P6-03); existing users are never removed.
+        $planLimits->ensureWithin('users', User::query()->count(), 'pengguna', 'email');
+
         $avatarPath = null;
 
         if ($request->file('avatar')) {

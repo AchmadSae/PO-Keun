@@ -8,8 +8,10 @@ use App\Domain\Core\Outlet\Services\OutletContext;
 use App\Domain\Platform\Backup\DatabaseDumper;
 use App\Domain\Platform\Backup\PgDumper;
 use App\Domain\Platform\Capabilities\CapabilityResolver;
+use App\Domain\Platform\Capabilities\PlanLimitResolver;
 use App\Domain\Platform\Models\Tenant;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Capabilities\PlanLimits;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Http\Middleware\EnsureTenantIsActive;
 use Illuminate\Contracts\Http\Kernel;
@@ -96,6 +98,9 @@ class TenancyServiceProvider extends ServiceProvider
     {
         // ADR-0003: business modules ask the Shared contract; Platform resolves it.
         $this->app->singleton(CapabilityChecker::class, CapabilityResolver::class);
+
+        // P6-03: numeric plan limits (outlets, users), same subscription as the capabilities.
+        $this->app->singleton(PlanLimits::class, PlanLimitResolver::class);
 
         // P6-04: PostgreSQL client tools behind backups; tests bind a fake.
         $this->app->bind(DatabaseDumper::class, PgDumper::class);

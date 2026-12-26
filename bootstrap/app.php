@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureCapability;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsurePublicRegistrationEnabled;
 use App\Http\Middleware\EnsureRecentPasswordConfirmation;
+use App\Http\Middleware\EnsureSubscriptionGrants;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ScopeSessionToTenant;
 use App\Http\Middleware\SecureHeaders;
@@ -96,6 +97,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'step_up' => EnsureRecentPasswordConfirmation::class,
             'password.changed' => EnsurePasswordChanged::class,
             'capability' => EnsureCapability::class,
+            'subscription' => EnsureSubscriptionGrants::class,
             'outlet' => ResolveCurrentOutlet::class,
         ]);
     })

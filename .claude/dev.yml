@@ -60,3 +60,12 @@ required_checks: "PHP (Pint, tests on PostgreSQL); Frontend build; Tenant backup
 
 # Project docs the agent must follow (read before executing a card)
 docs: "AGENTS.md; docs/workflow.md; docs/modules.md"
+
+# API docs + Postman (/dev sync_docs, P6-06)
+cmd_docs: docker compose run --rm app php artisan docs:api
+cmd_docs_check: docker compose run --rm app php artisan docs:api --check
+cmd_routes: docker compose run --rm app php artisan route:list --json
+docs_api_catalog: docs/api/catalog.json
+docs_api_dir: docs/api/endpoints
+postman_dir: postman
+docs_api_guide: docs/api/postman.md

@@ -1,0 +1,35 @@
+# Review backend Phase 1–6 (P6-06, 2026-12-26)
+
+Review dilakukan sebelum integrasi UI (Phase 7) dan sebelum Ahmad menguji manual lewat Postman. Bug di sini **belum diperbaiki**. Tiap temuan diusulkan menjadi kartu terpisah.
+
+## Cara review
+
+- **Inventaris semua 256 endpoint** dari route terdaftar (generator `docs:api`): autentikasi, permission, capability, syarat tambahan (shift kasir, konfirmasi password, throttle), dan aturan validasi (FormRequest, `validate()` di controller dan helper privat).
+- **Smoke test** semua halaman GET dashboard tanpa parameter sebagai super-admin di tenant test (PostgreSQL), lewat test sementara yang tidak di-commit.
+- **Probe terarah** untuk dugaan bug: peran, pengaturan oleh kasir, checkout tunai.
+- **Baca kode** untuk alur yang validasinya ada di service: checkout POS (`CheckoutService`), webhook Midtrans/Xendit, QR checkout, pengaturan.
+
+## Temuan
+
+| # | Tingkat | Endpoint | Temuan | Bukti | Usulan |
+|---|---|---|---|---|---|
+| 1 | kritis | `POST /dashboard/roles`, `PUT /dashboard/roles/{role}` | `RoleController` memakai `App\Http\Requests\RoleRequest`, tetapi class itu tidak ada (tidak pernah ada di riwayat git). Peran tidak bisa dibuat atau diubah. | Probe: `500 Class "App\Http\Requests\RoleRequest" does not exist` | Buat `RoleRequest` (`name` wajib unik, `selectedPermission` array of existing permission) + test CRUD peran. |
+| 2 | penting | `GET /dashboard/receivables/aging` | Error 500 di PostgreSQL. Query `ORDER BY COALESCE(total_receivable, …)` memakai alias kolom di dalam ekspresi, dan PostgreSQL tidak mengizinkannya. | Probe: `SQLSTATE[42703] column "total_receivable" does not exist` | Ulangi ekspresi subquery di `ORDER BY` atau bungkus dengan subquery. Tambah test halaman ini (test sekarang tidak memanggilnya). |
+| 3 | penting | `POST /dashboard/settings/target`, `/settings/loyalty`, `/settings/store` | Hanya dijaga permission `dashboard-access`, yang dimiliki peran `cashier`. Kasir bisa mengubah target penjualan, aturan loyalti, dan profil toko. | Probe: kasir `POST /dashboard/settings/target` → 302 sukses. Loyalti lolos otorisasi, hanya kena validasi. | Permission khusus (mis. `settings-update`) untuk ketiganya, diberikan ke admin saja. |
+| 4 | penting | `POST /dashboard/transactions/store` | Checkout tunai tidak menolak uang kurang dari total: transaksi tercatat `paid` dengan `cash` di bawah `grand_total`, kembalian 0. Tidak ada validasi request sama sekali (`cash`, `customer_id`, `bank_account_id`, `due_date`). | Probe: `cash=0`, total 50.000 → `payment_status: paid` | Tolak `cash < grand_total` untuk pembayaran tunai (422) dan validasi input di FormRequest. |
+| 5 | penting | F&B QR order | Belum ada endpoint pengelolaan meja (`tables`) dan QR-nya, dan seeder `--sample` tidak membuat meja. Alur QR hanya bisa diuji dengan membuat meja lewat tinker. | `grep`: tidak ada route/controller yang membuat `Table`. | Kartu Phase 7 (atau Phase 4 lanjutan): CRUD meja + unduh QR. |
+| 6 | minor | `POST /api/webhooks/midtrans`, `/xendit` | Pada error tak terduga, respon 500 menyertakan `$e->getMessage()` ke pemanggil (bisa membuka detail SQL/internal). | `PaymentWebhookController`: `'message' => $e->getMessage()` | Pesan umum ke luar, detail hanya di log. |
+| 7 | minor | `POST /api/webhooks/midtrans` | `gross_amount` notifikasi tidak dibandingkan dengan `grand_total` transaksi. Signature mengikat nominal, jadi risikonya rendah selama server key aman. | Baca kode webhook. | Tolak/log selisih nominal (seperti rekonsiliasi P6-02 yang di-revert). |
+
+## Bukan bug, tetapi perlu diketahui saat uji
+
+- Halaman `dashboard/product-attributes` dan `reports/retail` menjawab 403 di tenant F&B: memang capability profil retail.
+- `regions/*`, `receivables/customer-statement`, `payables/supplier-statement` butuh query (`province_id`, `customer_id`, ...). Contoh query ada di koleksi.
+- Endpoint peran, pengaturan pembayaran, dan rekening bank butuh `POST /confirm-password` lebih dulu.
+- Semua route dashboard butuh email terverifikasi dan password sementara sudah diganti. Akun demo `--sample` sudah memenuhi keduanya. Admin dari `tenant:create` harus ganti password dulu.
+
+## Yang belum di-review
+
+- Logika bisnis setiap service secara mendalam (perhitungan harga, stok, piutang). Area ini dicakup test suite (410 test) dan akan diuji manual lewat Postman.
+- Halaman GET dengan parameter (detail/edit) tidak ikut smoke test otomatis.
+- Tampilan UI (Phase 7).

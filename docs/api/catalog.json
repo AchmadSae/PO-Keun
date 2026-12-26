@@ -1,0 +1,439 @@
+{
+  "intro": "Semua endpoint HTTP PO-keun per fitur (Phase 1 sampai 6). Endpoint tenant dipanggil di host tenant (`http://<slug>.localhost:8000`), endpoint platform di host pusat (`http://localhost:8000`). Dashboard adalah route web Laravel + Inertia: login dengan sesi, kirim `X-XSRF-TOKEN` pada request yang mengubah data, dan header `X-Inertia` untuk menerima props halaman sebagai JSON. Panduan uji manual: [`docs/api/postman.md`](../postman.md).\n\nSyarat bersama semua route `/dashboard/*` (tidak diulang di tabel ringkasan): login, email terverifikasi, password sementara sudah diganti, outlet aktif (header switcher), dan langganan memberi akses (`suspended`/`cancelled` dialihkan ke `/dashboard/subscription`). Di atasnya tiap route punya permission (Spatie) dan capability tenant (`<vertical>.<modul>.<aksi>`): super-admin melewati permission, tetapi tidak melewati capability.\n\nLaporan review backend Phase 1–6 (temuan bug yang belum diperbaiki): [`docs/api/review-phase-1-6.md`](../review-phase-1-6.md). Endpoint yang terdampak diberi \"Catatan review\".",
+  "postman": {
+    "name": "PO-Keun API (Phase 1-6)",
+    "description": "Dibuat oleh `php artisan docs:api`. Mulai dari folder **Autentikasi tenant**: `GET /login` lalu `POST /login`. Panduan: docs/api/postman.md.",
+    "environment_name": "PO-Keun local",
+    "environment": {
+      "tenant_url": "http://demo.localhost:8000",
+      "central_url": "http://localhost:8000",
+      "tenant_email": "arya@gmail.com",
+      "tenant_password": "password",
+      "cashier_email": "cashier@gmail.com",
+      "cashier_password": "password",
+      "platform_email": "operator@example.test",
+      "platform_password": "",
+      "midtrans_server_key": "",
+      "midtrans_signature": "",
+      "xendit_callback_token": ""
+    }
+  },
+  "features": [
+    {
+      "key": "auth",
+      "title": "Autentikasi tenant",
+      "module": "Platform-wide (Breeze)",
+      "description": "Login, logout, registrasi (mati secara bawaan), reset dan ganti password, verifikasi email. Kirim `GET /login` dulu untuk mendapat cookie sesi dan `XSRF-TOKEN`.",
+      "match": [
+        "/login",
+        "/logout",
+        "/register",
+        "/forgot-password",
+        "/reset-password*",
+        "/verify-email*",
+        "/email/*",
+        "/confirm-password",
+        "/password",
+        "/sanctum/*"
+      ]
+    },
+    {
+      "key": "dashboard",
+      "title": "Dashboard, profil dan notifikasi",
+      "module": "Platform-wide",
+      "description": "Halaman utama, akses, profil pengguna, notifikasi stok menipis, status langganan dan data wilayah.",
+      "match": [
+        "/",
+        "/dashboard",
+        "/dashboard/access",
+        "/dashboard/profile*",
+        "/dashboard/notifications*",
+        "/dashboard/subscription*",
+        "/dashboard/regions*"
+      ]
+    },
+    {
+      "key": "pos",
+      "title": "POS dan transaksi",
+      "module": "Core/Sales, Core/Payment",
+      "description": "Keranjang, hold/resume, checkout, riwayat transaksi, konfirmasi pembayaran dan dokumen transaksi. Aksi transaksi butuh shift kasir terbuka (`/dashboard/cashier-shifts`).",
+      "match": [
+        "/dashboard/transactions/history/*/sales-return",
+        "/dashboard/transactions*",
+        "/dashboard/documents/transactions*",
+        "/share/*"
+      ]
+    },
+    {
+      "key": "cashier",
+      "title": "Shift kasir",
+      "module": "Core/Cashier",
+      "description": "Buka dan tutup shift kasir. Shift terbuka menjadi syarat semua aksi POS.",
+      "match": [
+        "/dashboard/cashier-shifts*"
+      ]
+    },
+    {
+      "key": "sales-returns",
+      "title": "Retur penjualan",
+      "module": "Core/Sales",
+      "description": "Retur dan tukar barang dari transaksi yang sudah dibayar.",
+      "match": [
+        "/dashboard/sales-returns*"
+      ]
+    },
+    {
+      "key": "catalog",
+      "title": "Katalog dan harga",
+      "module": "Core/Catalog, Retail/Catalog",
+      "description": "Kategori, produk, varian dan satuan (retail), atribut produk, aturan harga dan daftar harga per outlet.",
+      "match": [
+        "/dashboard/categories*",
+        "/dashboard/products*",
+        "/dashboard/product-attributes*",
+        "/dashboard/pricing-rules*",
+        "/dashboard/price-lists*"
+      ]
+    },
+    {
+      "key": "inventory",
+      "title": "Stok",
+      "module": "Core/Inventory",
+      "description": "Stock opname, mutasi stok, transfer antar outlet dan batch produk. Stok hanya berubah lewat `StockMutationService`.",
+      "match": [
+        "/dashboard/stock-*",
+        "/dashboard/product-batches*"
+      ]
+    },
+    {
+      "key": "purchasing",
+      "title": "Pembelian dan hutang",
+      "module": "Core/Purchasing",
+      "description": "Supplier, purchase order, penerimaan barang, retur ke supplier dan hutang.",
+      "match": [
+        "/dashboard/suppliers*",
+        "/dashboard/purchase-orders*",
+        "/dashboard/goods-receivings*",
+        "/dashboard/supplier-returns*",
+        "/dashboard/payables*",
+        "/dashboard/documents/payables*"
+      ]
+    },
+    {
+      "key": "customers",
+      "title": "Pelanggan dan member",
+      "module": "Core/Customer",
+      "description": "Data pelanggan, member loyalti dan riwayat belanja.",
+      "match": [
+        "/dashboard/customers*",
+        "/dashboard/members*"
+      ]
+    },
+    {
+      "key": "crm",
+      "title": "CRM: segmen, voucher dan kampanye",
+      "module": "Core/Customer",
+      "description": "Segmen pelanggan, voucher, kampanye pesan dan pengingat.",
+      "match": [
+        "/dashboard/customer-segments*",
+        "/dashboard/customer-vouchers*",
+        "/dashboard/crm-*"
+      ]
+    },
+    {
+      "key": "receivables",
+      "title": "Piutang",
+      "module": "Core/Customer",
+      "description": "Piutang pelanggan (bayar nanti), pembayaran cicilan, umur piutang dan dokumen.",
+      "match": [
+        "/dashboard/receivables*",
+        "/dashboard/aging*",
+        "/dashboard/documents/receivables*"
+      ]
+    },
+    {
+      "key": "fnb",
+      "title": "F&B: dapur, reservasi, modifier dan QR order",
+      "module": "Fnb",
+      "description": "Layar dapur, reservasi meja, grup modifier, halaman publik QR order, status pesanan dan layar antrean. Endpoint `/api/qr/*` publik (UUID QR/sesi adalah aksesnya).",
+      "match": [
+        "/dashboard/kitchen*",
+        "/dashboard/reservations*",
+        "/dashboard/modifier-groups*",
+        "/dashboard/tables*",
+        "/order/*",
+        "/order-status/*",
+        "/queue-display/*",
+        "/api/qr/*",
+        "/api/order-status/*",
+        "/api/queue-display/*"
+      ]
+    },
+    {
+      "key": "payment-webhooks",
+      "title": "Webhook pembayaran",
+      "module": "Core/Payment",
+      "description": "Notifikasi Midtrans dan Xendit untuk transaksi tenant. Script koleksi menghitung signature Midtrans dari `midtrans_server_key` (harus sama dengan server key di Pengaturan Pembayaran tenant).",
+      "match": [
+        "/api/webhooks/*"
+      ]
+    },
+    {
+      "key": "reports",
+      "title": "Laporan dan audit",
+      "module": "Core/Sales, Core/Audit, Retail",
+      "description": "Laporan penjualan, laba, insight, laporan retail dan audit log tenant.",
+      "match": [
+        "/dashboard/reports*",
+        "/dashboard/audit-logs*"
+      ]
+    },
+    {
+      "key": "settings",
+      "title": "Pengaturan",
+      "module": "Core/Settings, Core/Payment",
+      "description": "Profil toko, target penjualan, loyalti, pembayaran dan rekening bank. Mengubah pembayaran dan rekening butuh konfirmasi password terbaru (`POST /confirm-password`).",
+      "match": [
+        "/dashboard/settings*"
+      ]
+    },
+    {
+      "key": "outlets",
+      "title": "Outlet",
+      "module": "Core/Outlet",
+      "description": "Outlet, akses pengguna per outlet, override profil bisnis dan pindah outlet aktif.",
+      "match": [
+        "/dashboard/outlets*"
+      ]
+    },
+    {
+      "key": "access",
+      "title": "Pengguna, peran dan permission",
+      "module": "Platform-wide (Spatie)",
+      "description": "Pengguna tenant, peran dan daftar permission.",
+      "match": [
+        "/dashboard/users*",
+        "/dashboard/roles*",
+        "/dashboard/permissions*"
+      ]
+    },
+    {
+      "key": "platform",
+      "title": "Platform operator",
+      "module": "Platform",
+      "description": "Konsol operator di host pusat: login, daftar tenant, audit operator.",
+      "match": [
+        "central:*"
+      ]
+    },
+    {
+      "key": "misc",
+      "title": "Lain-lain",
+      "module": "-",
+      "description": "Aset file tenant.",
+      "match": [
+        "/tenancy/*"
+      ]
+    }
+  ],
+  "endpoints": {
+    "GET /login": {
+      "summary": "Halaman login (ambil cookie sesi dan XSRF-TOKEN)",
+      "notes": "Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dari respon untuk request berikutnya di host yang sama."
+    },
+    "POST /login": {
+      "summary": "Login pengguna tenant",
+      "body": {
+        "email": "{{tenant_email}}",
+        "password": "{{tenant_password}}",
+        "remember": false
+      },
+      "notes": "Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Dibatasi `bot.guard` (throttle). Setelah login kirim `GET /login` lagi bila mendapat 419."
+    },
+    "POST /logout": {
+      "summary": "Logout",
+      "body": null
+    },
+    "POST /confirm-password": {
+      "summary": "Konfirmasi password (syarat endpoint bertanda konfirmasi password terbaru)",
+      "body": {
+        "password": "{{tenant_password}}"
+      },
+      "notes": "Berlaku sesuai `auth.password_timeout` (bawaan 3 jam). Dibutuhkan untuk peran, pengaturan pembayaran dan rekening bank."
+    },
+    "GET /dashboard": {
+      "summary": "Dashboard utama (ringkasan penjualan dan stok)"
+    },
+    "POST /dashboard/transactions/searchProduct": {
+      "summary": "Cari produk dengan barcode (atau SKU/varian bila capability `retail.barcode.scan`)",
+      "body": {
+        "barcode": "{{barcode}}"
+      },
+      "notes": "Tanpa validasi request: `barcode` kosong atau tidak dikenal menjawab `success: false`. Respon JSON `{success, data}`; harga dan stok dari outlet aktif."
+    },
+    "POST /dashboard/transactions/store": {
+      "summary": "Checkout POS dari keranjang kasir yang login",
+      "body": {
+        "cash": 100000,
+        "pay_later": false,
+        "payment_gateway": null,
+        "bank_account_id": null,
+        "customer_id": null,
+        "customer_voucher_id": null,
+        "discount": 0,
+        "shipping_cost": 0,
+        "redeem_points": 0,
+        "due_date": null
+      },
+      "notes": "Tidak ada FormRequest; aturan ada di `CheckoutService`. Keranjang kosong 422. `payment_gateway`: kosong = tunai, atau `midtrans`/`xendit`/`bank_transfer` yang aktif di pengaturan pembayaran (bila belum siap: redirect dengan error). `pay_later: true` butuh `customer_id` dan `due_date` (nota piutang). Berhasil: 302 ke `/dashboard/transactions/{invoice}/print`; script menyimpan `invoice`. Catatan review: uang tunai kurang dari total tetap tercatat lunas.",
+      "test": [
+        "const setVar = (k, v) => (pm.environment.name ? pm.environment : pm.collectionVariables).set(k, String(v));",
+        "const loc = pm.response.headers.get('Location') || '';",
+        "const m = loc.match(/transactions\\/([^/]+)\\/print/);",
+        "if (m) setVar('invoice', decodeURIComponent(m[1]));"
+      ]
+    },
+    "GET /api/qr/{qr_uuid}": {
+      "summary": "Buka sesi meja dari QR",
+      "notes": "`qr_uuid` dari data meja (`fnb_tables.qr_uuid`). Script menyimpan `session` (UUID sesi) untuk menu dan checkout.",
+      "test": [
+        "const setVar = (k, v) => (pm.environment.name ? pm.environment : pm.collectionVariables).set(k, String(v));",
+        "const d = (pm.response.json() || {}).data || {};",
+        "if (d.session && d.session.session_uuid) setVar('session', d.session.session_uuid);"
+      ]
+    },
+    "POST /api/qr/{session}/checkout": {
+      "body": {
+        "items": [
+          {
+            "product_id": "{{product}}",
+            "qty": 1,
+            "modifier_ids": []
+          }
+        ],
+        "customer_id": null,
+        "payment_method": "cash",
+        "pickup_at": null
+      },
+      "notes": "`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).",
+      "test": [
+        "const setVar = (k, v) => (pm.environment.name ? pm.environment : pm.collectionVariables).set(k, String(v));",
+        "const d = (pm.response.json() || {}).data || {};",
+        "if (d.invoice) setVar('invoice', d.invoice);",
+        "if (d.grand_total !== undefined) setVar('gross_amount', d.grand_total + '.00');",
+        "if (d.status_url) setVar('token', d.status_url.split('/').pop());"
+      ]
+    },
+    "POST /api/webhooks/midtrans": {
+      "summary": "Notifikasi pembayaran Midtrans",
+      "body": {
+        "order_id": "{{invoice}}",
+        "status_code": "200",
+        "gross_amount": "{{gross_amount}}",
+        "transaction_status": "settlement",
+        "fraud_status": "accept",
+        "transaction_id": "midtrans-test-1",
+        "signature_key": "{{midtrans_signature}}"
+      },
+      "notes": "`signature_key` dihitung script: `sha512(order_id + status_code + gross_amount + midtrans_server_key)`. Isi `midtrans_server_key` sama dengan server key di Pengaturan Pembayaran tenant dan aktifkan Midtrans. Kirim ulang request yang sama: tetap 200, status `paid` tidak berubah (idempoten).",
+      "prerequest": [
+        "const raw = pm.variables.replaceIn(pm.request.body.raw.replace('\"{{midtrans_signature}}\"', '\"\"'));",
+        "const b = JSON.parse(raw);",
+        "const sig = CryptoJS.SHA512(String(b.order_id) + String(b.status_code) + String(b.gross_amount) + (pm.variables.get('midtrans_server_key') || '')).toString();",
+        "pm.variables.set('midtrans_signature', sig);"
+      ]
+    },
+    "POST /api/webhooks/xendit": {
+      "summary": "Callback pembayaran Xendit",
+      "headers": {
+        "X-CALLBACK-TOKEN": "{{xendit_callback_token}}"
+      },
+      "body": {
+        "id": "xendit-test-1",
+        "external_id": "{{invoice}}",
+        "status": "PAID",
+        "paid_amount": "{{gross_amount}}"
+      },
+      "notes": "Header `X-CALLBACK-TOKEN` harus sama dengan callback token Xendit di Pengaturan Pembayaran tenant."
+    },
+    "POST /dashboard/roles": {
+      "body": {
+        "name": "Contoh Peran",
+        "selectedPermission": [
+          "dashboard-access"
+        ]
+      },
+      "notes": "Catatan review: controller memakai `App\\Http\\Requests\\RoleRequest` yang tidak ada di repo, sehingga endpoint ini (dan `PUT`) menjawab 500. Body di sini mengikuti field yang dibaca controller (`name`, `selectedPermission`)."
+    },
+    "PUT /dashboard/roles/{role}": {
+      "body": {
+        "name": "Contoh Peran",
+        "selectedPermission": [
+          "dashboard-access"
+        ]
+      },
+      "notes": "Lihat `POST /dashboard/roles`: 500 karena `RoleRequest` tidak ada."
+    },
+    "GET /dashboard/receivables/aging": {
+      "notes": "Catatan review: di PostgreSQL error 500 (`column \"total_receivable\" does not exist`): alias dipakai di dalam `COALESCE` pada `ORDER BY`."
+    },
+    "POST /dashboard/settings/target": {
+      "notes": "Catatan review: hanya dijaga permission `dashboard-access`, jadi peran kasir pun bisa mengubah target."
+    },
+    "POST /dashboard/settings/loyalty": {
+      "notes": "Catatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah aturan loyalti)."
+    },
+    "POST /dashboard/settings/store": {
+      "notes": "Catatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah profil toko)."
+    },
+    "GET /dashboard/regions/regencies": {
+      "query": {
+        "province_id": "32"
+      }
+    },
+    "GET /dashboard/regions/districts": {
+      "query": {
+        "regency_id": "3273"
+      }
+    },
+    "GET /dashboard/regions/villages": {
+      "query": {
+        "district_id": "3273010"
+      }
+    },
+    "GET /dashboard/receivables/customer-statement": {
+      "query": {
+        "customer_id": "{{customer}}"
+      }
+    },
+    "GET /dashboard/payables/supplier-statement": {
+      "query": {
+        "supplier_id": "{{supplier}}"
+      }
+    },
+    "POST central:/platform/login": {
+      "summary": "Login operator platform",
+      "body": {
+        "email": "{{platform_email}}",
+        "password": "{{platform_password}}"
+      },
+      "notes": "Password operator pertama dicetak sekali oleh `php artisan migrate --seed`. Kirim `GET /platform/login` dulu untuk cookie sesi."
+    },
+    "GET central:/platform/login": {
+      "summary": "Halaman login operator (ambil cookie sesi dan XSRF-TOKEN)"
+    },
+    "POST central:/platform/logout": {
+      "summary": "Logout operator",
+      "body": null
+    },
+    "GET central:/platform/audit": {
+      "query": {
+        "event": "",
+        "tenant": "demo",
+        "actor": "",
+        "from": "",
+        "to": ""
+      }
+    }
+  }
+}

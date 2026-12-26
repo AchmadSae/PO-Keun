@@ -1,5 +1,7 @@
 # API Documentation (OpenAPI / Swagger-style)
 
+> **Semua endpoint (dashboard, platform, API publik) + koleksi Postman:** [api/endpoints/README.md](api/endpoints/README.md) dan [api/postman.md](api/postman.md) (P6-06, dibuat oleh `php artisan docs:api`). Halaman ini menjelaskan spec OpenAPI untuk route `/api/*` saja.
+
 HTTP API tenant didokumentasikan otomatis dari route dan controller dengan [dedoc/scramble](https://scramble.dedoc.co). Provider: `app/Providers/ApiDocsServiceProvider.php`.
 
 | Apa | Di mana |

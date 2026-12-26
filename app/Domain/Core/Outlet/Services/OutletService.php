@@ -5,6 +5,7 @@ namespace App\Domain\Core\Outlet\Services;
 use App\Domain\Core\Cashier\Services\CashierShiftService;
 use App\Domain\Core\Outlet\Models\Outlet;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Capabilities\PlanLimits;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -22,7 +23,8 @@ class OutletService
 {
     public function __construct(
         private readonly CashierShiftService $cashierShiftService,
-        private readonly CapabilityChecker $capabilities
+        private readonly CapabilityChecker $capabilities,
+        private readonly PlanLimits $planLimits
     ) {}
 
     public function accessibleQuery(User $user): Builder
@@ -92,8 +94,18 @@ class OutletService
         return $this->capabilities->enabledProfiles();
     }
 
+    /** The plan caps active outlets (`limits.outlets`); inactive ones do not count. */
+    private function ensureOutletAllowed(): void
+    {
+        $this->planLimits->ensureWithin('outlets', Outlet::query()->active()->count(), 'outlet', 'name');
+    }
+
     public function create(array $attributes, array $userIds, User $actor): Outlet
     {
+        if ($attributes['active'] ?? true) {
+            $this->ensureOutletAllowed();
+        }
+
         return DB::transaction(function () use ($attributes, $userIds, $actor) {
             $outlet = Outlet::create([...$attributes, 'is_default' => false]);
             $outlet->users()->sync($userIds);
@@ -112,6 +124,11 @@ class OutletService
             throw ValidationException::withMessages([
                 'active' => 'Outlet default tidak bisa dinonaktifkan.',
             ]);
+        }
+
+        // Switching an inactive outlet back on adds an active outlet like creating one does (plan limit, P6-03).
+        if (! $outlet->active && ($attributes['active'] ?? false)) {
+            $this->ensureOutletAllowed();
         }
 
         return DB::transaction(function () use ($outlet, $attributes, $userIds, $actor) {

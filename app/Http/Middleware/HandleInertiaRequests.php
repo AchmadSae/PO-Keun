@@ -12,6 +12,7 @@ use App\Domain\Core\Outlet\Services\OutletService;
 use App\Domain\Core\Purchasing\Models\Payable;
 use App\Domain\Core\Purchasing\Services\PayableAgingService;
 use App\Domain\Core\Settings\Models\Setting;
+use App\Domain\Platform\Billing\TenantSubscriptionNotice;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Support\ProductionSecurityBaseline;
@@ -193,6 +194,8 @@ class HandleInertiaRequests extends Middleware
             // Lazy: resolved at render time, after ResolveCurrentOutlet set the outlet (ADR-0004 override).
             'capabilities' => fn () => app(CapabilityChecker::class)->all(),
             'businessProfile' => fn () => app(CapabilityChecker::class)->profile(),
+            // P6-03: warning for past_due/grace (full access continues); the invoice is shown to the account owner only.
+            'subscriptionWarning' => fn () => $this->subscriptionWarning($request),
             'currentOutlet' => fn () => $this->currentOutlet(),
             'outlets' => fn () => $request->user() && Schema::hasTable('outlets')
                 ? app(OutletService::class)->accessibleFor($request->user())->map->only(['id', 'code', 'name'])->values()
@@ -203,6 +206,21 @@ class HandleInertiaRequests extends Middleware
                 'stepUpFreshUntil' => $stepUpFreshUntil,
             ],
         ];
+    }
+
+    private function subscriptionWarning(Request $request): ?array
+    {
+        if (! tenant() || ! $request->user()) {
+            return null;
+        }
+
+        $warning = app(TenantSubscriptionNotice::class)->warning();
+
+        if ($warning && ! $request->user()->isSuperAdmin()) {
+            $warning['invoice'] = null;
+        }
+
+        return $warning;
     }
 
     private function currentOutlet(): ?array

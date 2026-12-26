@@ -7,6 +7,8 @@ use App\Domain\Core\Cashier\Services\CashierShiftService;
 use App\Domain\Core\Outlet\Http\Middleware\ResolveCurrentOutlet;
 use App\Domain\Core\Outlet\Models\Outlet;
 use App\Domain\Platform\Capabilities\TenantProfileAssigner;
+use App\Domain\Platform\Models\Plan;
+use App\Domain\Platform\Models\Subscription;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -188,6 +190,8 @@ class OutletFoundationTest extends TestCase
     public function test_outlet_crud_is_audited_and_keeps_profile_history(): void
     {
         app(TenantProfileAssigner::class)->assign(tenant(), 'fnb', ['fnb', 'retail_store']);
+        // This test is about audit and history, not the plan cap on outlets (P6-03, PlanLimitsTest): use a plan with room.
+        Subscription::query()->where('tenant_id', tenant()->getTenantKey())->update(['plan_id' => Plan::query()->where('code', 'growth')->value('id')]);
         $manager = $this->userWith(['outlets-access', 'outlets-create', 'outlets-update', 'outlets-delete']);
         $staff = $this->userWith([]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domain\Shared\Capabilities\PlanLimits;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\BotGuard;
@@ -44,6 +45,9 @@ class RegisteredUserController extends Controller
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
+
+        // Same plan cap as creating a user from the dashboard (P6-03).
+        app(PlanLimits::class)->ensureWithin('users', User::query()->count(), 'pengguna', 'email');
 
         $user = User::create([
             'name' => $request->name,

@@ -14,14 +14,14 @@ Profil toko, target penjualan, loyalti, pembayaran dan rekening bank. Mengubah p
 | DELETE | `/dashboard/settings/bank-accounts/{bankAccount}` | Delete bank account | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
 | GET | `/dashboard/settings/bank-accounts/{bankAccount}/edit` | Edit form | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
 | PATCH | `/dashboard/settings/bank-accounts/{bankAccount}/toggle` | Toggle active status | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| POST | `/dashboard/settings/loyalty` | Update Loyalty | login tenant (sesi) · permission `dashboard-access` |
-| GET | `/dashboard/settings/loyalty` | Loyalty | login tenant (sesi) · permission `dashboard-access` |
+| POST | `/dashboard/settings/loyalty` | Update Loyalty | login tenant (sesi) · permission `settings-update` |
+| GET | `/dashboard/settings/loyalty` | Loyalty | login tenant (sesi) · permission `settings-access` |
 | PUT | `/dashboard/settings/payments` | Ubah Payments | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
 | GET | `/dashboard/settings/payments` | Form ubah Payments | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
-| POST | `/dashboard/settings/store` | Update store profile settings | login tenant (sesi) · permission `dashboard-access` |
-| GET | `/dashboard/settings/store` | Store profile settings page | login tenant (sesi) · permission `dashboard-access` |
-| POST | `/dashboard/settings/target` | Update target settings | login tenant (sesi) · permission `dashboard-access` |
-| GET | `/dashboard/settings/target` | Target | login tenant (sesi) · permission `dashboard-access` |
+| POST | `/dashboard/settings/store` | Update store profile settings | login tenant (sesi) · permission `settings-update` |
+| GET | `/dashboard/settings/store` | Store profile settings page | login tenant (sesi) · permission `settings-access` |
+| POST | `/dashboard/settings/target` | Update target settings | login tenant (sesi) · permission `settings-update` |
+| GET | `/dashboard/settings/target` | Target | login tenant (sesi) · permission `settings-access` |
 
 ## POST /dashboard/settings/bank-accounts
 
@@ -160,10 +160,10 @@ Update Loyalty
 
 - **URL:** `{tenant_url}/dashboard/settings/loyalty`
 - **Route:** `settings.loyalty.update` · `SettingController@updateLoyalty`
-- **Akses:** login tenant (sesi) · permission `dashboard-access` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
-Catatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah aturan loyalti).
+Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.
 
 | Field | Aturan |
 |---|---|
@@ -200,7 +200,7 @@ Loyalty
 
 - **URL:** `{tenant_url}/dashboard/settings/loyalty`
 - **Route:** `settings.loyalty` · `SettingController@loyalty`
-- **Akses:** login tenant (sesi) · permission `dashboard-access` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `settings-access` · email terverifikasi · langganan aktif
 - **Respon:** halaman Inertia: kirim header `X-Inertia` untuk menerima JSON `{component, props, url, version}`
 
 ## PUT /dashboard/settings/payments
@@ -259,10 +259,10 @@ Update store profile settings
 
 - **URL:** `{tenant_url}/dashboard/settings/store`
 - **Route:** `settings.store.update` · `SettingController@updateStoreProfile`
-- **Akses:** login tenant (sesi) · permission `dashboard-access` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
 - **Respon:** file (PDF/unduhan)
 
-Catatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah profil toko).
+Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.
 
 | Field | Aturan |
 |---|---|
@@ -294,7 +294,7 @@ Store profile settings page
 
 - **URL:** `{tenant_url}/dashboard/settings/store`
 - **Route:** `settings.store` · `SettingController@storeProfile`
-- **Akses:** login tenant (sesi) · permission `dashboard-access` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `settings-access` · email terverifikasi · langganan aktif
 - **Respon:** halaman Inertia: kirim header `X-Inertia` untuk menerima JSON `{component, props, url, version}`
 
 ## POST /dashboard/settings/target
@@ -303,10 +303,10 @@ Update target settings
 
 - **URL:** `{tenant_url}/dashboard/settings/target`
 - **Route:** `settings.target.update` · `SettingController@updateTarget`
-- **Akses:** login tenant (sesi) · permission `dashboard-access` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
-Catatan review: hanya dijaga permission `dashboard-access`, jadi peran kasir pun bisa mengubah target.
+Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.
 
 | Field | Aturan |
 |---|---|
@@ -326,5 +326,5 @@ Target
 
 - **URL:** `{tenant_url}/dashboard/settings/target`
 - **Route:** `settings.target` · `SettingController@target`
-- **Akses:** login tenant (sesi) · permission `dashboard-access` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `settings-access` · email terverifikasi · langganan aktif
 - **Respon:** halaman Inertia: kirim header `X-Inertia` untuk menerima JSON `{component, props, url, version}`

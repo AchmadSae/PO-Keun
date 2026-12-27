@@ -2,57 +2,44 @@
 
 namespace App\Providers;
 
+use App\Support\ApiDocs\OpenApiRenderer;
+use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 use Dedoc\Scramble\Scramble;
-use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Operation;
 use Dedoc\Scramble\Support\Generator\Parameter;
 use Dedoc\Scramble\Support\Generator\RequestBodyObject;
 use Dedoc\Scramble\Support\Generator\Schema;
-use Dedoc\Scramble\Support\Generator\Server;
-use Dedoc\Scramble\Support\Generator\ServerVariable;
 use Dedoc\Scramble\Support\Generator\Types\ObjectType;
 use Dedoc\Scramble\Support\Generator\Types\StringType;
 use Dedoc\Scramble\Support\RouteInfo;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * OpenAPI (Swagger-style) documentation for the tenant HTTP API (`/api/*`).
+ * OpenAPI (Swagger-style) documentation: UI at /docs/api, document at /docs/api.json (P6-12).
  *
- * Generated from the real routes/controllers by dedoc/scramble. Endpoints whose payload is read
- * with `$request->input()` (payment webhooks) cannot be inferred, so they are described here.
- * UI: /docs/api — spec: /docs/api.json — export: `php artisan scramble:export`.
+ * Both serve the committed docs/api/openapi.json with every endpoint, written by `php artisan docs:api`
+ * (App\Support\ApiDocs\OpenApiRenderer) and kept in sync by its --check test. Scramble only infers the
+ * schemas of the `/api/*` operations in it; payloads read with `$request->input()` (payment webhooks)
+ * cannot be inferred, so they are described here.
  */
 class ApiDocsServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        Scramble::ignoreDefaultRoutes();
+    }
+
     public function boot(): void
     {
+        $this->routes();
+
         // Docs are available in local/staging only unless a deployment opts in (see docs/api.md).
         Gate::define('viewApiDocs', fn ($user = null) => app()->environment(['local', 'staging', 'testing'])
             || (bool) config('app.api_docs_public', false));
 
         Scramble::configure()
-            ->withDocumentTransformers(function (OpenApi $openApi) {
-                $openApi->info->title = 'PO-keun Tenant API';
-                $openApi->info->description = <<<'MD'
-HTTP API of one tenant (merchant). Every request is resolved to a tenant from the **host name**
-(`https://<slug>.<domain>/api/...`); there is no tenant id in the request and no cross-tenant access (ADR-0002).
-
-Surfaces:
-- **F&B public QR ordering** (`Fnb` module): no login, the QR UUID / session UUID is the capability.
-- **Payment webhooks** (`Core/Payment`): called by Midtrans/Xendit, authenticated by provider signature/token.
-
-The merchant dashboard is an Inertia web app and is not part of this API.
-MD;
-                $openApi->servers = [
-                    (new Server('https://{tenant}.{domain}/api'))
-                        ->setDescription('Tenant host')
-                        ->variables([
-                            'tenant' => ServerVariable::make('demo', null, 'Tenant slug'),
-                            'domain' => ServerVariable::make((string) config('tenancy.tenant_base_domain', 'localhost'), null, 'Platform base domain'),
-                        ]),
-                ];
-            })
             ->withOperationTransformers(function (Operation $operation, RouteInfo $routeInfo) {
                 match ($routeInfo->route->getName()) {
                     'webhooks.midtrans' => $this->midtrans($operation),
@@ -68,6 +55,16 @@ MD;
                     default => null,
                 };
             });
+    }
+
+    /** No `web` group: a session started here would replace the session cookie of the app on the same host. */
+    private function routes(): void
+    {
+        Route::middleware(RestrictedDocsAccess::class)->group(function () {
+            Route::view('docs/api', 'docs.api')->name('scramble.docs.ui');
+            Route::get('docs/api.json', fn () => response()->file(base_path(OpenApiRenderer::FILE), ['Content-Type' => 'application/json']))
+                ->name('scramble.docs.document');
+        });
     }
 
     private function midtrans(Operation $operation): void

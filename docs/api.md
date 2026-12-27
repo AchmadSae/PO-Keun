@@ -1,18 +1,18 @@
 # API Documentation (OpenAPI / Swagger-style)
 
-> **Semua endpoint (dashboard, platform, API publik) + koleksi Postman:** [api/endpoints/README.md](api/endpoints/README.md) dan [api/postman.md](api/postman.md) (P6-06, dibuat oleh `php artisan docs:api`). Halaman ini menjelaskan spec OpenAPI untuk route `/api/*` saja.
-
-HTTP API tenant didokumentasikan otomatis dari route dan controller dengan [dedoc/scramble](https://scramble.dedoc.co). Provider: `app/Providers/ApiDocsServiceProvider.php`.
+Semua endpoint (dashboard, platform, API publik dan webhook) ada di satu dokumen OpenAPI 3.1, satu tag per fitur (P6-12). Dokumen dibuat oleh `php artisan docs:api` dari sumber yang sama dengan [halaman Markdown per fitur](api/endpoints/README.md) dan [koleksi Postman](api/postman.md), jadi ketiganya tidak bisa berbeda.
 
 | Apa | Di mana |
 |---|---|
-| UI interaktif | `http://localhost:8000/docs/api` |
-| Spec OpenAPI 3.1 (live) | `http://localhost:8000/docs/api.json` |
-| Spec yang di-commit | [docs/api/openapi.json](api/openapi.json) |
+| UI interaktif (Swagger-style) | `http://localhost:8000/docs/api` |
+| Spec OpenAPI 3.1 | `http://localhost:8000/docs/api.json` |
+| File yang disajikan | [docs/api/openapi.json](api/openapi.json) |
 
-UI hanya terbuka di environment `local`/`staging`. Untuk production set `app.api_docs_public` secara eksplisit (jangan default).
+- Renderer: `app/Support/ApiDocs/OpenApiRenderer.php` (aturan validasi ke JSON Schema: `RuleSchema.php`). Schema request dan respon `/api/*` disimpulkan [dedoc/scramble](https://scramble.dedoc.co), dengan tambahan di `app/Providers/ApiDocsServiceProvider.php`.
+- UI hanya terbuka di environment `local`/`staging`. Dokumen ini memuat route internal, jadi jangan set `app.api_docs_public` di production tanpa keputusan eksplisit.
+- "Try it" hanya bekerja di host yang sama: buka `http://<slug>.localhost:8000/docs/api` setelah login di tenant itu, lalu pilih slug-nya di server.
 
-## Endpoint saat ini
+## Endpoint publik `/api/*`
 
 | Method | Path | Modul | Auth |
 |---|---|---|---|
@@ -24,7 +24,7 @@ UI hanya terbuka di environment `local`/`staging`. Untuk production set `app.api
 | POST | `/api/webhooks/midtrans` | Core/Payment | signature `sha512(order_id+status_code+gross_amount+server_key)` |
 | POST | `/api/webhooks/xendit` | Core/Payment | header `X-CALLBACK-TOKEN` |
 
-Semua request di-resolve ke tenant dari host (`https://<slug>.<domain>/api/...`); tidak ada tenant id di request (ADR-0002). Dashboard merchant adalah aplikasi Inertia dan bukan bagian dari API ini.
+Semua request di-resolve ke tenant dari host (`https://<slug>.<domain>/api/...`); tidak ada tenant id di request (ADR-0002). Dashboard merchant adalah aplikasi Inertia dengan sesi dan CSRF; endpoint-nya ada di dokumen yang sama.
 
 ### QR menu publik (P4-01, modifier P4-02)
 
@@ -89,10 +89,10 @@ Semua endpoint QR publik dibatasi laju (`FNB_QR_RATE_LIMIT`, bawaan 60 request/m
 ## Memperbarui dokumentasi
 
 ```bash
-docker compose exec app php artisan scramble:export --path=docs/api/openapi.json
+docker compose run --rm app php artisan docs:api
 ```
 
-`tests/Feature/Platform/ApiDocsTest` gagal jika spec yang di-commit tidak sama dengan route `/api/*` yang terdaftar, sehingga dokumentasi tidak bisa tertinggal diam-diam.
+`tests/Feature/Docs/ApiDocsCatalogTest` dan `tests/Feature/Platform/ApiDocsTest` gagal jika spec yang di-commit basi atau tidak memuat semua route, sehingga dokumentasi tidak bisa tertinggal diam-diam.
 
 Menambah endpoint baru: letakkan route di `app/Domain/<Module>/api.php`, pakai `$request->validate()` atau FormRequest dan return type/JSON yang jelas agar Scramble dapat menyimpulkan skema. Endpoint yang membaca `$request->input()` langsung (seperti webhook) harus dideskripsikan di `ApiDocsServiceProvider`.
 

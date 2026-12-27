@@ -7,6 +7,7 @@ Koleksi Postman dan dokumentasi endpoint dibuat dari kode oleh `php artisan docs
 | [`postman/PO-Keun.postman_collection.json`](../../postman/PO-Keun.postman_collection.json) | Semua endpoint (satu folder per fitur), contoh body, script CSRF/Inertia |
 | [`postman/PO-Keun.local.postman_environment.json`](../../postman/PO-Keun.local.postman_environment.json) | Host lokal, akun demo, variabel id |
 | [`docs/api/endpoints/`](endpoints/README.md) | Dokumentasi per fitur: akses (permission, capability, syarat), aturan validasi, contoh body |
+| [`docs/api/openapi.json`](openapi.json) | OpenAPI 3.1 semua endpoint, tampil di `/docs/api` ([panduan](../api.md)) |
 | [`docs/api/catalog.json`](catalog.json) | Satu-satunya file yang ditulis tangan: pengelompokan fitur, ringkasan, catatan dan contoh body kurasi |
 
 Jangan edit file hasil generate. Ubah kode atau `catalog.json`, lalu jalankan `docker compose run --rm app php artisan docs:api`. Test `tests/Feature/Docs/ApiDocsCatalogTest.php` gagal bila hasilnya basi.

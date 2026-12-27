@@ -64,6 +64,7 @@ docs: "AGENTS.md; docs/workflow.md; docs/modules.md"
 # API docs + Postman (/dev sync_docs, P6-06)
 cmd_docs: docker compose run --rm app php artisan docs:api
 cmd_docs_check: docker compose run --rm app php artisan docs:api --check
+cmd_api_test: scripts/ci/api-test.sh     # Newman, P6-13; new endpoints need a step in docs/api/scenarios.json
 cmd_routes: docker compose run --rm app php artisan route:list --json
 docs_api_catalog: docs/api/catalog.json
 docs_api_dir: docs/api/endpoints

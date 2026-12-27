@@ -13,7 +13,7 @@ class PostmanRenderer
 {
     public const COLLECTION_ID = '5f1d7c2a-8e43-4b8f-9c0e-6a2d3b9f4e71';
 
-    private const PREREQUEST = <<<'JS'
+    public const PREREQUEST = <<<'JS'
 // PO-Keun: CSRF dan versi Inertia untuk sesi Laravel (lihat docs/api/endpoints/README.md).
 const raw = pm.variables.replaceIn(pm.request.url.toString());
 const origin = (raw.match(/^https?:\/\/[^/]+/) || [''])[0];
@@ -41,7 +41,7 @@ if (pm.request.headers.has('X-Inertia') && !pm.collectionVariables.get('inertia_
 }
 JS;
 
-    private const TEST = <<<'JS'
+    public const TEST = <<<'JS'
 // Simpan XSRF-TOKEN terbaru per host, dan versi Inertia dari halaman HTML.
 const host = (pm.variables.replaceIn(pm.request.url.toString()).match(/^https?:\/\/([^/]+)/) || ['', ''])[1];
 pm.response.headers.each((h) => {

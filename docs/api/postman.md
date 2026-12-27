@@ -1,13 +1,17 @@
-# Uji manual dengan Postman
+# Uji API dengan Postman dan Newman
+
+Uji otomatis: [bagian 6](#6-test-api-otomatis-newman). Bagian 1 sampai 5 untuk uji manual.
 
 Koleksi Postman dan dokumentasi endpoint dibuat dari kode oleh `php artisan docs:api`:
 
 | File | Isi |
 |---|---|
 | [`postman/PO-Keun.postman_collection.json`](../../postman/PO-Keun.postman_collection.json) | Semua endpoint (satu folder per fitur), contoh body, script CSRF/Inertia |
+| [`postman/PO-Keun.tests.postman_collection.json`](../../postman/PO-Keun.tests.postman_collection.json) | Test otomatis: skenario berurutan dengan assertion (bagian 6) |
 | [`postman/PO-Keun.local.postman_environment.json`](../../postman/PO-Keun.local.postman_environment.json) | Host lokal, akun demo, variabel id |
 | [`docs/api/endpoints/`](endpoints/README.md) | Dokumentasi per fitur: akses (permission, capability, syarat), aturan validasi, contoh body |
-| [`docs/api/catalog.json`](catalog.json) | Satu-satunya file yang ditulis tangan: pengelompokan fitur, ringkasan, catatan dan contoh body kurasi |
+| [`docs/api/catalog.json`](catalog.json) | Ditulis tangan: pengelompokan fitur, ringkasan, catatan dan contoh body kurasi |
+| [`docs/api/scenarios.json`](scenarios.json) | Ditulis tangan: skenario test otomatis |
 
 Jangan edit file hasil generate. Ubah kode atau `catalog.json`, lalu jalankan `docker compose run --rm app php artisan docs:api`. Test `tests/Feature/Docs/ApiDocsCatalogTest.php` gagal bila hasilnya basi.
 
@@ -20,7 +24,11 @@ docker compose exec app php artisan tenant:create demo "Demo Cafe" --admin-email
 npm run dev                                                  # Vite, agar versi aset Inertia stabil
 ```
 
-`--sample` membuat akun demo `arya@gmail.com` / `password` (super-admin) dan `cashier@gmail.com` / `password`.
+`--sample` membuat akun demo `arya@gmail.com` / `password` (super-admin) dan `cashier@gmail.com` / `password`. Email keduanya belum terverifikasi (P6-18, #125), jadi dashboard mengarah ke `/verify-email`. Tandai terverifikasi dulu:
+
+```bash
+docker compose exec app php artisan tenants:run --tenants=demo tinker --option="execute=App\\Models\\User::whereIn('email', ['arya@gmail.com', 'cashier@gmail.com'])->update(['email_verified_at' => now()]);"
+```
 
 **Host tenant.** Postman (Node) di Windows tidak selalu me-resolve `demo.localhost`. Tambahkan ke `C:\Windows\System32\drivers\etc\hosts` (sebagai Administrator):
 
@@ -39,10 +47,11 @@ npm run dev                                                  # Vite, agar versi 
 
 Dashboard adalah route web Laravel, bukan API token:
 
+- **Bot guard.** `POST /login` butuh token dari `GET /login` dan jeda 2 detik. Script koleksi mengurus keduanya, asalkan `GET /login` dikirim tepat sebelumnya. Tanpa token: `422 errors.human`.
 - **Sesi.** Login lewat `POST /login` (tenant) atau `POST /platform/login` (pusat). Cookie sesi disimpan Postman per host.
 - **CSRF.** Laravel mengirim cookie `XSRF-TOKEN`. Script koleksi menyimpannya per host dan mengisi header `X-XSRF-TOKEN` di setiap request yang mengubah data. Kirim `GET /login` (atau `GET /platform/login`) sekali sebelum login. Respon `419` berarti token kedaluwarsa: kirim `GET /login` lagi.
 - **Halaman (GET).** Request halaman membawa `X-Inertia: true` dan `X-Inertia-Version`. Laravel lalu menjawab JSON `{component, props, url, version}` dan tidak mengirim HTML. Script mengambil versi aset otomatis. Respon `409` berarti versi berubah (misalnya setelah `npm run build`): kirim ulang.
-- **Aksi (POST/PUT/PATCH/DELETE).** Header `Accept: application/json`. Error validasi menjawab `422` JSON `{message, errors}`. Sukses biasanya `302` ke halaman berikutnya, dan pesan sukses ada di props `flash` halaman tujuan.
+- **Aksi (POST/PUT/PATCH/DELETE).** Header `Accept: application/json`. Error validasi menjawab `422` JSON `{message, errors}`. Sukses biasanya `302` ke halaman berikutnya. Pesan sukses dan error dari redirect belum sampai ke halaman (P6-17, #124).
 - **Respon lain.** `401`: belum login. `403`: permission atau capability tidak dimiliki (pesan "Fitur ini tidak tersedia…" = capability/plan). Redirect ke `/dashboard/subscription`: langganan tenant suspended. Redirect ke `/confirm-password`: endpoint butuh konfirmasi password terbaru (`POST /confirm-password`).
 - **Upload file.** Request multipart memakai `POST` + field `_method` untuk PUT/PATCH (PHP hanya membaca multipart di POST). Pilih file di tab Body.
 
@@ -82,3 +91,31 @@ docker compose run --rm app php artisan docs:api --check  # gagal bila basi (jug
 ```
 
 Lalu import ulang koleksi di Postman (Replace). Di Claude Code: `/dev sync_docs`.
+
+## 6. Test API otomatis (Newman)
+
+```bash
+scripts/ci/api-test.sh                        # semua folder, sekitar 1,5 menit
+scripts/ci/api-test.sh "Retail" "Platform"    # folder tertentu
+```
+
+Script ini memakai koleksi `PO-Keun.tests`, membuat tenant `apitest` dan `apitest-retail` bila belum ada, dan menyalakan server sendiri di port 8099 (`API_TEST_PORT`). Tenant lain tidak disentuh. Data uji bernama unik per run, jadi script bisa dijalankan berulang. Laporan JUnit dan log ada di `tests/api/reports/`; di CI (job **API tests (Newman)**) laporan diunggah sebagai artifact `api-test-reports`. Hasil terakhir: [test-report.md](test-report.md).
+
+| Folder | Isi |
+|---|---|
+| Akses tanpa login (baca/ubah) | Setiap endpoint yang butuh login menjawab 401 |
+| Akses kasir | Halaman dan aksi di luar permission kasir menjawab 403 |
+| Halaman | Semua GET tanpa parameter: status dan komponen Inertia |
+| Folder lain | Alur per bagian aplikasi, termasuk kasus yang harus ditolak |
+
+Tiga folder pertama dibuat otomatis dari route. Folder lain dari `scenarios.json`, satu langkah per baris:
+
+```json
+{"call": "POST /dashboard/tables", "title": "kapasitas nol", "body": {"name": "x", "capacity": 0}, "status": 422, "errors": ["capacity"]}
+```
+
+`call` adalah kunci endpoint di katalog. Field lain: `body`, `query`, `params`, `status`, `location`, `errors`, `check` (nilai di respon), `save` (simpan ke variabel), `known_issue`. Penjelasannya ada di `app/Support/ApiDocs/ScenarioRenderer.php`.
+
+- **Endpoint baru** wajib punya langkah, atau alasan di `excluded`. `tests/Feature/Docs/ApiScenariosTest.php` menjaganya.
+- **`known_issue`** berarti langkah itu mencatat perilaku yang salah beserta kartunya. Saat bug diperbaiki, langkah itu gagal dan harus diubah ke perilaku yang benar.
+- **Di aplikasi Postman**, koleksi ini bisa dijalankan lewat Collection Runner, satu folder per run. Jalankan `scripts/ci/api-test.sh` sekali agar tenant tersedia. Folder yang login sebagai owner atau operator butuh `owner_password` dan `platform_password`, yang diganti acak oleh setiap run script.

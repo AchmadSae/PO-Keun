@@ -26,7 +26,7 @@ Review dilakukan sebelum integrasi UI (Phase 7) dan sebelum Ahmad menguji manual
 - Halaman `dashboard/product-attributes` dan `reports/retail` menjawab 403 di tenant F&B: memang capability profil retail.
 - `regions/*`, `receivables/customer-statement`, `payables/supplier-statement` butuh query (`province_id`, `customer_id`, ...). Contoh query ada di koleksi.
 - Endpoint peran, pengaturan pembayaran, dan rekening bank butuh `POST /confirm-password` lebih dulu.
-- Semua route dashboard butuh email terverifikasi dan password sementara sudah diganti. Akun demo `--sample` belum terverifikasi (koreksi dari test API P6-13, lihat P6-18 #125). Admin dari `tenant:create` harus ganti password dulu.
+- Semua route dashboard butuh email terverifikasi dan password sementara sudah diganti. Akun demo `--sample` sudah memenuhi keduanya (sejak P6-18; tenant yang dibuat sebelumnya: jalankan ulang `UserSeeder` atau verifikasi manual). Admin dari `tenant:create` harus ganti password dulu.
 
 ## Yang belum di-review
 

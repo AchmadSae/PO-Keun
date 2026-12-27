@@ -25,11 +25,7 @@ docker compose exec app php artisan tenant:create demo "Demo Cafe" --admin-email
 npm run dev                                                  # Vite, agar versi aset Inertia stabil
 ```
 
-`--sample` membuat akun demo `arya@gmail.com` / `password` (super-admin) dan `cashier@gmail.com` / `password`. Email keduanya belum terverifikasi (P6-18, #125), jadi dashboard mengarah ke `/verify-email`. Tandai terverifikasi dulu:
-
-```bash
-docker compose exec app php artisan tenants:run --tenants=demo tinker --option="execute=App\\Models\\User::whereIn('email', ['arya@gmail.com', 'cashier@gmail.com'])->update(['email_verified_at' => now()]);"
-```
+`--sample` membuat akun demo `arya@gmail.com` / `password` (super-admin) dan `cashier@gmail.com` / `password`.
 
 **Host tenant.** Postman (Node) di Windows tidak selalu me-resolve `demo.localhost`. Tambahkan ke `C:\Windows\System32\drivers\etc\hosts` (sebagai Administrator):
 

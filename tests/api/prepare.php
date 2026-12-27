@@ -48,7 +48,6 @@ foreach (['apitest', 'apitest-retail'] as $slug) {
     ]);
 
     $token = $tenant->run(function () use ($slug, $password) {
-        User::whereIn('email', ['arya@gmail.com', 'cashier@gmail.com'])->whereNull('email_verified_at')->update(['email_verified_at' => now()]);
         User::where('email', "owner@{$slug}.test")->firstOrFail()
             ->forceFill(['password' => $password, 'must_change_password' => false, 'email_verified_at' => now()])->save();
 

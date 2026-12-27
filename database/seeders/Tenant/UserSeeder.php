@@ -26,6 +26,8 @@ class UserSeeder extends Seeder
             ]
         );
 
+        $this->verify($admin);
+
         $superAdminRole = Role::where('name', 'super-admin')->first();
         $permissions = Permission::all();
 
@@ -43,6 +45,8 @@ class UserSeeder extends Seeder
             ]
         );
 
+        $this->verify($cashier);
+
         $cashierRole = Role::where('name', 'cashier')->first();
 
         if ($cashierRole) {
@@ -57,5 +61,13 @@ class UserSeeder extends Seeder
         $cashier->syncPermissions($transactionsPermission ? [$transactionsPermission] : []);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+
+    /** Dashboard routes need a verified e-mail, and demo accounts have no inbox. */
+    private function verify(User $user): void
+    {
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
     }
 }

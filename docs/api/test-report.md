@@ -32,6 +32,6 @@ Yang **tidak** diuji di sini: tampilan dan JavaScript, beban, transaksi sungguha
 | P6-15 (#122) | Bayar nanti tanpa pelanggan diterima dan membuat piutang tanpa pelanggan | Ya |
 | P6-16 (#123) | Error 500: label kirim tanpa pelanggan, hapus varian/atribut yang terpakai, detail kategori/produk, id bukan angka | Ya |
 | P6-17 (#124) | Pesan sukses dan error (`flash`) tidak pernah sampai ke halaman | Tidak |
-| P6-18 (#125) | Akun demo `--sample` tertahan di verifikasi email | Tidak, `tests/api/prepare.php` memverifikasinya |
+| P6-18 (#125) | Akun demo `--sample` tertahan di verifikasi email | Tidak. Diperbaiki setelah laporan ini |
 
 Diperbaiki di P6-13: `POST /login` di koleksi `PO-Keun.postman_collection.json` selalu ditolak 422 karena token bot guard tidak dikirim. Nilai yang disimpan script (`qr_uuid`, `table`) juga tertutup nilai bawaan environment.

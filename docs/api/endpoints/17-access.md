@@ -35,8 +35,15 @@ Simpan Roles baru
 - **Route:** `roles.store` · `RoleController@store`
 - **Akses:** login tenant (sesi) · permission `roles-create` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `RoleRequest`
 
-Catatan review: controller memakai `App\Http\Requests\RoleRequest` yang tidak ada di repo, sehingga endpoint ini (dan `PUT`) menjawab 500. Body di sini mengikuti field yang dibaca controller (`name`, `selectedPermission`).
+`selectedPermission` berisi id atau nama permission (dashboard mengirim id); array kosong berarti tanpa permission. Butuh `POST /confirm-password` lebih dulu.
+
+| Field | Aturan |
+|---|---|
+| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |
+| `selectedPermission` | present, array |
+| `selectedPermission.*` | required, (closure) |
 
 Contoh body (JSON):
 
@@ -67,8 +74,15 @@ Ubah Roles
 - **Akses:** login tenant (sesi) · permission `roles-update` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `role`
+- **Validasi:** `RoleRequest`
 
-Lihat `POST /dashboard/roles`: 500 karena `RoleRequest` tidak ada.
+Sama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403).
+
+| Field | Aturan |
+|---|---|
+| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |
+| `selectedPermission` | present, array |
+| `selectedPermission.*` | required, (closure) |
 
 Contoh body (JSON):
 
@@ -90,6 +104,8 @@ Hapus Roles
 - **Akses:** login tenant (sesi) · permission `roles-delete` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `role`
+
+Peran `super-admin` tidak bisa dihapus (403). Butuh `POST /confirm-password` lebih dulu.
 
 ## POST /dashboard/users
 

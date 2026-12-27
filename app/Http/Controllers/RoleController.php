@@ -47,11 +47,13 @@ class RoleController extends Controller
      */
     public function store(RoleRequest $request)
     {
+        $permissions = $request->permissions();
+
         // create new role data
-        $role = Role::create(['name' => $request->name]);
+        $role = Role::create(['name' => $request->validated('name')]);
 
         // give permissions to role
-        $role->givePermissionTo($request->selectedPermission);
+        $role->givePermissionTo($permissions);
 
         $this->auditLogService->log(
             event: 'role.created',
@@ -60,7 +62,7 @@ class RoleController extends Controller
             description: 'Role baru dibuat.',
             after: [
                 'name' => $role->name,
-                'permissions' => $this->auditLogService->permissionNames($request->selectedPermission),
+                'permissions' => $this->auditLogService->permissionNames($permissions),
             ],
         );
 
@@ -73,6 +75,9 @@ class RoleController extends Controller
      */
     public function update(RoleRequest $request, Role $role)
     {
+        $this->denySuperAdmin($role);
+
+        $permissions = $request->permissions();
         $beforePermissions = $role->permissions()->pluck('name')->all();
         $before = [
             'name' => $role->name,
@@ -80,12 +85,12 @@ class RoleController extends Controller
         ];
 
         // update role data
-        $role->update(['name' => $request->name]);
+        $role->update(['name' => $request->validated('name')]);
 
         // sync role permissions
-        $role->syncPermissions($request->selectedPermission);
+        $role->syncPermissions($permissions);
 
-        $afterPermissions = $this->auditLogService->permissionNames($request->selectedPermission);
+        $afterPermissions = $this->auditLogService->permissionNames($permissions);
 
         $this->auditLogService->log(
             event: 'role.updated',
@@ -119,6 +124,8 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
+        $this->denySuperAdmin($role);
+
         $before = [
             'name' => $role->name,
             'permissions' => $role->permissions()->pluck('name')->all(),
@@ -137,5 +144,14 @@ class RoleController extends Controller
 
         // render view
         return back();
+    }
+
+    /**
+     * super-admin passes every permission in code (User::hasPermissionTo), so its stored
+     * permissions mean nothing, and renaming or deleting it would lock the admin out.
+     */
+    private function denySuperAdmin(Role $role): void
+    {
+        abort_if($role->name === 'super-admin', 403, 'Peran super-admin tidak dapat diubah atau dihapus.');
     }
 }

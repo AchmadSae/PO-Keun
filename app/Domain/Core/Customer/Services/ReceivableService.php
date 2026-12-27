@@ -77,15 +77,27 @@ class ReceivableService
         ];
     }
 
+    /**
+     * Customers with the largest outstanding balance. Total and paid both come from the
+     * customer's unpaid receivables only, so a settled receivable does not hide an open one.
+     * Ordered by a subquery: PostgreSQL does not allow a select alias inside an ORDER BY
+     * expression.
+     */
     public function getTopCustomersByReceivable(int $limit = 10): Collection
     {
-        return Customer::withSum([
-            'receivables as total_receivable' => fn ($q) => $q->where('status', '!=', 'paid'),
-        ], 'total')
-            ->withSum([
-                'receivables as total_paid' => fn ($q) => $q,
-            ], 'paid')
-            ->orderByRaw('COALESCE(total_receivable, 0) DESC')
+        $unpaid = fn ($q) => $q->where('status', '!=', 'paid');
+
+        return Customer::query()
+            ->whereHas('receivables', $unpaid)
+            ->withSum(['receivables as total_receivable' => $unpaid], 'total')
+            ->withSum(['receivables as total_paid' => $unpaid], 'paid')
+            ->orderByDesc(
+                Receivable::query()
+                    ->selectRaw('COALESCE(SUM(total - paid), 0)')
+                    ->whereColumn('receivables.customer_id', 'customers.id')
+                    ->where('status', '!=', 'paid')
+            )
+            ->orderBy('customers.id')
             ->limit($limit)
             ->get()
             ->map(fn ($c) => [

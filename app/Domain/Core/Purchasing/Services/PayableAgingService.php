@@ -29,15 +29,25 @@ class PayableAgingService
         });
     }
 
+    /**
+     * Suppliers with the largest outstanding balance; same rules as
+     * ReceivableService::getTopCustomersByReceivable().
+     */
     public function getTopSuppliersByPayable(int $limit = 10): Collection
     {
-        return Supplier::withSum([
-            'payables as total_payable' => fn ($q) => $q->where('status', '!=', 'paid'),
-        ], 'total')
-            ->withSum([
-                'payables as total_paid' => fn ($q) => $q,
-            ], 'paid')
-            ->orderByRaw('COALESCE(total_payable, 0) DESC')
+        $unpaid = fn ($q) => $q->where('status', '!=', 'paid');
+
+        return Supplier::query()
+            ->whereHas('payables', $unpaid)
+            ->withSum(['payables as total_payable' => $unpaid], 'total')
+            ->withSum(['payables as total_paid' => $unpaid], 'paid')
+            ->orderByDesc(
+                Payable::query()
+                    ->selectRaw('COALESCE(SUM(total - paid), 0)')
+                    ->whereColumn('payables.supplier_id', 'suppliers.id')
+                    ->where('status', '!=', 'paid')
+            )
+            ->orderBy('suppliers.id')
             ->limit($limit)
             ->get()
             ->map(fn ($s) => [

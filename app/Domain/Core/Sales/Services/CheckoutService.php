@@ -14,6 +14,7 @@ use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * POS checkout (P3-09, ADR-0001 rule 5; moved unchanged from TransactionController::store):
@@ -130,6 +131,15 @@ class CheckoutService
             $loyaltyDiscount = (int) data_get($checkoutPreview, 'summary.loyalty_discount_total', 0);
             $appliedManualDiscount = (int) data_get($checkoutPreview, 'summary.manual_discount_total', 0);
             $grandTotal = (int) data_get($checkoutPreview, 'summary.grand_total', 0);
+
+            // P6-10: cash must cover the total. Thrown inside the transaction, so nothing is
+            // written, the shift lock is released and the cart stays as it was.
+            if ($isCashPayment && $cashAmount < $grandTotal) {
+                throw ValidationException::withMessages([
+                    'cash' => 'Uang tunai kurang dari total belanja (Rp '.number_format($grandTotal, 0, ',', '.').').',
+                ]);
+            }
+
             $changeAmount = $isCashPayment ? max(0, $cashAmount - $grandTotal) : 0;
 
             $transaction = Transaction::create([

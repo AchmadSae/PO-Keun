@@ -5,6 +5,7 @@ namespace App\Domain\Core\Sales\Http\Controllers;
 use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Sales\Http\Requests\CheckoutRequest;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Services\CartPricingService;
@@ -609,9 +610,10 @@ class TransactionController extends Controller
     }
 
     /**
-     * store: POS checkout. The business rules live in CheckoutService (P3-09).
+     * store: POS checkout. Input shapes are validated by CheckoutRequest (P6-10); the
+     * business rules live in CheckoutService (P3-09).
      */
-    public function store(Request $request)
+    public function store(CheckoutRequest $request)
     {
         $result = $this->checkoutService->checkout(new CheckoutInput(
             cashierId: auth()->user()->id,

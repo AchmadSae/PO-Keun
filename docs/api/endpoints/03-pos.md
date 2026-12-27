@@ -248,8 +248,22 @@ Checkout POS dari keranjang kasir yang login
 - **Route:** `transactions.store` · `TransactionController@store`
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `CheckoutRequest`
 
-Tidak ada FormRequest; aturan ada di `CheckoutService`. Keranjang kosong 422. `payment_gateway`: kosong = tunai, atau `midtrans`/`xendit`/`bank_transfer` yang aktif di pengaturan pembayaran (bila belum siap: redirect dengan error). `pay_later: true` butuh `customer_id` dan `due_date` (nota piutang). Berhasil: 302 ke `/dashboard/transactions/{invoice}/print`; script menyimpan `invoice`. Catatan review: uang tunai kurang dari total tetap tercatat lunas.
+Bentuk input divalidasi `CheckoutRequest`; aturan bisnis di `CheckoutService`. Keranjang kosong 422. Tunai: `cash` harus ≥ total setelah diskon, voucher, dan poin, bila kurang 422 pada field `cash` tanpa menulis apa pun. `payment_gateway`: kosong = tunai, atau `midtrans`/`xendit`/`bank_transfer` yang aktif di pengaturan pembayaran (bila belum siap: redirect dengan error). `pay_later: true` butuh `customer_id` dan `due_date` (nota piutang). Berhasil: 302 ke `/dashboard/transactions/{invoice}/print`; script menyimpan `invoice`.
+
+| Field | Aturan |
+|---|---|
+| `bank_account_id` | nullable, integer, exists:bank_accounts,id |
+| `cash` | nullable, integer, min:0 |
+| `customer_id` | nullable, integer, exists:customers,id |
+| `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |
+| `discount` | nullable, integer, min:0 |
+| `due_date` | nullable, date |
+| `pay_later` | nullable, boolean |
+| `payment_gateway` | nullable, string, in:midtrans,xendit,bank_transfer |
+| `redeem_points` | nullable, integer, min:0 |
+| `shipping_cost` | nullable, integer, min:0 |
 
 Contoh body (JSON):
 

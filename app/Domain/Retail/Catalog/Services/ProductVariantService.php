@@ -111,6 +111,11 @@ class ProductVariantService
 
     public function delete(ProductVariant $variant): void
     {
+        // The stock ledger is history: it is never removed with its variant (P6-16).
+        if ($variant->stockMutations()->exists()) {
+            throw ValidationException::withMessages(['variant' => 'Varian ini punya riwayat stok sehingga tidak bisa dihapus. Nonaktifkan "Aktif dijual" agar tidak dijual lagi.']);
+        }
+
         $before = $this->auditPayload($variant->fresh('values.attribute'));
 
         $variant->delete();

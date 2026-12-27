@@ -4607,49 +4607,6 @@
                     "core.catalog.manage"
                 ],
                 "operationId": "categories.destroy"
-            },
-            "get": {
-                "tags": [
-                    "Katalog dan harga"
-                ],
-                "summary": "Detail Categories",
-                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `categories-access`  \n**Capability:** `core.catalog.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `categories.show` · `CategoryController@show`",
-                "parameters": [
-                    {
-                        "name": "category",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "$ref": "#/components/responses/Html"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    }
-                },
-                "security": [
-                    {
-                        "tenantSession": []
-                    }
-                ],
-                "x-permissions": [
-                    "categories-access"
-                ],
-                "x-capabilities": [
-                    "core.catalog.manage"
-                ],
-                "operationId": "categories.show"
             }
         },
         "/dashboard/categories/{category}/edit": {
@@ -7137,49 +7094,6 @@
                     "core.catalog.manage"
                 ],
                 "operationId": "products.destroy"
-            },
-            "get": {
-                "tags": [
-                    "Katalog dan harga"
-                ],
-                "summary": "Detail Products",
-                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `products-access`  \n**Capability:** `core.catalog.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `products.show` · `ProductController@show`",
-                "parameters": [
-                    {
-                        "name": "product",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "$ref": "#/components/responses/Html"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthenticated"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/NotFound"
-                    }
-                },
-                "security": [
-                    {
-                        "tenantSession": []
-                    }
-                ],
-                "x-permissions": [
-                    "products-access"
-                ],
-                "x-capabilities": [
-                    "core.catalog.manage"
-                ],
-                "operationId": "products.show"
             }
         },
         "/dashboard/products/{product}/edit": {

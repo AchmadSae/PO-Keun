@@ -58,6 +58,7 @@ use App\Domain\Shared\Catalog\VariantLookup;
 use App\Support\ProductionSecurityBaseline;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -80,6 +81,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerMorphMap();
+        $this->constrainIdRouteParameters();
 
         $issues = ProductionSecurityBaseline::issues();
 
@@ -88,6 +90,28 @@ class AppServiceProvider extends ServiceProvider
                 'issues' => $issues,
             ]);
         }
+    }
+
+    /**
+     * Route parameters that are database ids only match digits, so "/receivables/abc" is a 404
+     * and never reaches PostgreSQL (22P02/22003, a 500). Add new id parameters here;
+     * ServerErrorCasesTest fails when one is missing.
+     */
+    private function constrainIdRouteParameters(): void
+    {
+        $id = '[0-9]{1,18}';
+
+        Route::patterns(array_fill_keys([
+            'auditLog', 'bankAccount', 'cart_id', 'cashierShift', 'category', 'crmCampaign', 'crm_campaign',
+            'customer', 'customerSegment', 'customer_segment', 'customer_voucher', 'fnbOrderQueue',
+            'fnbReservation', 'goodsReceiving', 'item', 'log', 'member', 'modifier_group', 'outlet', 'payable',
+            'pricing_rule', 'product', 'productAttribute', 'productUnit', 'productVariant', 'purchaseOrder',
+            'receivable', 'role', 'salesReturn', 'stockOpname', 'stockTransfer', 'supplier', 'supplierReturn',
+            'table', 'transaction',
+        ], $id));
+
+        // users.destroy also takes a comma separated list (bulk delete).
+        Route::pattern('user', "{$id}(,{$id})*");
     }
 
     /**

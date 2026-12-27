@@ -8,7 +8,7 @@ Syarat bersama semua route `/dashboard/*` (tidak diulang di tabel ringkasan): lo
 
 Laporan review backend Phase 1–6 (temuan bug yang belum diperbaiki): [`docs/api/review-phase-1-6.md`](../review-phase-1-6.md). Endpoint yang terdampak diberi "Catatan review".
 
-Total: **263 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.json`](../../../postman/PO-Keun.postman_collection.json), environment: [`postman/PO-Keun.local.postman_environment.json`](../../../postman/PO-Keun.local.postman_environment.json).
+Total: **261 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.json`](../../../postman/PO-Keun.postman_collection.json), environment: [`postman/PO-Keun.local.postman_environment.json`](../../../postman/PO-Keun.local.postman_environment.json).
 
 | Fitur | Modul | Endpoint |
 |---|---|---|
@@ -17,7 +17,7 @@ Total: **263 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.j
 | [POS dan transaksi](03-pos.md) | Core/Sales, Core/Payment | 21 |
 | [Shift kasir](04-cashier.md) | Core/Cashier | 4 |
 | [Retur penjualan](05-sales-returns.md) | Core/Sales | 4 |
-| [Katalog dan harga](06-catalog.md) | Core/Catalog, Retail/Catalog | 34 |
+| [Katalog dan harga](06-catalog.md) | Core/Catalog, Retail/Catalog | 32 |
 | [Stok](07-inventory.md) | Core/Inventory | 17 |
 | [Pembelian dan hutang](08-purchasing.md) | Core/Purchasing | 26 |
 | [Pelanggan dan member](09-customers.md) | Core/Customer | 17 |

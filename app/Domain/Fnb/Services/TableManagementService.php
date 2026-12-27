@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Domain\Fnb\Services;
+
+use App\Domain\Fnb\Models\Table;
+use App\Domain\Fnb\Repositories\TableSessionRepository;
+use BaconQrCode\Renderer\GDLibRenderer;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Dashboard management of F&B tables and their QR codes (P6-11). A table belongs to the
+ * current outlet (BelongsToOutlet); its QR encodes the public order page of this tenant.
+ */
+class TableManagementService
+{
+    public const QR_FORMATS = ['svg', 'png'];
+
+    public function __construct(
+        private readonly TableSessionRepository $sessionRepository
+    ) {}
+
+    /** @param array{name: string, capacity?: int|null, location?: string|null} $data */
+    public function create(array $data): Table
+    {
+        return Table::create([
+            'name' => $data['name'],
+            'slug' => Str::slug($data['name']),
+            'capacity' => $data['capacity'] ?? null,
+            'location' => $data['location'] ?? null,
+            'qr_uuid' => (string) Str::uuid(),
+            'status' => Table::STATUS_AVAILABLE,
+        ]);
+    }
+
+    /** @param array{name: string, capacity?: int|null, location?: string|null} $data */
+    public function update(Table $table, array $data): Table
+    {
+        $table->update([
+            'name' => $data['name'],
+            'slug' => Str::slug($data['name']),
+            'capacity' => $data['capacity'] ?? null,
+            'location' => $data['location'] ?? null,
+        ]);
+
+        return $table;
+    }
+
+    /** Refused while a guest still has an open session at the table (decision on P6-11). */
+    public function deactivate(Table $table): Table
+    {
+        if ($this->hasOpenSession($table)) {
+            throw ValidationException::withMessages([
+                'table' => 'Meja masih punya sesi pesanan yang terbuka. Tutup sesinya dulu.',
+            ]);
+        }
+
+        $table->update(['status' => Table::STATUS_INACTIVE]);
+
+        return $table;
+    }
+
+    public function activate(Table $table): Table
+    {
+        $table->update(['status' => Table::STATUS_AVAILABLE]);
+
+        return $table;
+    }
+
+    /** A new QR; the printed one stops opening sessions. A session already open keeps going. */
+    public function regenerateQr(Table $table): Table
+    {
+        $table->update(['qr_uuid' => (string) Str::uuid()]);
+
+        return $table;
+    }
+
+    public function hasOpenSession(Table $table): bool
+    {
+        return $this->sessionRepository->activeForTable($table->id) !== null;
+    }
+
+    public function orderUrl(Table $table): string
+    {
+        return route('fnb.qr.page', $table->qr_uuid);
+    }
+
+    public function qrImage(Table $table, string $format, int $size): string
+    {
+        $url = $this->orderUrl($table);
+
+        if ($format === 'png') {
+            return (new Writer(new GDLibRenderer($size)))->writeString($url);
+        }
+
+        return (new Writer(new ImageRenderer(new RendererStyle($size), new SvgImageBackEnd)))->writeString($url);
+    }
+
+    public function payload(Table $table): array
+    {
+        return [
+            'id' => $table->id,
+            'outlet_id' => $table->outlet_id,
+            'name' => $table->name,
+            'capacity' => $table->capacity,
+            'location' => $table->location,
+            'status' => $table->status,
+            'is_active' => $table->isActive(),
+            'qr_uuid' => $table->qr_uuid,
+            'order_url' => $this->orderUrl($table),
+            'has_open_session' => $this->hasOpenSession($table),
+        ];
+    }
+}

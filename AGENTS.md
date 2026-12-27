@@ -145,6 +145,7 @@ Every state-changing platform action (operator login/logout, `tenant:*`, `subscr
 | `/stock-opnames` | Stock opname (audit inventory) |
 | `/stock-mutations` | Stock mutation history |
 | `/cashier-shifts` | Open/close cashier shifts |
+| `/tables` | F&B tables and QR codes (JSON, P6-11; capability `fnb.table.manage`) |
 | `/outlets` | Outlets, outlet access, outlet profile override (switcher in the header) |
 | `/audit-logs` | Activity audit trail |
 | `/settings/*` | Payments, bank accounts, store profile, targets |

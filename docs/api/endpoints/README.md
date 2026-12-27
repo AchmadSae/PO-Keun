@@ -8,7 +8,7 @@ Syarat bersama semua route `/dashboard/*` (tidak diulang di tabel ringkasan): lo
 
 Laporan review backend Phase 1–6 (temuan bug yang belum diperbaiki): [`docs/api/review-phase-1-6.md`](../review-phase-1-6.md). Endpoint yang terdampak diberi "Catatan review".
 
-Total: **256 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.json`](../../../postman/PO-Keun.postman_collection.json), environment: [`postman/PO-Keun.local.postman_environment.json`](../../../postman/PO-Keun.local.postman_environment.json).
+Total: **263 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.json`](../../../postman/PO-Keun.postman_collection.json), environment: [`postman/PO-Keun.local.postman_environment.json`](../../../postman/PO-Keun.local.postman_environment.json).
 
 | Fitur | Modul | Endpoint |
 |---|---|---|
@@ -23,7 +23,7 @@ Total: **256 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.j
 | [Pelanggan dan member](09-customers.md) | Core/Customer | 17 |
 | [CRM: segmen, voucher dan kampanye](10-crm.md) | Core/Customer | 27 |
 | [Piutang](11-receivables.md) | Core/Customer | 9 |
-| [F&B: dapur, reservasi, modifier dan QR order](12-fnb.md) | Fnb | 20 |
+| [F&B: dapur, reservasi, modifier dan QR order](12-fnb.md) | Fnb | 27 |
 | [Webhook pembayaran](13-payment-webhooks.md) | Core/Payment | 2 |
 | [Laporan dan audit](14-reports.md) | Core/Sales, Core/Audit, Retail | 6 |
 | [Pengaturan](15-settings.md) | Core/Settings, Core/Payment | 16 |

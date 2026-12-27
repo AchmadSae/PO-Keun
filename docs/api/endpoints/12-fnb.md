@@ -23,6 +23,13 @@ Layar dapur, reservasi meja, grup modifier, halaman publik QR order, status pesa
 | POST | `/dashboard/reservations` | Simpan Reservations baru | login tenant (sesi) · permission `reservations-access` · permission `reservations-create` · capability `fnb.reservation.manage` |
 | GET | `/dashboard/reservations` | Daftar Reservations | login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` |
 | PATCH | `/dashboard/reservations/{fnbReservation}/status` | Update Status | login tenant (sesi) · permission `reservations-access` · permission `reservations-update` · capability `fnb.reservation.manage` |
+| POST | `/dashboard/tables` | Buat meja baru di outlet aktif dengan QR baru | login tenant (sesi) · permission `tables-create` · capability `fnb.table.manage` |
+| GET | `/dashboard/tables` | Daftar meja di outlet aktif, beserta URL order dan status sesi | login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` |
+| PUT | `/dashboard/tables/{table}` | Ubah nama, kapasitas, dan lokasi meja | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
+| POST | `/dashboard/tables/{table}/activate` | Aktifkan kembali meja yang dinonaktifkan | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
+| POST | `/dashboard/tables/{table}/deactivate` | Nonaktifkan meja; ditolak selama masih ada sesi terbuka | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
+| GET | `/dashboard/tables/{table}/qr` | Unduh gambar QR meja (SVG atau PNG) | login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` |
+| POST | `/dashboard/tables/{table}/regenerate-qr` | Buat QR baru untuk meja; QR lama tidak berlaku | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
 | GET | `/order-status/{token}` | The public order-status/receipt page shell (no login). The page itself polls the status API below; an unknown token answers there | publik |
 | GET | `/order/{qr_uuid}` | The public QR menu page shell (no login). The page itself fetches the session and menu through the API below; an unknown or disallowed table answers there | publik |
 | GET | `/queue-display/{display_token}` | The public queue-display page shell (no login), identified by its opaque token. */ | publik |
@@ -335,6 +342,129 @@ Contoh body (JSON):
     "status": "booked"
 }
 ```
+
+## POST /dashboard/tables
+
+Buat meja baru di outlet aktif dengan QR baru
+
+- **URL:** `{tenant_url}/dashboard/tables`
+- **Route:** `tables.store` · `TableController@store`
+- **Akses:** login tenant (sesi) · permission `tables-create` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Validasi:** `TableRequest`
+
+Meja dibuat di outlet aktif; nama unik per outlet. Respon 201 JSON berisi `qr_uuid` dan `order_url`; script menyimpan `qr_uuid` dan `table` untuk request berikutnya.
+
+| Field | Aturan |
+|---|---|
+| `capacity` | nullable, integer, min:1, max:100 |
+| `location` | nullable, string, max:100 |
+| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |
+
+Contoh body (JSON):
+
+```json
+{
+    "name": "Meja 1",
+    "capacity": 4,
+    "location": "Indoor"
+}
+```
+
+## GET /dashboard/tables
+
+Daftar meja di outlet aktif, beserta URL order dan status sesi
+
+- **URL:** `{tenant_url}/dashboard/tables`
+- **Route:** `tables.index` · `TableController@index`
+- **Akses:** login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## PUT /dashboard/tables/{table}
+
+Ubah nama, kapasitas, dan lokasi meja
+
+- **URL:** `{tenant_url}/dashboard/tables/{table}`
+- **Route:** `tables.update` · `TableController@update`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `table`
+- **Validasi:** `TableRequest`
+
+Meja outlet lain 404 (scope outlet).
+
+| Field | Aturan |
+|---|---|
+| `capacity` | nullable, integer, min:1, max:100 |
+| `location` | nullable, string, max:100 |
+| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |
+
+Contoh body (JSON):
+
+```json
+{
+    "name": "Meja 1",
+    "capacity": 6,
+    "location": "Teras"
+}
+```
+
+## POST /dashboard/tables/{table}/activate
+
+Aktifkan kembali meja yang dinonaktifkan
+
+- **URL:** `{tenant_url}/dashboard/tables/{table}/activate`
+- **Route:** `tables.activate` · `TableController@activate`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `table`
+
+## POST /dashboard/tables/{table}/deactivate
+
+Nonaktifkan meja; ditolak selama masih ada sesi terbuka
+
+- **URL:** `{tenant_url}/dashboard/tables/{table}/deactivate`
+- **Route:** `tables.deactivate` · `TableController@deactivate`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `table`
+
+QR meja nonaktif tidak membuka sesi (`GET /api/qr/{qr_uuid}` 404). Ditolak 422 (`table`) selama meja masih punya sesi pesanan terbuka.
+
+## GET /dashboard/tables/{table}/qr
+
+Unduh gambar QR meja (SVG atau PNG)
+
+- **URL:** `{tenant_url}/dashboard/tables/{table}/qr`
+- **Route:** `tables.qr` · `TableController@qr`
+- **Akses:** login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `table`
+
+Gambar QR berisi URL `/order/{qr_uuid}` di host tenant. `format`: `svg` (default) atau `png`; `size` 100–2000 px.
+
+| Field | Aturan |
+|---|---|
+| `format` | nullable, in:svg,png |
+| `size` | nullable, integer, min:100, max:2000 |
+
+Contoh query:
+
+```
+?format=svg&size=400
+```
+
+## POST /dashboard/tables/{table}/regenerate-qr
+
+Buat QR baru untuk meja; QR lama tidak berlaku
+
+- **URL:** `{tenant_url}/dashboard/tables/{table}/regenerate-qr`
+- **Route:** `tables.regenerate-qr` · `TableController@regenerateQr`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `table`
+
+Membuat `qr_uuid` baru; QR lama tidak lagi membuka sesi. Sesi yang sedang berjalan tidak terputus.
 
 ## GET /order-status/{token}
 

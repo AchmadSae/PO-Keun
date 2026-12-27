@@ -72,6 +72,8 @@ Route::group(['prefix' => 'dashboard', 'middleware' => ['auth', 'verified', 'pas
 
     Route::middleware('capability:fnb.modifier.manage')->group(app_path('Domain/Fnb/dashboard.php'));
 
+    Route::middleware('capability:fnb.table.manage')->group(app_path('Domain/Fnb/tables.php'));
+
     Route::middleware('capability:fnb.kitchen.manage')->group(app_path('Domain/Fnb/kitchen.php'));
 
     Route::middleware('capability:fnb.reservation.manage')->group(app_path('Domain/Fnb/reservation.php'));

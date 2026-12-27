@@ -256,7 +256,7 @@ Bentuk input divalidasi `CheckoutRequest`; aturan bisnis di `CheckoutService`. K
 |---|---|
 | `bank_account_id` | nullable, integer, exists:bank_accounts,id |
 | `cash` | nullable, integer, min:0 |
-| `customer_id` | nullable, integer, exists:customers,id |
+| `customer_id` | required_if_accepted:pay_later, nullable, integer, exists:customers,id |
 | `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |
 | `discount` | nullable, integer, min:0 |
 | `due_date` | nullable, date |

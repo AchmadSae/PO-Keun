@@ -2794,7 +2794,7 @@
                                             "integer",
                                             "null"
                                         ],
-                                        "description": "Aturan lain: `exists:customers,id`"
+                                        "description": "Aturan lain: `required_if_accepted:pay_later`, `exists:customers,id`"
                                     },
                                     "customer_voucher_id": {
                                         "type": [

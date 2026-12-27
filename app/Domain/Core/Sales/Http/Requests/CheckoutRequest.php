@@ -40,10 +40,16 @@ class CheckoutRequest extends FormRequest
             'discount' => ['nullable', 'integer', 'min:0'],
             'shipping_cost' => ['nullable', 'integer', 'min:0'],
             'redeem_points' => ['nullable', 'integer', 'min:0'],
-            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
+            // A receivable needs someone to bill.
+            'customer_id' => ['required_if_accepted:pay_later', 'nullable', 'integer', 'exists:customers,id'],
             'customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
             'bank_account_id' => ['nullable', 'integer', 'exists:bank_accounts,id'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['customer_id.required_if_accepted' => 'Pelanggan wajib dipilih untuk bayar nanti.'];
     }
 
     public function attributes(): array

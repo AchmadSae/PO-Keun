@@ -23,6 +23,7 @@ class TenantDemoSeeder extends Seeder
             SampleDataSeeder::class,
             OperationalCoreSeeder::class,
             FeatureCoverageSeeder::class,
+            FnbTableSampleSeeder::class,
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

@@ -63,12 +63,8 @@ Variabel id (`{{product}}`, `{{customer}}`, `{{outlet}}`, ...) bawaannya `1`. Ga
 6. `POST /dashboard/cashier-shifts/{{cashier_shift}}/close` (`actual_cash`).
 
 **C. QR order F&B + webhook**
-1. Buat meja (belum ada endpoint pengelolaan meja, lihat laporan review):
-
-   ```bash
-   docker compose exec app php artisan tinker --execute="tenancy()->initialize('demo'); echo App\Domain\Fnb\Models\Table::create(['outlet_id' => 1, 'name' => 'Meja 1', 'qr_uuid' => (string) Str::uuid(), 'capacity' => 4])->qr_uuid;"
-   ```
-2. Isi `qr_uuid` dengan hasilnya → `GET /api/qr/{{qr_uuid}}` → `GET /api/qr/{{session}}/menu`.
+1. Buat meja: `POST /dashboard/tables` (folder F&B, login sebagai admin tenant). Script menyimpan `qr_uuid`. Tenant `--sample` sudah punya Meja 1–4 (`GET /dashboard/tables`). Gambar QR: `GET /dashboard/tables/{{table}}/qr?format=png`.
+2. `GET /api/qr/{{qr_uuid}}` → `GET /api/qr/{{session}}/menu`.
 3. `POST /api/qr/{{session}}/checkout` dengan `payment_method: "midtrans"` (Midtrans harus aktif di Pengaturan Pembayaran).
 4. `POST /api/webhooks/midtrans`: signature dihitung script. Respon `200`, transaksi menjadi `paid`. Kirim ulang: tetap `200`, tidak ada perubahan (idempoten).
 5. `GET /api/order-status/{{token}}`.

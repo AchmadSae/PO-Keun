@@ -356,6 +356,37 @@
       },
       "notes": "Header `X-CALLBACK-TOKEN` harus sama dengan callback token Xendit di Pengaturan Pembayaran tenant."
     },
+    "POST /dashboard/tables": {
+      "body": {
+        "name": "Meja 1",
+        "capacity": 4,
+        "location": "Indoor"
+      },
+      "notes": "Meja dibuat di outlet aktif; nama unik per outlet. Respon 201 JSON berisi `qr_uuid` dan `order_url`; script menyimpan `qr_uuid` dan `table` untuk request berikutnya.",
+      "test": "if (pm.response.code === 201) { const t = pm.response.json().table; pm.collectionVariables.set('qr_uuid', t.qr_uuid); pm.collectionVariables.set('table', String(t.id)); }"
+    },
+    "PUT /dashboard/tables/{table}": {
+      "body": {
+        "name": "Meja 1",
+        "capacity": 6,
+        "location": "Teras"
+      },
+      "notes": "Meja outlet lain 404 (scope outlet)."
+    },
+    "POST /dashboard/tables/{table}/deactivate": {
+      "notes": "QR meja nonaktif tidak membuka sesi (`GET /api/qr/{qr_uuid}` 404). Ditolak 422 (`table`) selama meja masih punya sesi pesanan terbuka."
+    },
+    "POST /dashboard/tables/{table}/regenerate-qr": {
+      "notes": "Membuat `qr_uuid` baru; QR lama tidak lagi membuka sesi. Sesi yang sedang berjalan tidak terputus.",
+      "test": "if (pm.response.code === 200) { pm.collectionVariables.set('qr_uuid', pm.response.json().table.qr_uuid); }"
+    },
+    "GET /dashboard/tables/{table}/qr": {
+      "query": {
+        "format": "svg",
+        "size": "400"
+      },
+      "notes": "Gambar QR berisi URL `/order/{qr_uuid}` di host tenant. `format`: `svg` (default) atau `png`; `size` 100–2000 px."
+    },
     "POST /dashboard/roles": {
       "body": {
         "name": "Contoh Peran",

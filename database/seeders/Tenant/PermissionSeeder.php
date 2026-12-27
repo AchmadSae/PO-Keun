@@ -135,6 +135,11 @@ class PermissionSeeder extends Seeder
         // kitchen screen (P4-05)
         $create('kitchen-access');
 
+        // F&B tables and QR codes (P6-11)
+        $create('tables-access');
+        $create('tables-create');
+        $create('tables-update');
+
         // reservations (P4-06)
         $create('reservations-access');
         $create('reservations-create');

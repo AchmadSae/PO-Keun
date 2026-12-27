@@ -7975,6 +7975,285 @@
                     }
                 },
                 {
+                    "name": "POST /dashboard/tables · Buat meja baru di outlet aktif dengan QR baru",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/tables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "tables"
+                            ]
+                        },
+                        "description": "Buat meja baru di outlet aktif dengan QR baru\n\n**Route:** tables.store · TableController@store\n**Permission:** tables-create\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMeja dibuat di outlet aktif; nama unik per outlet. Respon 201 JSON berisi `qr_uuid` dan `order_url`; script menyimpan `qr_uuid` dan `table` untuk request berikutnya.\n\n| Field | Aturan |\n|---|---|\n| `capacity` | nullable, integer, min:1, max:100 |\n| `location` | nullable, string, max:100 |\n| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Meja 1\",\n    \"capacity\": 4,\n    \"location\": \"Indoor\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": "if (pm.response.code === 201) { const t = pm.response.json().table; pm.collectionVariables.set('qr_uuid', t.qr_uuid); pm.collectionVariables.set('table', String(t.id)); }"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "GET /dashboard/tables · Daftar meja di outlet aktif, beserta URL order dan status sesi",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/tables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "tables"
+                            ]
+                        },
+                        "description": "Daftar meja di outlet aktif, beserta URL order dan status sesi\n\n**Route:** tables.index · TableController@index\n**Permission:** tables-access\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PUT /dashboard/tables/{table} · Ubah nama, kapasitas, dan lokasi meja",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/tables/{{table}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "tables",
+                                "{{table}}"
+                            ]
+                        },
+                        "description": "Ubah nama, kapasitas, dan lokasi meja\n\n**Route:** tables.update · TableController@update\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMeja outlet lain 404 (scope outlet).\n\n| Field | Aturan |\n|---|---|\n| `capacity` | nullable, integer, min:1, max:100 |\n| `location` | nullable, string, max:100 |\n| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Meja 1\",\n    \"capacity\": 6,\n    \"location\": \"Teras\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /dashboard/tables/{table}/activate · Aktifkan kembali meja yang dinonaktifkan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/tables/{{table}}/activate",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "tables",
+                                "{{table}}",
+                                "activate"
+                            ]
+                        },
+                        "description": "Aktifkan kembali meja yang dinonaktifkan\n\n**Route:** tables.activate · TableController@activate\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /dashboard/tables/{table}/deactivate · Nonaktifkan meja; ditolak selama masih ada sesi terbuka",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/tables/{{table}}/deactivate",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "tables",
+                                "{{table}}",
+                                "deactivate"
+                            ]
+                        },
+                        "description": "Nonaktifkan meja; ditolak selama masih ada sesi terbuka\n\n**Route:** tables.deactivate · TableController@deactivate\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nQR meja nonaktif tidak membuka sesi (`GET /api/qr/{qr_uuid}` 404). Ditolak 422 (`table`) selama meja masih punya sesi pesanan terbuka."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /dashboard/tables/{table}/qr · Unduh gambar QR meja (SVG atau PNG)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/tables/{{table}}/qr?format=svg&size=400",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "tables",
+                                "{{table}}",
+                                "qr"
+                            ],
+                            "query": [
+                                {
+                                    "key": "format",
+                                    "value": "svg"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "400"
+                                }
+                            ]
+                        },
+                        "description": "Unduh gambar QR meja (SVG atau PNG)\n\n**Route:** tables.qr · TableController@qr\n**Permission:** tables-access\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nGambar QR berisi URL `/order/{qr_uuid}` di host tenant. `format`: `svg` (default) atau `png`; `size` 100–2000 px.\n\n| Field | Aturan |\n|---|---|\n| `format` | nullable, in:svg,png |\n| `size` | nullable, integer, min:100, max:2000 |"
+                    }
+                },
+                {
+                    "name": "POST /dashboard/tables/{table}/regenerate-qr · Buat QR baru untuk meja; QR lama tidak berlaku",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/tables/{{table}}/regenerate-qr",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "tables",
+                                "{{table}}",
+                                "regenerate-qr"
+                            ]
+                        },
+                        "description": "Buat QR baru untuk meja; QR lama tidak berlaku\n\n**Route:** tables.regenerate-qr · TableController@regenerateQr\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMembuat `qr_uuid` baru; QR lama tidak lagi membuka sesi. Sesi yang sedang berjalan tidak terputus."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": "if (pm.response.code === 200) { pm.collectionVariables.set('qr_uuid', pm.response.json().table.qr_uuid); }"
+                            }
+                        }
+                    ]
+                },
+                {
                     "name": "GET /order-status/{token} · The public order-status/receipt page shell (no login). The page itself polls the status API below; an unknown token answers there",
                     "request": {
                         "method": "GET",

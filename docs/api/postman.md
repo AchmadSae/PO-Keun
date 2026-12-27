@@ -10,6 +10,7 @@ Koleksi Postman dan dokumentasi endpoint dibuat dari kode oleh `php artisan docs
 | [`postman/PO-Keun.tests.postman_collection.json`](../../postman/PO-Keun.tests.postman_collection.json) | Test otomatis: skenario berurutan dengan assertion (bagian 6) |
 | [`postman/PO-Keun.local.postman_environment.json`](../../postman/PO-Keun.local.postman_environment.json) | Host lokal, akun demo, variabel id |
 | [`docs/api/endpoints/`](endpoints/README.md) | Dokumentasi per fitur: akses (permission, capability, syarat), aturan validasi, contoh body |
+| [`docs/api/openapi.json`](openapi.json) | OpenAPI 3.1 semua endpoint, tampil di `/docs/api` ([panduan](../api.md)) |
 | [`docs/api/catalog.json`](catalog.json) | Ditulis tangan: pengelompokan fitur, ringkasan, catatan dan contoh body kurasi |
 | [`docs/api/scenarios.json`](scenarios.json) | Ditulis tangan: skenario test otomatis |
 

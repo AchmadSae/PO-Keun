@@ -14,7 +14,7 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 - `PRD.md` — product dan target architecture baseline
 - `docs/architecture-overview.md` — current application flow
 - `docs/modules.md` — module map, dependency rules, and how to add a module (ADR-0001)
-- API (OpenAPI/Swagger): [api.md](api.md)
+- API (OpenAPI/Swagger, semua endpoint di `/docs/api`): [api.md](api.md)
 - Semua endpoint per fitur + Postman: [api/endpoints/README.md](api/endpoints/README.md), panduan uji: [api/postman.md](api/postman.md)
 - Alur kerja board dan approval: [workflow.md](workflow.md)
 - `docs/runbooks/` — tenancy, [reconciliation](runbooks/reconciliation.md), [cutover-recovery](runbooks/cutover-recovery.md)

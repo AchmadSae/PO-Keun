@@ -4,29 +4,31 @@ namespace App\Console\Commands;
 
 use App\Support\ApiDocs\EndpointCatalog;
 use App\Support\ApiDocs\MarkdownRenderer;
+use App\Support\ApiDocs\OpenApiRenderer;
 use App\Support\ApiDocs\PostmanRenderer;
 use App\Support\ApiDocs\ScenarioRenderer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 /**
- * Writes docs/api/endpoints/*.md and the Postman collection from the routes, their middleware and
- * validation rules, and docs/api/catalog.json, plus the test collection from docs/api/scenarios.json.
- * --check only compares and fails when a file is stale.
+ * Writes docs/api/endpoints/*.md, docs/api/openapi.json and the Postman collection from the routes, their
+ * middleware and validation rules, and docs/api/catalog.json, plus the test collection from
+ * docs/api/scenarios.json. --check only compares and fails when a file is stale.
  */
 class DocsApiCommand extends Command
 {
     protected $signature = 'docs:api {--check : Fail when the committed files differ from a fresh render, write nothing}';
 
-    protected $description = 'Generate the endpoint documentation and the Postman collections';
+    protected $description = 'Generate the endpoint documentation, the OpenAPI document and the Postman collections';
 
-    public function handle(EndpointCatalog $catalog, MarkdownRenderer $markdown, PostmanRenderer $postman, ScenarioRenderer $scenarios): int
+    public function handle(EndpointCatalog $catalog, MarkdownRenderer $markdown, PostmanRenderer $postman, OpenApiRenderer $openApi, ScenarioRenderer $scenarios): int
     {
         $features = $catalog->features();
         $files = [];
         foreach ($markdown->render($features, $catalog->catalog()) as $name => $contents) {
             $files['docs/api/endpoints/'.$name] = $contents;
         }
+        $files[OpenApiRenderer::FILE] = $this->json($openApi->render($features, $catalog->catalog()));
         $files['postman/PO-Keun.postman_collection.json'] = $this->json($postman->collection($features, $catalog->catalog()));
         $files['postman/PO-Keun.local.postman_environment.json'] = $this->json($postman->environment($features, $catalog->catalog()));
         $files[ScenarioRenderer::FILE] = $this->json($scenarios->render(array_merge(...array_column($features, 'endpoints')), ScenarioRenderer::source()));

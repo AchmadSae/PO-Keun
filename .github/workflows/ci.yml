@@ -153,3 +153,76 @@ jobs:
 
       - name: Back up one tenant, restore it elsewhere, assert isolation
         run: scripts/ci/tenant-backup-restore-check.sh
+
+  api-tests:
+    name: API tests (Newman)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: ${{ env.PHP_EXTENSIONS }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Create database roles (same script as local Docker)
+        run: psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f docker/postgres/init.sql
+        env:
+          PGPASSWORD: postgres
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+
+      # The first page load is HTML and needs the Vite manifest (public/build).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/api/package-lock.json
+      - name: Build assets
+        run: npm ci && npm run build
+
+      - name: Central database
+        run: php artisan migrate --seed --force >/dev/null   # prints a one-time password
+
+      - name: Run the API scenarios
+        run: scripts/ci/api-test.sh
+        env:
+          ARTISAN_RUNNER: local
+
+      - name: Newman reports (JUnit, logs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports
+          path: tests/api/reports/
+          retention-days: 14

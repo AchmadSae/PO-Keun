@@ -367,7 +367,7 @@
                     "Autentikasi tenant"
                 ],
                 "summary": "Login pengguna tenant",
-                "description": "Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Dibatasi `bot.guard` (throttle). Setelah login kirim `GET /login` lagi bila mendapat 419.\n\n**Akses:** hanya saat belum login  \n**Syarat:** `bot guard`  \n**Route:** (tanpa nama) · `AuthenticatedSessionController@store`",
+                "description": "Kirim `GET /login` dulu: tanpa token bot guard jawabannya 422 `errors.human`. Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Setelah login kirim `GET /login` lagi bila mendapat 419.\n\n**Akses:** hanya saat belum login  \n**Syarat:** `bot guard`  \n**Route:** (tanpa nama) · `AuthenticatedSessionController@store`",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -384,6 +384,9 @@
                                     },
                                     "remember": {
                                         "type": "boolean"
+                                    },
+                                    "bot_guard_token": {
+                                        "type": "string"
                                     }
                                 },
                                 "required": [
@@ -394,7 +397,8 @@
                             "example": {
                                 "email": "{{tenant_email}}",
                                 "password": "{{tenant_password}}",
-                                "remember": false
+                                "remember": false,
+                                "bot_guard_token": "{{bot_guard_token}}"
                             }
                         }
                     }
@@ -445,7 +449,7 @@
                     "Autentikasi tenant"
                 ],
                 "summary": "Halaman login (ambil cookie sesi dan XSRF-TOKEN)",
-                "description": "Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dari respon untuk request berikutnya di host yang sama.\n\n**Akses:** hanya saat belum login  \n**Route:** `login` · `AuthenticatedSessionController@create`",
+                "description": "Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dan token bot guard (`props.botGuard.token`) dari respon untuk request berikutnya.\n\n**Akses:** hanya saat belum login  \n**Route:** `login` · `AuthenticatedSessionController@create`",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Inertia"

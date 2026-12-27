@@ -105,7 +105,7 @@ Login pengguna tenant
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Validasi:** `LoginRequest`
 
-Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Dibatasi `bot.guard` (throttle). Setelah login kirim `GET /login` lagi bila mendapat 419.
+Kirim `GET /login` dulu: tanpa token bot guard jawabannya 422 `errors.human`. Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Setelah login kirim `GET /login` lagi bila mendapat 419.
 
 | Field | Aturan |
 |---|---|
@@ -118,7 +118,8 @@ Contoh body (JSON):
 {
     "email": "{{tenant_email}}",
     "password": "{{tenant_password}}",
-    "remember": false
+    "remember": false,
+    "bot_guard_token": "{{bot_guard_token}}"
 }
 ```
 
@@ -131,7 +132,7 @@ Halaman login (ambil cookie sesi dan XSRF-TOKEN)
 - **Akses:** tamu (belum login)
 - **Respon:** halaman Inertia: kirim header `X-Inertia` untuk menerima JSON `{component, props, url, version}`
 
-Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dari respon untuk request berikutnya di host yang sama.
+Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dan token bot guard (`props.botGuard.token`) dari respon untuk request berikutnya.
 
 ## POST /logout
 

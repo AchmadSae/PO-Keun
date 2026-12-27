@@ -243,16 +243,25 @@
   "endpoints": {
     "GET /login": {
       "summary": "Halaman login (ambil cookie sesi dan XSRF-TOKEN)",
-      "notes": "Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dari respon untuk request berikutnya di host yang sama."
+      "notes": "Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dan token bot guard (`props.botGuard.token`) dari respon untuk request berikutnya.",
+      "test": [
+        "const guard = pm.response.json().props.botGuard;",
+        "pm.environment.set('bot_guard_token', guard ? guard.token : '');"
+      ]
     },
     "POST /login": {
       "summary": "Login pengguna tenant",
       "body": {
         "email": "{{tenant_email}}",
         "password": "{{tenant_password}}",
-        "remember": false
+        "remember": false,
+        "bot_guard_token": "{{bot_guard_token}}"
       },
-      "notes": "Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Dibatasi `bot.guard` (throttle). Setelah login kirim `GET /login` lagi bila mendapat 419."
+      "prerequest": [
+        "// Bot guard menolak form yang dikirim kurang dari 2 detik setelah halaman dibuka.",
+        "setTimeout(() => {}, 2100);"
+      ],
+      "notes": "Kirim `GET /login` dulu: tanpa token bot guard jawabannya 422 `errors.human`. Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Setelah login kirim `GET /login` lagi bila mendapat 419."
     },
     "POST /logout": {
       "summary": "Logout",
@@ -367,7 +376,7 @@
         "location": "Indoor"
       },
       "notes": "Meja dibuat di outlet aktif; nama unik per outlet. Respon 201 JSON berisi `qr_uuid` dan `order_url`; script menyimpan `qr_uuid` dan `table` untuk request berikutnya.",
-      "test": "if (pm.response.code === 201) { const t = pm.response.json().table; pm.collectionVariables.set('qr_uuid', t.qr_uuid); pm.collectionVariables.set('table', String(t.id)); }"
+      "test": "if (pm.response.code === 201) { const t = pm.response.json().table; pm.environment.set('qr_uuid', t.qr_uuid); pm.environment.set('table', String(t.id)); }"
     },
     "PUT /dashboard/tables/{table}": {
       "body": {
@@ -382,7 +391,7 @@
     },
     "POST /dashboard/tables/{table}/regenerate-qr": {
       "notes": "Membuat `qr_uuid` baru; QR lama tidak lagi membuka sesi. Sesi yang sedang berjalan tidak terputus.",
-      "test": "if (pm.response.code === 200) { pm.collectionVariables.set('qr_uuid', pm.response.json().table.qr_uuid); }"
+      "test": "if (pm.response.code === 200) { pm.environment.set('qr_uuid', pm.response.json().table.qr_uuid); }"
     },
     "GET /dashboard/tables/{table}/qr": {
       "query": {

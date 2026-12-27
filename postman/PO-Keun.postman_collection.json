@@ -303,10 +303,10 @@
                                 "login"
                             ]
                         },
-                        "description": "Login pengguna tenant\n\n**Route:** (tanpa nama) · AuthenticatedSessionController@store\n**Syarat:** bot guard\n\nBerhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Dibatasi `bot.guard` (throttle). Setelah login kirim `GET /login` lagi bila mendapat 419.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, string, email |\n| `password` | required, string |",
+                        "description": "Login pengguna tenant\n\n**Route:** (tanpa nama) · AuthenticatedSessionController@store\n**Syarat:** bot guard\n\nKirim `GET /login` dulu: tanpa token bot guard jawabannya 422 `errors.human`. Berhasil: 302 ke `/dashboard`, cookie sesi baru. Gagal: 422 JSON `errors.email`. Setelah login kirim `GET /login` lagi bila mendapat 419.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, string, email |\n| `password` | required, string |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"email\": \"{{tenant_email}}\",\n    \"password\": \"{{tenant_password}}\",\n    \"remember\": false\n}",
+                            "raw": "{\n    \"email\": \"{{tenant_email}}\",\n    \"password\": \"{{tenant_password}}\",\n    \"remember\": false,\n    \"bot_guard_token\": \"{{bot_guard_token}}\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -316,7 +316,19 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
-                    }
+                    },
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "// Bot guard menolak form yang dikirim kurang dari 2 detik setelah halaman dibuka.",
+                                    "setTimeout(() => {}, 2100);"
+                                ]
+                            }
+                        }
+                    ]
                 },
                 {
                     "name": "GET /login · Halaman login (ambil cookie sesi dan XSRF-TOKEN)",
@@ -349,8 +361,20 @@
                                 "login"
                             ]
                         },
-                        "description": "Halaman login (ambil cookie sesi dan XSRF-TOKEN)\n\n**Route:** login · AuthenticatedSessionController@create\n\nKirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dari respon untuk request berikutnya di host yang sama."
-                    }
+                        "description": "Halaman login (ambil cookie sesi dan XSRF-TOKEN)\n\n**Route:** login · AuthenticatedSessionController@create\n\nKirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dan token bot guard (`props.botGuard.token`) dari respon untuk request berikutnya."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const guard = pm.response.json().props.botGuard;",
+                                    "pm.environment.set('bot_guard_token', guard ? guard.token : '');"
+                                ]
+                            }
+                        }
+                    ]
                 },
                 {
                     "name": "POST /logout · Logout",
@@ -8025,7 +8049,7 @@
                             "listen": "test",
                             "script": {
                                 "type": "text/javascript",
-                                "exec": "if (pm.response.code === 201) { const t = pm.response.json().table; pm.collectionVariables.set('qr_uuid', t.qr_uuid); pm.collectionVariables.set('table', String(t.id)); }"
+                                "exec": "if (pm.response.code === 201) { const t = pm.response.json().table; pm.environment.set('qr_uuid', t.qr_uuid); pm.environment.set('table', String(t.id)); }"
                             }
                         }
                     ]
@@ -8248,7 +8272,7 @@
                             "listen": "test",
                             "script": {
                                 "type": "text/javascript",
-                                "exec": "if (pm.response.code === 200) { pm.collectionVariables.set('qr_uuid', pm.response.json().table.qr_uuid); }"
+                                "exec": "if (pm.response.code === 200) { pm.environment.set('qr_uuid', pm.response.json().table.qr_uuid); }"
                             }
                         }
                     ]

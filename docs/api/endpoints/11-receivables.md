@@ -53,7 +53,7 @@ Aging
 - **Akses:** login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 
-Catatan review: di PostgreSQL error 500 (`column "total_receivable" does not exist`): alias dipakai di dalam `COALESCE` pada `ORDER BY`.
+Respon JSON: `aging_summary` (per bucket umur), `top_customers` (10 pelanggan dengan sisa piutang belum lunas terbesar; total dan dibayar hanya dari piutang yang belum lunas), `collection_rate`.
 
 ## GET /dashboard/receivables/customer-statement
 

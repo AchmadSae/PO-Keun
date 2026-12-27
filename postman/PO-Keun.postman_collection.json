@@ -7122,7 +7122,7 @@
                                 "aging"
                             ]
                         },
-                        "description": "Aging\n\n**Route:** receivables.aging · ReceivableController@aging\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nCatatan review: di PostgreSQL error 500 (`column \"total_receivable\" does not exist`): alias dipakai di dalam `COALESCE` pada `ORDER BY`."
+                        "description": "Aging\n\n**Route:** receivables.aging · ReceivableController@aging\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nRespon JSON: `aging_summary` (per bucket umur), `top_customers` (10 pelanggan dengan sisa piutang belum lunas terbesar; total dan dibayar hanya dari piutang yang belum lunas), `collection_rate`."
                     }
                 },
                 {

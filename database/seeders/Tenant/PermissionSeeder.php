@@ -102,6 +102,10 @@ class PermissionSeeder extends Seeder
         $create('payment-settings-access');
         $create('payment-settings-update');
 
+        // store profile, loyalty and sales target settings (P6-09)
+        $create('settings-access');
+        $create('settings-update');
+
         // stock opnames
         $create('stock-opnames-access');
         $create('stock-opnames-create');

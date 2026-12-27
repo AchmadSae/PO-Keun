@@ -381,13 +381,13 @@
       "notes": "Respon JSON: `aging_summary` (per bucket umur), `top_customers` (10 pelanggan dengan sisa piutang belum lunas terbesar; total dan dibayar hanya dari piutang yang belum lunas), `collection_rate`."
     },
     "POST /dashboard/settings/target": {
-      "notes": "Catatan review: hanya dijaga permission `dashboard-access`, jadi peran kasir pun bisa mengubah target."
+      "notes": "Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya."
     },
     "POST /dashboard/settings/loyalty": {
-      "notes": "Catatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah aturan loyalti)."
+      "notes": "Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya."
     },
     "POST /dashboard/settings/store": {
-      "notes": "Catatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah profil toko)."
+      "notes": "Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya."
     },
     "GET /dashboard/regions/regencies": {
       "query": {

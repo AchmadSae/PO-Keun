@@ -9,10 +9,10 @@
 use App\Domain\Core\Settings\Http\Controllers\SettingController;
 use Illuminate\Support\Facades\Route;
 
-// settings target penjualan
-Route::get('/settings/target', [SettingController::class, 'target'])->middleware('permission:dashboard-access')->name('settings.target');
-Route::post('/settings/target', [SettingController::class, 'updateTarget'])->middleware('permission:dashboard-access')->name('settings.target.update');
-Route::get('/settings/store', [SettingController::class, 'storeProfile'])->middleware('permission:dashboard-access')->name('settings.store');
-Route::post('/settings/store', [SettingController::class, 'updateStoreProfile'])->middleware('permission:dashboard-access')->name('settings.store.update');
-Route::get('/settings/loyalty', [SettingController::class, 'loyalty'])->middleware('permission:dashboard-access')->name('settings.loyalty');
-Route::post('/settings/loyalty', [SettingController::class, 'updateLoyalty'])->middleware('permission:dashboard-access')->name('settings.loyalty.update');
+// store profile, loyalty and sales target (P6-09: admin only, not the cashier's dashboard-access)
+Route::get('/settings/target', [SettingController::class, 'target'])->middleware('permission:settings-access')->name('settings.target');
+Route::post('/settings/target', [SettingController::class, 'updateTarget'])->middleware('permission:settings-update')->name('settings.target.update');
+Route::get('/settings/store', [SettingController::class, 'storeProfile'])->middleware('permission:settings-access')->name('settings.store');
+Route::post('/settings/store', [SettingController::class, 'updateStoreProfile'])->middleware('permission:settings-update')->name('settings.store.update');
+Route::get('/settings/loyalty', [SettingController::class, 'loyalty'])->middleware('permission:settings-access')->name('settings.loyalty');
+Route::post('/settings/loyalty', [SettingController::class, 'updateLoyalty'])->middleware('permission:settings-update')->name('settings.loyalty.update');

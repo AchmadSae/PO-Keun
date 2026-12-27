@@ -8773,7 +8773,7 @@
                                 "loyalty"
                             ]
                         },
-                        "description": "Update Loyalty\n\n**Route:** settings.loyalty.update · SettingController@updateLoyalty\n**Permission:** dashboard-access\n**Syarat:** email terverifikasi, langganan aktif\n\nCatatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah aturan loyalti).\n\n| Field | Aturan |\n|---|---|\n| `earn_rate_amount` | required, integer, min:1 |\n| `enable_earn` | required, boolean |\n| `enable_redeem` | required, boolean |\n| `redeem_point_value` | required, integer, min:1 |\n| `tiers` | required, array |\n| `tiers.gold` | required, integer, min:0 |\n| `tiers.platinum` | required, integer, min:0 |\n| `tiers.regular` | required, integer, min:0 |\n| `tiers.silver` | required, integer, min:0 |",
+                        "description": "Update Loyalty\n\n**Route:** settings.loyalty.update · SettingController@updateLoyalty\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nButuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.\n\n| Field | Aturan |\n|---|---|\n| `earn_rate_amount` | required, integer, min:1 |\n| `enable_earn` | required, boolean |\n| `enable_redeem` | required, boolean |\n| `redeem_point_value` | required, integer, min:1 |\n| `tiers` | required, array |\n| `tiers.gold` | required, integer, min:0 |\n| `tiers.platinum` | required, integer, min:0 |\n| `tiers.regular` | required, integer, min:0 |\n| `tiers.silver` | required, integer, min:0 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"earn_rate_amount\": 1,\n    \"enable_earn\": true,\n    \"enable_redeem\": true,\n    \"redeem_point_value\": 1,\n    \"tiers\": {\n        \"gold\": 1,\n        \"platinum\": 1,\n        \"regular\": 1,\n        \"silver\": 1\n    }\n}",
@@ -8821,7 +8821,7 @@
                                 "loyalty"
                             ]
                         },
-                        "description": "Loyalty\n\n**Route:** settings.loyalty · SettingController@loyalty\n**Permission:** dashboard-access\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Loyalty\n\n**Route:** settings.loyalty · SettingController@loyalty\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -8941,7 +8941,7 @@
                                 "store"
                             ]
                         },
-                        "description": "Update store profile settings\n\n**Route:** settings.store.update · SettingController@updateStoreProfile\n**Permission:** dashboard-access\n**Syarat:** email terverifikasi, langganan aktif\n\nCatatan review: hanya dijaga permission `dashboard-access` (kasir bisa mengubah profil toko).\n\n| Field | Aturan |\n|---|---|\n| `store_address` | required, string, max:500 |\n| `store_city` | nullable, string, max:255 |\n| `store_email` | nullable, email, max:255 |\n| `store_logo` | nullable, image, max:2048 |\n| `store_name` | required, string, max:255 |\n| `store_phone` | nullable, string, max:50 |\n| `store_website` | nullable, string, max:255 |",
+                        "description": "Update store profile settings\n\n**Route:** settings.store.update · SettingController@updateStoreProfile\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nButuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.\n\n| Field | Aturan |\n|---|---|\n| `store_address` | required, string, max:500 |\n| `store_city` | nullable, string, max:255 |\n| `store_email` | nullable, email, max:255 |\n| `store_logo` | nullable, image, max:2048 |\n| `store_name` | required, string, max:255 |\n| `store_phone` | nullable, string, max:50 |\n| `store_website` | nullable, string, max:255 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"store_address\": \"contoh\",\n    \"store_city\": null,\n    \"store_email\": null,\n    \"store_logo\": null,\n    \"store_name\": \"Contoh Store Name\",\n    \"store_phone\": null,\n    \"store_website\": null\n}",
@@ -8989,7 +8989,7 @@
                                 "store"
                             ]
                         },
-                        "description": "Store profile settings page\n\n**Route:** settings.store · SettingController@storeProfile\n**Permission:** dashboard-access\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Store profile settings page\n\n**Route:** settings.store · SettingController@storeProfile\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -9025,7 +9025,7 @@
                                 "target"
                             ]
                         },
-                        "description": "Update target settings\n\n**Route:** settings.target.update · SettingController@updateTarget\n**Permission:** dashboard-access\n**Syarat:** email terverifikasi, langganan aktif\n\nCatatan review: hanya dijaga permission `dashboard-access`, jadi peran kasir pun bisa mengubah target.\n\n| Field | Aturan |\n|---|---|\n| `monthly_sales_target` | required, numeric, min:0 |",
+                        "description": "Update target settings\n\n**Route:** settings.target.update · SettingController@updateTarget\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nButuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.\n\n| Field | Aturan |\n|---|---|\n| `monthly_sales_target` | required, numeric, min:0 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"monthly_sales_target\": 1000\n}",
@@ -9073,7 +9073,7 @@
                                 "target"
                             ]
                         },
-                        "description": "Target\n\n**Route:** settings.target · SettingController@target\n**Permission:** dashboard-access\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Target\n\n**Route:** settings.target · SettingController@target\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 }
             ]

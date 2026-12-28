@@ -2484,30 +2484,6 @@
                     }
                 },
                 {
-                    "name": "GET /dashboard/categories/{category} · Detail Categories",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{tenant_url}}/dashboard/categories/{{category}}",
-                            "host": [
-                                "{{tenant_url}}"
-                            ],
-                            "path": [
-                                "dashboard",
-                                "categories",
-                                "{{category}}"
-                            ]
-                        },
-                        "description": "Detail Categories\n\n**Route:** categories.show · CategoryController@show\n**Permission:** categories-access\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif"
-                    }
-                },
-                {
                     "name": "GET /dashboard/categories/{category}/edit · Form ubah Categories",
                     "request": {
                         "method": "GET",
@@ -3216,30 +3192,6 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
-                    }
-                },
-                {
-                    "name": "GET /dashboard/products/{product} · Detail Products",
-                    "request": {
-                        "method": "GET",
-                        "header": [
-                            {
-                                "key": "Accept",
-                                "value": "application/json"
-                            }
-                        ],
-                        "url": {
-                            "raw": "{{tenant_url}}/dashboard/products/{{product}}",
-                            "host": [
-                                "{{tenant_url}}"
-                            ],
-                            "path": [
-                                "dashboard",
-                                "products",
-                                "{{product}}"
-                            ]
-                        },
-                        "description": "Detail Products\n\n**Route:** products.show · ProductController@show\n**Permission:** products-access\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {

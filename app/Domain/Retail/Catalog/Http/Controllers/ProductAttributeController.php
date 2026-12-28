@@ -6,6 +6,7 @@ use App\Domain\Retail\Catalog\Models\ProductAttribute;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /**
  * A tenant's reusable library of attribute names (e.g. "Warna", "Ukuran"), P5-01.
@@ -32,6 +33,10 @@ class ProductAttributeController extends Controller
 
     public function destroy(ProductAttribute $productAttribute): JsonResponse
     {
+        if ($productAttribute->values()->exists()) {
+            throw ValidationException::withMessages(['attribute' => 'Atribut ini masih dipakai varian produk sehingga tidak bisa dihapus.']);
+        }
+
         $productAttribute->delete();
 
         return response()->json(['success' => true]);

@@ -181,7 +181,11 @@ export default function VariantManager({ product }) {
                 toast.success("Varian dihapus");
                 load();
             })
-            .catch(() => toast.error("Gagal menghapus varian"));
+            .catch((error) =>
+                toast.error(
+                    error.response?.data?.message ?? "Gagal menghapus varian"
+                )
+            );
     };
 
     return (

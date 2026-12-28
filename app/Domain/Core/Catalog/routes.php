@@ -13,12 +13,14 @@ use App\Domain\Core\Catalog\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::resource('categories', CategoryController::class)
-    ->middlewareFor(['index', 'show'], 'permission:categories-access')
+    ->except(['show'])
+    ->middlewareFor('index', 'permission:categories-access')
     ->middlewareFor(['create', 'store'], 'permission:categories-create')
     ->middlewareFor(['edit', 'update'], 'permission:categories-edit')
     ->middlewareFor('destroy', 'permission:categories-delete');
 Route::resource('products', ProductController::class)
-    ->middlewareFor(['index', 'show'], 'permission:products-access')
+    ->except(['show'])
+    ->middlewareFor('index', 'permission:products-access')
     ->middlewareFor(['create', 'store'], 'permission:products-create')
     ->middlewareFor(['edit', 'update'], 'permission:products-edit')
     ->middlewareFor('destroy', 'permission:products-delete');

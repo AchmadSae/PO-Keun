@@ -189,21 +189,21 @@
                 <td style="padding-right: 5pt; width: 65%;">
                     <div class="section-box">
                         <div class="title-label">Penerima</div>
-                        <div class="text-bold">{{ $transaction->customer->name ?? 'Umum' }}</div>
+                        <div class="text-bold">{{ $transaction->customer?->name ?? 'Umum' }}</div>
                         <div class="text-small text-muted" style="margin-top: 5px; margin-bottom: 5px;">
-                            {{ $transaction->customer->no_telp ?? '-' }}</div>
+                            {{ $transaction->customer?->no_telp ?? '-' }}</div>
                         <div class="text-small text-muted">
-                            {{ Str::limit($transaction->customer->address ?? 'No Address', 80) }}</div>
+                            {{ Str::limit($transaction->customer?->address ?? 'No Address', 80) }}</div>
                         <div class="text-small text-muted" style="margin-top:2pt;">
-                            {{ $transaction->customer->village_name ?? '-' }}
-                            @if ($transaction->customer->district_name)
-                                , {{ $transaction->customer->district_name }}
+                            {{ $transaction->customer?->village_name ?? '-' }}
+                            @if ($transaction->customer?->district_name)
+                                , {{ $transaction->customer?->district_name }}
                             @endif
-                            @if ($transaction->customer->regency_name)
-                                , {{ $transaction->customer->regency_name }}
+                            @if ($transaction->customer?->regency_name)
+                                , {{ $transaction->customer?->regency_name }}
                             @endif
-                            @if ($transaction->customer->province_name)
-                                , {{ $transaction->customer->province_name }}
+                            @if ($transaction->customer?->province_name)
+                                , {{ $transaction->customer?->province_name }}
                             @endif
                         </div>
                     </div>

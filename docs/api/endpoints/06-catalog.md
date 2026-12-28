@@ -11,7 +11,6 @@ Kategori, produk, varian dan satuan (retail), atribut produk, aturan harga dan d
 | GET | `/dashboard/categories/create` | Form tambah Categories | login tenant (sesi) · permission `categories-create` · capability `core.catalog.manage` |
 | PUT/PATCH | `/dashboard/categories/{category}` | Ubah Categories | login tenant (sesi) · permission `categories-edit` · capability `core.catalog.manage` |
 | DELETE | `/dashboard/categories/{category}` | Hapus Categories | login tenant (sesi) · permission `categories-delete` · capability `core.catalog.manage` |
-| GET | `/dashboard/categories/{category}` | Detail Categories | login tenant (sesi) · permission `categories-access` · capability `core.catalog.manage` |
 | GET | `/dashboard/categories/{category}/edit` | Form ubah Categories | login tenant (sesi) · permission `categories-edit` · capability `core.catalog.manage` |
 | PUT | `/dashboard/price-lists` | Ubah Price Lists | login tenant (sesi) · permission `price-lists-edit` · capability `core.catalog.manage` |
 | GET | `/dashboard/price-lists` | Daftar Price Lists | login tenant (sesi) · permission `price-lists-access` · capability `core.catalog.manage` |
@@ -30,7 +29,6 @@ Kategori, produk, varian dan satuan (retail), atribut produk, aturan harga dan d
 | GET | `/dashboard/products/create` | Form tambah Products | login tenant (sesi) · permission `products-create` · capability `core.catalog.manage` |
 | PUT/PATCH | `/dashboard/products/{product}` | Ubah Products | login tenant (sesi) · permission `products-edit` · capability `core.catalog.manage` |
 | DELETE | `/dashboard/products/{product}` | Hapus Products | login tenant (sesi) · permission `products-delete` · capability `core.catalog.manage` |
-| GET | `/dashboard/products/{product}` | Detail Products | login tenant (sesi) · permission `products-access` · capability `core.catalog.manage` |
 | GET | `/dashboard/products/{product}/edit` | Form ubah Products | login tenant (sesi) · permission `products-edit` · capability `core.catalog.manage` |
 | POST | `/dashboard/products/{product}/units` | Simpan Units baru | login tenant (sesi) · permission `products-create` · capability `retail.uom.manage` |
 | GET | `/dashboard/products/{product}/units` | Daftar Units | login tenant (sesi) · permission `products-access` · capability `retail.uom.manage` |
@@ -116,16 +114,6 @@ Hapus Categories
 - **Route:** `categories.destroy` · `CategoryController@destroy`
 - **Akses:** login tenant (sesi) · permission `categories-delete` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
-- **Parameter path:** `category`
-
-## GET /dashboard/categories/{category}
-
-Detail Categories
-
-- **URL:** `{tenant_url}/dashboard/categories/{category}`
-- **Route:** `categories.show` · `CategoryController@show`
-- **Akses:** login tenant (sesi) · permission `categories-access` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
-- **Respon:** lihat controller
 - **Parameter path:** `category`
 
 ## GET /dashboard/categories/{category}/edit
@@ -628,16 +616,6 @@ Hapus Products
 - **Route:** `products.destroy` · `ProductController@destroy`
 - **Akses:** login tenant (sesi) · permission `products-delete` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
-- **Parameter path:** `product`
-
-## GET /dashboard/products/{product}
-
-Detail Products
-
-- **URL:** `{tenant_url}/dashboard/products/{product}`
-- **Route:** `products.show` · `ProductController@show`
-- **Akses:** login tenant (sesi) · permission `products-access` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
-- **Respon:** lihat controller
 - **Parameter path:** `product`
 
 ## GET /dashboard/products/{product}/edit

@@ -21,7 +21,6 @@ export default function Loyalty({ settings }) {
         event.preventDefault();
         post(route("settings.loyalty.update"), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Pengaturan loyalty disimpan"),
             onError: () => toast.error("Gagal menyimpan pengaturan loyalty"),
         });
     };

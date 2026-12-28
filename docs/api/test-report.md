@@ -31,7 +31,7 @@ Yang **tidak** diuji di sini: tampilan dan JavaScript, beban, transaksi sungguha
 | P6-14 (#121) | Rate limit tamu dipakai bersama: polling layar antrean di satu tenant memblokir lupa password di tenant lain untuk IP yang sama | Tidak, ditemukan dari konflik antar folder dan dibuktikan terpisah |
 | P6-15 (#122) | Bayar nanti tanpa pelanggan diterima dan membuat piutang tanpa pelanggan | Tidak lagi. Diperbaiki setelah laporan ini |
 | P6-16 (#123) | Error 500: label kirim tanpa pelanggan, hapus varian/atribut yang terpakai, detail kategori/produk, id bukan angka | Tidak lagi. Diperbaiki setelah laporan ini |
-| P6-17 (#124) | Pesan sukses dan error (`flash`) tidak pernah sampai ke halaman | Tidak |
+| P6-17 (#124) | Pesan sukses dan error (`flash`) tidak pernah sampai ke halaman | Tidak. Diperbaiki setelah laporan ini |
 | P6-18 (#125) | Akun demo `--sample` tertahan di verifikasi email | Tidak. Diperbaiki setelah laporan ini |
 
 Diperbaiki di P6-13: `POST /login` di koleksi `PO-Keun.postman_collection.json` selalu ditolak 422 karena token bot guard tidak dikirim. Nilai yang disimpan script (`qr_uuid`, `table`) juga tertutup nilai bawaan environment.

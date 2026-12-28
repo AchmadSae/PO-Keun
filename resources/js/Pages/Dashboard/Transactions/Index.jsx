@@ -8,6 +8,7 @@ import React, {
 import { Head, router, usePage } from "@inertiajs/react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { FLASH_SUCCESS_ID } from "@/Utils/flash";
 import POSLayout from "@/Layouts/POSLayout";
 import ProductGrid from "@/Components/POS/ProductGrid";
 import CartPanel from "@/Components/POS/CartPanel";
@@ -126,7 +127,6 @@ export default function Index({
             if (product) {
                 if (product.stock > 0) {
                     handleAddToCart(product);
-                    toast.success(`${product.title} ditambahkan (barcode)`);
                 } else {
                     toast.error(`${product.title} stok habis`);
                 }
@@ -146,13 +146,6 @@ export default function Index({
 
                     if (match.stock > 0) {
                         handleAddToCart(match);
-                        const label =
-                            match.variant_label || match.unit_label;
-                        toast.success(
-                            `${match.title}${
-                                label ? " — " + label : ""
-                            } ditambahkan (barcode)`
-                        );
                     } else {
                         toast.error(`${match.title} stok habis`);
                     }
@@ -349,8 +342,15 @@ export default function Index({
             },
             {
                 preserveScroll: true,
-                onSuccess: () => {
-                    toast.success(`${product.title} ditambahkan`);
+                onSuccess: (page) => {
+                    // Same toast as the server message, but with the product name.
+                    if (!page.props.flash?.error) {
+                        const label = product.variant_label || product.unit_label;
+                        toast.success(
+                            `${product.title}${label ? " — " + label : ""} ditambahkan`,
+                            { id: FLASH_SUCCESS_ID }
+                        );
+                    }
                     setAddingProductId(null);
                 },
                 onError: () => {
@@ -406,7 +406,6 @@ export default function Index({
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Transaksi ditahan");
                     setIsHolding(false);
                 },
                 onError: (errors) => {
@@ -531,7 +530,7 @@ export default function Index({
                 due_date: dueDate,
             },
             {
-                onSuccess: () => {
+                onSuccess: (page) => {
                     setDiscountInput("");
                     setRedeemPointsInput("");
                     setCashInput("");
@@ -543,7 +542,9 @@ export default function Index({
                     setPayLater(false);
                     setDueDate("");
                     setIsSubmitting(false);
-                    toast.success("Transaksi berhasil!");
+                    if (!page.props.flash?.error) {
+                        toast.success("Transaksi berhasil!");
+                    }
                 },
                 onError: () => {
                     setIsSubmitting(false);

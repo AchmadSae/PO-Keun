@@ -56,7 +56,6 @@ export default function Show({ order }) {
     const placeOrder = () => {
         router.post(route("purchase-orders.place", order.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("PO berhasil dipesan"),
             onError: () => toast.error("Gagal memesan PO"),
         });
     };
@@ -64,7 +63,6 @@ export default function Show({ order }) {
     const cancelOrder = () => {
         router.post(route("purchase-orders.cancel", order.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("PO dibatalkan"),
             onError: () => toast.error("Gagal membatalkan PO"),
         });
     };

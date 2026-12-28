@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Head, Link, router, usePage } from "@inertiajs/react";
+import { Head, Link, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
     IconHistory,
@@ -44,17 +44,11 @@ const statusBadge = (value) => {
 };
 
 export default function ReceivablesIndex({ receivables, filters = {} }) {
-    const { flash } = usePage().props;
     const [search, setSearch] = useState(filters.invoice || "");
     const [status, setStatus] = useState(filters.status || "");
     const [activeTab, setActiveTab] = useState("list");
     const [agingData, setAgingData] = useState(null);
     const [loadingAging, setLoadingAging] = useState(false);
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     useEffect(() => {
         if (activeTab !== "aging" || agingData) return;

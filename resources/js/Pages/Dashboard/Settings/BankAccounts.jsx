@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Head, usePage, router, Link } from "@inertiajs/react";
+import React from "react";
+import { Head, router, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
     IconBuildingBank,
@@ -8,18 +8,11 @@ import {
     IconTrash,
     IconGripVertical,
 } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 
 export default function BankAccounts({ bankAccounts = [] }) {
-    const { flash } = usePage().props;
     const { can } = useAuthorization();
     const canUpdatePaymentSettings = can("payment-settings-update");
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const handleDelete = (bank) => {
         if (confirm(`Hapus rekening ${bank.bank_name}?`)) {

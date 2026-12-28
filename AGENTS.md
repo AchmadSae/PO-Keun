@@ -122,7 +122,7 @@ Every state-changing platform action (operator login/logout, `tenant:*`, `subscr
 - **Routing**: use Ziggy `route()` helper in React components (Ziggy is installed)
 - **Styling**: Tailwind with semantic color tokens — `primary`, `accent`, `success`, `warning`, `danger` (see `tailwind.config.js`)
 - **Icons**: `@tabler/icons-react`
-- **Alerts**: `react-hot-toast` and `sweetalert2` (both installed)
+- **Alerts**: `react-hot-toast` and `sweetalert2` (both installed). Server messages (`with('success')` / `with('error')`) arrive as `props.flash` and are shown on every page by `resources/js/Utils/flash.js`; do not toast them again in `onSuccess`
 - **Charts**: `chart.js`
 
 ## Database & Seeding

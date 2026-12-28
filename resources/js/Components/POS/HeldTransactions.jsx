@@ -49,7 +49,6 @@ export default function HeldTransactions({
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success("Transaksi dilanjutkan");
                     setResumingId(null);
                     setIsExpanded(false);
                 },
@@ -71,7 +70,6 @@ export default function HeldTransactions({
         router.delete(route("transactions.clearHold", holdId), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success("Transaksi dihapus");
                 setDeletingId(null);
             },
             onError: () => {

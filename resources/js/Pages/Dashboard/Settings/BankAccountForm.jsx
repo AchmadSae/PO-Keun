@@ -1,18 +1,16 @@
-import React, { useEffect } from "react";
-import { Head, useForm, Link, usePage } from "@inertiajs/react";
+import React from "react";
+import { Head, useForm, Link } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
     IconArrowLeft,
     IconCheck,
     IconBuildingBank,
 } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 import Input from "@/Components/Dashboard/Input";
 import { useAuthorization } from "@/Utils/authorization";
 
 export default function BankAccountForm({ bankAccount = null }) {
     const isEdit = !!bankAccount;
-    const { flash } = usePage().props;
     const { can } = useAuthorization();
     const canUpdatePaymentSettings = can("payment-settings-update");
     const { data, setData, post, processing, errors } = useForm({
@@ -23,11 +21,6 @@ export default function BankAccountForm({ bankAccount = null }) {
     logo: null,
     is_active: bankAccount?.is_active ?? true,
 });
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const handleSubmit = (e) => {
     e.preventDefault();

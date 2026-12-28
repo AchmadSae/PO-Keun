@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Head, Link, router, usePage, useForm } from "@inertiajs/react";
+import React, { useState } from "react";
+import { Head, Link, router, useForm } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
     IconClockHour6,
@@ -8,7 +8,6 @@ import {
     IconAlertCircle,
     IconPlus,
 } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 
 const formatCurrency = (value = 0) =>
     new Intl.NumberFormat("id-ID", {
@@ -29,7 +28,6 @@ const formatDate = (value) => {
 };
 
 export default function PayablesIndex({ payables, filters = {}, suppliers = [] }) {
-    const { flash } = usePage().props;
     const [search, setSearch] = useState(filters.invoice || "");
     const [status, setStatus] = useState(filters.status || "");
     const [supplierId, setSupplierId] = useState(filters.supplier || "");
@@ -40,11 +38,6 @@ export default function PayablesIndex({ payables, filters = {}, suppliers = [] }
         due_date: "",
         note: "",
     });
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const applyFilter = (e) => {
         e.preventDefault();

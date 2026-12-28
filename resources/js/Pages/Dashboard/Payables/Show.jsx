@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
@@ -7,7 +7,6 @@ import {
     IconCash,
     IconPrinter,
 } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 
     const formatCurrency = (value = 0) =>
@@ -29,7 +28,7 @@ import { useAuthorization } from "@/Utils/authorization";
     };
 
 export default function PayableShow({ payable, bankAccounts = [] }) {
-    const { flash, storeProfile } = usePage().props;
+    const { storeProfile } = usePage().props;
     const { can } = useAuthorization();
     const [showForm, setShowForm] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
@@ -42,11 +41,6 @@ export default function PayableShow({ payable, bankAccounts = [] }) {
         note: "",
     });
     const canPayPayable = can("payables-pay");
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const statusBadge = (value) => {
         const base = "px-2 py-1 text-xs font-semibold rounded-full";

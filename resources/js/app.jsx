@@ -5,6 +5,8 @@ import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ThemeSwitcherProvider } from './Context/ThemeSwitcherContext';
+import AppToaster from './Components/AppToaster';
+import { initFlash } from './Utils/flash';
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
@@ -16,8 +18,11 @@ createInertiaApp({
         root.render(
             <ThemeSwitcherProvider>
                 <App {...props} />
+                <AppToaster />
             </ThemeSwitcherProvider>
         );
+
+        initFlash(props.initialPage);
     },
     progress: {
         color: '#4B5563',

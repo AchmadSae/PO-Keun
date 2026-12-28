@@ -19,6 +19,8 @@ use App\Support\ProductionSecurityBaseline;
 use App\Support\TenantStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Inertia\AlwaysProp;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -53,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                 'platform' => [
                     'user' => $request->user('platform')?->only(['id', 'name', 'email', 'role']),
                 ],
+                'flash' => $this->flash($request),
             ];
         }
 
@@ -183,6 +186,7 @@ class HandleInertiaRequests extends Middleware
                 'permissions' => $request->user() ? $request->user()->getPermissions() : [],
                 'super' => $request->user() ? $request->user()->isSuperAdmin() : false,
             ],
+            'flash' => $this->flash($request),
             'lowStockNotifications' => $lowStockNotifications,
             'receivableNotifications' => $receivableNotifications,
             'payableNotifications' => $payableNotifications,
@@ -206,6 +210,18 @@ class HandleInertiaRequests extends Middleware
                 'stepUpFreshUntil' => $stepUpFreshUntil,
             ],
         ];
+    }
+
+    /**
+     * P6-17: messages of with('success') / with('error'), shown by resources/js/Utils/flash.js.
+     * Always sent, also on partial reloads, so a page never keeps an old message.
+     */
+    private function flash(Request $request): AlwaysProp
+    {
+        return Inertia::always(fn () => [
+            'success' => $request->session()->get('success'),
+            'error' => $request->session()->get('error'),
+        ]);
     }
 
     private function subscriptionWarning(Request $request): ?array

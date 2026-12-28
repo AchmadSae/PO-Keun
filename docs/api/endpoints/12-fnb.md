@@ -6,11 +6,11 @@ Layar dapur, reservasi meja, grup modifier, halaman publik QR order, status pesa
 
 | Method | Path | Ringkasan | Akses |
 |---|---|---|---|
-| GET | `/api/order-status/{token}` | Order status and, once paid, receipt data (P4-03): looked up only by the opaque `public_receipt_token`, so a transaction cannot be reached by guessing its id or invoice | publik · capability `fnb.qr_order.checkout` · throttle:60,1 |
-| GET | `/api/qr/{qr_uuid}` | Buka sesi meja dari QR | publik · capability `fnb.qr_order.checkout` · throttle:60,1 |
-| POST | `/api/qr/{session}/checkout` | Checkout a QR order. The total is computed on the server from the ordered items (P3-04); a client-supplied `grand_total` is not part of the contract and is ignored | publik · capability `fnb.qr_order.checkout` · throttle:60,1 |
-| GET | `/api/qr/{session}/menu` | The public menu for a table session (P4-01): products available at the table's outlet, with that outlet's price and stock, grouped by category | publik · capability `fnb.qr_order.checkout` · throttle:60,1 |
-| GET | `/api/queue-display/{display_token}` | Polled by the display screen every few seconds. */ | publik · capability `fnb.queue.manage` · throttle:60,1 |
+| GET | `/api/order-status/{token}` | Order status and, once paid, receipt data (P4-03): looked up only by the opaque `public_receipt_token`, so a transaction cannot be reached by guessing its id or invoice | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
+| GET | `/api/qr/{qr_uuid}` | Buka sesi meja dari QR | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
+| POST | `/api/qr/{session}/checkout` | Checkout a QR order. The total is computed on the server from the ordered items (P3-04); a client-supplied `grand_total` is not part of the contract and is ignored | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
+| GET | `/api/qr/{session}/menu` | The public menu for a table session (P4-01): products available at the table's outlet, with that outlet's price and stock, grouped by category | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
+| GET | `/api/queue-display/{display_token}` | Polled by the display screen every few seconds. */ | publik · capability `fnb.queue.manage` · throttle:queue-display |
 | GET | `/dashboard/kitchen` | Daftar Kitchen | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
 | GET | `/dashboard/kitchen/data` | Polled every few seconds by the kitchen screen (P4-05); no sockets. */ | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
 | PATCH | `/dashboard/kitchen/{fnbOrderQueue}/status` | Update Status | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
@@ -40,7 +40,7 @@ Order status and, once paid, receipt data (P4-03): looked up only by the opaque 
 
 - **URL:** `{tenant_url}/api/order-status/{token}`
 - **Route:** `api.order.status` · `PublicOrderController@status`
-- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:60,1
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
 - **Respon:** JSON
 - **Parameter path:** `token`
 
@@ -50,7 +50,7 @@ Buka sesi meja dari QR
 
 - **URL:** `{tenant_url}/api/qr/{qr_uuid}`
 - **Route:** `api.qr.open` · `QrOrderController@open`
-- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:60,1
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
 - **Respon:** JSON
 - **Parameter path:** `qr_uuid`
 
@@ -62,7 +62,7 @@ Checkout a QR order. The total is computed on the server from the ordered items 
 
 - **URL:** `{tenant_url}/api/qr/{session}/checkout`
 - **Route:** `api.qr.checkout` · `QrOrderController@checkout`
-- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:60,1
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
 - **Respon:** JSON
 - **Parameter path:** `session`
 
@@ -102,7 +102,7 @@ The public menu for a table session (P4-01): products available at the table's o
 
 - **URL:** `{tenant_url}/api/qr/{session}/menu`
 - **Route:** `api.qr.menu` · `QrOrderController@menu`
-- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:60,1
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
 - **Respon:** JSON
 - **Parameter path:** `session`
 
@@ -112,7 +112,7 @@ Polled by the display screen every few seconds. */
 
 - **URL:** `{tenant_url}/api/queue-display/{display_token}`
 - **Route:** `api.queue.display` · `QueueDisplayController@data`
-- **Akses:** publik · capability `fnb.queue.manage` · throttle:60,1
+- **Akses:** publik · capability `fnb.queue.manage` · throttle:queue-display
 - **Respon:** JSON
 - **Parameter path:** `display_token`
 

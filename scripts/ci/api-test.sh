@@ -72,14 +72,8 @@ run_folder() {
     > "$REPORTS/$1.log" 2>&1
 }
 pids=()
-auth_pid=
 for i in "${!FOLDERS[@]}"; do
-  case "${FOLDERS[$i]}" in
-    Autentikasi*) run_folder "$i" & auth_pid=$! ;;
-    # Guest rate limits share one counter per IP: QR polling would lock out register and forgot-password.
-    F\&B*) (while [ -n "$auth_pid" ] && kill -0 "$auth_pid" 2>/dev/null; do sleep 0.5; done; run_folder "$i") & ;;
-    *) run_folder "$i" & ;;
-  esac
+  run_folder "$i" &
   pids+=($!)
 done
 

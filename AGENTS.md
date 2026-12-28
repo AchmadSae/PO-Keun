@@ -94,6 +94,7 @@ The first three checks are the merge gate: repository ruleset `main-ci-gate` (P1
 - **`subscription`** (P6-03): dashboard group gate. When the subscription grants nothing (suspended, cancelled, expired, none) every dashboard page redirects to `/dashboard/subscription`; `past_due`/`grace` keep full access with a warning banner. Plan limits (`outlets`, `users`) are checked through `Shared\Capabilities\PlanLimits` when adding. See `docs/runbooks/subscription.md`.
 - **`active_shift`**: required for all POS transaction actions (search product, cart CRUD, hold/resume, store). Blocks if cashier has no open shift
 - **`bot.guard`**: applied on login/register/forgot-password for throttle protection
+- **Rate limits** (P6-14): public tenant endpoints use named limiters from `AppServiceProvider::registerRateLimiters()` (`register`, `forgot-password`, `email-verification`, `qr-order`, `queue-display`), keyed by tenant + IP (or user). Use one of them, or add one, instead of a bare `throttle:x,y`, which shares one counter per IP across every route and tenant
 - **`registration.enabled`**: public registration is **off by default** (`AUTH_PUBLIC_REGISTRATION=false`)
 - **Tenant middleware** (`routes/tenant.php`): `InitializeTenancyByDomain`, `PreventAccessFromCentralDomains`, `EnsureTenantIsActive`. `ScopeSessionToTenant` binds sessions to their tenant.
 - **`password.changed`**: provisioned admins must replace their one-time password before using the dashboard

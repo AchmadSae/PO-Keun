@@ -218,7 +218,7 @@
                     "Autentikasi tenant"
                 ],
                 "summary": "Simpan Verification baru",
-                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `throttle:6,1`, `bot guard`  \n**Route:** `verification.send` · `EmailVerificationNotificationController@store`",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `throttle:email-verification`, `bot guard`  \n**Route:** `verification.send` · `EmailVerificationNotificationController@store`",
                 "responses": {
                     "302": {
                         "$ref": "#/components/responses/Redirect"
@@ -271,7 +271,7 @@
                     "Autentikasi tenant"
                 ],
                 "summary": "Simpan Password baru",
-                "description": "**Akses:** hanya saat belum login  \n**Syarat:** `throttle:5,10`, `bot guard`  \n**Route:** `password.email` · `PasswordResetLinkController@store`",
+                "description": "**Akses:** hanya saat belum login  \n**Syarat:** `throttle:forgot-password`, `bot guard`  \n**Route:** `password.email` · `PasswordResetLinkController@store`",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -610,7 +610,7 @@
                     "Autentikasi tenant"
                 ],
                 "summary": "Simpan  baru",
-                "description": "**Akses:** hanya saat belum login  \n**Syarat:** `throttle:3,10`, `registrasi publik aktif`, `bot guard`  \n**Route:** (tanpa nama) · `RegisteredUserController@store`",
+                "description": "**Akses:** hanya saat belum login  \n**Syarat:** `throttle:register`, `registrasi publik aktif`, `bot guard`  \n**Route:** (tanpa nama) · `RegisteredUserController@store`",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -965,7 +965,7 @@
                     "Autentikasi tenant"
                 ],
                 "summary": "Invoke",
-                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `throttle:6,1`, `signed URL`  \n**Route:** `verification.verify` · `VerifyEmailController@__invoke`",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `throttle:email-verification`, `signed URL`  \n**Route:** `verification.verify` · `VerifyEmailController@__invoke`",
                 "parameters": [
                     {
                         "name": "id",
@@ -16492,7 +16492,7 @@
                     "F&B: dapur, reservasi, modifier dan QR order"
                 ],
                 "summary": "Order status and, once paid, receipt data (P4-03): looked up only by the opaque `public_receipt_token`, so a transaction cannot be reached by guessing its id or invoice",
-                "description": "**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:60,1`  \n**Route:** `api.order.status` · `PublicOrderController@status`",
+                "description": "**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.order.status` · `PublicOrderController@status`",
                 "parameters": [
                     {
                         "name": "token",
@@ -16682,7 +16682,7 @@
                     "F&B: dapur, reservasi, modifier dan QR order"
                 ],
                 "summary": "Buka sesi meja dari QR",
-                "description": "Creates or resumes the active session of the table identified by the QR UUID and returns table, session and the checkout URL. Public, no authentication.\n\n`qr_uuid` dari data meja (`fnb_tables.qr_uuid`). Script menyimpan `session` (UUID sesi) untuk menu dan checkout.\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:60,1`  \n**Route:** `api.qr.open` · `QrOrderController@open`",
+                "description": "Creates or resumes the active session of the table identified by the QR UUID and returns table, session and the checkout URL. Public, no authentication.\n\n`qr_uuid` dari data meja (`fnb_tables.qr_uuid`). Script menyimpan `session` (UUID sesi) untuk menu dan checkout.\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.qr.open` · `QrOrderController@open`",
                 "parameters": [
                     {
                         "name": "qr_uuid",
@@ -16859,7 +16859,7 @@
                     "F&B: dapur, reservasi, modifier dan QR order"
                 ],
                 "summary": "Checkout a QR order. The total is computed on the server from the ordered items (P3-04); a client-supplied `grand_total` is not part of the contract and is ignored",
-                "description": "Creates a draft QR transaction (`origin=qr`, no cashier shift) for an open table session and returns the invoice, the server-computed `grand_total` and the payment URL. Prices come from the catalog (sell price plus active standard/qty-break pricing rules); the client sends only `items` (product id + quantity) and cannot set any price or total. Stock is committed only after the payment webhook marks the transaction paid. 404 for an unknown session, 422 for a closed session or invalid items.\n\n`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:60,1`  \n**Route:** `api.qr.checkout` · `QrOrderController@checkout`",
+                "description": "Creates a draft QR transaction (`origin=qr`, no cashier shift) for an open table session and returns the invoice, the server-computed `grand_total` and the payment URL. Prices come from the catalog (sell price plus active standard/qty-break pricing rules); the client sends only `items` (product id + quantity) and cannot set any price or total. Stock is committed only after the payment webhook marks the transaction paid. 404 for an unknown session, 422 for a closed session or invalid items.\n\n`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.qr.checkout` · `QrOrderController@checkout`",
                 "parameters": [
                     {
                         "name": "session",
@@ -17111,7 +17111,7 @@
                     "F&B: dapur, reservasi, modifier dan QR order"
                 ],
                 "summary": "The public menu for a table session (P4-01): products available at the table's outlet, with that outlet's price and stock, grouped by category",
-                "description": "**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:60,1`  \n**Route:** `api.qr.menu` · `QrOrderController@menu`",
+                "description": "**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.qr.menu` · `QrOrderController@menu`",
                 "parameters": [
                     {
                         "name": "session",
@@ -17298,7 +17298,7 @@
                     "F&B: dapur, reservasi, modifier dan QR order"
                 ],
                 "summary": "Polled by the display screen every few seconds. */",
-                "description": "**Akses:** publik  \n**Capability:** `fnb.queue.manage`  \n**Syarat:** `throttle:60,1`  \n**Route:** `api.queue.display` · `QueueDisplayController@data`",
+                "description": "**Akses:** publik  \n**Capability:** `fnb.queue.manage`  \n**Syarat:** `throttle:queue-display`  \n**Route:** `api.queue.display` · `QueueDisplayController@data`",
                 "parameters": [
                     {
                         "name": "display_token",

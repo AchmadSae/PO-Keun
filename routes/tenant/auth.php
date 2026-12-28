@@ -17,7 +17,7 @@ Route::middleware('guest')->group(function () {
         ->name('register');
 
     Route::post('register', [RegisteredUserController::class, 'store'])
-        ->middleware(['registration.enabled', 'bot.guard', 'throttle:'.config('security.auth.register_throttle')]);
+        ->middleware(['registration.enabled', 'bot.guard', 'throttle:register']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -29,7 +29,7 @@ Route::middleware('guest')->group(function () {
         ->name('password.request');
 
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
-        ->middleware(['bot.guard', 'throttle:'.config('security.auth.forgot_password_throttle')])
+        ->middleware(['bot.guard', 'throttle:forgot-password'])
         ->name('password.email');
 
     Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
@@ -44,11 +44,11 @@ Route::middleware('auth')->group(function () {
         ->name('verification.notice');
 
     Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-        ->middleware(['signed', 'throttle:6,1'])
+        ->middleware(['signed', 'throttle:email-verification'])
         ->name('verification.verify');
 
     Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-        ->middleware(['bot.guard', 'throttle:6,1'])
+        ->middleware(['bot.guard', 'throttle:email-verification'])
         ->name('verification.send');
 
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])

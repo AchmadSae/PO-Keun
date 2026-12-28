@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Route;
 // Public QR ordering endpoints: no user login (the QR uuid identifies the table), but the tenant
 // must have the F&B QR capability (ADR-0003). Without it they answer 404. The outlet is the
 // table's (ADR-0004), resolved first so the capability check uses that outlet's profile.
-// Rate limited (P4-01): these are open to anyone who can scan the table's QR code.
-Route::middleware([ResolveTableOutlet::class, 'capability:fnb.qr_order.checkout', 'throttle:'.config('security.fnb.qr_rate_limit')])->group(function () {
+// Rate limited (P4-01, P6-14: own counter per tenant and IP): these are open to anyone who can scan the table's QR code.
+Route::middleware([ResolveTableOutlet::class, 'capability:fnb.qr_order.checkout', 'throttle:qr-order'])->group(function () {
     Route::get('/qr/{qr_uuid}', [QrOrderController::class, 'open'])->name('api.qr.open');
     Route::get('/qr/{session}/menu', [QrOrderController::class, 'menu'])->name('api.qr.menu');
     Route::post('/qr/{session}/checkout', [QrOrderController::class, 'checkout'])->name('api.qr.checkout');
@@ -26,6 +26,6 @@ Route::middleware([ResolveTableOutlet::class, 'capability:fnb.qr_order.checkout'
 
 // P4-04: the outlet's public queue display screen, no login, gated by its own capability
 // (ADR-0003) because a screen is a different thing to turn on than self-order checkout.
-Route::middleware([ResolveTableOutlet::class, 'capability:fnb.queue.manage', 'throttle:'.config('security.fnb.qr_rate_limit')])->group(function () {
+Route::middleware([ResolveTableOutlet::class, 'capability:fnb.queue.manage', 'throttle:queue-display'])->group(function () {
     Route::get('/queue-display/{display_token}', [QueueDisplayController::class, 'data'])->name('api.queue.display');
 });

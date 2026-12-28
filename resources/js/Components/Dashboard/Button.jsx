@@ -28,14 +28,20 @@ export default function Button({
             cancelButtonText: "Batal",
         }).then((result) => {
             if (result.isConfirmed) {
-                destroy(url);
+                destroy(url, {
+                    onSuccess: (page) => {
+                        // The server message, if any, is already shown as a toast.
+                        const { success, error } = page.props.flash ?? {};
+                        if (success || error) return;
 
-                Swal.fire({
-                    title: "Berhasil!",
-                    text: "Data berhasil dihapus!",
-                    icon: "success",
-                    showConfirmButton: false,
-                    timer: 1500,
+                        Swal.fire({
+                            title: "Berhasil!",
+                            text: "Data berhasil dihapus!",
+                            icon: "success",
+                            showConfirmButton: false,
+                            timer: 1500,
+                        });
+                    },
                 });
             }
         });

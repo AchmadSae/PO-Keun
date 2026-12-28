@@ -40,7 +40,6 @@ export default function Store({ settings }) {
         post(route("settings.store.update"), {
             preserveScroll: true,
             onSuccess: () => {
-                toast.success("Profil toko disimpan");
                 reset("store_logo");
             },
             onError: () => toast.error("Gagal menyimpan profil toko"),

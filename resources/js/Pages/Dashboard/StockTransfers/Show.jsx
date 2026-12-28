@@ -48,7 +48,6 @@ export default function Show({ stockTransfer }) {
             {},
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Transfer stok dikirim"),
                 onError: () =>
                     toast.error(
                         "Gagal mengirim transfer. Pastikan Anda berada di outlet asal dan stok mencukupi."
@@ -63,7 +62,6 @@ export default function Show({ stockTransfer }) {
             {},
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Transfer stok diterima"),
                 onError: () =>
                     toast.error(
                         "Gagal menerima transfer. Pastikan Anda berada di outlet tujuan."
@@ -78,7 +76,6 @@ export default function Show({ stockTransfer }) {
             {},
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Transfer stok dibatalkan"),
                 onError: () => toast.error("Gagal membatalkan transfer."),
             }
         );

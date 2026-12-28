@@ -77,7 +77,6 @@ export default function Create({ orders }) {
         }
         setData("items", validItems);
         post(route("goods-receivings.store"), {
-            onSuccess: () => toast.success("Penerimaan barang berhasil dicatat"),
             onError: () => toast.error("Gagal mencatat penerimaan"),
             preserveScroll: true,
         });

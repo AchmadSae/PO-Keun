@@ -31094,7 +31094,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"supplier\\\":\\\"props.suppliers.[name=Supplier {{run_id}}].id\\\"},\\\"status\\\":200,\\\"component\\\":\\\"Dashboard/Suppliers/Index\\\"}\");"
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"supplier\\\":\\\"props.suppliers.[name=Supplier {{run_id}}].id\\\"},\\\"check\\\":{\\\"props.flash.success\\\":\\\"Supplier berhasil ditambahkan.\\\"},\\\"status\\\":200,\\\"component\\\":\\\"Dashboard/Suppliers/Index\\\"}\");"
                                 ]
                             }
                         }
@@ -31593,7 +31593,59 @@
                     }
                 },
                 {
-                    "name": "046 POST /dashboard/goods-receivings · Simpan Goods Receivings baru",
+                    "name": "046 GET /dashboard/access · alasan penolakan tampil",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"check\\\":{\\\"props.flash.error\\\":\\\"Qty diterima melebihi sisa item {{product}}.\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/access",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "access"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "047 POST /dashboard/goods-receivings · Simpan Goods Receivings baru",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -31654,7 +31706,7 @@
                     }
                 },
                 {
-                    "name": "047 GET /dashboard/goods-receivings/{goodsReceiving} · Detail Goods Receivings",
+                    "name": "048 GET /dashboard/goods-receivings/{goodsReceiving} · Detail Goods Receivings",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -31707,7 +31759,7 @@
                     }
                 },
                 {
-                    "name": "048 GET /dashboard/purchase-orders/{purchaseOrder} · selesai, hutang terbentuk",
+                    "name": "049 GET /dashboard/purchase-orders/{purchaseOrder} · selesai, hutang terbentuk",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -31760,7 +31812,7 @@
                     }
                 },
                 {
-                    "name": "049 GET /dashboard/products · stok sesudah terima barang",
+                    "name": "050 GET /dashboard/products · stok sesudah terima barang",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -31818,7 +31870,7 @@
                     }
                 },
                 {
-                    "name": "050 GET /dashboard/supplier-returns/create · Form tambah Supplier Returns",
+                    "name": "051 GET /dashboard/supplier-returns/create · Form tambah Supplier Returns",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -31871,7 +31923,7 @@
                     }
                 },
                 {
-                    "name": "051 POST /dashboard/supplier-returns · Simpan Supplier Returns baru",
+                    "name": "052 POST /dashboard/supplier-returns · Simpan Supplier Returns baru",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -31932,7 +31984,7 @@
                     }
                 },
                 {
-                    "name": "052 POST /dashboard/supplier-returns/{supplierReturn}/complete · Complete",
+                    "name": "053 POST /dashboard/supplier-returns/{supplierReturn}/complete · Complete",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -31982,7 +32034,7 @@
                     }
                 },
                 {
-                    "name": "053 GET /dashboard/supplier-returns/{supplierReturn} · Detail Supplier Returns",
+                    "name": "054 GET /dashboard/supplier-returns/{supplierReturn} · Detail Supplier Returns",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32035,7 +32087,7 @@
                     }
                 },
                 {
-                    "name": "054 GET /dashboard/products · stok sesudah retur supplier",
+                    "name": "055 GET /dashboard/products · stok sesudah retur supplier",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32093,7 +32145,7 @@
                     }
                 },
                 {
-                    "name": "055 POST /dashboard/supplier-returns · retur untuk dibatalkan",
+                    "name": "056 POST /dashboard/supplier-returns · retur untuk dibatalkan",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32154,7 +32206,7 @@
                     }
                 },
                 {
-                    "name": "056 POST /dashboard/supplier-returns/{supplierReturn}/cancel · Cancel",
+                    "name": "057 POST /dashboard/supplier-returns/{supplierReturn}/cancel · Cancel",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32204,7 +32256,7 @@
                     }
                 },
                 {
-                    "name": "057 GET /dashboard/supplier-returns/{supplierReturn} · batal",
+                    "name": "058 GET /dashboard/supplier-returns/{supplierReturn} · batal",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32257,7 +32309,7 @@
                     }
                 },
                 {
-                    "name": "058 POST /dashboard/purchase-orders · PO untuk dibatalkan",
+                    "name": "059 POST /dashboard/purchase-orders · PO untuk dibatalkan",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32318,7 +32370,7 @@
                     }
                 },
                 {
-                    "name": "059 POST /dashboard/purchase-orders/{purchaseOrder}/cancel · Cancel",
+                    "name": "060 POST /dashboard/purchase-orders/{purchaseOrder}/cancel · Cancel",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32368,7 +32420,7 @@
                     }
                 },
                 {
-                    "name": "060 GET /dashboard/purchase-orders/{purchaseOrder} · batal",
+                    "name": "061 GET /dashboard/purchase-orders/{purchaseOrder} · batal",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32421,7 +32473,7 @@
                     }
                 },
                 {
-                    "name": "061 POST /dashboard/payables · Simpan Payables baru",
+                    "name": "062 POST /dashboard/payables · Simpan Payables baru",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32482,7 +32534,7 @@
                     }
                 },
                 {
-                    "name": "062 GET /dashboard/payables · Daftar Payables",
+                    "name": "063 GET /dashboard/payables · Daftar Payables",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32540,7 +32592,7 @@
                     }
                 },
                 {
-                    "name": "063 POST /dashboard/payables/{payable}/pay · nominal nol",
+                    "name": "064 POST /dashboard/payables/{payable}/pay · nominal nol",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32603,7 +32655,7 @@
                     }
                 },
                 {
-                    "name": "064 POST /dashboard/payables/{payable}/pay · Pay",
+                    "name": "065 POST /dashboard/payables/{payable}/pay · Pay",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32666,7 +32718,7 @@
                     }
                 },
                 {
-                    "name": "065 GET /dashboard/payables/{payable} · Detail Payables",
+                    "name": "066 GET /dashboard/payables/{payable} · Detail Payables",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32719,7 +32771,7 @@
                     }
                 },
                 {
-                    "name": "066 GET /dashboard/documents/payables/{payable}/pdf · Payable",
+                    "name": "067 GET /dashboard/documents/payables/{payable}/pdf · Payable",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32774,7 +32826,7 @@
                     }
                 },
                 {
-                    "name": "067 GET /dashboard/outlets/create · Form tambah Outlets",
+                    "name": "068 GET /dashboard/outlets/create · Form tambah Outlets",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32827,7 +32879,7 @@
                     }
                 },
                 {
-                    "name": "068 POST /dashboard/outlets · kode tidak valid",
+                    "name": "069 POST /dashboard/outlets · kode tidak valid",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32888,7 +32940,7 @@
                     }
                 },
                 {
-                    "name": "069 POST /dashboard/outlets · Simpan Outlets baru",
+                    "name": "070 POST /dashboard/outlets · Simpan Outlets baru",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -32949,7 +33001,7 @@
                     }
                 },
                 {
-                    "name": "070 GET /dashboard/outlets · Daftar Outlets",
+                    "name": "071 GET /dashboard/outlets · Daftar Outlets",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33001,7 +33053,7 @@
                     }
                 },
                 {
-                    "name": "071 GET /dashboard/outlets/{outlet}/edit · Form ubah Outlets",
+                    "name": "072 GET /dashboard/outlets/{outlet}/edit · Form ubah Outlets",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33055,7 +33107,7 @@
                     }
                 },
                 {
-                    "name": "072 PUT /dashboard/outlets/{outlet} · Ubah Outlets",
+                    "name": "073 PUT /dashboard/outlets/{outlet} · Ubah Outlets",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33117,7 +33169,7 @@
                     }
                 },
                 {
-                    "name": "073 DELETE /dashboard/outlets/{outlet} · Hapus Outlets",
+                    "name": "074 DELETE /dashboard/outlets/{outlet} · Hapus Outlets",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33166,7 +33218,7 @@
                     }
                 },
                 {
-                    "name": "074 GET /dashboard/outlets/{outlet}/edit · sudah dihapus",
+                    "name": "075 GET /dashboard/outlets/{outlet}/edit · sudah dihapus",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33220,7 +33272,7 @@
                     }
                 },
                 {
-                    "name": "075 POST /dashboard/stock-transfers · ke outlet yang sama",
+                    "name": "076 POST /dashboard/stock-transfers · ke outlet yang sama",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33281,7 +33333,7 @@
                     }
                 },
                 {
-                    "name": "076 GET /dashboard/access · error outlet tujuan",
+                    "name": "077 GET /dashboard/access · error outlet tujuan",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33333,7 +33385,7 @@
                     }
                 },
                 {
-                    "name": "077 POST /dashboard/stock-transfers · Simpan Stock Transfers baru",
+                    "name": "078 POST /dashboard/stock-transfers · Simpan Stock Transfers baru",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33394,7 +33446,7 @@
                     }
                 },
                 {
-                    "name": "078 POST /dashboard/stock-transfers/{stockTransfer}/send · Send",
+                    "name": "079 POST /dashboard/stock-transfers/{stockTransfer}/send · Send",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33444,7 +33496,7 @@
                     }
                 },
                 {
-                    "name": "079 GET /dashboard/products · stok asal berkurang 4",
+                    "name": "080 GET /dashboard/products · stok asal berkurang 4",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33502,7 +33554,7 @@
                     }
                 },
                 {
-                    "name": "080 POST /dashboard/stock-transfers/{stockTransfer}/receive · bukan dari outlet tujuan",
+                    "name": "081 POST /dashboard/stock-transfers/{stockTransfer}/receive · bukan dari outlet tujuan",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33552,7 +33604,7 @@
                     }
                 },
                 {
-                    "name": "081 POST /dashboard/outlets/switch · Switch the dashboard to another outlet the user may access. */",
+                    "name": "082 POST /dashboard/outlets/switch · Switch the dashboard to another outlet the user may access. */",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33614,7 +33666,7 @@
                     }
                 },
                 {
-                    "name": "082 POST /dashboard/stock-transfers/{stockTransfer}/receive · Receive",
+                    "name": "083 POST /dashboard/stock-transfers/{stockTransfer}/receive · Receive",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33664,7 +33716,7 @@
                     }
                 },
                 {
-                    "name": "083 GET /dashboard/stock-transfers/{stockTransfer} · Detail Stock Transfers",
+                    "name": "084 GET /dashboard/stock-transfers/{stockTransfer} · Detail Stock Transfers",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33717,7 +33769,7 @@
                     }
                 },
                 {
-                    "name": "084 GET /dashboard/products · stok total pulih sesudah diterima",
+                    "name": "085 GET /dashboard/products · stok total pulih sesudah diterima",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33775,7 +33827,7 @@
                     }
                 },
                 {
-                    "name": "085 POST /dashboard/outlets/switch · kembali",
+                    "name": "086 POST /dashboard/outlets/switch · kembali",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33837,7 +33889,7 @@
                     }
                 },
                 {
-                    "name": "086 POST /dashboard/stock-transfers · transfer untuk dibatalkan",
+                    "name": "087 POST /dashboard/stock-transfers · transfer untuk dibatalkan",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33898,7 +33950,7 @@
                     }
                 },
                 {
-                    "name": "087 POST /dashboard/stock-transfers/{stockTransfer}/cancel · Cancel",
+                    "name": "088 POST /dashboard/stock-transfers/{stockTransfer}/cancel · Cancel",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -33948,7 +34000,7 @@
                     }
                 },
                 {
-                    "name": "088 GET /dashboard/stock-transfers/{stockTransfer} · batal",
+                    "name": "089 GET /dashboard/stock-transfers/{stockTransfer} · batal",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34001,7 +34053,7 @@
                     }
                 },
                 {
-                    "name": "089 POST /dashboard/notifications/low-stock/read · Mark a single low-stock notification as read for the current user",
+                    "name": "090 POST /dashboard/notifications/low-stock/read · Mark a single low-stock notification as read for the current user",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34064,7 +34116,7 @@
                     }
                 },
                 {
-                    "name": "090 POST /dashboard/notifications/low-stock/read-all · Mark all low-stock notifications as read for the current user",
+                    "name": "091 POST /dashboard/notifications/low-stock/read-all · Mark all low-stock notifications as read for the current user",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34114,7 +34166,7 @@
                     }
                 },
                 {
-                    "name": "091 GET /dashboard/audit-logs · Daftar Audit Logs",
+                    "name": "092 GET /dashboard/audit-logs · Daftar Audit Logs",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34166,7 +34218,7 @@
                     }
                 },
                 {
-                    "name": "092 GET /dashboard/audit-logs/{auditLog} · Detail Audit Logs",
+                    "name": "093 GET /dashboard/audit-logs/{auditLog} · Detail Audit Logs",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34219,7 +34271,7 @@
                     }
                 },
                 {
-                    "name": "093 POST /dashboard/categories · kategori untuk dihapus",
+                    "name": "094 POST /dashboard/categories · kategori untuk dihapus",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34287,7 +34339,7 @@
                     }
                 },
                 {
-                    "name": "094 GET /dashboard/categories · ambil id",
+                    "name": "095 GET /dashboard/categories · ambil id",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34345,7 +34397,7 @@
                     }
                 },
                 {
-                    "name": "095 DELETE /dashboard/categories/{category} · Hapus Categories",
+                    "name": "096 DELETE /dashboard/categories/{category} · Hapus Categories",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34394,7 +34446,7 @@
                     }
                 },
                 {
-                    "name": "096 POST /dashboard/products · produk untuk dihapus",
+                    "name": "097 POST /dashboard/products · produk untuk dihapus",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34492,7 +34544,7 @@
                     }
                 },
                 {
-                    "name": "097 GET /dashboard/products · ambil id",
+                    "name": "098 GET /dashboard/products · ambil id",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34550,7 +34602,7 @@
                     }
                 },
                 {
-                    "name": "098 DELETE /dashboard/products/{product} · Hapus Products",
+                    "name": "099 DELETE /dashboard/products/{product} · Hapus Products",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34599,7 +34651,7 @@
                     }
                 },
                 {
-                    "name": "099 GET /dashboard/products/{product}/edit · sudah dihapus",
+                    "name": "100 GET /dashboard/products/{product}/edit · sudah dihapus",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34653,7 +34705,7 @@
                     }
                 },
                 {
-                    "name": "100 POST /dashboard/suppliers · supplier untuk dihapus",
+                    "name": "101 POST /dashboard/suppliers · supplier untuk dihapus",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34714,7 +34766,7 @@
                     }
                 },
                 {
-                    "name": "101 GET /dashboard/suppliers · ambil id",
+                    "name": "102 GET /dashboard/suppliers · ambil id",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -34766,7 +34818,7 @@
                     }
                 },
                 {
-                    "name": "102 DELETE /dashboard/suppliers/{supplier} · Hapus Suppliers",
+                    "name": "103 DELETE /dashboard/suppliers/{supplier} · Hapus Suppliers",
                     "event": [
                         {
                             "listen": "prerequest",

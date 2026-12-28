@@ -6,13 +6,8 @@ import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 
 export default function OutletsIndex({ outlets = [] }) {
-    const { flash, errors } = usePage().props;
+    const { errors } = usePage().props;
     const { can } = useAuthorization();
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     useEffect(() => {
         if (errors?.outlet) toast.error(errors.outlet);

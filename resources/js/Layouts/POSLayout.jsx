@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { usePage, Link } from "@inertiajs/react";
-import { Toaster } from "react-hot-toast";
 import { useTheme } from "@/Context/ThemeSwitcherContext";
 import {
     IconHome,
@@ -234,20 +233,6 @@ export default function POSLayout({ children }) {
 
             {/* Main Content - Full Height */}
             <main className="flex-1 overflow-hidden">
-                <Toaster
-                    position="top-right"
-                    toastOptions={{
-                        className: "text-sm",
-                        duration: 3000,
-                        style: {
-                            background: darkMode ? "#1e293b" : "#fff",
-                            color: darkMode ? "#f1f5f9" : "#1e293b",
-                            border: `1px solid ${
-                                darkMode ? "#334155" : "#e2e8f0"
-                            }`,
-                        },
-                    }}
-                />
                 {children}
             </main>
         </div>

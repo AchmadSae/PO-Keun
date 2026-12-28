@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Head } from "@inertiajs/react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import {
     IconShoppingCart,
     IconPlus,
@@ -189,13 +189,13 @@ export default function PublicMenu({ qrUuid }) {
             const code = e.response?.status;
 
             if (code === 410) {
-                toast.error("Sesi meja ini sudah berakhir. Silakan pindai ulang QR di meja.");
+                toast.error("Sesi meja ini sudah berakhir. Silakan pindai ulang QR di meja.", { position: "top-center" });
             } else if (code === 422) {
-                toast.error(e.response?.data?.message || "Pesanan tidak bisa diproses, periksa kembali keranjang.");
+                toast.error(e.response?.data?.message || "Pesanan tidak bisa diproses, periksa kembali keranjang.", { position: "top-center" });
             } else if (code === 502) {
-                toast.error(e.response?.data?.message || "Gagal membuat tautan pembayaran. Silakan coba lagi.");
+                toast.error(e.response?.data?.message || "Gagal membuat tautan pembayaran. Silakan coba lagi.", { position: "top-center" });
             } else {
-                toast.error("Gagal mengirim pesanan. Silakan coba lagi.");
+                toast.error("Gagal mengirim pesanan. Silakan coba lagi.", { position: "top-center" });
             }
         } finally {
             setSubmitting(false);
@@ -205,7 +205,6 @@ export default function PublicMenu({ qrUuid }) {
     return (
         <>
             <Head title="Menu" />
-            <Toaster position="top-center" />
 
             <div className="min-h-screen bg-slate-50 pb-24">
                 {status === "loading" && (

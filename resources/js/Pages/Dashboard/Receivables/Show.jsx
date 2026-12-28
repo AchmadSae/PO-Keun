@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import {
@@ -19,7 +19,7 @@ const formatCurrency = (value = 0) =>
     }).format(value);
 
 export default function ReceivableShow({ receivable, bankAccounts = [] }) {
-    const { flash, storeProfile } = usePage().props;
+    const { storeProfile } = usePage().props;
     const { can } = useAuthorization();
     const [showForm, setShowForm] = useState(false);
     const [showPreview, setShowPreview] = useState(false);
@@ -36,11 +36,6 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
     });
     const canPayReceivable = can("receivables-pay");
     const canCreateCrmCampaign = can("crm-campaigns-create");
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const shareText = `Invoice ${receivable.invoice} - Total ${formatCurrency(
         receivable.total
@@ -104,7 +99,6 @@ export default function ReceivableShow({ receivable, bankAccounts = [] }) {
             route("receivables.collection-notes", receivable.id),
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Catatan penagihan berhasil disimpan"),
                 onError: () => toast.error("Gagal menyimpan catatan penagihan"),
             }
         );

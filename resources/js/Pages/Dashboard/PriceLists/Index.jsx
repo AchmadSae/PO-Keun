@@ -37,7 +37,6 @@ function PriceCell({ row, outletId, canEdit }) {
                 preserveState: true,
                 onSuccess: () => {
                     setEditing(false);
-                    toast.success("Harga diperbarui");
                 },
                 onError: () => toast.error("Gagal memperbarui harga"),
                 onFinish: () => setSaving(false),

@@ -15,7 +15,6 @@ export default function Show({ campaign }) {
     const processCampaign = () => {
         router.post(route("crm-campaigns.process", campaign.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("Campaign berhasil diproses"),
             onError: () => toast.error("Gagal memproses campaign"),
         });
     };
@@ -23,7 +22,6 @@ export default function Show({ campaign }) {
     const cancelCampaign = () => {
         router.post(route("crm-campaigns.cancel", campaign.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("Campaign dibatalkan"),
             onError: () => toast.error("Gagal membatalkan campaign"),
         });
     };

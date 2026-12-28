@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Head, useForm, usePage } from "@inertiajs/react";
+import React from "react";
+import { Head, useForm } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import Input from "@/Components/Dashboard/Input";
 import Checkbox from "@/Components/Dashboard/Checkbox";
@@ -19,7 +19,6 @@ export default function Payment({
     webhookUrls = {},
     webhookWarnings = [],
 }) {
-    const { flash } = usePage().props;
     const { can } = useAuthorization();
     const canUpdatePaymentSettings = can("payment-settings-update");
 
@@ -36,11 +35,6 @@ export default function Payment({
         xendit_callback_token: "",
         xendit_production: setting?.xendit_production ?? false,
     });
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const handleSubmit = (e) => {
         e.preventDefault();

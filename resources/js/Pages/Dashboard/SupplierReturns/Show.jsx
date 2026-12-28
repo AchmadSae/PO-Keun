@@ -49,7 +49,6 @@ export default function Show({ return: ret }) {
     const completeReturn = () => {
         router.post(route("supplier-returns.complete", ret.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("Retur supplier berhasil diselesaikan"),
             onError: () => toast.error("Gagal menyelesaikan retur"),
         });
     };
@@ -57,7 +56,6 @@ export default function Show({ return: ret }) {
     const cancelReturn = () => {
         router.post(route("supplier-returns.cancel", ret.id), {}, {
             preserveScroll: true,
-            onSuccess: () => toast.success("Retur supplier dibatalkan"),
             onError: () => toast.error("Gagal membatalkan retur"),
         });
     };

@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from "react";
-import { Head, useForm, usePage, router } from "@inertiajs/react";
+import React, { useState } from "react";
+import { Head, useForm, router } from "@inertiajs/react";
 import DashboardLayout from "@/Layouts/DashboardLayout";
 import { IconBuildingStore, IconPencil, IconTrash, IconPlus } from "@tabler/icons-react";
-import toast from "react-hot-toast";
 import { useAuthorization } from "@/Utils/authorization";
 
 export default function SuppliersIndex({ suppliers = [] }) {
-    const { flash } = usePage().props;
     const { can } = useAuthorization();
     const [editing, setEditing] = useState(null);
     const canManageSuppliers = can("suppliers-access");
@@ -16,11 +14,6 @@ export default function SuppliersIndex({ suppliers = [] }) {
         email: "",
         address: "",
     });
-
-    useEffect(() => {
-        if (flash?.success) toast.success(flash.success);
-        if (flash?.error) toast.error(flash.error);
-    }, [flash]);
 
     const startEdit = (supplier) => {
         setEditing(supplier.id);

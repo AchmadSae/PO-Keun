@@ -147,7 +147,6 @@ export default function Show({
 
         notesForm.patch(route("stock-opnames.update", stockOpname.id), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Catatan sesi diperbarui"),
             onError: () => toast.error("Gagal memperbarui catatan sesi"),
         });
     };
@@ -160,7 +159,6 @@ export default function Show({
                 preserveScroll: true,
                 onSuccess: () => {
                     setShowProductModal(false);
-                    toast.success("Produk ditambahkan ke sesi");
                 },
                 onError: () => toast.error("Gagal menambahkan produk"),
             }
@@ -218,7 +216,6 @@ export default function Show({
             },
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Item opname diperbarui"),
                 onError: () => toast.error("Gagal memperbarui item opname"),
                 onFinish: () => setSavingItemId(null),
             }
@@ -231,7 +228,6 @@ export default function Show({
             {},
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Stock opname difinalisasi"),
                 onError: () =>
                     toast.error("Gagal finalize. Periksa item yang belum valid."),
             }

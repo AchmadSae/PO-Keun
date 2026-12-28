@@ -322,10 +322,6 @@ export default function SalesReturnForm({
 
         form[submitMethod](submitRoute, {
             preserveScroll: true,
-            onSuccess: () =>
-                toast.success(
-                    salesReturn ? "Draft retur diperbarui" : "Draft retur dibuat"
-                ),
             onError: () => toast.error("Gagal menyimpan draft retur"),
         });
     };
@@ -336,7 +332,6 @@ export default function SalesReturnForm({
             {},
             {
                 preserveScroll: true,
-                onSuccess: () => toast.success("Retur penjualan diselesaikan"),
                 onError: () => toast.error("Gagal menyelesaikan retur"),
             }
         );

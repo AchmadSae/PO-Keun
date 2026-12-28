@@ -21,7 +21,6 @@ export default function Target({ settings }) {
         e.preventDefault();
         post(route("settings.target.update"), {
             preserveScroll: true,
-            onSuccess: () => toast.success("Target berhasil disimpan"),
             onError: () => toast.error("Gagal menyimpan target"),
         });
     };

@@ -8,20 +8,20 @@ Login, logout, registrasi (mati secara bawaan), reset dan ganti password, verifi
 |---|---|---|---|
 | POST | `/confirm-password` | Konfirmasi password (syarat endpoint bertanda konfirmasi password terbaru) | login tenant (sesi) |
 | GET | `/confirm-password` | Detail Password | login tenant (sesi) |
-| POST | `/email/verification-notification` | Simpan Verification baru | login tenant (sesi) · throttle:6,1 · bot guard |
-| POST | `/forgot-password` | Simpan Password baru | tamu (belum login) · throttle:5,10 · bot guard |
+| POST | `/email/verification-notification` | Simpan Verification baru | login tenant (sesi) · throttle:email-verification · bot guard |
+| POST | `/forgot-password` | Simpan Password baru | tamu (belum login) · throttle:forgot-password · bot guard |
 | GET | `/forgot-password` | Form tambah Password | tamu (belum login) |
 | POST | `/login` | Login pengguna tenant | tamu (belum login) · bot guard |
 | GET | `/login` | Halaman login (ambil cookie sesi dan XSRF-TOKEN) | tamu (belum login) |
 | POST | `/logout` | Logout | login tenant (sesi) |
 | PUT | `/password` | Ubah Password | login tenant (sesi) |
-| POST | `/register` | Simpan  baru | tamu (belum login) · throttle:3,10 · registrasi publik aktif · bot guard |
+| POST | `/register` | Simpan  baru | tamu (belum login) · throttle:register · registrasi publik aktif · bot guard |
 | GET | `/register` | Form tambah Register | tamu (belum login) · registrasi publik aktif |
 | POST | `/reset-password` | Simpan Password baru | tamu (belum login) |
 | GET | `/reset-password/{token}` | Form tambah Password | tamu (belum login) |
 | GET | `/sanctum/csrf-cookie` | Return an empty response simply to trigger the storage of the CSRF cookie in the browser | publik |
 | GET | `/verify-email` | Invoke | login tenant (sesi) |
-| GET | `/verify-email/{id}/{hash}` | Invoke | login tenant (sesi) · throttle:6,1 · signed URL |
+| GET | `/verify-email/{id}/{hash}` | Invoke | login tenant (sesi) · throttle:email-verification · signed URL |
 
 ## POST /confirm-password
 
@@ -62,7 +62,7 @@ Simpan Verification baru
 
 - **URL:** `{tenant_url}/email/verification-notification`
 - **Route:** `verification.send` · `EmailVerificationNotificationController@store`
-- **Akses:** login tenant (sesi) · throttle:6,1 · bot guard
+- **Akses:** login tenant (sesi) · throttle:email-verification · bot guard
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
 ## POST /forgot-password
@@ -71,7 +71,7 @@ Simpan Password baru
 
 - **URL:** `{tenant_url}/forgot-password`
 - **Route:** `password.email` · `PasswordResetLinkController@store`
-- **Akses:** tamu (belum login) · throttle:5,10 · bot guard
+- **Akses:** tamu (belum login) · throttle:forgot-password · bot guard
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
 | Field | Aturan |
@@ -173,7 +173,7 @@ Simpan  baru
 
 - **URL:** `{tenant_url}/register`
 - **Route:** (tanpa nama) · `RegisteredUserController@store`
-- **Akses:** tamu (belum login) · throttle:3,10 · registrasi publik aktif · bot guard
+- **Akses:** tamu (belum login) · throttle:register · registrasi publik aktif · bot guard
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
 | Field | Aturan |
@@ -262,7 +262,7 @@ Invoke
 
 - **URL:** `{tenant_url}/verify-email/{id}/{hash}`
 - **Route:** `verification.verify` · `VerifyEmailController@__invoke`
-- **Akses:** login tenant (sesi) · throttle:6,1 · signed URL
+- **Akses:** login tenant (sesi) · throttle:email-verification · signed URL
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `id`, `hash`
 - **Validasi:** `EmailVerificationRequest`

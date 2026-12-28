@@ -28,7 +28,7 @@ Yang **tidak** diuji di sini: tampilan dan JavaScript, beban, transaksi sungguha
 
 | Kartu | Temuan | Dicatat sebagai `known_issue` |
 |---|---|---|
-| P6-14 (#121) | Rate limit tamu dipakai bersama: polling layar antrean di satu tenant memblokir lupa password di tenant lain untuk IP yang sama | Tidak, ditemukan dari konflik antar folder dan dibuktikan terpisah |
+| P6-14 (#121) | Rate limit tamu dipakai bersama: polling layar antrean di satu tenant memblokir lupa password di tenant lain untuk IP yang sama | Tidak, ditemukan dari konflik antar folder dan dibuktikan terpisah. Diperbaiki setelah laporan ini |
 | P6-15 (#122) | Bayar nanti tanpa pelanggan diterima dan membuat piutang tanpa pelanggan | Tidak lagi. Diperbaiki setelah laporan ini |
 | P6-16 (#123) | Error 500: label kirim tanpa pelanggan, hapus varian/atribut yang terpakai, detail kategori/produk, id bukan angka | Tidak lagi. Diperbaiki setelah laporan ini |
 | P6-17 (#124) | Pesan sukses dan error (`flash`) tidak pernah sampai ke halaman | Tidak. Diperbaiki setelah laporan ini |

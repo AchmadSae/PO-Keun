@@ -5,6 +5,8 @@ return [
         'public_registration' => env('AUTH_PUBLIC_REGISTRATION', false),
         'register_throttle' => env('AUTH_REGISTER_THROTTLE', '3,10'),
         'forgot_password_throttle' => env('AUTH_FORGOT_PASSWORD_THROTTLE', '5,10'),
+        // Verify-email link and resend (was throttle:6,1 on the routes).
+        'email_verification_throttle' => '6,1',
     ],
     'bot_guard' => [
         'enabled' => env('SECURITY_BOT_GUARD_ENABLED', true),

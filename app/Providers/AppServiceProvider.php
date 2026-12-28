@@ -56,8 +56,11 @@ use App\Domain\Retail\Catalog\Services\ProductVariantLookup;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
 use App\Support\ProductionSecurityBaseline;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -82,6 +85,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->registerMorphMap();
         $this->constrainIdRouteParameters();
+        $this->registerRateLimiters();
 
         $issues = ProductionSecurityBaseline::issues();
 
@@ -90,6 +94,27 @@ class AppServiceProvider extends ServiceProvider
                 'issues' => $issues,
             ]);
         }
+    }
+
+    /**
+     * Rate limits of the public tenant endpoints (P6-14). Every group has its own counter and the
+     * key holds the tenant, so polling a queue display never uses up forgot-password, and one
+     * tenant never locks out another. Limits come from config/security.php ("attempts,minutes").
+     */
+    private function registerRateLimiters(): void
+    {
+        $limit = function (string $setting, Request $request, bool $perUser = false): Limit {
+            [$attempts, $minutes] = array_map('intval', explode(',', (string) config($setting))) + [1 => 1];
+            $who = $perUser && $request->user() ? 'user:'.$request->user()->getAuthIdentifier() : 'ip:'.$request->ip();
+
+            return Limit::perMinutes(max(1, $minutes), max(1, $attempts))->by((tenant('id') ?? 'central').'|'.$who);
+        };
+
+        RateLimiter::for('register', fn (Request $request) => $limit('security.auth.register_throttle', $request));
+        RateLimiter::for('forgot-password', fn (Request $request) => $limit('security.auth.forgot_password_throttle', $request));
+        RateLimiter::for('email-verification', fn (Request $request) => $limit('security.auth.email_verification_throttle', $request, perUser: true));
+        RateLimiter::for('qr-order', fn (Request $request) => $limit('security.fnb.qr_rate_limit', $request));
+        RateLimiter::for('queue-display', fn (Request $request) => $limit('security.fnb.qr_rate_limit', $request));
     }
 
     /**

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe pelanggan · PO-Keun</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+</head>
+<body>
+<header class="doc-top">
+  <b>PO-Keun wireframe</b>
+  <nav aria-label="Area"><a href="index.html">Ringkasan</a><a href="merchant.html">Merchant</a><a href="pelanggan.html" aria-current="page">Pelanggan</a><a href="platform.html">Platform</a></nav>
+  <div class="doc-tools"><button class="btn ghost sm" id="t-notes" type="button">Sembunyikan catatan</button><button class="btn ghost sm" id="t-theme" type="button">Tema gelap</button></div>
+</header>
+<div class="doc">
+<nav class="doc-nav" aria-label="Daftar layar"></nav>
+<main>
+<div class="intro">
+  <h1>Pelanggan: pesan dari meja lewat QR</h1>
+  <p>Dirancang untuk ponsel selebar 360px, satu tangan, di jaringan seluler. Alur utamanya empat langkah: pindai, pilih, bayar, ambil.</p>
+  <p>Layar antrean di outlet ada di <a href="merchant.html#m-14">M-14</a>.</p>
+</div>
+
+<h2 class="group">Memesan</h2>
+
+<section class="scr" id="c-01">
+<header><h3><span>C-01</span>Menu meja</h3><p>Terbuka dari QR di meja, tanpa login dan tanpa memasang aplikasi. Pelanggan langsung melihat menu.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>FNB-001, FNB-002, FNB-007</dd></div><div><dt>Akses</dt> <dd>publik, <code>fnb.qr_order.checkout</code>, limiter <code>qr-order</code></dd></div><div><dt>Route</dt> <dd><code>/order/{qr_uuid}</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Menu</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><div class="grow"><p class="strong">Kopi Senja, Kemang</p><p class="mut">Meja 7, dalam ruangan <b class="n">1</b></p></div><span class="btn ghost" aria-label="Cari"><i data-i="search"></i></span></div>
+  <div class="body stack"><div class="chips" style="flex-wrap:nowrap;overflow:hidden"><span class="chip on">Kopi <b class="n">2</b></span><span class="chip">Makanan</span><span class="chip">Roti</span><span class="chip">Non-kopi</span></div>
+    <p class="h">Kopi</p><ul class="list"><li><div class="grow"><p class="strong">Es Kopi Susu</p><p class="mut">Espresso, susu, gula aren</p><p>Rp24.000</p></div><div class="stack tight" style="justify-items:end"><span class="img sq">Foto</span><span class="btn ghost sm" style="height:40px">Pilih</span></div></li><li><div class="grow"><p class="strong">Americano</p><p class="mut">Panas atau dingin</p><p>Rp22.000</p></div><div class="stack tight" style="justify-items:end"><span class="img sq">Foto</span><span class="btn ghost sm" style="height:40px">Tambah</span></div></li></ul>
+    <p class="h">Roti</p><ul class="list"><li><div class="grow"><p class="strong">Croissant Mentega</p><p>Rp22.000</p></div><span class="qty"><span><i data-i="minus"></i></span>2<span><i data-i="plus"></i></span></span></li><li class="mut"><div class="grow"><p>Roti Sobek</p><p>Rp28.000</p></div><span class="tag err">Habis</span></li></ul></div>
+  <div class="foot"><span class="btn lg block" style="justify-content:space-between"><span>Lihat keranjang, 3 item <b class="n">3</b></span><span>Rp73.000</span></span></div>
+</div></figure>
+<figure class="phone"><figcaption><b>Memuat</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><p class="strong">Membuka menu…</p></div><div class="body stack"><div class="skel" style="height:44px"></div><div class="skel" style="width:50%"></div><div class="skel" style="height:72px"></div><div class="skel" style="height:72px"></div><div class="skel" style="height:72px"></div></div></div></figure>
+</div>
+<ol class="notes"><li>Nama meja selalu terlihat, supaya pelanggan yang salah memindai segera tahu.</li><li>Kategori menempel di atas saat digulir dan mengikuti posisi baca.</li><li>Tombol muncul setelah ada item pertama. Total ini perkiraan, server menghitung ulang saat checkout.</li></ol>
+</section>
+
+<section class="scr" id="c-02">
+<header><h3><span>C-02</span>Pilih modifier</h3><p>Lembar bawah, terjangkau dengan ibu jari.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>VRT-006, FNB-002</dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Lengkap</b></figcaption><div class="frame"><div class="dim"></div><div class="sheet">
+  <div class="row sb"><div><p class="h">Es Kopi Susu</p><p class="mut">Rp24.000</p></div><span class="btn ghost" aria-label="Tutup"><i data-i="x"></i></span></div>
+  <div class="stack tight"><p><span class="strong">Ukuran</span> <span class="tag info">Wajib, pilih 1</span></p><p class="row sb"><span class="row"><span class="tick r"></span>Regular</span></p><p class="row sb"><span class="row"><span class="tick r on"><i data-i="check"></i></span>Large</span><span>+Rp5.000</span></p></div>
+  <div class="stack tight"><p><span class="strong">Gula</span> <span class="tag info">Wajib, pilih 1</span></p><p class="row"><span class="tick r"></span>Normal</p><p class="row"><span class="tick r on"><i data-i="check"></i></span>Less sugar</p></div>
+  <div class="fld"><b>Catatan untuk dapur <b class="n">1</b></b><span class="inp ph">Contoh: es sedikit</span></div>
+  <div class="row"><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span><span class="btn lg grow">Tambah Rp29.000</span></div>
+</div></div></figure>
+<figure class="phone"><figcaption><b>Belum lengkap</b></figcaption><div class="frame"><div class="dim"></div><div class="sheet">
+  <p class="h">Es Kopi Susu</p><div class="stack tight"><p><span class="strong">Ukuran</span> <span class="tag err">Pilih 1 dulu</span></p><p class="row"><span class="tick r"></span>Regular</p><p class="row sb"><span class="row"><span class="tick r"></span>Large</span><span>+Rp5.000</span></p></div>
+  <span class="btn lg block off">Pilih ukuran dulu <b class="n">2</b></span>
+</div></div></figure>
+</div>
+<ol class="notes"><li>Maksimal 120 karakter, diteruskan ke tiket dapur (M-13).</li><li>Tombol menyebut apa yang kurang. Bila ditekan, layar menggulir ke grup itu.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> catatan per item. Checkout QR hanya menerima produk, jumlah, dan modifier, padahal FNB-005 meminta catatan tampil di tiket.</p>
+</section>
+
+<section class="scr" id="c-03">
+<header><h3><span>C-03</span>Keranjang dan bayar</h3><p>Satu halaman dari periksa pesanan sampai bayar.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>FNB-003, 6.1 F&amp;B Flow</dd></div><div><dt>API</dt> <dd><code>POST /api/qr/{session}/checkout</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Keranjang</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Pesanan meja 7</b></div>
+  <div class="body stack"><ul class="list"><li><div class="grow"><p class="strong">Es Kopi Susu</p><p class="mut">Large, Less sugar</p><p>Rp29.000</p></div><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span></li><li><div class="grow"><p class="strong">Croissant Mentega</p><p>Rp44.000</p></div><span class="qty"><span><i data-i="minus"></i></span>2<span><i data-i="plus"></i></span></span></li></ul>
+    <div class="stack tight"><p class="strong">Kapan disiapkan <b class="n">1</b></p><div class="chips"><span class="chip on">Sekarang</span><span class="chip">Pilih jam</span></div></div>
+    <div class="stack tight"><p class="strong">Cara bayar <b class="n">2</b></p><span class="chip on">QRIS, kartu, e-wallet</span></div>
+    <dl class="kv"><div class="total"><dt>Total</dt><dd>Rp73.000</dd></div></dl></div>
+  <div class="foot"><span class="btn lg block">Bayar Rp73.000 <b class="n">3</b></span></div>
+</div></figure>
+<figure class="phone"><figcaption><b>Stok berubah saat checkout</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Pesanan meja 7</b></div>
+  <div class="body stack"><div class="alert err"><i data-i="alert"></i><div><b>Croissant tinggal 1</b>Kurangi jumlahnya, lalu bayar lagi. Anda belum dikenai biaya.</div></div><ul class="list"><li><div class="grow"><p class="strong">Croissant Mentega</p><p class="mut">Sisa 1</p></div><span class="qty"><span><i data-i="minus"></i></span>2<span><i data-i="plus"></i></span></span></li></ul></div>
+  <div class="foot"><span class="btn lg block off">Kurangi croissant dulu</span></div>
+</div></figure>
+</div>
+<ol class="notes"><li>Jam ambil dikirim sebagai <code>pickup_at</code>. Pesanan baru muncul di dapur saat jamnya tiba.</li><li>Hanya metode yang sudah dikonfigurasi merchant. Bila tidak ada, tampil "Bayar di kasir" dan tombolnya menjadi "Kirim pesanan".</li><li>Setelah ditekan: "Menyiapkan pembayaran…", terkunci, lalu pindah ke halaman penyedia.</li></ol>
+</section>
+
+<h2 class="group">Setelah memesan</h2>
+
+<section class="scr" id="c-04">
+<header><h3><span>C-04</span>Status pesanan</h3><p>Satu tautan dari menunggu bayar sampai struk. Bisa dibuka lagi atau dibagikan ke teman semeja.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>FNB-003, FNB-004, 18.2 butir 6</dd></div><div><dt>Route</dt> <dd><code>/order-status/{token}</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Menunggu pembayaran</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Kopi Senja, Kemang</b></div><div class="body stack">
+  <div class="card stack"><span class="tag warn" style="justify-self:start">Menunggu pembayaran</span><p class="h">Selesaikan pembayaran Rp73.000</p><p>Pesanan masuk ke dapur setelah pembayaran diterima. <b class="n">1</b></p><span class="btn lg block">Lanjutkan pembayaran</span></div><p class="small">Halaman ini memperbarui diri. Sudah bayar? Tunggu beberapa detik.</p></div></div></figure>
+<figure class="phone"><figcaption><b>Lunas, sedang diproses</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Kopi Senja, Kemang</b></div><div class="body stack">
+  <div class="card stack"><span class="tag ok" style="justify-self:start">Lunas</span><div><p class="mut">Nomor antrean</p><p class="h xl">A-016</p></div>
+    <ul class="stack tight"><li class="row"><span class="tick r on"><i data-i="check"></i></span>Pesanan diterima</li><li class="row strong"><span class="tick r on"><i data-i="clock"></i></span>Sedang disiapkan <b class="n">2</b></li><li class="row mut"><span class="tick r"></span>Siap diambil</li></ul></div>
+  <div class="card lite stack"><p class="h s">Struk TRX-5J8YB1QN6S</p><dl class="kv"><div><dt>1 Es Kopi Susu<br><span class="mut">Large, Less sugar</span></dt><dd>Rp29.000</dd></div><div><dt>2 Croissant Mentega</dt><dd>Rp44.000</dd></div><div class="total"><dt>Total</dt><dd>Rp73.000</dd></div></dl></div>
+  <span class="btn ghost block">Pesan lagi</span></div></div></figure>
+<figure class="phone"><figcaption><b>Siap diambil</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Kopi Senja, Kemang</b></div><div class="body stack">
+  <div class="card stack" style="background:var(--accent-300);color:#191513"><p class="strong" style="color:inherit">Pesanan Anda siap</p><p class="h xl" style="color:inherit">A-016</p><p>Tunjukkan nomor ini di meja pengambilan.</p></div><span class="btn ghost block">Lihat struk</span></div></div></figure>
+<figure class="phone"><figcaption><b>Pembayaran gagal</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Kopi Senja, Kemang</b></div><div class="body stack">
+  <div class="card stack"><span class="tag err" style="justify-self:start">Pembayaran gagal</span><p class="h">Pesanan belum masuk ke dapur</p><p>Buat pesanan baru, atau pesan langsung di kasir. <b class="n">3</b></p><span class="btn lg block">Pesan lagi</span></div></div></div></figure>
+</div>
+<ol class="notes"><li>Kalimat ini penting: tanpa itu pelanggan mengira pesanannya sudah dibuat.</li><li>Urutan mengikuti status antrean: diterima, disiapkan, siap, diambil, atau dibatalkan. Untuk dibatalkan tampil "Pesanan dibatalkan. Hubungi kasir untuk pengembalian dana".</li><li>Pembayaran kedaluwarsa memakai susunan yang sama dengan judul "Waktu pembayaran habis".</li></ol>
+<p class="gap"><b>Perlu perubahan saat P7-03:</b> halaman sekarang berhenti memuat ulang setelah lunas dan belum menampilkan status antrean, padahal <code>queue_status</code> sudah dikirim API.</p>
+</section>
+
+<section class="scr" id="c-05">
+<header><h3><span>C-05</span>Keadaan gagal dan offline</h3><p>Setiap keadaan memberi satu langkah berikutnya. Tidak ada kode kesalahan, dan tidak ada petunjuk apakah toko lain memakai QR itu.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>18.3 butir 3, FNB-001, FNB-007</dd></div><div><dt>Backend</dt> <dd>ada (404, 410, 422, 429, 502)</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>QR tidak berlaku</b> (404)</figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><i data-i="scan"></i><p class="h">QR ini tidak berlaku</p><p>Pindai QR yang ada di meja Anda, atau pesan di kasir.</p></div></div></figure>
+<figure class="phone"><figcaption><b>Sesi berakhir</b> (410)</figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><i data-i="clock"></i><p class="h">Sesi meja sudah berakhir</p><p>Pindai ulang QR di meja untuk memesan lagi. Pesanan yang sudah dibayar tetap diproses.</p></div></div></figure>
+<figure class="phone"><figcaption><b>Menu kosong</b></figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><p class="h">Menu belum tersedia</p><p>Silakan pesan langsung di kasir.</p></div></div></figure>
+<figure class="phone"><figcaption><b>Terlalu sering</b> (429)</figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><p class="h">Tunggu sebentar</p><p>Terlalu banyak permintaan dari jaringan ini. Coba lagi dalam satu menit.</p><span class="btn ghost">Coba lagi</span></div></div></figure>
+<figure class="phone"><figcaption><b>Penyedia pembayaran gagal</b> (502)</figcaption><div class="frame" style="min-height:420px"><div class="body stack"><div class="alert err"><i data-i="alert"></i><div><b>Pembayaran belum bisa dibuka</b>Pesanan belum terkirim dan Anda belum dikenai biaya. Isi keranjang masih ada.</div></div><span class="btn block">Coba bayar lagi</span><span class="btn ghost block">Kembali ke menu</span></div></div></figure>
+<figure class="phone"><figcaption><b>Offline</b></figcaption><div class="frame" style="min-height:420px"><div class="body stack"><div class="alert warn"><i data-i="offline"></i><div><b>Anda sedang offline</b>Keranjang tersimpan di ponsel ini. Sambungkan internet untuk memesan. <b class="n">1</b></div></div><p class="mut">Menu terakhir tetap bisa dibaca.</p><span class="btn block off">Bayar Rp73.000</span></div></div></figure>
+</div>
+<ol class="notes"><li>Keranjang disimpan di ponsel per sesi meja. Sekarang keranjang hilang bila halaman dimuat ulang.</li></ol>
+</section>
+</main>
+</div>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

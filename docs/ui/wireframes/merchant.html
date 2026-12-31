@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe merchant · PO-Keun</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+</head>
+<body>
+<header class="doc-top">
+  <b>PO-Keun wireframe</b>
+  <nav aria-label="Area"><a href="index.html">Ringkasan</a><a href="merchant.html" aria-current="page">Merchant</a><a href="pelanggan.html">Pelanggan</a><a href="platform.html">Platform</a></nav>
+  <div class="doc-tools"><button class="btn ghost sm" id="t-notes" type="button">Sembunyikan catatan</button><button class="btn ghost sm" id="t-theme" type="button">Tema gelap</button></div>
+</header>
+<div class="doc">
+<nav class="doc-nav" aria-label="Daftar layar"></nav>
+<main>
+<div class="intro">
+  <h1>Merchant: kasir, dapur, dan back-office</h1>
+  <p>Dirancang untuk tablet dan desktop, lebar minimum 1024px. Contoh F&amp;B memakai Kopi Senja, contoh retail memakai Toko Rupa. Angka, nama, dan produk adalah data contoh.</p>
+  <p>Nomor bulat pada layar menunjuk ke catatan di bawahnya. Kotak kuning mencatat hal yang belum didukung backend.</p>
+</div>
+
+<h2 class="group">Masuk dan setup</h2>
+
+<section class="scr" id="m-01">
+<header><h3><span>M-01</span>Masuk dan ganti kata sandi pertama</h3><p>Pengguna masuk di subdomain tokonya. Admin yang baru dibuat harus mengganti kata sandi sekali pakai sebelum melihat data apa pun.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>semua staf</dd></div><div><dt>PRD</dt> <dd>TEN-004, TEN-005</dd></div><div><dt>Akses</dt> <dd><code>bot.guard</code>, <code>password.changed</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="body cols c2" style="padding:48px">
+  <div class="card lite stack" style="padding:32px">
+    <div><p class="h">Masuk ke Kopi Senja <b class="n">1</b></p><p class="mut">kopi-senja.domain-pokeun</p></div>
+    <div class="fld"><b>Email</b><span class="inp">rani@kopisenja.test</span></div>
+    <div class="fld"><b>Kata sandi</b><span class="inp">••••••••••<span class="end mut">Tampilkan</span></span></div>
+    <div class="row"><span class="tick on"><i data-i="check"></i></span>Ingat saya<span class="btn quiet" style="margin-left:auto">Lupa kata sandi</span></div>
+    <span class="btn lg block">Masuk</span>
+    <div class="alert err"><i data-i="alert"></i><div><b>Email atau kata sandi salah</b>Periksa lagi, atau pilih Lupa kata sandi. <b class="n">2</b></div></div>
+  </div>
+  <div class="card lite stack" style="padding:32px">
+    <div><p class="h">Buat kata sandi baru</p><p class="mut">Kata sandi yang Anda terima hanya berlaku sekali.</p></div>
+    <div class="fld"><b>Kata sandi baru</b><span class="inp focus">••••••••••••</span><small>Minimal 8 karakter.</small></div>
+    <div class="fld"><b>Ulangi kata sandi baru</b><span class="inp err">•••••••••</span><small class="bad">Kedua kata sandi belum sama. Ketik ulang kolom ini.</small></div>
+    <span class="btn lg block">Simpan dan lanjutkan <b class="n">3</b></span>
+  </div>
+</div></div></div>
+<ol class="notes"><li>Nama toko berasal dari domain yang dibuka, bukan pilihan pengguna. Domain tidak dikenal menampilkan halaman tidak ditemukan.</li><li>Pesan sama untuk email salah dan kata sandi salah, supaya akun orang lain tidak bisa ditebak.</li><li>Setelah tersimpan, pemilik masuk ke M-02 dan staf lain ke M-17 atau M-04.</li></ol>
+</section>
+
+<section class="scr" id="m-02">
+<header><h3><span>M-02</span>Setup awal toko</h3><p>Daftar langkah sampai toko bisa menerima transaksi pertama. Target KPI pilot: selesai tanpa bantuan developer.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>pemilik</dd></div><div><dt>PRD</dt> <dd>18.2 butir 2, 5.2, VRT-001</dd></div><div><dt>Akses</dt> <dd>peran <code>super-admin</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Beranda">
+  <div class="row sb"><div><p class="h">Siapkan toko Anda</p><p class="mut">3 dari 6 langkah selesai. Anda bisa berhenti dan melanjutkan kapan saja. <b class="n">1</b></p></div><span class="btn quiet">Lewati, buka beranda</span></div>
+  <div class="prog"><i style="width:50%"></i></div>
+  <div class="cols c84">
+    <ul class="card list flush">
+      <li><span class="tick on"><i data-i="check"></i></span><div class="grow"><p class="strong">Profil toko</p><p class="mut">Kopi Senja, F&amp;B, zona waktu Jakarta</p></div><span class="btn quiet">Ubah</span></li>
+      <li><span class="tick on"><i data-i="check"></i></span><div class="grow"><p class="strong">Outlet</p><p class="mut">Outlet Kemang</p></div><span class="btn quiet">Ubah</span></li>
+      <li><span class="tick on"><i data-i="check"></i></span><div class="grow"><p class="strong">Menu</p><p class="mut">24 produk, 5 kategori, 3 grup modifier</p></div><span class="btn quiet">Ubah</span></li>
+      <li><span class="tick"></span><div class="grow"><p class="strong">Pembayaran</p><p class="mut">Tunai sudah aktif. Hubungkan Midtrans atau Xendit untuk pesanan QR.</p></div><span class="btn">Hubungkan pembayaran <b class="n">2</b></span></li>
+      <li><span class="tick"></span><div class="grow"><p class="strong">Meja dan QR <b class="n">3</b></p><p class="mut">Buat meja, lalu cetak QR-nya.</p></div><span class="btn ghost">Buat meja</span></li>
+      <li><span class="tick"></span><div class="grow"><p class="strong">Pengguna</p><p class="mut">Tambahkan kasir dan staf dapur. Paket Starter memuat 3 pengguna.</p></div><span class="btn ghost">Tambah pengguna</span></li>
+    </ul>
+    <div class="card stack tight"><p class="h s">Coba dulu sebelum buka</p><p>Setelah semua langkah selesai, buka shift dan buat satu transaksi kecil. Batalkan lewat Retur.</p></div>
+  </div>
+</div></div>
+<ol class="notes"><li>Status langkah dihitung dari data (ada outlet, ada produk, dan seterusnya), bukan dari centang manual.</li><li>Hanya langkah berikutnya yang memakai tombol utama.</li><li>Langkah ini hanya muncul bila <code>fnb.table.manage</code> aktif. Retail melihat "Barcode dan varian" sebagai gantinya.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> endpoint ringkasan kesiapan setup. Semua tujuan tombolnya sudah punya route sendiri.</p>
+</section>
+
+<section class="scr" id="m-03">
+<header><h3><span>M-03</span>Kerangka aplikasi per profil</h3><p>Satu kerangka untuk dua profil. Menu yang capability-nya tidak aktif tidak ditampilkan sama sekali.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>semua staf</dd></div><div><dt>PRD</dt> <dd>18.1, VRT-002, VRT-003, SUB-003</dd></div><div><dt>Akses</dt> <dd><code>outlet</code>, <code>subscription</code>, <code>capability:*</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="stack">
+<div class="scroll"><p class="cap">F&amp;B, pemilik, grup Pesanan terbuka</p><div class="frame" data-shell="fnb" data-active="Pesanan/Dapur">
+  <div class="alert warn"><i data-i="clock"></i><div><b>Pembayaran langganan jatuh tempo <b class="n">1</b></b>Semua fitur tetap berjalan sampai 12 Januari 2027.</div><span class="btn ghost sm">Lihat invoice</span></div>
+  <div class="cols c3"><div class="card"><p class="strong">Menu <b class="n">2</b></p><p>10 grup menggantikan sekitar 40 tautan sejajar. Satu grup terbuka pada satu waktu.</p></div><div class="card"><p class="strong">Pemilih outlet <b class="n">3</b></p><p>Selalu terlihat, karena stok, harga, shift, dan laporan mengikuti outlet.</p></div><div class="card"><p class="strong">Status shift <b class="n">4</b></p><p>Shift tutup: tag berubah menjadi tombol Buka shift.</p></div></div>
+</div></div>
+<div class="scroll"><p class="cap">Retail, staf toko: tanpa Pesanan dan Modifier</p><div class="frame" data-shell="retail" data-active="Stok/Transfer" data-user="Bagas, staf toko"><div class="card"><p>Isi halaman</p></div></div></div>
+</div>
+<ol class="notes"><li>Banner untuk <code>past_due</code> dan <code>grace</code>. Banner juga harus tampil di layar kasir (M-05, M-07).</li><li>Menu disaring dengan permission dan capability. Backend tetap menolak akses langsung lewat URL.</li><li>Pemilih terkunci selama shift terbuka, dengan alasan tertulis: "Tutup shift untuk pindah outlet".</li><li>Di tablet, menu kiri menjadi laci yang dibuka dari bar atas.</li></ol>
+<p class="gap"><b>Perlu perubahan saat P7-02:</b> layout kasir sekarang belum menampilkan banner langganan (tercatat di <code>docs/runbooks/subscription.md</code>).</p>
+</section>
+
+<h2 class="group">Kasir</h2>
+
+<section class="scr" id="m-04">
+<header><h3><span>M-04</span>Buka shift</h3><p>Tanpa shift aktif, kasir tidak bisa mencari produk atau membuat transaksi. Layar ini menggantikan isi halaman Kasir sampai shift dibuka.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir</dd></div><div><dt>PRD</dt> <dd>POS-001</dd></div><div><dt>Akses</dt> <dd><code>cashier-shifts-open</code>, <code>core.pos.checkout</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="bar"><b>Kopi Senja</b><span>Outlet Kemang</span><span class="sp"></span><span class="tag warn">Shift belum dibuka</span><span>Dimas, kasir</span></div>
+<div class="body" style="display:grid;place-items:center;min-height:500px"><div class="dlg">
+  <div><p class="h">Buka shift untuk mulai transaksi</p><p class="mut">Hitung uang di laci, lalu masukkan jumlahnya.</p></div>
+  <div class="fld"><b>Modal awal</b><span class="inp big num">Rp500.000</span></div>
+  <div class="chips"><span class="chip">Rp200.000</span><span class="chip">Rp300.000</span><span class="chip on">Rp500.000</span></div>
+  <div class="fld"><b>Catatan (opsional)</b><span class="inp ph">Contoh: uang kecil Rp100.000</span></div>
+  <span class="btn lg block">Buka shift di Outlet Kemang <b class="n">1</b></span>
+  <span class="btn quiet">Lihat riwayat shift</span>
+</div></div></div></div>
+<ol class="notes"><li>Nama outlet ditulis di tombol, supaya kasir multi-outlet tidak salah tempat. Shift menentukan outlet semua transaksi berikutnya.</li></ol>
+</section>
+
+<section class="scr" id="m-05">
+<header><h3><span>M-05</span>Kasir F&amp;B</h3><p>Menu bergambar di kiri, keranjang tetap di kanan. Target: pesanan tiga item selesai dalam kurang dari sepuluh ketukan.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir</dd></div><div><dt>PRD</dt> <dd>POS-002, POS-003, VRT-006</dd></div><div><dt>Akses</dt> <dd><code>transactions-access</code>, <code>active_shift</code>, <code>core.pos.checkout</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="bar"><b>Kopi Senja</b><span>Outlet Kemang</span><span class="tag ok">Shift buka 07.58</span><span class="sp"></span><span class="btn ghost sm">Ditahan, 2 <b class="n">1</b></span><span class="btn ghost sm">Riwayat</span><span class="btn ghost sm">Tutup shift</span><span>Dimas, kasir</span></div>
+<div class="pos"><div class="body stack">
+  <span class="inp ph"><i data-i="search"></i>Cari menu, tekan / untuk mulai <b class="n">2</b></span>
+  <div class="chips"><span class="chip on">Semua</span><span class="chip">Kopi</span><span class="chip">Non-kopi</span><span class="chip">Makanan</span><span class="chip">Roti</span></div>
+  <div class="tiles">
+    <div class="tile"><span class="img">Foto</span><b class="strong">Es Kopi Susu</b><span>Rp24.000</span></div>
+    <div class="tile"><span class="img">Foto</span><b class="strong">Americano</b><span>Rp22.000</span></div>
+    <div class="tile"><span class="img">Foto</span><b class="strong">Teh Tarik</b><span>Rp20.000</span></div>
+    <div class="tile"><span class="img">Foto</span><b class="strong">Cokelat Panas</b><span>Rp26.000</span></div>
+    <div class="tile"><span class="img">Foto</span><b class="strong">Nasi Goreng Kampung</b><span>Rp38.000</span></div>
+    <div class="tile"><span class="img">Foto</span><b class="strong">Mi Godog</b><span>Rp34.000</span></div>
+    <div class="tile"><span class="img">Foto</span><b class="strong">Croissant Mentega</b><span>Rp22.000</span></div>
+    <div class="tile out"><span class="img">Foto</span><b>Roti Sobek</b><span>Habis <b class="n">3</b></span></div>
+  </div>
+</div>
+<aside class="cart">
+  <div class="row sb"><p class="h">Pesanan</p><span class="btn quiet sm">Kosongkan</span></div>
+  <div class="cols c2" style="gap:8px"><span class="chip">Meja 7 <b class="n">4</b></span><span class="chip">Tanpa pelanggan</span></div>
+  <ul class="list">
+    <li><div class="grow"><p class="strong">Es Kopi Susu</p><p class="mut">Large, Less sugar</p><p>Rp58.000</p></div><span class="qty"><span><i data-i="minus"></i></span>2<span><i data-i="plus"></i></span></span></li>
+    <li><div class="grow"><p class="strong">Nasi Goreng Kampung</p><p>Rp38.000</p></div><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span></li>
+    <li><div class="grow"><p class="strong">Croissant Mentega</p><p>Rp22.000</p></div><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span></li>
+  </ul>
+  <dl class="kv"><div><dt>Subtotal</dt><dd>Rp118.000</dd></div><div><dt>Promo Paket Pagi</dt><dd>−Rp8.000</dd></div><div><dt>Pajak dan layanan <b class="n">5</b></dt><dd>Rp0</dd></div><div class="total"><dt>Total</dt><dd>Rp110.000</dd></div></dl>
+  <div class="row"><span class="btn ghost lg">Tahan</span><span class="btn lg grow">Bayar Rp110.000</span></div>
+</aside></div></div></div>
+<ol class="notes"><li>Angka menunjukkan jumlah pesanan yang ditahan. Isinya ada di M-10.</li><li>Kolom selalu siap menerima ketikan dan barcode. Pintasan yang sudah ada tetap: F1 numpad, F2 selesai, F3 ganti panel, F4 bantuan.</li><li>Item habis tetap terlihat, tetapi tidak bisa dipilih.</li><li>Pilihan meja hanya tampil bila <code>fnb.table.manage</code> aktif, dan boleh dikosongkan untuk bawa pulang.</li><li>Total, promo, dan pajak selalu dihitung server. Baris disembunyikan bila nilainya tidak berlaku.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> modifier dan pilihan meja di kasir, pajak dan biaya layanan (diminta POS-002), serta pengiriman pesanan kasir ke dapur. Antrean dapur saat ini hanya dibuat oleh checkout QR.</p>
+</section>
+
+<section class="scr" id="m-06">
+<header><h3><span>M-06</span>Pilih modifier</h3><p>Muncul saat item punya grup modifier. Item tanpa modifier langsung masuk keranjang.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir, waiter</dd></div><div><dt>PRD</dt> <dd>VRT-006</dd></div><div><dt>Akses</dt> <dd><code>fnb.modifier.manage</code></dd></div><div><dt>Backend</dt> <dd>belum untuk kasir, ada untuk QR</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="scrim"><div class="dlg">
+  <div class="row sb"><div><p class="h">Es Kopi Susu</p><p class="mut">Rp24.000</p></div><span class="btn ghost" aria-label="Tutup"><i data-i="x"></i></span></div>
+  <div class="stack tight"><p><span class="strong">Ukuran</span> <span class="tag info">Wajib, pilih 1</span> <b class="n">1</b></p><div class="chips"><span class="chip">Regular</span><span class="chip on">Large, +Rp5.000</span></div></div>
+  <div class="stack tight"><p><span class="strong">Gula</span> <span class="tag info">Wajib, pilih 1</span></p><div class="chips"><span class="chip">Normal</span><span class="chip on">Less sugar</span><span class="chip">Tanpa gula</span></div></div>
+  <div class="stack tight"><p><span class="strong">Tambahan</span> <span class="tag">Opsional, maks 2</span></p><div class="chips"><span class="chip">Extra shot, +Rp6.000</span><span class="chip">Boba, +Rp5.000</span><span class="chip off">Jelly, habis</span></div></div>
+  <div class="row"><span class="qty"><span><i data-i="minus"></i></span>2<span><i data-i="plus"></i></span></span><span class="btn lg grow">Tambah Rp58.000 <b class="n">2</b></span></div>
+</div></div></div></div>
+<ol class="notes"><li>Aturan minimum dan maksimum berasal dari grup modifier. Tombol Tambah menyebut grup yang belum dipilih, misalnya "Pilih ukuran dulu".</li><li>Pilihan berbeda menjadi baris keranjang yang berbeda.</li></ol>
+</section>
+
+<section class="scr" id="m-07">
+<header><h3><span>M-07</span>Kasir retail</h3><p>Pemindai menjadi jalur utama. Keranjang menjadi tabel lebar karena jumlah baris lebih penting daripada foto.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir, staf toko</dd></div><div><dt>PRD</dt> <dd>RET-001, RET-002, RET-003, VRT-003</dd></div><div><dt>Akses</dt> <dd><code>transactions-access</code>, <code>retail.barcode.scan</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="bar"><b>Toko Rupa</b><span>Outlet Pusat</span><span class="tag ok">Shift buka 09.02</span><span class="sp"></span><span class="btn ghost sm">Ditahan, 0</span><span class="btn ghost sm">Riwayat</span><span class="btn ghost sm">Tutup shift</span><span>Bagas, kasir</span></div>
+<div class="pos"><div class="body stack">
+  <span class="inp focus" style="min-height:56px"><i data-i="scan"></i><span class="mut">Pindai barcode, atau ketik SKU dan nama <b class="n">1</b></span><span class="end btn ghost sm">Cari produk</span></span>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Barang</th><th class="num">Harga</th><th>Jumlah</th><th class="num">Total</th><th></th></tr></thead><tbody>
+    <tr><td><span class="strong">Kemeja Linen</span><br><span class="mut">Putih, M · KML-PTH-M · stok 6 <b class="n">2</b></span></td><td class="num">Rp189.000</td><td><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span></td><td class="num strong">Rp189.000</td><td><i data-i="x"></i></td></tr>
+    <tr><td><span class="strong">Kaos Dasar</span><br><span class="mut">Hitam, L · KOS-HTM-L · stok 14</span></td><td class="num">Rp79.000</td><td><span class="qty"><span><i data-i="minus"></i></span>2<span><i data-i="plus"></i></span></span></td><td class="num strong">Rp158.000</td><td><i data-i="x"></i></td></tr>
+    <tr><td><span class="strong">Kaus Kaki</span><br><span class="tag info">Pack isi 3 <b class="n">3</b></span></td><td class="num">Rp45.000</td><td><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span></td><td class="num strong">Rp45.000</td><td><i data-i="x"></i></td></tr>
+  </tbody></table></div>
+  <div class="alert err"><i data-i="alert"></i><div><b>Barcode 8991234567 tidak ditemukan <b class="n">4</b></b>Cari dengan nama, atau minta admin menambahkan produknya.</div></div>
+</div>
+<aside class="cart">
+  <p class="h">Ringkasan</p>
+  <div class="card row"><div class="grow"><p class="strong">Sinta Maharani</p><p class="mut">Member Silver, 340 poin</p></div><span class="btn quiet sm">Ganti</span></div>
+  <p class="mut">4 barang, 3 baris</p>
+  <dl class="kv" style="margin-top:auto"><div><dt>Subtotal</dt><dd>Rp392.000</dd></div><div><dt>Harga member</dt><dd>−Rp12.000</dd></div><div class="total"><dt>Total</dt><dd>Rp380.000</dd></div></dl>
+  <div class="row"><span class="btn ghost lg">Tahan</span><span class="btn lg grow">Bayar Rp380.000</span></div>
+</aside></div></div></div>
+<ol class="notes"><li>Fokus selalu kembali ke kolom ini setelah tiap aksi. Barcode yang cocok langsung menambah satu.</li><li>Stok adalah stok outlet aktif, bukan total semua outlet.</li><li>Satuan jual lain dipilih dari label ini. Stok dipotong menurut konversinya.</li><li>Pesan bertahan sampai pemindaian berikutnya. Suara berbeda untuk berhasil dan gagal.</li></ol>
+</section>
+
+<section class="scr" id="m-08">
+<header><h3><span>M-08</span>Pembayaran</h3><p>Satu dialog untuk semua metode. Metode yang belum dikonfigurasi tidak muncul.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir</dd></div><div><dt>PRD</dt> <dd>POS-002, POS-005</dd></div><div><dt>Akses</dt> <dd><code>transactions-access</code>, <code>active_shift</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="scrim"><div class="dlg" style="max-width:900px">
+  <div class="row sb"><p class="h">Bayar Rp110.000</p><span class="btn ghost" aria-label="Tutup"><i data-i="x"></i></span></div>
+  <div class="cols c2" style="gap:24px">
+    <div class="stack">
+      <div class="stack tight"><p class="strong">Metode</p>
+        <span class="chip on">Tunai</span><span class="chip">Transfer bank <b class="n">1</b></span><span class="chip">Midtrans: QRIS, kartu, e-wallet</span><span class="chip">Bayar nanti <b class="n">2</b></span></div>
+      <div class="stack tight"><p class="strong">Potongan</p><div class="chips"><span class="chip">Voucher</span><span class="chip">Tukar poin</span><span class="chip">Diskon manual</span></div></div>
+    </div>
+    <div class="stack">
+      <div class="fld"><b>Uang diterima</b><span class="inp big num">Rp150.000</span></div>
+      <div class="chips"><span class="chip">Uang pas</span><span class="chip">Rp120.000</span><span class="chip on">Rp150.000</span><span class="chip">Rp200.000</span></div>
+      <div class="card"><dl class="kv"><div class="total" style="border:0;padding:0"><dt>Kembalian</dt><dd>Rp40.000</dd></div></dl></div>
+      <span class="btn lg block">Selesaikan transaksi <b class="n">3</b></span>
+    </div>
+  </div>
+</div></div></div></div>
+<ol class="notes"><li>Transfer meminta rekening tujuan. Transaksi tersimpan sebagai menunggu konfirmasi sampai petugas dengan <code>transactions-confirm-payment</code> menyetujuinya.</li><li>Bayar nanti wajib memilih pelanggan dan tanggal jatuh tempo. Tanpa pelanggan tombol tidak aktif dan alasannya tertulis.</li><li>Tombol berubah menjadi "Menyimpan…" dan terkunci setelah ditekan. Ketukan ganda tidak membuat transaksi kedua.</li></ol>
+</section>
+
+<section class="scr" id="m-09">
+<header><h3><span>M-09</span>Transaksi selesai dan struk</h3><p>Kembalian ditulis paling besar karena itu yang dibutuhkan kasir pada detik ini.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir</dd></div><div><dt>PRD</dt> <dd>POS-002, FNB-004</dd></div><div><dt>Akses</dt> <dd><code>transactions-access</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="body cols c2" style="padding:40px;align-items:center">
+  <div class="stack">
+    <span class="tag ok" style="justify-self:start">Lunas, tunai</span>
+    <div><p class="mut">Kembalian</p><p class="h xl">Rp40.000</p></div>
+    <div><p>Invoice <span class="strong">TRX-7K2QF9M4AB</span></p><p>Nomor antrean <span class="strong">A-015</span> <b class="n">1</b></p></div>
+    <span class="btn lg">Transaksi baru <b class="n">2</b></span>
+    <div class="row"><span class="btn ghost"><i data-i="print"></i>Cetak struk</span><span class="btn ghost">Bagikan tautan</span><span class="btn quiet">Lihat invoice</span></div>
+  </div>
+  <div class="receipt" style="justify-self:center"><p><b>KOPI SENJA</b></p><p>Outlet Kemang</p><hr><div><span>TRX-7K2QF9M4AB</span></div><div><span>15 Jan 2027 10.24</span><span>Dimas</span></div><hr><div><span>2 Es Kopi Susu</span><span>58.000</span></div><div><span>&nbsp; Large, Less sugar</span></div><div><span>1 Nasi Goreng</span><span>38.000</span></div><div><span>1 Croissant</span><span>22.000</span></div><hr><div><span>Subtotal</span><span>118.000</span></div><div><span>Promo Paket Pagi</span><span>-8.000</span></div><div><b>Total</b><b>110.000</b></div><div><span>Tunai</span><span>150.000</span></div><div><span>Kembali</span><span>40.000</span></div><hr><p>Antrean A-015</p></div>
+</div></div></div>
+<ol class="notes"><li>Hanya untuk outlet dengan <code>fnb.queue.manage</code>.</li><li>Enter atau F2 langsung memulai transaksi baru. Gagal cetak tidak membatalkan transaksi: tampil pesan "Printer tidak merespons. Coba cetak lagi dari Riwayat."</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> nomor antrean untuk pesanan dari kasir (lihat M-05).</p>
+</section>
+
+<section class="scr" id="m-10">
+<header><h3><span>M-10</span>Pesanan ditahan</h3><p>Panel samping di atas layar kasir. Keranjang yang sedang dibuka tidak hilang.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir</dd></div><div><dt>PRD</dt> <dd>POS-002</dd></div><div><dt>Akses</dt> <dd><code>transactions-access</code>, <code>active_shift</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div style="display:grid;grid-template-columns:1fr 440px"><div class="dim" style="min-height:420px"></div><div class="body stack" style="background:var(--surface)">
+  <div class="row sb"><p class="h">Ditahan, 2</p><span class="btn ghost" aria-label="Tutup"><i data-i="x"></i></span></div>
+  <ul class="stack">
+    <li class="card stack tight"><div class="row sb"><p class="strong">Meja 3, Pak Hadi</p><span class="mut">12 menit lalu</span></div><p>3 item, Rp84.000</p><div class="row"><span class="btn">Lanjutkan <b class="n">1</b></span><span class="btn quiet">Hapus</span></div></li>
+    <li class="card stack tight"><div class="row sb"><p class="strong">Tanpa label</p><span class="mut">31 menit lalu</span></div><p>1 item, Rp22.000</p><div class="row"><span class="btn ghost">Lanjutkan</span><span class="btn quiet">Hapus</span></div></li>
+  </ul>
+</div></div></div></div>
+<ol class="notes"><li>Bila keranjang aktif berisi barang, tawarkan "Tahan pesanan sekarang, lalu lanjutkan". Harga dan stok dihitung ulang saat dilanjutkan.</li></ol>
+</section>
+
+<section class="scr" id="m-11">
+<header><h3><span>M-11</span>Tutup shift</h3><p>Kasir memasukkan uang hasil hitung, lalu melihat selisihnya sebelum menutup.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir, manajer outlet</dd></div><div><dt>PRD</dt> <dd>POS-001, 5.1 butir 3</dd></div><div><dt>Akses</dt> <dd><code>cashier-shifts-close</code>, <code>cashier-shifts-force-close</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Penjualan/Shift kasir" data-user="Dimas, kasir">
+  <div><p class="h">Tutup shift</p><p class="mut">Dimas, 15 Januari 2027, 07.58 sampai sekarang, 92 transaksi</p></div>
+  <div class="cols c2">
+    <div class="card stack"><p class="h s">Kas yang seharusnya ada</p><dl class="kv"><div><dt>Modal awal</dt><dd>Rp500.000</dd></div><div><dt>Penjualan tunai</dt><dd>Rp2.140.000</dd></div><div><dt>Refund tunai</dt><dd>−Rp38.000</dd></div><div class="total"><dt>Seharusnya</dt><dd>Rp2.602.000</dd></div></dl>
+      <dl class="kv mut"><div><dt>Midtrans (tidak dihitung di laci)</dt><dd>Rp3.415.000</dd></div><div><dt>Transfer bank</dt><dd>Rp620.000</dd></div></dl></div>
+    <div class="card lite stack"><div class="fld"><b>Uang di laci</b><span class="inp big num">Rp2.600.000</span></div>
+      <div class="alert warn"><i data-i="alert"></i><div><b>Kurang Rp2.000 <b class="n">1</b></b>Hitung ulang, atau tulis alasannya di catatan.</div></div>
+      <div class="fld"><b>Catatan</b><span class="inp ph">Contoh: kembalian dibulatkan</span></div>
+      <span class="btn lg block">Tutup shift</span></div>
+  </div>
+</div></div>
+<ol class="notes"><li>Selisih memakai kata Kurang, Lebih, atau Pas. Warna hanya pendukung. Shift orang lain hanya bisa ditutup paksa oleh pengguna berwenang, dan tercatat di audit.</li></ol>
+</section>
+
+<section class="scr" id="m-12">
+<header><h3><span>M-12</span>Riwayat, retur, dan tukar barang</h3><p>Transaksi asal tidak pernah diubah. Retur selalu berupa dokumen baru yang merujuk ke invoice asal.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir, staf toko, manajer outlet</dd></div><div><dt>PRD</dt> <dd>POS-004, RET-005</dd></div><div><dt>Akses</dt> <dd><code>sales-returns-create</code>, <code>sales-returns-complete</code>, <code>retail.exchange.manage</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="stack">
+<div class="scroll"><p class="cap">Riwayat</p><div class="frame" data-shell="retail" data-active="Penjualan/Riwayat">
+  <div class="row"><p class="h grow">Riwayat transaksi</p><span class="inp ph" style="width:260px"><i data-i="search"></i>Nomor invoice</span><span class="btn ghost">Hari ini <i data-i="down"></i></span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Invoice</th><th>Waktu</th><th>Pelanggan</th><th>Metode</th><th>Status</th><th class="num">Total</th><th></th></tr></thead><tbody>
+    <tr><td class="strong">TRX-4B8NC2XW1Q</td><td>10.41</td><td>Sinta Maharani</td><td>Tunai</td><td><span class="tag ok">Lunas</span></td><td class="num">Rp380.000</td><td><span class="btn ghost sm">Retur</span></td></tr>
+    <tr><td class="strong">TRX-9P1VD6ZK3M</td><td>10.12</td><td>Tanpa pelanggan</td><td>Transfer</td><td><span class="tag warn">Menunggu konfirmasi</span></td><td class="num">Rp158.000</td><td><span class="btn sm">Konfirmasi</span></td></tr>
+    <tr><td class="strong">TRX-2H5RT8YJ7C</td><td>09.35</td><td>CV Arunika</td><td>Bayar nanti</td><td><span class="tag info">Piutang, 30 Jan</span></td><td class="num">Rp1.240.000</td><td><span class="btn ghost sm">Retur</span></td></tr>
+  </tbody></table></div>
+</div></div>
+<div class="scroll"><p class="cap">Retur dari TRX-4B8NC2XW1Q, tukar barang</p><div class="frame" data-shell="retail" data-active="Penjualan/Retur">
+  <p class="h">Retur TRX-4B8NC2XW1Q</p>
+  <div class="cols c84">
+    <div class="stack">
+      <div class="card lite flush"><table class="tbl"><thead><tr><th>Barang dikembalikan</th><th>Dibeli</th><th>Retur</th><th>Alasan</th><th>Kembali ke stok</th></tr></thead><tbody>
+        <tr><td class="strong">Kaus Kaki, pack isi 3</td><td>1</td><td><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span></td><td><span class="btn ghost sm">Salah ukuran <i data-i="down"></i></span></td><td><span class="tick on"><i data-i="check"></i></span></td></tr>
+      </tbody></table></div>
+      <div class="stack tight"><p class="strong">Penyelesaian <b class="n">1</b></p><div class="chips"><span class="chip">Refund tunai</span><span class="chip">Saldo toko</span><span class="chip on">Tukar barang</span></div></div>
+      <div class="card row"><div class="grow"><p class="strong">Topi Kanvas</p><p class="mut">Barang pengganti, stok 9</p></div><p class="num strong">Rp65.000</p></div>
+    </div>
+    <div class="card stack"><dl class="kv"><div><dt>Nilai retur</dt><dd>Rp45.000</dd></div><div><dt>Barang pengganti</dt><dd>Rp65.000</dd></div><div class="total"><dt>Tambah bayar <b class="n">2</b></dt><dd>Rp20.000</dd></div></dl><span class="btn block">Selesaikan retur</span><span class="btn ghost block">Simpan draf</span></div>
+  </div>
+</div></div>
+</div>
+<ol class="notes"><li>Tukar barang hanya untuk outlet retail. Tidak tersedia untuk transaksi bayar nanti dan barang bervarian; pilihan nonaktif menyebut alasannya.</li><li>Nilai retur memakai harga saat pembelian. Label berganti menjadi "Kembalikan" bila barang pengganti lebih murah.</li></ol>
+</section>
+
+<h2 class="group">Operasional F&amp;B</h2>
+
+<section class="scr" id="m-13">
+<header><h3><span>M-13</span>Dapur</h3><p>Dibaca dari jarak dua meter dengan tangan basah: huruf besar, satu tombol besar per tiket, urut dari yang paling lama.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>staf dapur</dd></div><div><dt>PRD</dt> <dd>FNB-005, FNB-006</dd></div><div><dt>Akses</dt> <dd><code>kitchen-access</code>, <code>fnb.kitchen.manage</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-theme="dark"><div class="bar"><b>Dapur</b><span>Outlet Kemang</span><span class="sp"></span><span class="tag ok">Tersambung, 3 detik lalu <b class="n">1</b></span><span>10.31</span></div>
+<div class="body lanes">
+  <div class="stack"><p class="h">Antre, 2</p>
+    <div class="ticket"><div class="row sb"><span class="big">A-016</span><span class="tag warn">6 menit <b class="n">2</b></span></div><p>Meja 7, QR</p><ul class="stack tight"><li>1 Es Kopi Susu<small>Large, Less sugar</small></li><li>2 Croissant Mentega</li></ul><span class="btn lg block">Mulai masak</span><span class="btn quiet sm">Batalkan <b class="n">3</b></span></div>
+    <div class="ticket"><div class="row sb"><span class="big">A-017</span><span class="tag">2 menit</span></div><p>Bawa pulang, kasir</p><ul class="stack tight"><li>1 Mi Godog<small>Pedas sedang. Catatan: tanpa sawi</small></li></ul><span class="btn lg block">Mulai masak</span><span class="btn quiet sm">Batalkan</span></div></div>
+  <div class="stack"><p class="h">Diproses, 1</p>
+    <div class="ticket"><div class="row sb"><span class="big">A-015</span><span class="tag err">14 menit, terlambat</span></div><p>Meja 3, kasir</p><ul class="stack tight"><li>2 Es Kopi Susu<small>Large, Less sugar</small></li><li>1 Nasi Goreng Kampung</li><li>1 Croissant Mentega</li></ul><span class="btn lg block">Tandai siap</span><span class="btn quiet sm">Batalkan</span></div></div>
+  <div class="stack"><p class="h">Siap, 1</p>
+    <div class="ticket"><div class="row sb"><span class="big">A-014</span><span class="tag ok">Siap 1 menit</span></div><p>Meja 5, QR</p><ul class="stack tight"><li>1 Teh Tarik</li></ul><span class="btn lg block ghost">Sudah diambil</span></div></div>
+</div></div></div>
+<ol class="notes"><li>Layar memuat ulang tiap 5 detik. Bila gagal, label menjadi "Terputus sejak 10.28" dan tiket terakhir tetap tampil.</li><li>Waktu dihitung sejak pesanan dibuat. Di atas 5 menit peringatan, di atas 10 menit terlambat.</li><li>Selalu meminta konfirmasi. Status hanya bisa maju: antre, diproses, siap, diambil. Pembatalan dimungkinkan dari ketiga lajur.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> meja, asal pesanan, dan catatan item pada data tiket (diminta FNB-005), waktu mulai tiap status, serta pesanan dari kasir. Status berlaku per pesanan, belum per item seperti disebut di PRD 18.2 butir 4.</p>
+</section>
+
+<section class="scr" id="m-14">
+<header><h3><span>M-14</span>Layar antrean</h3><p>Dipasang di TV tanpa login. Hanya nomor, tanpa nama dan isi pesanan.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>pelanggan di outlet</dd></div><div><dt>PRD</dt> <dd>18.2 butir 5, FNB-004, FNB-007</dd></div><div><dt>Akses</dt> <dd>token layar, <code>fnb.queue.manage</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-theme="dark"><div class="bar"><b>Kopi Senja, Outlet Kemang</b><b class="n">1</b><span class="sp"></span><span>10.31</span></div>
+<div class="body board" style="padding:32px">
+  <div class="stack"><p class="h">Siap diambil</p><div class="nums call"><b>A-014</b></div><p>Tunjukkan nomor Anda di meja pengambilan. <b class="n">2</b></p></div>
+  <div class="stack"><p class="h">Sedang diproses</p><div class="nums"><b>A-015</b><b>A-016</b><b>A-017</b></div></div>
+</div></div></div>
+<ol class="notes"><li>Nama dan logo outlet dari profil toko.</li><li>Nomor yang baru siap berkedip dua kali dan berbunyi, lalu diam. Dengan reduce motion, nomor hanya berganti warna dan pindah kolom.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> panggil ulang nomor (recall) dan logo outlet. Data sekarang berisi nama outlet, nomor diproses, dan nomor siap.</p>
+</section>
+
+<section class="scr" id="m-15">
+<header><h3><span>M-15</span>Meja dan QR</h3><p>Waiter memakai kisi meja untuk melihat sesi. Manajer mengelola QR dari panel yang sama.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>waiter, manajer outlet</dd></div><div><dt>PRD</dt> <dd>FNB-001, VRT-006</dd></div><div><dt>Akses</dt> <dd><code>tables-access</code>, <code>tables-create</code>, <code>tables-update</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Pesanan/Meja dan QR" data-user="Wulan, waiter">
+  <div class="row sb"><p class="h">Meja, 6</p><div class="row"><span class="btn ghost">Cetak semua QR</span><span class="btn">Tambah meja</span></div></div>
+  <div class="cols c84">
+    <div class="stack"><p class="strong">Dalam ruangan</p><div class="cols c3">
+      <div class="card"><p class="h">3</p><p>4 kursi</p><span class="tag info">Ada sesi</span></div>
+      <div class="card"><p class="h">5</p><p>2 kursi</p><span class="tag info">Ada sesi</span></div>
+      <div class="card" style="outline:2.5px solid var(--focus)"><p class="h">7</p><p>4 kursi</p><span class="tag info">Ada sesi <b class="n">1</b></span></div>
+      <div class="card"><p class="h">8</p><p>6 kursi</p><span class="tag ok">Kosong</span></div>
+      <div class="card"><p class="h">9</p><p>4 kursi</p><span class="tag gold">Dipesan 12.00</span></div>
+      <div class="card"><p class="h">10</p><p>2 kursi</p><span class="tag">Nonaktif</span></div></div></div>
+    <div class="card lite stack"><p class="h">Meja 7</p><p>4 kursi, dalam ruangan. Sesi terbuka sejak 10.22.</p><div class="img" style="height:150px">QR meja</div>
+      <span class="btn ghost block">Unduh QR</span><span class="btn ghost block">Buat QR baru <b class="n">2</b></span><span class="btn off block">Nonaktifkan</span><p class="small">Tutup sesi dulu sebelum menonaktifkan meja.</p><span class="btn block">Tutup sesi <b class="n">3</b></span></div>
+  </div>
+</div></div>
+<ol class="notes"><li>Status memakai kata, bukan hanya warna.</li><li>Konfirmasi: "QR lama di meja 7 langsung tidak berlaku. Cetak dan pasang QR yang baru."</li><li>Menutup sesi mengosongkan meja untuk tamu berikutnya. Pesanan yang sudah dibayar tidak berubah.</li></ol>
+<p class="gap"><b>Belum ada:</b> halaman React untuk meja (endpoint P6-11 hanya JSON), aksi tutup sesi untuk waiter, dan waktu mulai sesi serta reservasi pada data meja.</p>
+</section>
+
+<section class="scr" id="m-16">
+<header><h3><span>M-16</span>Reservasi</h3><p>Daftar per hari, diurutkan menurut jam. Formulir ada di halaman yang sama.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>waiter, manajer outlet</dd></div><div><dt>PRD</dt> <dd>6.1 F&amp;B Flow</dd></div><div><dt>Akses</dt> <dd><code>reservations-create</code>, <code>reservations-update</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Pesanan/Reservasi" data-user="Wulan, waiter">
+  <div class="row sb"><p class="h">Jumat, 15 Januari</p><div class="row"><span class="btn ghost" aria-label="Hari sebelumnya"><i data-i="left"></i></span><span class="btn ghost">Hari ini</span><span class="btn ghost" aria-label="Hari berikutnya"><i data-i="right"></i></span></div></div>
+  <div class="cols c84">
+    <div class="card lite flush"><table class="tbl"><thead><tr><th>Jam</th><th>Tamu</th><th>Meja</th><th>Status</th><th></th></tr></thead><tbody>
+      <tr><td class="strong">09.00, 60 menit</td><td>Raka, 2 orang</td><td>5</td><td><span class="tag ok">Duduk</span></td><td></td></tr>
+      <tr><td class="strong">12.00, 90 menit</td><td>Ibu Laksmi, 4 orang<br><span class="mut">0812 0000 1111</span></td><td>9</td><td><span class="tag gold">Dipesan</span></td><td><span class="btn sm">Tamu datang</span> <span class="btn quiet sm">Tidak datang</span></td></tr>
+      <tr><td class="strong">18.30, 120 menit</td><td>Pak Yoga, 6 orang<br><span class="mut">0812 0000 2222</span></td><td>8</td><td><span class="tag gold">Dipesan</span></td><td><span class="btn ghost sm">Tamu datang</span> <span class="btn quiet sm">Batalkan</span></td></tr>
+</tbody></table></div>
+    <div class="card stack"><p class="h s">Reservasi baru</p><div class="fld"><b>Nama tamu</b><span class="inp"></span></div><div class="cols c2"><div class="fld"><b>Jam</b><span class="inp">12.30</span></div><div class="fld"><b>Orang</b><span class="inp">4</span></div></div><div class="fld"><b>Meja</b><span class="inp err">9 <span class="end"><i data-i="down"></i></span></span><small class="bad">Meja 9 sudah dipesan 12.00 sampai 13.30. Pilih meja 8 atau jam lain. <b class="n">1</b></small></div><span class="btn block">Simpan reservasi</span></div>
+  </div>
+</div></div>
+<ol class="notes"><li>Bentrok jadwal ditolak server. Pesannya menyebut jam bentrok dan jalan keluarnya.</li></ol>
+</section>
+
+<h2 class="group">Pemilik dan back-office</h2>
+
+<section class="scr" id="m-17">
+<header><h3><span>M-17</span>Beranda pemilik</h3><p>Menjawab tiga pertanyaan: bagaimana penjualan hari ini, outlet mana yang perlu perhatian, dan apa yang harus dikerjakan.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>pemilik, manajer outlet</dd></div><div><dt>PRD</dt> <dd>OPS-004, 18.2 butir 7</dd></div><div><dt>Akses</dt> <dd><code>dashboard-access</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Beranda">
+  <div class="cols c75">
+    <div class="card stack"><div><p class="mut">Penjualan hari ini, Outlet Kemang</p><p class="h xl">Rp6.175.000</p><p>92 transaksi, rata-rata Rp67.120, profit Rp2.410.000 <b class="n">1</b></p></div>
+      <div class="bars" role="img" aria-label="Penjualan tujuh hari terakhir"><i style="height:58%"></i><i style="height:64%"></i><i style="height:52%"></i><i style="height:71%"></i><i style="height:88%"></i><i style="height:96%"></i><i style="height:77%"></i></div><div class="row sb mut"><span>Sab</span><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span></div></div>
+    <div class="stack">
+      <div class="card stack tight"><p class="h s">Perlu dikerjakan <b class="n">2</b></p><ul class="list"><li><span class="grow">2 transfer menunggu konfirmasi</span><span class="btn ghost sm">Periksa</span></li><li><span class="grow">5 produk stoknya di bawah 10</span><span class="btn ghost sm">Lihat stok</span></li><li><span class="grow">1 piutang lewat jatuh tempo</span><span class="btn ghost sm">Tagih</span></li></ul></div>
+      <div class="card stack tight"><p class="h s">Target Januari</p><div class="prog"><i style="width:64%"></i></div><p>Rp96.400.000 dari Rp150.000.000, 64%</p></div>
+    </div>
+  </div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Outlet <b class="n">3</b></th><th class="num">Penjualan</th><th class="num">Transaksi</th><th class="num">Profit</th><th>Shift</th></tr></thead><tbody><tr><td class="strong">Kemang</td><td class="num">Rp6.175.000</td><td class="num">92</td><td class="num">Rp2.410.000</td><td>1 terbuka</td></tr><tr><td class="strong">Tebet</td><td class="num">Rp4.820.000</td><td class="num">75</td><td class="num">Rp1.830.000</td><td>2 terbuka</td></tr></tbody></table></div>
+</div></div>
+<ol class="notes"><li>Hanya penjualan selesai yang dihitung. Profit disembunyikan dari pengguna tanpa <code>profits-access</code>.</li><li>Daftar kosong menampilkan "Tidak ada yang perlu dikerjakan". Setiap baris membuka halaman yang sudah terfilter.</li><li>Tabel hanya tampil bila pengguna memegang lebih dari satu outlet.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> perbandingan antar outlet dalam satu panggilan dan ringkasan "Perlu dikerjakan". Laporan sudah bisa memilih Semua outlet, tetapi tidak merincinya per outlet.</p>
+</section>
+
+<section class="scr" id="m-18">
+<header><h3><span>M-18</span>Produk</h3><p>Daftar dan formulir. Bagian varian, satuan, dan modifier mengikuti capability, sehingga produk sederhana tetap satu layar pendek.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>manajer outlet, admin produk</dd></div><div><dt>PRD</dt> <dd>OPS-001, RET-002, RET-003, VRT-004</dd></div><div><dt>Akses</dt> <dd><code>products-access</code>, <code>retail.variant.manage</code>, <code>retail.uom.manage</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="stack">
+<div class="scroll"><p class="cap">Daftar</p><div class="frame" data-shell="retail" data-active="Produk/Produk">
+  <div class="row"><p class="h grow">Produk, 148</p><span class="inp ph" style="width:260px"><i data-i="search"></i>Nama, SKU, barcode</span><span class="btn">Tambah produk</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Produk</th><th>Kategori</th><th>SKU</th><th class="num">Harga outlet</th><th class="num">Stok outlet</th><th></th></tr></thead><tbody><tr><td class="strong">Kemeja Linen <span class="tag">6 varian</span></td><td>Atasan</td><td>KML</td><td class="num">mulai Rp189.000</td><td class="num">41</td><td><span class="btn ghost sm">Ubah</span></td></tr><tr><td class="strong">Kaus Kaki <span class="tag">2 satuan</span></td><td>Aksesori</td><td>KSK</td><td class="num">Rp17.000</td><td class="num">120</td><td><span class="btn ghost sm">Ubah</span></td></tr><tr><td class="strong">Topi Kanvas</td><td>Aksesori</td><td>TPK</td><td class="num">Rp65.000</td><td class="num">9 <span class="tag warn">Menipis</span></td><td><span class="btn ghost sm">Ubah</span></td></tr></tbody></table></div>
+</div></div>
+<div class="scroll"><p class="cap">Ubah produk bervarian</p><div class="frame" data-shell="retail" data-active="Produk/Produk">
+  <div class="row sb"><p class="h">Kemeja Linen</p><div class="row"><span class="btn ghost">Batal</span><span class="btn">Simpan produk</span></div></div>
+  <div class="cols c84"><div class="stack">
+    <div class="card stack"><div class="cols c2"><div class="fld"><b>Nama</b><span class="inp">Kemeja Linen</span></div><div class="fld"><b>Kategori</b><span class="inp">Atasan <span class="end"><i data-i="down"></i></span></span></div></div></div>
+    <div class="card stack"><div class="row sb"><p class="h s">Varian <b class="n">1</b></p><span class="btn ghost sm">Tambah atribut</span></div><div class="chips"><span class="chip">Warna: Putih, Biru</span><span class="chip">Ukuran: S, M, L</span></div>
+      <table class="tbl"><thead><tr><th>Varian</th><th>SKU</th><th>Barcode</th><th class="num">Harga</th><th class="num">Stok <b class="n">2</b></th></tr></thead><tbody><tr><td class="strong">Putih, M</td><td>KML-PTH-M</td><td>8990010001</td><td class="num">Rp189.000</td><td class="num">6</td></tr><tr><td class="strong">Putih, L</td><td>KML-PTH-L</td><td>8990010002</td><td class="num">Rp189.000</td><td class="num">8</td></tr></tbody></table></div>
+    <div class="card row sb"><div><p class="h s">Satuan jual lain</p><p>Jual juga dalam pack atau box.</p></div><span class="btn ghost">Tambah satuan</span></div>
+  </div><div class="stack"><div class="img" style="height:180px">Foto produk</div><p class="small">Mengubah harga tidak mengubah transaksi lama. <b class="n">3</b></p></div></div>
+</div></div>
+</div>
+<ol class="notes"><li>F&amp;B melihat bagian Modifier di posisi ini, bukan Varian.</li><li>Stok hanya bisa dibaca di sini. Perubahan lewat penerimaan, opname, atau transfer supaya tercatat di mutasi.</li><li>Harga di sini berlaku untuk outlet aktif. Harga semua outlet dikelola di Daftar harga.</li></ol>
+</section>
+
+<section class="scr" id="m-19">
+<header><h3><span>M-19</span>Stok: transfer antar outlet dan opname</h3><p>Setiap perubahan stok punya dokumen, pelaku, dan status.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>manajer outlet, staf toko</dd></div><div><dt>PRD</dt> <dd>RET-004, RET-006, OPS-002</dd></div><div><dt>Akses</dt> <dd><code>stock-transfers-send</code>, <code>stock-transfers-receive</code>, <code>stock-opnames-finalize</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="stack">
+<div class="scroll"><p class="cap">Detail transfer</p><div class="frame" data-shell="retail" data-active="Stok/Transfer">
+  <div class="row sb"><div><p class="h">Transfer ke Outlet Dago</p><p class="mut">Dibuat Bagas, 14 Januari 2027</p></div><span class="tag info">Dalam perjalanan</span></div>
+  <div class="tabs"><span>Draf, 14 Jan 16.10</span><span class="on">Dikirim, 14 Jan 17.00 <b class="n">1</b></span><span class="mut">Diterima</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Barang</th><th class="num">Dikirim</th><th class="num">Stok Pusat setelah kirim</th></tr></thead><tbody><tr><td class="strong">Topi Kanvas</td><td class="num">12</td><td class="num">9</td></tr><tr><td class="strong">Kaus Kaki</td><td class="num">30</td><td class="num">120</td></tr></tbody></table></div>
+  <div class="row"><span class="btn off">Terima barang</span><p class="mut">Hanya petugas Outlet Dago yang bisa menerima. <b class="n">2</b></p></div>
+</div></div>
+<div class="scroll"><p class="cap">Opname berjalan</p><div class="frame" data-shell="retail" data-active="Stok/Opname">
+  <div class="row"><p class="h grow">Opname 15 Januari</p><span class="tag warn">Draf, 2 dari 148 dihitung</span><span class="btn">Finalkan opname</span></div>
+  <span class="inp focus"><i data-i="scan"></i><span class="mut">Pindai barang yang dihitung</span></span>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Barang</th><th class="num">Tercatat</th><th class="num">Dihitung</th><th class="num">Selisih</th></tr></thead><tbody><tr><td class="strong">Topi Kanvas</td><td class="num">9</td><td class="num">8</td><td class="num">Kurang 1</td></tr><tr><td class="strong">Kaus Kaki</td><td class="num">120</td><td class="num">120</td><td class="num">Pas</td></tr></tbody></table></div>
+</div></div>
+</div>
+<ol class="notes"><li>Stok outlet asal berkurang saat dikirim, stok tujuan bertambah saat diterima. Transfer hanya bisa dibatalkan selama masih draf.</li><li>Tombol nonaktif selalu disertai alasannya.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> aturan persetujuan transfer (RET-004), serta nomor seri dan garansi (RET-006). Batch dan kedaluwarsa sudah ada.</p>
+</section>
+
+<section class="scr" id="m-20">
+<header><h3><span>M-20</span>Pembelian dan penerimaan</h3><p>Purchase order menjadi dasar penerimaan. Barang yang belum datang tetap terlihat.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>admin keuangan, manajer outlet</dd></div><div><dt>PRD</dt> <dd>OPS-002</dd></div><div><dt>Akses</dt> <dd><code>purchase-orders-access</code>, <code>goods-receivings-access</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Pembelian/Penerimaan">
+  <div class="row sb"><div><p class="h">Terima barang</p><p class="mut">Dari PO Sumber Roti, dipesan 13 Januari 2027</p></div><span class="tag warn">Diterima sebagian</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Barang</th><th class="num">Dipesan</th><th class="num">Sudah diterima</th><th>Datang sekarang</th><th>Batch</th><th>Kedaluwarsa <b class="n">1</b></th></tr></thead><tbody><tr><td class="strong">Croissant Mentega</td><td class="num">60</td><td class="num">40</td><td><span class="inp">20</span></td><td><span class="inp">CR-0115</span></td><td><span class="inp">18 Jan 2027</span></td></tr><tr><td class="strong">Roti Sobek</td><td class="num">30</td><td class="num">0</td><td><span class="inp">0</span></td><td><span class="inp ph">Kosong</span></td><td><span class="inp ph">Kosong</span></td></tr></tbody></table></div>
+  <div class="row sb"><p>Setelah disimpan, stok Outlet Kemang bertambah 20 dan hutang ke Sumber Roti tercatat. <b class="n">2</b></p><span class="btn">Simpan penerimaan</span></div>
+</div></div>
+<ol class="notes"><li>Kolom batch dan kedaluwarsa hanya untuk produk yang dilacak.</li><li>Akibat aksi ditulis sebelum tombol ditekan.</li></ol>
+</section>
+
+<section class="scr" id="m-21">
+<header><h3><span>M-21</span>Pelanggan dan piutang</h3><p>Satu halaman pelanggan memuat riwayat, poin, dan tagihan.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>kasir, admin keuangan</dd></div><div><dt>PRD</dt> <dd>OPS-003</dd></div><div><dt>Akses</dt> <dd><code>customers-access</code>, <code>receivables-pay</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="retail" data-active="Pelanggan/Pelanggan">
+  <div class="row sb"><div><p class="h">CV Arunika</p><p class="mut">0812 0000 3333, Bandung</p></div><span class="btn ghost">Ubah data</span></div>
+  <div class="tabs"><span class="on">Piutang, 2</span><span>Transaksi, 18</span><span>Poin dan voucher</span><span>Saldo toko</span></div>
+  <div class="cols c84"><div class="card lite flush"><table class="tbl"><thead><tr><th>Invoice</th><th>Jatuh tempo</th><th>Status</th><th class="num">Sisa</th></tr></thead><tbody><tr><td class="strong">TRX-6M3WX0LE5T</td><td>10 Jan 2027</td><td><span class="tag err">Lewat 5 hari</span></td><td class="num">Rp450.000</td></tr><tr><td class="strong">TRX-2H5RT8YJ7C</td><td>30 Jan 2027</td><td><span class="tag">Belum jatuh tempo</span></td><td class="num">Rp1.240.000</td></tr></tbody></table></div>
+  <div class="card stack"><div><p class="mut">Total piutang</p><p class="h">Rp1.690.000</p></div><span class="btn block">Catat pembayaran</span><span class="btn ghost block">Kirim pengingat <b class="n">1</b></span></div></div>
+</div></div>
+<ol class="notes"><li>Membuka tautan WhatsApp dengan pesan siap kirim. Aplikasi tidak mengirim sendiri.</li></ol>
+</section>
+
+<section class="scr" id="m-22">
+<header><h3><span>M-22</span>Laporan</h3><p>Semua laporan memakai filter yang sama dan menuliskan definisi angkanya.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>pemilik, admin keuangan</dd></div><div><dt>PRD</dt> <dd>OPS-004, RET-007</dd></div><div><dt>Akses</dt> <dd><code>reports-access</code>, <code>profits-access</code>, <code>retail-reports-access</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Laporan">
+  <div class="row"><p class="h grow">Laporan</p><span class="btn ghost">1 sampai 15 Jan 2027 <i data-i="down"></i></span><span class="btn ghost">Semua outlet <i data-i="down"></i> <b class="n">1</b></span></div>
+  <div class="tabs"><span class="on">Penjualan</span><span>Keuntungan</span><span>Analisis lanjutan</span><span>Retail <b class="n">2</b></span></div>
+  <div class="cols c84"><div class="card"><p class="mut">Penjualan selesai</p><p class="h xl">Rp96.400.000</p><p>1.436 transaksi</p></div><div class="card"><p class="mut">Retur</p><p class="h">Rp1.120.000</p><p>21 dokumen</p></div></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Tanggal</th><th class="num">Transaksi</th><th class="num">Penjualan</th><th class="num">Diskon</th></tr></thead><tbody><tr><td>15 Jan 2027</td><td class="num">167</td><td class="num">Rp10.995.000</td><td class="num">Rp410.000</td></tr><tr><td>14 Jan 2027</td><td class="num">158</td><td class="num">Rp10.240.000</td><td class="num">Rp385.000</td></tr></tbody></table></div>
+  <p class="small">Penjualan selesai adalah transaksi lunas. Transaksi tertunda dan gagal tidak dihitung.</p>
+</div></div>
+<ol class="notes"><li>Pilihan outlet hanya memuat outlet yang boleh diakses pengguna.</li><li>Tab Retail berisi SKU, varian, margin, dan retur. Hanya tampil bila <code>retail.reports.view</code> aktif.</li></ol>
+</section>
+
+<section class="scr" id="m-23">
+<header><h3><span>M-23</span>Pengaturan: pembayaran, outlet, dan peran</h3><p>Rahasia tidak pernah ditampilkan ulang. Perubahan akses selalu menuliskan akibatnya.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>pemilik</dd></div><div><dt>PRD</dt> <dd>OPS-005, SUB-006, VRT-002, 18.2 butir 8</dd></div><div><dt>Akses</dt> <dd><code>payment-settings-update</code>, <code>outlets-update</code>, <code>roles-update</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="stack">
+<div class="scroll"><p class="cap">Pembayaran</p><div class="frame" data-shell="fnb" data-active="Pengaturan/Pembayaran">
+  <p class="h">Pembayaran</p>
+  <div class="cols c84"><div class="card stack"><div class="row sb"><p class="h s">Midtrans</p><span class="tag ok">Aktif, produksi</span></div><div class="fld"><b>Server key</b><span class="inp">Tersimpan, berakhiran 4Qx9<span class="end btn quiet sm">Ganti <b class="n">1</b></span></span></div><div class="fld"><b>Alamat webhook</b><span class="inp"><code>https://kopi-senja.domain/api/webhooks/midtrans</code><span class="end btn quiet sm">Salin</span></span><small>Tempel di dashboard Midtrans, supaya pesanan lunas otomatis.</small></div><span class="btn" style="justify-self:start">Simpan pembayaran</span></div>
+  <div class="card stack tight"><p class="h s">Metode lain</p><ul class="list"><li><span class="grow">Tunai</span><span class="tag ok">Aktif</span></li><li><span class="grow">Transfer, 2 rekening</span><span class="btn ghost sm">Kelola</span></li><li><span class="grow">Xendit</span><span class="btn ghost sm">Hubungkan</span></li></ul></div></div>
+</div></div>
+<div class="scroll"><p class="cap">Outlet</p><div class="frame" data-shell="fnb" data-active="Pengaturan/Outlet">
+  <div class="row sb"><div><p class="h">Outlet, 2 dari 5</p><p class="mut">Batas paket Growth <b class="n">2</b></p></div><span class="btn">Tambah outlet</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Outlet</th><th>Profil bisnis <b class="n">3</b></th><th>Pengguna</th><th>Status</th><th></th></tr></thead><tbody><tr><td class="strong">Kemang <span class="tag">Utama</span></td><td>Ikut toko: F&amp;B</td><td>6</td><td><span class="tag ok">Aktif</span></td><td><span class="btn ghost sm">Ubah</span></td></tr><tr><td class="strong">Tebet</td><td>Ikut toko: F&amp;B</td><td>5</td><td><span class="tag ok">Aktif</span></td><td><span class="btn ghost sm">Ubah</span></td></tr></tbody></table></div>
+</div></div>
+<div class="scroll"><p class="cap">Peran</p><div class="frame" data-shell="fnb" data-active="Pengaturan/Pengguna dan peran">
+  <div class="row sb"><div><p class="h">Peran: Kasir</p><p class="mut">Dipakai 4 pengguna. Perubahan berlaku saat mereka membuka halaman berikutnya.</p></div><span class="btn">Simpan peran</span></div>
+  <div class="cols c3"><div class="card stack tight"><p class="h s">Kasir</p><p class="row"><span class="tick on"><i data-i="check"></i></span>Membuat transaksi</p><p class="row"><span class="tick on"><i data-i="check"></i></span>Buka dan tutup shift</p><p class="row"><span class="tick"></span>Tutup paksa shift orang lain</p></div><div class="card stack tight"><p class="h s">Uang</p><p class="row"><span class="tick"></span>Konfirmasi transfer</p><p class="row"><span class="tick"></span>Menyelesaikan retur</p><p class="row"><span class="tick"></span>Melihat profit</p></div><div class="card stack tight"><p class="h s">Pelanggan</p><p class="row"><span class="tick on"><i data-i="check"></i></span>Melihat dan menambah</p><p class="row"><span class="tick on"><i data-i="check"></i></span>Mencatat pembayaran piutang</p><p class="row"><span class="tick"></span>Menghapus</p></div></div>
+  <p class="small">Izin ditulis sebagai pekerjaan, bukan kode permission. <b class="n">4</b></p>
+</div></div>
+</div>
+<ol class="notes"><li>Kunci yang tersimpan hanya menampilkan empat karakter terakhir.</li><li>Saat batas tercapai, tombol menjelaskan: "Paket Anda memuat 5 outlet. Hubungi pengelola untuk menaikkan paket."</li><li>Outlet boleh memakai profil lain selama profil itu aktif untuk toko.</li><li>Kode permission tetap terlihat saat baris dibuka, untuk keperluan dukungan.</li></ol>
+</section>
+
+<section class="scr" id="m-24">
+<header><h3><span>M-24</span>Langganan</h3><p>Saat langganan ditangguhkan, hanya halaman ini dan profil pengguna yang terbuka.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>pemilik; staf melihat versi tanpa invoice</dd></div><div><dt>PRD</dt> <dd>SUB-002, SUB-005</dd></div><div><dt>Akses</dt> <dd>semua pengguna masuk; invoice hanya <code>super-admin</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="bar"><b>Kopi Senja</b><span class="sp"></span><span>Rani, pemilik</span><span class="btn quiet sm">Keluar</span></div><div class="body stack" style="max-width:860px;margin:auto">
+  <div class="alert err" style="padding:20px"><i data-i="lock"></i><div><p class="h">Langganan ditangguhkan</p>Kasir, produk, dan laporan dinonaktifkan. Data Anda aman dan tidak dihapus. Layanan aktif kembali setelah invoice dibayar. <b class="n">1</b></div></div>
+  <div class="card stack"><p class="h s">Invoice yang belum dibayar</p><dl class="kv"><div><dt>Nomor</dt><dd>INV-20270105-1-001</dd></div><div><dt>Paket</dt><dd>Growth, bulanan</dd></div><div><dt>Jatuh tempo</dt><dd>5 Januari 2027</dd></div><div class="total"><dt>Jumlah</dt><dd>Rp149.000</dd></div></dl><span class="btn lg">Bayar invoice <b class="n">2</b></span></div>
+</div></div></div>
+<ol class="notes"><li>Delapan status punya judul dan kalimat sendiri: percobaan, aktif, jatuh tempo, masa tenggang, ditangguhkan, dibatalkan, berakhir, dan belum ada. Teksnya sudah ada di halaman sekarang.</li><li>Untuk staf, blok invoice diganti "Hubungi pemilik akun bisnis Anda".</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> tautan pembayaran invoice dari halaman ini. Sekarang pengguna diminta membayar lewat penyedia dengan mencantumkan nomor invoice. Harga paket juga belum ditetapkan; Rp149.000 hanya contoh.</p>
+</section>
+
+<section class="scr" id="m-25">
+<header><h3><span>M-25</span>Audit toko</h3><p>Siapa mengubah apa, dan kapan. Hanya bisa dibaca.</p>
+<dl class="meta"><div><dt>Persona</dt> <dd>pemilik</dd></div><div><dt>PRD</dt> <dd>POS-004, 9.1 Auditability</dd></div><div><dt>Akses</dt> <dd><code>audit-logs-access</code>, <code>core.reports.view</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="fnb" data-active="Pengaturan/Audit">
+  <div class="row"><p class="h grow">Audit</p><span class="btn ghost">Semua pengguna <i data-i="down"></i></span><span class="btn ghost">Semua modul <i data-i="down"></i></span><span class="btn ghost">7 hari <i data-i="down"></i></span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Waktu</th><th>Pengguna</th><th>Kejadian</th><th>Sebelum dan sesudah</th></tr></thead><tbody><tr><td>15 Jan 10.33</td><td>Rani</td><td class="strong">Pembayaran TRX-3D7HK5RA9V dikonfirmasi</td><td>Menunggu menjadi lunas</td></tr><tr><td>15 Jan 08.10</td><td>Rani</td><td class="strong">Stok opname difinalkan</td><td>Croissant Mentega: 21 menjadi 20</td></tr></tbody></table></div>
+</div></div>
+</section>
+
+<section class="scr" id="m-26">
+<header><h3><span>M-26</span>Keadaan memuat, kosong, gagal, dan offline</h3><p>Pola yang sama dipakai di semua layar staf. Tabel lengkap per layar ada di halaman Ringkasan.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>18.3 butir 3, 2.5 butir 5, 22 butir 6</dd></div><div><dt>Backend</dt> <dd>offline: belum</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="body cols c3">
+  <div class="card lite stack"><p class="strong">Memuat</p><div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel" style="width:85%"></div><p class="small">Kerangka tampil setelah 300 milidetik. Judul dan menu tetap diam.</p></div>
+  <div class="card lite empty"><p class="h s">Belum ada produk</p><p>Tambahkan produk pertama supaya kasir bisa mulai menjual.</p><span class="btn">Tambah produk</span></div>
+  <div class="card lite empty"><p class="h s">Tidak ada hasil untuk "kopii"</p><p>Periksa ejaannya, atau hapus filter kategori.</p><span class="btn ghost">Hapus filter</span></div>
+  <div class="card lite stack"><p class="strong">Gagal memuat</p><div class="alert err"><i data-i="alert"></i><div><b>Laporan tidak bisa dimuat</b>Coba lagi. Bila tetap gagal, hubungi pengelola.</div></div><span class="btn ghost">Coba lagi</span></div>
+  <div class="card lite stack"><p class="strong">Tanpa izin</p><div class="alert"><i data-i="lock"></i><div><b>Anda tidak punya akses ke halaman ini</b>Minta pemilik toko menambahkan izinnya.</div></div><span class="btn ghost">Kembali ke beranda</span></div>
+  <div class="card lite stack"><p class="strong">Fitur tidak aktif di outlet ini</p><div class="alert"><i data-i="info"></i><div><b>Dapur tidak dipakai di Outlet Pusat</b>Fitur ini mengikuti profil bisnis dan paket toko.</div></div></div>
+</div>
+<div class="body" style="padding-top:0"><div class="alert warn"><i data-i="offline"></i><div><b>Koneksi terputus sejak 10.28 <b class="n">1</b></b>Keranjang tetap ada di layar ini. Catat penjualan tunai di kertas, lalu masukkan setelah tersambung.</div><span class="btn ghost sm">Coba sambungkan</span></div></div></div></div>
+<ol class="notes"><li>PRD merekomendasikan cara manual dulu, tanpa sinkronisasi offline. Tombol Bayar nonaktif selama offline supaya tidak ada transaksi yang dikira tersimpan.</li></ol>
+<p class="gap"><b>Keputusan terbuka (PRD 22 butir 6):</b> mode offline. Wireframe ini mengikuti rekomendasi PRD, yaitu cara manual.</p>
+</section>
+</main>
+</div>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

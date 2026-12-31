@@ -17,6 +17,7 @@ Dokumentasi ini ditujukan untuk developer yang ingin setup, memahami alur modul,
 - API (OpenAPI/Swagger, semua endpoint di `/docs/api`): [api.md](api.md)
 - Semua endpoint per fitur + Postman: [api/endpoints/README.md](api/endpoints/README.md), panduan uji: [api/postman.md](api/postman.md)
 - Alur kerja board dan approval: [workflow.md](workflow.md)
+- Referensi UI dan wireframe (merchant, pelanggan, platform): [ui/README.md](ui/README.md)
 - `docs/runbooks/` — tenancy, [reconciliation](runbooks/reconciliation.md), [cutover-recovery](runbooks/cutover-recovery.md)
 - `docs/adr/README.md` — architecture decision records
 - `docs/feature-index.md`

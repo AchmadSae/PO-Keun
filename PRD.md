@@ -2,8 +2,8 @@
 ## Platform POS SaaS Multi-Tenant untuk F&B, Retail, dan Store Business
 
 > **Status:** Draft arsitektur awal  
-> **Versi dokumen:** 0.3.0  
-> **Tanggal:** 2026-12-09  
+> **Versi dokumen:** 0.3.5  
+> **Tanggal:** 2026-12-31  
 > **Pemilik:** Product & Architecture — PO-keun  
 > **Repository:** `D:/development/eazy_pos`  
 > **Sumber konteks:** `RW/Projects/PO-keun/Background PO-keun.md`  
@@ -56,6 +56,7 @@ Riwayat lama tidak dihapus. Jika keputusan arsitektur yang telah disetujui berub
 | 0.3.2 | 2026-12-09 | Draft | **ADR-0003 sampai ADR-0007 Approved** (open decisions diresolusi dengan rekomendasi); Phase 0 exit gate terpenuhi. |
 | 0.3.4 | 2026-12-13 | Draft | **Phase 3 diimplementasikan (menunggu merge)**: ADR-0003 (`tenant_profiles`, `CapabilityResolver`, middleware `capability:<code>`, kode `<vertical>.<module>.<action>`), ADR-0004 (outlet, `outlet_id` scope, stok/harga per outlet di `product_outlet_settings`, override profile per outlet, QR mengikuti outlet meja), ADR-0005 (`business_profile` dan snapshot produk di transaksi; `fnb_transaction_snapshots`, `fnb_order_queues`), laporan/dashboard per outlet hanya menghitung penjualan selesai, worker/queue/cache tenant-aware diverifikasi. Exit gate diuji `tests/Feature/Platform/PhaseThreeExitGateTest.php`. Dampak: angka laporan berubah (pending/failed tidak dihitung, per outlet); registry central perlu di-seed ulang setelah deploy. |
 | 0.3.3 | 2026-12-09 | Draft | **CI dan penutupan Phase 2**: GitHub Actions (Pint, seluruh test di PostgreSQL 17, build frontend, backup/restore per tenant), invariant rekonsiliasi eksekutabel (`docs/runbooks/reconciliation.md`), draft `docs/runbooks/cutover-recovery.md` menunggu persetujuan. Temuan: F1 profit retur memakai total baris, F2 ledger stok belum mencatat penjualan. |
+| 0.3.5 | 2026-12-31 | Draft | **UI reference (P7-01)**: bagian 18 menunjuk ke wireframe di `docs/ui/` untuk 8 surface di 18.2, memakai AntTech Design System 3.0 opsi C. Tidak ada dampak ke schema, API, migration, security, subscription, atau rollback; ADR tidak berubah. |
 | 0.4.0 | TBD | Planned | Setelah ADR-0001, 0003–0007 disetujui: mengunci keputusan yang masih open dan menyelaraskan migration plan. |
 | 1.0.0 | TBD | Planned | Baseline MVP backend disetujui untuk implementasi/pilot. |
 
@@ -1210,7 +1211,7 @@ Capability-specific API must fail closed when profile/plan/outlet configuration 
 
 ## 18.1 Status
 
-**TBD setelah PRD backend stack, tenancy, schema, API contract, dan vertical capability contract disetujui.** Tidak ada visual UI yang dianggap final pada versi 0.2.0.
+**Wireframe low-fidelity tersedia di [`docs/ui/`](docs/ui/README.md) (P7-01, 41 layar) dan menjadi referensi beku saat PR P7-01 di-merge.** Design system: AntTech 3.0 opsi C (Modul). Uji dengan persona sungguhan belum dilakukan, dan kebutuhan layar yang belum didukung backend didaftar di `docs/ui/wireframes/index.html`.
 
 UI harus dikomposisikan dari resolved business profile/capability:
 

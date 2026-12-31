@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe platform · PO-Keun</title>
+<link rel="stylesheet" href="assets/wireframe.css">
+</head>
+<body>
+<header class="doc-top">
+  <b>PO-Keun wireframe</b>
+  <nav aria-label="Area"><a href="index.html">Ringkasan</a><a href="merchant.html">Merchant</a><a href="pelanggan.html">Pelanggan</a><a href="platform.html" aria-current="page">Platform</a></nav>
+  <div class="doc-tools"><button class="btn ghost sm" id="t-notes" type="button">Sembunyikan catatan</button><button class="btn ghost sm" id="t-theme" type="button">Tema gelap</button></div>
+</header>
+<div class="doc">
+<nav class="doc-nav" aria-label="Daftar layar"></nav>
+<main>
+<div class="intro">
+  <h1>Platform: operator PO-Keun</h1>
+  <p>Dirancang untuk desktop. Operator mengurus tenant, langganan, backup, dan audit tanpa pernah melihat data operasional toko.</p>
+  <p>Saat ini halaman yang benar-benar ada hanya masuk, daftar tenant, dan audit. Sisanya masih lewat perintah artisan, dan ditandai per layar.</p>
+</div>
+
+<h2 class="group">Tenant</h2>
+
+<section class="scr" id="p-01">
+<header><h3><span>P-01</span>Masuk operator</h3><p>Akun operator terpisah dari akun toko, di domain pusat.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>TEN-005</dd></div><div><dt>Route</dt> <dd><code>/platform/login</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="body" style="display:grid;place-items:center;min-height:440px"><div class="dlg" style="max-width:420px"><div><p class="h">PO-Keun Platform</p><p class="mut">Khusus operator. Pemilik toko masuk lewat alamat tokonya. <b class="n">1</b></p></div><div class="fld"><b>Email</b><span class="inp"></span></div><div class="fld"><b>Kata sandi</b><span class="inp"></span></div><span class="btn lg block">Masuk</span></div></div></div></div>
+<ol class="notes"><li>Setiap percobaan masuk, berhasil atau gagal, tercatat di audit platform.</li></ol>
+</section>
+
+<section class="scr" id="p-02">
+<header><h3><span>P-02</span>Daftar tenant</h3><p>Halaman pertama operator. Yang bermasalah berada di atas.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>18.2 butir 1, TEN-007</dd></div><div><dt>Route</dt> <dd><code>/platform</code></dd></div><div><dt>Backend</dt> <dd>sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Tenant">
+  <div class="row"><p class="h grow">Tenant, 14</p><span class="inp ph" style="width:240px"><i data-i="search"></i>Slug, nama, domain</span><span class="btn">Buat tenant</span></div>
+  <div class="alert err"><i data-i="alert"></i><div><b>2 tenant perlu tindakan <b class="n">1</b></b>roti-pagi berhenti saat provisioning. batik-lestari belum punya backup dalam 26 jam.</div></div>
+  <div class="chips"><span class="chip on">Semua, 14</span><span class="chip">Aktif, 12</span><span class="chip">Provisioning, 1</span><span class="chip">Ditangguhkan, 1</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Tenant</th><th>Profil</th><th>Status tenant</th><th>Langganan <b class="n">2</b></th><th>Backup terakhir</th><th></th></tr></thead><tbody>
+    <tr><td><span class="strong">Roti Pagi</span><br><code>roti-pagi</code></td><td>F&amp;B</td><td><span class="tag err">Provisioning gagal</span></td><td>Belum ada</td><td>Belum ada</td><td><span class="btn sm">Lanjutkan</span></td></tr>
+    <tr><td><span class="strong">Batik Lestari</span><br><code>batik-lestari</code></td><td>Retail</td><td><span class="tag ok">Aktif</span></td><td>Growth, <span class="tag warn">Masa tenggang</span></td><td><span class="tag err">Basi</span> 14 Jan 02.00</td><td><span class="btn ghost sm">Buka</span></td></tr>
+    <tr><td><span class="strong">Kopi Senja</span><br><code>kopi-senja</code></td><td>F&amp;B</td><td><span class="tag ok">Aktif</span></td><td>Growth, <span class="tag ok">Aktif</span></td><td><span class="tag ok">Segar</span> 15 Jan 02.04</td><td><span class="btn ghost sm">Buka</span></td></tr>
+  </tbody></table></div></div></div>
+<ol class="notes"><li>Hanya tampil bila ada masalah. Setiap nama membuka detail tenant.</li><li>Status tenant dan status langganan berbeda, jadi kolomnya terpisah.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> kolom langganan, pencarian, dan filter status. Halaman sekarang sudah menampilkan status, provisioning, dan backup.</p>
+</section>
+
+<section class="scr" id="p-03">
+<header><h3><span>P-03</span>Buat tenant dan provisioning</h3><p>Formulir pendek, lalu progres per langkah. Kegagalan bisa dilanjutkan tanpa mengulang dari awal.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>TEN-001, TEN-002, VRT-001</dd></div><div><dt>Backend</dt> <dd>CLI <code>tenant:create</code></dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Tenant"><div class="cols c2">
+  <div class="card stack"><p class="h">Buat tenant</p><div class="fld"><b>Nama bisnis</b><span class="inp">Roti Pagi</span></div><div class="fld"><b>Slug</b><span class="inp">roti-pagi</span><small>Menjadi alamat toko dan tidak bisa diubah lagi. Huruf kecil, angka, tanda hubung, 3 sampai 30 karakter. <b class="n">1</b></small></div><div class="stack tight"><p class="strong">Profil bisnis</p><div class="chips"><span class="chip on">F&amp;B</span><span class="chip">Retail</span></div></div><div class="stack tight"><p class="strong">Paket</p><div class="chips"><span class="chip on">Starter</span><span class="chip">Growth</span></div></div><div class="fld"><b>Email pemilik</b><span class="inp">pemilik@rotipagi.test</span></div><span class="btn block">Buat tenant</span></div>
+  <div class="card lite stack"><div class="row sb"><p class="h">Provisioning roti-pagi</p><span class="tag err">Gagal</span></div>
+    <ol class="stack tight"><li class="row"><span class="tick on"><i data-i="check"></i></span>Catat tenant dan domain</li><li class="row"><span class="tick on"><i data-i="check"></i></span>Buat database</li><li class="row strong"><i data-i="alert"></i>Jalankan migrasi <b class="n">2</b></li><li class="row mut"><span class="tick"></span>Profil dan data awal</li><li class="row mut"><span class="tick"></span>Admin toko</li><li class="row mut"><span class="tick"></span>Langganan</li><li class="row mut"><span class="tick"></span>Aktifkan</li></ol>
+    <div class="alert err"><i data-i="alert"></i><div><b>Migrasi berhenti</b>Data yang sudah dibuat aman. Perbaiki penyebabnya, lalu lanjutkan.</div></div><span class="btn block">Lanjutkan dari migrasi</span>
+    <p class="small">Setelah selesai, kata sandi sekali pakai pemilik tampil satu kali. <b class="n">3</b></p></div>
+</div></div></div>
+<ol class="notes"><li>Slug diperiksa sebelum ada yang dibuat: format, sudah dipakai, atau termasuk nama terlarang.</li><li>Sepuluh langkah backend diringkas menjadi tujuh. Rincian teknis bisa dibuka, dengan rahasia disamarkan.</li><li>Tidak bisa dilihat ulang. Bila hilang, operator membuat yang baru dari P-04.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> endpoint untuk membuat, melanjutkan, dan memantau provisioning. Semuanya baru tersedia lewat perintah artisan.</p>
+</section>
+
+<section class="scr" id="p-04">
+<header><h3><span>P-04</span>Detail tenant</h3><p>Data tentang tenant, bukan data milik tenant. Operator tidak melihat penjualan, pelanggan, atau produk.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>4 Platform Operator, TEN-007, 12.3</dd></div><div><dt>Backend</dt> <dd>CLI, sebagian</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Tenant">
+  <div class="row sb"><div><p class="h">Kopi Senja</p><p class="mut"><code>kopi-senja</code>, F&amp;B, dibuat 2 November 2026</p></div><span class="tag ok">Aktif</span></div>
+  <div class="cols c75"><div class="stack">
+    <div class="card stack tight"><p class="h s">Langganan</p><dl class="kv"><div><dt>Paket</dt><dd>Growth</dd></div><div><dt>Periode</dt><dd>2 Jan sampai 2 Feb 2027</dd></div><div><dt>Pemakaian</dt><dd>2 dari 5 outlet, 11 dari 25 pengguna</dd></div></dl></div>
+    <div class="card stack tight"><p class="h s">Backup</p><p>Terakhir 15 Januari 02.04, 18,2 MB. Restore teruji 10 Januari.</p><div class="row"><span class="btn ghost sm">Backup sekarang</span><span class="btn ghost sm">Uji restore</span></div></div>
+    <div class="card stack tight"><p class="h s">Aktivitas operator terakhir</p><ul class="list"><li><span class="grow">Invoice ditandai lunas</span><span class="mut">2 Jan</span></li><li><span class="grow">Backup manual</span><span class="mut">28 Des</span></li></ul></div></div>
+  <div class="card lite stack"><p class="h s">Tindakan</p><span class="btn ghost block">Buka toko di tab baru</span><span class="btn ghost block">Reset kata sandi admin</span><span class="btn danger block">Tangguhkan tenant <b class="n">1</b></span><p class="small">Operator tidak bisa membuka data transaksi dari sini. <b class="n">2</b></p></div></div>
+</div></div>
+<ol class="notes"><li>Dialog meminta mengetik slug dan alasan. Akibat yang ditulis: kasir berhenti saat itu juga, data tidak dihapus.</li><li>Mencegah risiko di PRD: operator tanpa sengaja membaca data operasional tenant. Dukungan dilakukan dengan akun milik toko.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> halaman detail, pemakaian per tenant, dan aksi menangguhkan. Backup, uji restore, serta reset kata sandi sudah ada sebagai perintah artisan.</p>
+</section>
+
+<h2 class="group">Langganan</h2>
+
+<section class="scr" id="p-05">
+<header><h3><span>P-05</span>Paket</h3><p>Batas dan capability per paket. Perubahan tidak menyentuh invoice yang sudah terbit.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>SUB-001, SUB-003</dd></div><div><dt>Backend</dt> <dd>data ada, belum ada halaman</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Paket">
+  <div class="row sb"><p class="h">Paket, 2</p><span class="btn">Tambah paket</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th></th><th>Starter</th><th>Growth</th></tr></thead><tbody><tr><td class="strong">Harga per bulan</td><td>Belum ditetapkan <b class="n">1</b></td><td>Belum ditetapkan</td></tr><tr><td class="strong">Outlet</td><td>1</td><td>5</td></tr><tr><td class="strong">Pengguna</td><td>3</td><td>25</td></tr><tr><td class="strong">Capability</td><td>21 dari 21</td><td>21 dari 21</td></tr><tr><td class="strong">Dipakai</td><td>8 tenant</td><td>5 tenant</td></tr><tr><td></td><td><span class="btn ghost sm">Ubah</span></td><td><span class="btn ghost sm">Ubah</span></td></tr></tbody></table></div>
+  <div class="alert"><i data-i="info"></i><div><b>Sebelum menyimpan perubahan</b>5 tenant memakai Growth. Batas baru berlaku untuk penambahan berikutnya, outlet dan pengguna yang sudah ada tidak dimatikan. <b class="n">2</b></div></div>
+</div></div>
+<ol class="notes"><li>Harga di seeder masih 0. Paket berharga 0 langsung aktif tanpa menunggu pembayaran.</li><li>Kalimat dibuat dari jumlah tenant yang benar-benar terdampak.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> halaman dan endpoint paket. <b>Keputusan Ahmad:</b> harga paket.</p>
+</section>
+
+<section class="scr" id="p-06">
+<header><h3><span>P-06</span>Langganan</h3><p>Siapa yang akan ditangguhkan, dan kapan.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>SUB-002, SUB-005</dd></div><div><dt>Backend</dt> <dd>data ada, belum ada halaman</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Langganan">
+  <p class="h">Langganan, 13</p>
+  <div class="chips"><span class="chip on">Perlu perhatian, 3 <b class="n">1</b></span><span class="chip">Percobaan, 3</span><span class="chip">Aktif, 7</span><span class="chip">Semua, 13</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Tenant</th><th>Paket</th><th>Status</th><th>Berikutnya</th><th></th></tr></thead><tbody>
+    <tr><td class="strong">Batik Lestari</td><td>Growth</td><td><span class="tag warn">Masa tenggang</span></td><td>Ditangguhkan 17 Jan</td><td><span class="btn ghost sm">Buka invoice</span></td></tr>
+    <tr><td class="strong">Warung Ibu Tin</td><td>Starter</td><td><span class="tag warn">Jatuh tempo</span></td><td>Masa tenggang mulai 16 Jan</td><td><span class="btn ghost sm">Buka invoice</span></td></tr>
+    <tr><td class="strong">Gadget Jaya</td><td>Growth</td><td><span class="tag err">Ditangguhkan</span></td><td>Aktif setelah invoice dibayar</td><td><span class="btn ghost sm">Buka invoice</span></td></tr></tbody></table></div>
+</div></div>
+<ol class="notes"><li>Filter pertama selalu yang perlu ditindaklanjuti. Perpindahan status berjalan otomatis setiap jam, operator tidak memindahkannya dengan tangan.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> halaman dan endpoint daftar langganan.</p>
+</section>
+
+<section class="scr" id="p-07">
+<header><h3><span>P-07</span>Invoice</h3><p>Pembayaran manual dicatat dengan referensi, sehingga bisa ditelusuri.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>SUB-001, SUB-004, SUB-006</dd></div><div><dt>Backend</dt> <dd>CLI <code>subscriptions:mark-paid</code></dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Invoice"><div class="cols c84">
+  <div class="stack"><p class="h">Invoice</p><div class="card lite flush"><table class="tbl"><thead><tr><th>Nomor</th><th>Tenant</th><th>Jatuh tempo</th><th>Status</th><th class="num">Jumlah</th></tr></thead><tbody><tr><td class="strong">INV-20270107-9-001</td><td>Batik Lestari</td><td>7 Jan 2027</td><td><span class="tag warn">Belum dibayar</span></td><td class="num">Rp149.000</td></tr><tr><td class="strong">INV-20270102-3-002</td><td>Kopi Senja</td><td>2 Jan 2027</td><td><span class="tag ok">Lunas</span></td><td class="num">Rp149.000</td></tr></tbody></table></div></div>
+  <div class="card stack"><p class="h s">Tandai INV-20270107-9-001 lunas</p><p>Batik Lestari, Rp149.000</p><div class="fld"><b>Referensi pembayaran</b><span class="inp ph">Nomor transfer atau ID penyedia</span></div><p class="small">Langganan aktif lagi dan tindakan ini tercatat atas nama Anda. Tidak bisa dibatalkan. <b class="n">1</b></p><span class="btn block">Tandai lunas</span></div>
+</div></div></div>
+<ol class="notes"><li>Invoice yang sudah lunas tidak bisa ditandai dua kali. Setelah webhook ada, hasilnya tampil di baris yang sama.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> halaman dan endpoint invoice, serta webhook penyedia: P6-02 sudah di-revert dari <code>main</code> (#104). Jumlah Rp149.000 hanya contoh.</p>
+</section>
+
+<h2 class="group">Operasional</h2>
+
+<section class="scr" id="p-08">
+<header><h3><span>P-08</span>Kesehatan operasional</h3><p>Lima pemeriksaan otomatis, dengan perintah perbaikannya.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>9.2, 9.4</dd></div><div><dt>Backend</dt> <dd>ada, sekarang di halaman tenant</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Kesehatan">
+  <div><p class="h">2 hal perlu diperiksa</p><p class="mut">Diperiksa 15 Januari 2027, 10.00</p></div>
+  <ul class="card list flush"><li><span class="tag err">Gagal</span><div class="grow"><p class="strong">Backup tenant</p><p>batik-lestari: backup terakhir lebih dari 26 jam lalu.</p></div><span class="btn sm">Backup sekarang</span></li><li><span class="tag warn">Perhatian</span><div class="grow"><p class="strong">Job gagal</p><p>3 job gagal dalam 24 jam terakhir.</p></div><span class="btn ghost sm">Lihat panduan <b class="n">1</b></span></li><li><span class="tag ok">Aman</span><p class="grow strong">Backup pusat</p></li><li><span class="tag ok">Aman</span><p class="grow strong">Scheduler</p></li><li><span class="tag ok">Aman</span><p class="grow strong">Latihan restore</p></li></ul>
+</div></div>
+<ol class="notes"><li>Membuka runbook yang sesuai, misalnya <code>docs/runbooks/backups.md</code>.</li></ol>
+<p class="gap"><b>Belum ada di backend:</b> menjalankan backup dari halaman. Perintah artisannya sudah ada.</p>
+</section>
+
+<section class="scr" id="p-09">
+<header><h3><span>P-09</span>Audit platform</h3><p>Catatan tindakan operator. Hanya bertambah, tidak bisa diubah atau dihapus.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>18.2 butir 1, 9.1 Auditability</dd></div><div><dt>Route</dt> <dd><code>/platform/audit</code></dd></div><div><dt>Backend</dt> <dd>ada</dd></div></dl></header>
+<div class="scroll"><div class="frame" data-shell="platform" data-active="Audit">
+  <p class="h">Audit platform</p>
+  <div class="row"><span class="btn ghost">Semua kejadian <i data-i="down"></i></span><span class="inp ph grow">Slug tenant</span><span class="inp ph grow">Email atau user@host</span><span class="btn ghost">7 hari <i data-i="down"></i></span><span class="btn">Terapkan</span></div>
+  <div class="card lite flush"><table class="tbl"><thead><tr><th>Waktu</th><th>Kejadian <b class="n">1</b></th><th>Pelaku</th><th>Tenant</th><th></th></tr></thead><tbody><tr><td>15 Jan 09.12</td><td><span class="strong">Provisioning gagal</span><br><code>tenant.provisioning_failed</code></td><td>operator@po-keun</td><td><code>roti-pagi</code></td><td><span class="btn quiet sm">Rincian</span></td></tr><tr><td>2 Jan 08.40</td><td><span class="strong">Invoice ditandai lunas</span><br><code>subscription.invoice_marked_paid</code></td><td>operator@po-keun</td><td><code>kopi-senja</code></td><td><span class="btn quiet sm">Rincian</span></td></tr></tbody></table></div>
+</div></div>
+<ol class="notes"><li>Kalimat biasa di atas, kode kejadian di bawahnya. Rahasia selalu disamarkan di rincian.</li></ol>
+</section>
+
+<section class="scr" id="p-10">
+<header><h3><span>P-10</span>Keadaan memuat, kosong, gagal, dan offline</h3><p>Polanya sama dengan <a href="merchant.html#m-26">M-26</a>. Di bawah ini yang khusus untuk platform.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>18.3 butir 3</dd></div></dl></header>
+<div class="scroll"><div class="frame"><div class="body cols c3"><div class="card lite empty"><p class="h s">Belum ada tenant</p><p>Buat tenant pertama untuk mulai pilot.</p><span class="btn">Buat tenant</span></div><div class="card lite empty"><p class="h s">Tidak ada catatan untuk filter ini</p><p>Perluas rentang tanggal, atau hapus filter.</p><span class="btn ghost">Hapus filter</span></div><div class="card lite stack"><div class="alert warn"><i data-i="offline"></i><div><b>Koneksi terputus</b>Data di layar dari 10.28. Tindakan dinonaktifkan sampai tersambung.</div></div><span class="btn ghost">Coba lagi</span></div></div></div></div>
+</section>
+
+</main>
+</div>
+<script src="assets/wireframe.js"></script>
+</body>
+</html>

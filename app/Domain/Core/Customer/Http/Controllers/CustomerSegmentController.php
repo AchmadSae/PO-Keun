@@ -2,17 +2,19 @@
 
 namespace App\Domain\Core\Customer\Http\Controllers;
 
+use App\Domain\Core\Customer\Http\Requests\CustomerSegmentRequest;
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Models\CustomerSegment;
 use App\Domain\Core\Customer\Services\CustomerSegmentationService;
+use App\Http\Controllers\Concerns\FlashesRefusals;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class CustomerSegmentController extends Controller
 {
+    use FlashesRefusals;
+
     public function __construct(
         private readonly CustomerSegmentationService $segmentationService
     ) {}
@@ -28,7 +30,7 @@ class CustomerSegmentController extends Controller
 
         $segments = CustomerSegment::query()
             ->withCount('memberships')
-            ->when($filters['search'], fn ($query, $search) => $query->whereLike('name', '%'.$search.'%'))
+            ->when($filters['search'], fn ($query, $search) => $query->where('name', 'ilike', '%'.$search.'%'))
             ->when($filters['type'], fn ($query, $type) => $query->where('type', $type))
             ->orderBy('type')
             ->orderBy('name')
@@ -48,14 +50,9 @@ class CustomerSegmentController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(CustomerSegmentRequest $request)
     {
-        $validated = $this->validateSegment($request);
-        $segment = CustomerSegment::query()->create($validated);
-
-        if ($segment->type === CustomerSegment::TYPE_AUTO) {
-            $this->segmentationService->syncAutoSegments();
-        }
+        $this->segmentationService->create($request->validated());
 
         return redirect()
             ->route('customer-segments.index')
@@ -103,14 +100,9 @@ class CustomerSegmentController extends Controller
         ]);
     }
 
-    public function update(Request $request, CustomerSegment $customerSegment)
+    public function update(CustomerSegmentRequest $request, CustomerSegment $customerSegment)
     {
-        $validated = $this->validateSegment($request, $customerSegment);
-        $customerSegment->update($validated);
-
-        if ($customerSegment->type === CustomerSegment::TYPE_AUTO) {
-            $this->segmentationService->syncAutoSegments();
-        }
+        $this->segmentationService->update($customerSegment, $request->validated());
 
         return redirect()
             ->route('customer-segments.show', $customerSegment)
@@ -128,75 +120,23 @@ class CustomerSegmentController extends Controller
 
     public function storeMember(Request $request, CustomerSegment $customerSegment)
     {
-        abort_if($customerSegment->type !== CustomerSegment::TYPE_MANUAL, 422, 'Segment otomatis tidak dapat diubah manual.');
-
         $validated = $request->validate([
-            'customer_id' => ['required', 'exists:customers,id'],
+            'customer_id' => ['required', 'integer', 'exists:customers,id'],
         ]);
 
-        $customer = Customer::findOrFail($validated['customer_id']);
-        $manualIds = $customer->segmentMemberships()
-            ->where('source', 'manual')
-            ->pluck('customer_segment_id')
-            ->push($customerSegment->id)
-            ->unique()
-            ->values()
-            ->all();
-        $this->segmentationService->syncManualSegments($customer, $manualIds);
+        return $this->orFlash(function () use ($customerSegment, $validated) {
+            $this->segmentationService->addToManualSegment($customerSegment, Customer::findOrFail($validated['customer_id']));
 
-        return back()->with('success', 'Customer ditambahkan ke segment manual.');
+            return back()->with('success', 'Customer ditambahkan ke segment manual.');
+        });
     }
 
     public function destroyMember(CustomerSegment $customerSegment, Customer $customer)
     {
-        abort_if($customerSegment->type !== CustomerSegment::TYPE_MANUAL, 422, 'Segment otomatis tidak dapat diubah manual.');
+        return $this->orFlash(function () use ($customerSegment, $customer) {
+            $this->segmentationService->removeFromManualSegment($customerSegment, $customer);
 
-        $manualIds = $customer->segmentMemberships()
-            ->where('source', 'manual')
-            ->where('customer_segment_id', '!=', $customerSegment->id)
-            ->pluck('customer_segment_id')
-            ->values()
-            ->all();
-        $this->segmentationService->syncManualSegments($customer, $manualIds);
-
-        return back()->with('success', 'Customer dihapus dari segment manual.');
-    }
-
-    private function validateSegment(Request $request, ?CustomerSegment $segment = null): array
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in([CustomerSegment::TYPE_MANUAL, CustomerSegment::TYPE_AUTO])],
-            'is_active' => ['nullable', 'boolean'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'auto_rule_type' => ['nullable', Rule::in([
-                CustomerSegment::RULE_SPENDING,
-                CustomerSegment::RULE_PURCHASE_FREQUENCY,
-                CustomerSegment::RULE_RECEIVABLE_BEHAVIOR,
-            ])],
-            'rule_config' => ['nullable', 'array'],
-            'rule_config.min_total_spent' => ['nullable', 'integer', 'min:0'],
-            'rule_config.min_transaction_count' => ['nullable', 'integer', 'min:0'],
-            'rule_config.recent_days' => ['nullable', 'integer', 'min:1'],
-            'rule_config.inactivity_days_min' => ['nullable', 'integer', 'min:1'],
-            'rule_config.require_outstanding_receivable' => ['nullable', 'boolean'],
-            'rule_config.overdue_only' => ['nullable', 'boolean'],
-        ]);
-
-        $validated['slug'] = $segment?->slug ?? Str::slug($validated['name']);
-        if (! $segment && CustomerSegment::query()->where('slug', $validated['slug'])->exists()) {
-            $validated['slug'] .= '-'.Str::lower(Str::random(4));
-        }
-
-        if ($validated['type'] === CustomerSegment::TYPE_MANUAL) {
-            $validated['auto_rule_type'] = null;
-            $validated['rule_config'] = null;
-        } else {
-            $validated['rule_config'] = $validated['rule_config'] ?? [];
-        }
-
-        $validated['is_active'] = (bool) ($validated['is_active'] ?? false);
-
-        return $validated;
+            return back()->with('success', 'Customer dihapus dari segment manual.');
+        });
     }
 }

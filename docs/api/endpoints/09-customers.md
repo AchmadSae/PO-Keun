@@ -32,15 +32,16 @@ Simpan Customers baru
 - **Route:** `customers.store` · `CustomerController@store`
 - **Akses:** login tenant (sesi) · permission `customers-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `CustomerWithRegionRequest`
 
 | Field | Aturan |
 |---|---|
-| `address` | required |
+| `address` | required, string |
 | `district_id` | required, string |
 | `is_loyalty_member` | nullable, boolean |
-| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |
-| `name` | required |
-| `no_telp` | required, unique:customers |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |
+| `name` | required, string, max:255 |
+| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |
 | `province_id` | required, string |
 | `regency_id` | required, string |
 | `village_id` | required, string |
@@ -87,15 +88,16 @@ Store Ajax
 - **Route:** `customers.storeAjax` · `CustomerController@storeAjax`
 - **Akses:** login tenant (sesi) · permission `customers-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
+- **Validasi:** `CustomerRequest`
 
 | Field | Aturan |
 |---|---|
 | `address` | required, string |
 | `district_id` | nullable, string |
 | `is_loyalty_member` | nullable, boolean |
-| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |
 | `name` | required, string, max:255 |
-| `no_telp` | required, string, unique:customers,no_telp |
+| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer')) |
 | `province_id` | nullable, string |
 | `regency_id` | nullable, string |
 | `village_id` | nullable, string |
@@ -125,15 +127,16 @@ Ubah Customers
 - **Akses:** login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `customer`
+- **Validasi:** `CustomerWithRegionRequest`
 
 | Field | Aturan |
 |---|---|
-| `address` | required |
+| `address` | required, string |
 | `district_id` | required, string |
 | `is_loyalty_member` | nullable, boolean |
-| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |
-| `name` | required |
-| `no_telp` | 'required\|unique:customers,no_telp,' . $customer->id |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |
+| `name` | required, string, max:255 |
+| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |
 | `province_id` | required, string |
 | `regency_id` | required, string |
 | `village_id` | required, string |
@@ -249,15 +252,16 @@ Simpan Members baru
 - **Route:** `members.store` · `MemberController@store`
 - **Akses:** login tenant (sesi) · permission `customers-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `CustomerWithRegionRequest`
 
 | Field | Aturan |
 |---|---|
 | `address` | required, string |
 | `district_id` | required, string |
 | `is_loyalty_member` | nullable, boolean |
-| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |
 | `name` | required, string, max:255 |
-| `no_telp` | required, string, Rule::unique('customers', 'no_telp')->ignore($customer?->id) |
+| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |
 | `province_id` | required, string |
 | `regency_id` | required, string |
 | `village_id` | required, string |
@@ -305,15 +309,16 @@ Ubah Members
 - **Akses:** login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `member`
+- **Validasi:** `CustomerWithRegionRequest`
 
 | Field | Aturan |
 |---|---|
 | `address` | required, string |
 | `district_id` | required, string |
 | `is_loyalty_member` | nullable, boolean |
-| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |
 | `name` | required, string, max:255 |
-| `no_telp` | required, string, Rule::unique('customers', 'no_telp')->ignore($customer?->id) |
+| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |
 | `province_id` | required, string |
 | `regency_id` | required, string |
 | `village_id` | required, string |

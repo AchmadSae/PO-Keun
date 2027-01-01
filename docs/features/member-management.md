@@ -54,6 +54,7 @@ Modul ini reuse permission customer yang sudah ada:
 
 ## Catatan Operasional
 
+- FE baru memakai `/api/v1/members` dan `PUT /api/v1/customers/{customer}/membership`
 - status nonaktif member tetap menyimpan nomor anggota dan histori supaya audit serta riwayat CRM tidak hilang
 - POS customer picker mendukung pencarian `nama`, `telepon`, dan `member_code`
 - upgrade member dari POS hanya mengubah status loyalty, tidak membuat customer baru

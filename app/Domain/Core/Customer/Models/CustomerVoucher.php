@@ -4,6 +4,7 @@ namespace App\Domain\Core\Customer\Models;
 
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -44,6 +45,24 @@ class CustomerVoucher extends Model
         'used_transaction_id' => 'integer',
         'created_by' => 'integer',
     ];
+
+    /** List filters of the dashboard and /api/v1; empty ones are ignored. */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(fn ($match) => $match
+                ->where('code', 'ilike', "%{$search}%")
+                ->orWhere('name', 'ilike', "%{$search}%")
+                ->orWhereHas('customer', fn ($customer) => $customer->where('name', 'ilike', "%{$search}%"))))
+            ->when($filters['status'] ?? null, fn ($q, $status) => match ($status) {
+                'active' => $q->where('is_active', true)->where('is_used', false),
+                'scheduled' => $q->where('is_active', true)->where('is_used', false)->where('starts_at', '>', now()),
+                'expired' => $q->where('expires_at', '<', now()),
+                'used' => $q->where('is_used', true),
+                'inactive' => $q->where('is_active', false),
+                default => $q,
+            });
+    }
 
     public function customer()
     {

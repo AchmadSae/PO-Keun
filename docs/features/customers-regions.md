@@ -46,6 +46,9 @@ Menyediakan master data customer yang lebih kaya daripada POS basic, termasuk al
 
 ## Batasan Saat Ini
 
+- nomor telepon hanya angka (5-18 digit) dan unik
+- customer yang punya transaksi atau piutang tidak bisa dihapus
+- FE baru memakai `/api/v1/customers`; wilayah di sana opsional
 - customer tanpa data lengkap tetap bisa dipakai transaksi
 - history customer berfokus pada histori transaksi, bukan loyalty
 

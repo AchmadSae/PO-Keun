@@ -315,6 +315,51 @@
     "PUT /api/v1/products/{product}/variants/{productVariant}": {
       "notes": "`stock` menyetel stok di outlet aktif dan tercatat di riwayat stok varian."
     },
+    "GET /api/v1/customers": {
+      "notes": "`search` mencari di nama, nomor telepon, dan kode member. Pelanggan milik toko, bukan outlet."
+    },
+    "GET /api/v1/customers/options": {
+      "notes": "Data ringkas untuk memilih pelanggan, juga untuk kasir tanpa izin daftar pelanggan."
+    },
+    "POST /api/v1/customers": {
+      "notes": "`no_telp` hanya angka (5-18 digit) dan unik. Wilayah opsional."
+    },
+    "PUT /api/v1/customers/{customer}": {
+      "notes": "`is_loyalty_member` yang tidak dikirim tidak mengubah status member."
+    },
+    "DELETE /api/v1/customers/{customer}": {
+      "notes": "422 bila pelanggan punya transaksi atau piutang, di outlet mana pun."
+    },
+    "GET /api/v1/customers/{customer}/history": {
+      "notes": "`stats`, `recent_transactions`, dan `frequent_products` hanya dari outlet aktif; poin dan voucher milik toko."
+    },
+    "PUT /api/v1/customers/{customer}/membership": {
+      "notes": "`active: false` menonaktifkan member; kode dan poinnya tetap tersimpan."
+    },
+    "PUT /api/v1/customers/{customer}/segments": {
+      "notes": "Mengganti semua segmen manual pelanggan; array kosong mengeluarkannya dari semua segmen manual."
+    },
+    "POST /api/v1/customer-vouchers": {
+      "notes": "`code` yang tidak dikirim dibuat otomatis. Diskon persen maksimal 100."
+    },
+    "POST /api/v1/customer-segments/{customerSegment}/members": {
+      "notes": "Hanya untuk segmen manual; segmen otomatis: 422."
+    },
+    "POST /api/v1/crm-campaigns": {
+      "notes": "Langsung diproses (pesan dibuat) kecuali `save_as_draft: true`."
+    },
+    "POST /api/v1/crm-campaigns/{crmCampaign}/process": {
+      "notes": "Pesan lama kampanye ini diganti dengan pesan baru."
+    },
+    "GET /api/v1/receivables": {
+      "notes": "Piutang outlet aktif. `status=overdue` berarti belum lunas dan lewat jatuh tempo."
+    },
+    "POST /api/v1/receivables/{receivable}/pay": {
+      "notes": "422 pada `amount` bila melebihi sisa piutang. Transaksinya menjadi `paid` saat piutang lunas."
+    },
+    "GET /api/v1/receivables/aging": {
+      "notes": "Kelompok `current`, `0-30`, `31-60`, `61-90`, dan `90+` hari setelah jatuh tempo."
+    },
     "PATCH /api/v1/profile": {
       "notes": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`."
     },

@@ -6,6 +6,8 @@ use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Models\CustomerSegment;
 use App\Domain\Core\Customer\Models\CustomerSegmentMembership;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CustomerSegmentationService
 {
@@ -115,6 +117,65 @@ class CustomerSegmentationService
                     }
                 }
             });
+    }
+
+    /** @param array<string, mixed> $data validated by CustomerSegmentRequest */
+    public function create(array $data): CustomerSegment
+    {
+        $slug = Str::slug($data['name']);
+        if (CustomerSegment::query()->where('slug', $slug)->exists()) {
+            $slug .= '-'.Str::lower(Str::random(4));
+        }
+
+        return $this->save(new CustomerSegment(['slug' => $slug]), $data);
+    }
+
+    /** @param array<string, mixed> $data validated by CustomerSegmentRequest */
+    public function update(CustomerSegment $segment, array $data): CustomerSegment
+    {
+        return $this->save($segment, $data);
+    }
+
+    public function addToManualSegment(CustomerSegment $segment, Customer $customer): void
+    {
+        $this->assertManual($segment);
+        $this->syncManualSegments($customer, [...$this->manualSegmentIds($customer), $segment->id]);
+    }
+
+    public function removeFromManualSegment(CustomerSegment $segment, Customer $customer): void
+    {
+        $this->assertManual($segment);
+        $this->syncManualSegments($customer, array_diff($this->manualSegmentIds($customer), [$segment->id]));
+    }
+
+    /** @return array<int, int> */
+    public function manualSegmentIds(Customer $customer): array
+    {
+        return $customer->segmentMemberships()->where('source', CustomerSegmentMembership::SOURCE_MANUAL)->pluck('customer_segment_id')->all();
+    }
+
+    private function save(CustomerSegment $segment, array $data): CustomerSegment
+    {
+        $auto = $data['type'] === CustomerSegment::TYPE_AUTO;
+        $segment->fill([
+            ...$data,
+            'is_active' => (bool) ($data['is_active'] ?? false),
+            'auto_rule_type' => $auto ? ($data['auto_rule_type'] ?? null) : null,
+            'rule_config' => $auto ? ($data['rule_config'] ?? []) : null,
+        ])->save();
+
+        if ($auto) {
+            $this->syncAutoSegments();
+        }
+
+        return $segment;
+    }
+
+    private function assertManual(CustomerSegment $segment): void
+    {
+        if ($segment->type !== CustomerSegment::TYPE_MANUAL) {
+            throw ValidationException::withMessages(['customer_segment' => 'Segment otomatis tidak dapat diubah manual.']);
+        }
     }
 
     public function syncManualSegments(Customer $customer, array $segmentIds): void

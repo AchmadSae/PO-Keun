@@ -44,6 +44,9 @@ Mencatat piutang pelanggan yang berasal dari transaksi `pay_later` dan menyediak
 
 ## Efek Bisnis Penting
 
+- pembayaran tidak bisa melebihi sisa piutang, juga bila dikirim dua kali
+- umur piutang dihitung dari hari setelah jatuh tempo: `current`, `0-30`, `31-60`, `61-90`, `90+`
+- FE baru memakai `/api/v1/receivables` dengan aturan yang sama
 - pembayaran receivable ikut memengaruhi `payment_status` transaksi terkait
 - sales return dapat mengoreksi total receivable jika retur berasal dari transaksi piutang
 

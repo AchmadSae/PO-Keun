@@ -5266,7 +5266,7 @@
                                 "customers"
                             ]
                         },
-                        "description": "Simpan Customers baru\n\n**Route:** customers.store · CustomerController@store\n**Permission:** customers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |\n| `name` | required |\n| `no_telp` | required, unique:customers |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
+                        "description": "Simpan Customers baru\n\n**Route:** customers.store · CustomerController@store\n**Permission:** customers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"address\": \"contoh\",\n    \"district_id\": \"contoh\",\n    \"is_loyalty_member\": null,\n    \"loyalty_tier\": null,\n    \"name\": \"Contoh Name\",\n    \"no_telp\": \"081234567890\",\n    \"province_id\": \"contoh\",\n    \"regency_id\": \"contoh\",\n    \"village_id\": \"contoh\"\n}",
@@ -5385,7 +5385,7 @@
                                 "store-ajax"
                             ]
                         },
-                        "description": "Store Ajax\n\n**Route:** customers.storeAjax · CustomerController@storeAjax\n**Permission:** customers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | nullable, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, string, unique:customers,no_telp |\n| `province_id` | nullable, string |\n| `regency_id` | nullable, string |\n| `village_id` | nullable, string |",
+                        "description": "Store Ajax\n\n**Route:** customers.storeAjax · CustomerController@storeAjax\n**Permission:** customers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | nullable, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer')) |\n| `province_id` | nullable, string |\n| `regency_id` | nullable, string |\n| `village_id` | nullable, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"address\": \"contoh\",\n    \"district_id\": null,\n    \"is_loyalty_member\": null,\n    \"loyalty_tier\": null,\n    \"name\": \"Contoh Name\",\n    \"no_telp\": \"081234567890\",\n    \"province_id\": null,\n    \"regency_id\": null,\n    \"village_id\": null\n}",
@@ -5433,7 +5433,7 @@
                                 "{{customer}}"
                             ]
                         },
-                        "description": "Ubah Customers\n\n**Route:** customers.update · CustomerController@update\n**Permission:** customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |\n| `name` | required |\n| `no_telp` | 'required\\|unique:customers,no_telp,' . $customer->id |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
+                        "description": "Ubah Customers\n\n**Route:** customers.update · CustomerController@update\n**Permission:** customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"address\": \"contoh\",\n    \"district_id\": \"contoh\",\n    \"is_loyalty_member\": null,\n    \"loyalty_tier\": null,\n    \"name\": \"Contoh Name\",\n    \"no_telp\": \"081234567890\",\n    \"province_id\": \"contoh\",\n    \"regency_id\": \"contoh\",\n    \"village_id\": \"contoh\"\n}",
@@ -5711,7 +5711,7 @@
                                 "members"
                             ]
                         },
-                        "description": "Simpan Members baru\n\n**Route:** members.store · MemberController@store\n**Permission:** customers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, string, Rule::unique('customers', 'no_telp')->ignore($customer?->id) |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
+                        "description": "Simpan Members baru\n\n**Route:** members.store · MemberController@store\n**Permission:** customers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"address\": \"contoh\",\n    \"district_id\": \"contoh\",\n    \"is_loyalty_member\": null,\n    \"loyalty_tier\": null,\n    \"name\": \"Contoh Name\",\n    \"no_telp\": \"081234567890\",\n    \"province_id\": \"contoh\",\n    \"regency_id\": \"contoh\",\n    \"village_id\": \"contoh\"\n}",
@@ -5830,7 +5830,7 @@
                                 "{{member}}"
                             ]
                         },
-                        "description": "Ubah Members\n\n**Route:** members.update · MemberController@update\n**Permission:** customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyaltyService->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, string, Rule::unique('customers', 'no_telp')->ignore($customer?->id) |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
+                        "description": "Ubah Members\n\n**Route:** members.update · MemberController@update\n**Permission:** customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | required, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer') ?? $this->route('member')) |\n| `province_id` | required, string |\n| `regency_id` | required, string |\n| `village_id` | required, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"address\": \"contoh\",\n    \"district_id\": \"contoh\",\n    \"is_loyalty_member\": null,\n    \"loyalty_tier\": null,\n    \"name\": \"Contoh Name\",\n    \"no_telp\": \"081234567890\",\n    \"province_id\": \"contoh\",\n    \"regency_id\": \"contoh\",\n    \"village_id\": \"contoh\"\n}",
@@ -6028,10 +6028,10 @@
                                 "crm-campaigns"
                             ]
                         },
-                        "description": "Simpan Crm Campaigns baru\n\n**Route:** crm-campaigns.store · CrmCampaignController@store\n**Permission:** crm-campaigns-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `audience_filters` | nullable, array |\n| `audience_filters.customer_type` | nullable, in:all,member,non_member |\n| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |\n| `audience_filters.segment_ids` | nullable, array |\n| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |\n| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |\n| `channel` | required, in:internal,whatsapp_link |\n| `message_template` | nullable, string, max:4000 |\n| `name` | required, string, max:255 |\n| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |",
+                        "description": "Simpan Crm Campaigns baru\n\n**Route:** crm-campaigns.store · CrmCampaignController@store\n**Permission:** crm-campaigns-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `audience_filters` | nullable, array |\n| `audience_filters.customer_type` | nullable, in:all,member,non_member |\n| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |\n| `audience_filters.segment_ids` | nullable, array |\n| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |\n| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |\n| `channel` | required, in:internal,whatsapp_link |\n| `message_template` | nullable, string, max:4000 |\n| `name` | required, string, max:255 |\n| `save_as_draft` | nullable, boolean |\n| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"audience_filters\": {\n        \"customer_type\": null,\n        \"receivable_status\": null,\n        \"segment_ids\": [\n            \"{{customer_segment}}\"\n        ],\n        \"voucher_filter\": null\n    },\n    \"channel\": \"internal\",\n    \"message_template\": null,\n    \"name\": \"Contoh Name\",\n    \"type\": \"promo_broadcast\"\n}",
+                            "raw": "{\n    \"audience_filters\": {\n        \"customer_type\": null,\n        \"receivable_status\": null,\n        \"segment_ids\": [\n            \"{{customer_segment}}\"\n        ],\n        \"voucher_filter\": null\n    },\n    \"channel\": \"internal\",\n    \"message_template\": null,\n    \"name\": \"Contoh Name\",\n    \"save_as_draft\": null,\n    \"type\": \"promo_broadcast\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -6219,10 +6219,10 @@
                                 "{{crm_campaign}}"
                             ]
                         },
-                        "description": "Ubah Crm Campaigns\n\n**Route:** crm-campaigns.update · CrmCampaignController@update\n**Permission:** crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `audience_filters` | nullable, array |\n| `audience_filters.customer_type` | nullable, in:all,member,non_member |\n| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |\n| `audience_filters.segment_ids` | nullable, array |\n| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |\n| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |\n| `channel` | required, in:internal,whatsapp_link |\n| `message_template` | nullable, string, max:4000 |\n| `name` | required, string, max:255 |\n| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |",
+                        "description": "Ubah Crm Campaigns\n\n**Route:** crm-campaigns.update · CrmCampaignController@update\n**Permission:** crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `audience_filters` | nullable, array |\n| `audience_filters.customer_type` | nullable, in:all,member,non_member |\n| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |\n| `audience_filters.segment_ids` | nullable, array |\n| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |\n| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |\n| `channel` | required, in:internal,whatsapp_link |\n| `message_template` | nullable, string, max:4000 |\n| `name` | required, string, max:255 |\n| `save_as_draft` | nullable, boolean |\n| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"audience_filters\": {\n        \"customer_type\": null,\n        \"receivable_status\": null,\n        \"segment_ids\": [\n            \"{{customer_segment}}\"\n        ],\n        \"voucher_filter\": null\n    },\n    \"channel\": \"internal\",\n    \"message_template\": null,\n    \"name\": \"Contoh Name\",\n    \"type\": \"promo_broadcast\"\n}",
+                            "raw": "{\n    \"audience_filters\": {\n        \"customer_type\": null,\n        \"receivable_status\": null,\n        \"segment_ids\": [\n            \"{{customer_segment}}\"\n        ],\n        \"voucher_filter\": null\n    },\n    \"channel\": \"internal\",\n    \"message_template\": null,\n    \"name\": \"Contoh Name\",\n    \"save_as_draft\": null,\n    \"type\": \"promo_broadcast\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -6529,7 +6529,7 @@
                                 "members"
                             ]
                         },
-                        "description": "Store Member\n\n**Route:** customer-segments.members.store · CustomerSegmentController@storeMember\n**Permission:** customer-segments-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | required, exists:customers,id |",
+                        "description": "Store Member\n\n**Route:** customer-segments.members.store · CustomerSegmentController@storeMember\n**Permission:** customer-segments-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | required, integer, exists:customers,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"customer_id\": \"{{customer}}\"\n}",
@@ -6769,7 +6769,7 @@
                                 "customer-vouchers"
                             ]
                         },
-                        "description": "Simpan Customer Vouchers baru\n\n**Route:** customer-vouchers.store · CustomerVoucherController@store\n**Permission:** customer-vouchers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($voucher?->id) |\n| `customer_id` | required, integer, exists:customers,id |\n| `discount_type` | required, in:fixed_amount,percentage |\n| `discount_value` | required, numeric, min:0.01, max:100 |\n| `expires_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `minimum_order` | nullable, integer, min:0 |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `starts_at` | nullable, date |",
+                        "description": "Simpan Customer Vouchers baru\n\n**Route:** customer-vouchers.store · CustomerVoucherController@store\n**Permission:** customer-vouchers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |\n| `customer_id` | required, integer, exists:customers,id |\n| `discount_type` | required, in:fixed_amount,percentage |\n| `discount_value` | required, numeric, min:0.01 |\n| `expires_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `minimum_order` | nullable, integer, min:0 |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `starts_at` | nullable, date |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"code\": null,\n    \"customer_id\": \"{{customer}}\",\n    \"discount_type\": \"fixed_amount\",\n    \"discount_value\": 1000,\n    \"expires_at\": null,\n    \"is_active\": null,\n    \"minimum_order\": null,\n    \"name\": \"Contoh Name\",\n    \"notes\": null,\n    \"starts_at\": null\n}",
@@ -6888,7 +6888,7 @@
                                 "{{customer_voucher}}"
                             ]
                         },
-                        "description": "Ubah Customer Vouchers\n\n**Route:** customer-vouchers.update · CustomerVoucherController@update\n**Permission:** customer-vouchers-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($voucher?->id) |\n| `customer_id` | required, integer, exists:customers,id |\n| `discount_type` | required, in:fixed_amount,percentage |\n| `discount_value` | required, numeric, min:0.01, max:100 |\n| `expires_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `minimum_order` | nullable, integer, min:0 |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `starts_at` | nullable, date |",
+                        "description": "Ubah Customer Vouchers\n\n**Route:** customer-vouchers.update · CustomerVoucherController@update\n**Permission:** customer-vouchers-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |\n| `customer_id` | required, integer, exists:customers,id |\n| `discount_type` | required, in:fixed_amount,percentage |\n| `discount_value` | required, numeric, min:0.01 |\n| `expires_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `minimum_order` | nullable, integer, min:0 |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `starts_at` | nullable, date |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"code\": null,\n    \"customer_id\": \"{{customer}}\",\n    \"discount_type\": \"fixed_amount\",\n    \"discount_value\": 1000,\n    \"expires_at\": null,\n    \"is_active\": null,\n    \"minimum_order\": null,\n    \"name\": \"Contoh Name\",\n    \"notes\": null,\n    \"starts_at\": null\n}",
@@ -7250,7 +7250,7 @@
                                 "pay"
                             ]
                         },
-                        "description": "Pay\n\n**Route:** receivables.pay · ReceivableController@pay\n**Permission:** receivables-pay\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `amount` | required, numeric, min:1 |\n| `bank_account_id` | nullable, exists:bank_accounts,id |\n| `method` | required, string, max:30 |\n| `note` | nullable, string, max:500 |\n| `paid_at` | required, date |",
+                        "description": "Pay\n\n**Route:** receivables.pay · ReceivableController@pay\n**Permission:** receivables-pay\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `amount` | required, numeric, min:1 |\n| `bank_account_id` | nullable, integer, exists:bank_accounts,id |\n| `method` | required, string, max:30 |\n| `note` | nullable, string, max:500 |\n| `paid_at` | required, date |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"amount\": 1000,\n    \"bank_account_id\": null,\n    \"method\": \"contoh\",\n    \"note\": null,\n    \"paid_at\": \"2027-06-30\"\n}",
@@ -11188,6 +11188,1273 @@
                     }
                 },
                 {
+                    "name": "POST /api/v1/crm-campaign-logs/{log}/mark-sent · Tandai pesan sudah dikirim",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaign-logs/{{log}}/mark-sent",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaign-logs",
+                                "{{log}}",
+                                "mark-sent"
+                            ]
+                        },
+                        "description": "Tandai pesan sudah dikirim\n\n**Route:** api.v1.crm-campaign-logs.mark-sent · CrmCampaignController@markSent\n**Permission:** crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/crm-campaign-logs/{log}/skip · Lewati pesan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaign-logs/{{log}}/skip",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaign-logs",
+                                "{{log}}",
+                                "skip"
+                            ]
+                        },
+                        "description": "Lewati pesan\n\n**Route:** api.v1.crm-campaign-logs.skip · CrmCampaignController@skip\n**Permission:** crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/crm-campaigns · Buat kampanye, dan langsung diproses kecuali disimpan sebagai draft",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns"
+                            ]
+                        },
+                        "description": "Buat kampanye, dan langsung diproses kecuali disimpan sebagai draft\n\n**Route:** api.v1.crm-campaigns.store · CrmCampaignController@store\n**Permission:** crm-campaigns-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nLangsung diproses (pesan dibuat) kecuali `save_as_draft: true`.\n\n| Field | Aturan |\n|---|---|\n| `audience_filters` | nullable, array |\n| `audience_filters.customer_type` | nullable, in:all,member,non_member |\n| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |\n| `audience_filters.segment_ids` | nullable, array |\n| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |\n| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |\n| `channel` | required, in:internal,whatsapp_link |\n| `message_template` | nullable, string, max:4000 |\n| `name` | required, string, max:255 |\n| `save_as_draft` | nullable, boolean |\n| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"audience_filters\": {\n        \"customer_type\": null,\n        \"receivable_status\": null,\n        \"segment_ids\": [\n            \"{{customer_segment}}\"\n        ],\n        \"voucher_filter\": null\n    },\n    \"channel\": \"internal\",\n    \"message_template\": null,\n    \"name\": \"Contoh Name\",\n    \"save_as_draft\": null,\n    \"type\": \"promo_broadcast\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/crm-campaigns · Daftar kampanye",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns"
+                            ]
+                        },
+                        "description": "Daftar kampanye\n\n**Route:** api.v1.crm-campaigns.index · CrmCampaignController@index\n**Permission:** crm-campaigns-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `status` | nullable, in:draft,ready,processed,cancelled |\n| `type` | nullable, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/crm-campaigns/audience-options · Pilihan sasaran kampanye",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns/audience-options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns",
+                                "audience-options"
+                            ]
+                        },
+                        "description": "Pilihan sasaran kampanye\n\n**Route:** api.v1.crm-campaigns.audience-options · CrmCampaignController@audienceOptions\n**Permission:** crm-campaigns-create, crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/crm-campaigns/{crmCampaign}/cancel · Batalkan kampanye",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns/{{crm_campaign}}/cancel",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns",
+                                "{{crm_campaign}}",
+                                "cancel"
+                            ]
+                        },
+                        "description": "Batalkan kampanye\n\n**Route:** api.v1.crm-campaigns.cancel · CrmCampaignController@cancel\n**Permission:** crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/crm-campaigns/{crmCampaign}/logs · Pesan satu kampanye",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns/{{crm_campaign}}/logs",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns",
+                                "{{crm_campaign}}",
+                                "logs"
+                            ]
+                        },
+                        "description": "Pesan satu kampanye\n\n**Route:** api.v1.crm-campaigns.logs · CrmCampaignController@logs\n**Permission:** crm-campaigns-access, crm-reminders-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/crm-campaigns/{crmCampaign}/process · Proses kampanye: buat ulang pesan untuk sasarannya",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns/{{crm_campaign}}/process",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns",
+                                "{{crm_campaign}}",
+                                "process"
+                            ]
+                        },
+                        "description": "Proses kampanye: buat ulang pesan untuk sasarannya\n\n**Route:** api.v1.crm-campaigns.process · CrmCampaignController@process\n**Permission:** crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nPesan lama kampanye ini diganti dengan pesan baru."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/crm-campaigns/{crm_campaign} · Ubah kampanye",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns/{{crm_campaign}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns",
+                                "{{crm_campaign}}"
+                            ]
+                        },
+                        "description": "Ubah kampanye\n\n**Route:** api.v1.crm-campaigns.update · CrmCampaignController@update\n**Permission:** crm-campaigns-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `audience_filters` | nullable, array |\n| `audience_filters.customer_type` | nullable, in:all,member,non_member |\n| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |\n| `audience_filters.segment_ids` | nullable, array |\n| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |\n| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |\n| `channel` | required, in:internal,whatsapp_link |\n| `message_template` | nullable, string, max:4000 |\n| `name` | required, string, max:255 |\n| `save_as_draft` | nullable, boolean |\n| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"audience_filters\": {\n        \"customer_type\": null,\n        \"receivable_status\": null,\n        \"segment_ids\": [\n            \"{{customer_segment}}\"\n        ],\n        \"voucher_filter\": null\n    },\n    \"channel\": \"internal\",\n    \"message_template\": null,\n    \"name\": \"Contoh Name\",\n    \"save_as_draft\": null,\n    \"type\": \"promo_broadcast\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/crm-campaigns/{crm_campaign} · Hapus kampanye",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns/{{crm_campaign}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns",
+                                "{{crm_campaign}}"
+                            ]
+                        },
+                        "description": "Hapus kampanye\n\n**Route:** api.v1.crm-campaigns.destroy · CrmCampaignController@destroy\n**Permission:** crm-campaigns-delete\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/crm-campaigns/{crm_campaign} · Detail kampanye",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-campaigns/{{crm_campaign}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-campaigns",
+                                "{{crm_campaign}}"
+                            ]
+                        },
+                        "description": "Detail kampanye\n\n**Route:** api.v1.crm-campaigns.show · CrmCampaignController@show\n**Permission:** crm-campaigns-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/crm-reminders · Daftar pengingat dan kampanye, yang terakhir diproses lebih dulu",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/crm-reminders",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "crm-reminders"
+                            ]
+                        },
+                        "description": "Daftar pengingat dan kampanye, yang terakhir diproses lebih dulu\n\n**Route:** api.v1.crm-reminders.index · CrmCampaignController@reminders\n**Permission:** crm-reminders-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `status` | nullable, in:draft,ready,processed,cancelled |\n| `type` | nullable, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/customer-segments · Buat segmen",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments"
+                            ]
+                        },
+                        "description": "Buat segmen\n\n**Route:** api.v1.customer-segments.store · CustomerSegmentController@store\n**Permission:** customer-segments-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `auto_rule_type` | nullable, in:spending,purchase_frequency,receivable_behavior |\n| `description` | nullable, string, max:1000 |\n| `is_active` | nullable, boolean |\n| `name` | required, string, max:255 |\n| `rule_config` | nullable, array |\n| `rule_config.inactivity_days_min` | nullable, integer, min:1 |\n| `rule_config.min_total_spent` | nullable, integer, min:0 |\n| `rule_config.min_transaction_count` | nullable, integer, min:0 |\n| `rule_config.overdue_only` | nullable, boolean |\n| `rule_config.recent_days` | nullable, integer, min:1 |\n| `rule_config.require_outstanding_receivable` | nullable, boolean |\n| `type` | required, in:manual,auto |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"auto_rule_type\": null,\n    \"description\": null,\n    \"is_active\": null,\n    \"name\": \"Contoh Name\",\n    \"rule_config\": {\n        \"inactivity_days_min\": null,\n        \"min_total_spent\": null,\n        \"min_transaction_count\": null,\n        \"overdue_only\": null,\n        \"recent_days\": null,\n        \"require_outstanding_receivable\": null\n    },\n    \"type\": \"manual\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customer-segments · Daftar segmen pelanggan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments"
+                            ]
+                        },
+                        "description": "Daftar segmen pelanggan\n\n**Route:** api.v1.customer-segments.index · CustomerSegmentController@index\n**Permission:** customer-segments-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |\n| `type` | nullable, in:manual,auto |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customer-segments/options · Pilihan segmen aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments/options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments",
+                                "options"
+                            ]
+                        },
+                        "description": "Pilihan segmen aktif\n\n**Route:** api.v1.customer-segments.options · CustomerSegmentController@options\n**Permission:** customer-segments-access, customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/customer-segments/{customerSegment}/members · Tambah pelanggan ke segmen manual",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments/{{customer_segment}}/members",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments",
+                                "{{customer_segment}}",
+                                "members"
+                            ]
+                        },
+                        "description": "Tambah pelanggan ke segmen manual\n\n**Route:** api.v1.customer-segments.members.store · CustomerSegmentController@storeMember\n**Permission:** customer-segments-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nHanya untuk segmen manual; segmen otomatis: 422.\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | required, integer, exists:customers,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"customer_id\": \"{{customer}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customer-segments/{customerSegment}/members · Pelanggan dalam satu segmen",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments/{{customer_segment}}/members",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments",
+                                "{{customer_segment}}",
+                                "members"
+                            ]
+                        },
+                        "description": "Pelanggan dalam satu segmen\n\n**Route:** api.v1.customer-segments.members.index · CustomerSegmentController@members\n**Permission:** customer-segments-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/customer-segments/{customerSegment}/members/{customer} · Keluarkan pelanggan dari segmen manual",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments/{{customer_segment}}/members/{{customer}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments",
+                                "{{customer_segment}}",
+                                "members",
+                                "{{customer}}"
+                            ]
+                        },
+                        "description": "Keluarkan pelanggan dari segmen manual\n\n**Route:** api.v1.customer-segments.members.destroy · CustomerSegmentController@destroyMember\n**Permission:** customer-segments-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/customer-segments/{customer_segment} · Ubah segmen",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments/{{customer_segment}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments",
+                                "{{customer_segment}}"
+                            ]
+                        },
+                        "description": "Ubah segmen\n\n**Route:** api.v1.customer-segments.update · CustomerSegmentController@update\n**Permission:** customer-segments-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `auto_rule_type` | nullable, in:spending,purchase_frequency,receivable_behavior |\n| `description` | nullable, string, max:1000 |\n| `is_active` | nullable, boolean |\n| `name` | required, string, max:255 |\n| `rule_config` | nullable, array |\n| `rule_config.inactivity_days_min` | nullable, integer, min:1 |\n| `rule_config.min_total_spent` | nullable, integer, min:0 |\n| `rule_config.min_transaction_count` | nullable, integer, min:0 |\n| `rule_config.overdue_only` | nullable, boolean |\n| `rule_config.recent_days` | nullable, integer, min:1 |\n| `rule_config.require_outstanding_receivable` | nullable, boolean |\n| `type` | required, in:manual,auto |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"auto_rule_type\": null,\n    \"description\": null,\n    \"is_active\": null,\n    \"name\": \"Contoh Name\",\n    \"rule_config\": {\n        \"inactivity_days_min\": null,\n        \"min_total_spent\": null,\n        \"min_transaction_count\": null,\n        \"overdue_only\": null,\n        \"recent_days\": null,\n        \"require_outstanding_receivable\": null\n    },\n    \"type\": \"manual\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/customer-segments/{customer_segment} · Hapus segmen",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments/{{customer_segment}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments",
+                                "{{customer_segment}}"
+                            ]
+                        },
+                        "description": "Hapus segmen\n\n**Route:** api.v1.customer-segments.destroy · CustomerSegmentController@destroy\n**Permission:** customer-segments-delete\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customer-segments/{customer_segment} · Detail segmen",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-segments/{{customer_segment}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-segments",
+                                "{{customer_segment}}"
+                            ]
+                        },
+                        "description": "Detail segmen\n\n**Route:** api.v1.customer-segments.show · CustomerSegmentController@show\n**Permission:** customer-segments-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/customer-vouchers · Buat voucher pelanggan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-vouchers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-vouchers"
+                            ]
+                        },
+                        "description": "Buat voucher pelanggan\n\n**Route:** api.v1.customer-vouchers.store · CustomerVoucherController@store\n**Permission:** customer-vouchers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`code` yang tidak dikirim dibuat otomatis. Diskon persen maksimal 100.\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |\n| `customer_id` | required, integer, exists:customers,id |\n| `discount_type` | required, in:fixed_amount,percentage |\n| `discount_value` | required, numeric, min:0.01 |\n| `expires_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `minimum_order` | nullable, integer, min:0 |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `starts_at` | nullable, date |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": null,\n    \"customer_id\": \"{{customer}}\",\n    \"discount_type\": \"fixed_amount\",\n    \"discount_value\": 1000,\n    \"expires_at\": null,\n    \"is_active\": null,\n    \"minimum_order\": null,\n    \"name\": \"Contoh Name\",\n    \"notes\": null,\n    \"starts_at\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customer-vouchers · Daftar voucher pelanggan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-vouchers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-vouchers"
+                            ]
+                        },
+                        "description": "Daftar voucher pelanggan\n\n**Route:** api.v1.customer-vouchers.index · CustomerVoucherController@index\n**Permission:** customer-vouchers-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |\n| `status` | nullable, in:active,scheduled,expired,used,inactive |"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/customer-vouchers/{customer_voucher} · Ubah voucher pelanggan",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-vouchers/{{customer_voucher}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-vouchers",
+                                "{{customer_voucher}}"
+                            ]
+                        },
+                        "description": "Ubah voucher pelanggan\n\n**Route:** api.v1.customer-vouchers.update · CustomerVoucherController@update\n**Permission:** customer-vouchers-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |\n| `customer_id` | required, integer, exists:customers,id |\n| `discount_type` | required, in:fixed_amount,percentage |\n| `discount_value` | required, numeric, min:0.01 |\n| `expires_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `minimum_order` | nullable, integer, min:0 |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `starts_at` | nullable, date |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"code\": null,\n    \"customer_id\": \"{{customer}}\",\n    \"discount_type\": \"fixed_amount\",\n    \"discount_value\": 1000,\n    \"expires_at\": null,\n    \"is_active\": null,\n    \"minimum_order\": null,\n    \"name\": \"Contoh Name\",\n    \"notes\": null,\n    \"starts_at\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/customer-vouchers/{customer_voucher} · Hapus voucher pelanggan",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-vouchers/{{customer_voucher}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-vouchers",
+                                "{{customer_voucher}}"
+                            ]
+                        },
+                        "description": "Hapus voucher pelanggan\n\n**Route:** api.v1.customer-vouchers.destroy · CustomerVoucherController@destroy\n**Permission:** customer-vouchers-delete\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customer-vouchers/{customer_voucher} · Detail voucher pelanggan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customer-vouchers/{{customer_voucher}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customer-vouchers",
+                                "{{customer_voucher}}"
+                            ]
+                        },
+                        "description": "Detail voucher pelanggan\n\n**Route:** api.v1.customer-vouchers.show · CustomerVoucherController@show\n**Permission:** customer-vouchers-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/customers · Tambah pelanggan atau member",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers"
+                            ]
+                        },
+                        "description": "Tambah pelanggan atau member\n\n**Route:** api.v1.customers.store · CustomerController@store\n**Permission:** customers-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`no_telp` hanya angka (5-18 digit) dan unik. Wilayah opsional.\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | nullable, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer')) |\n| `province_id` | nullable, string |\n| `regency_id` | nullable, string |\n| `village_id` | nullable, string |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"address\": \"contoh\",\n    \"district_id\": null,\n    \"is_loyalty_member\": null,\n    \"loyalty_tier\": null,\n    \"name\": \"Contoh Name\",\n    \"no_telp\": \"081234567890\",\n    \"province_id\": null,\n    \"regency_id\": null,\n    \"village_id\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customers · Daftar pelanggan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers"
+                            ]
+                        },
+                        "description": "Daftar pelanggan\n\n**Route:** api.v1.customers.index · CustomerController@index\n**Permission:** customers-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`search` mencari di nama, nomor telepon, dan kode member. Pelanggan milik toko, bukan outlet.\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customers/options · Pilihan pelanggan untuk kasir, voucher, dan segmen",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers/options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers",
+                                "options"
+                            ]
+                        },
+                        "description": "Pilihan pelanggan untuk kasir, voucher, dan segmen\n\n**Route:** api.v1.customers.options · CustomerController@options\n**Permission:** customers-access, transactions-access, customer-vouchers-create, customer-vouchers-update, customer-segments-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nData ringkas untuk memilih pelanggan, juga untuk kasir tanpa izin daftar pelanggan.\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/customers/{customer} · Ubah pelanggan",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers/{{customer}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers",
+                                "{{customer}}"
+                            ]
+                        },
+                        "description": "Ubah pelanggan\n\n**Route:** api.v1.customers.update · CustomerController@update\n**Permission:** customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`is_loyalty_member` yang tidak dikirim tidak mengubah status member.\n\n| Field | Aturan |\n|---|---|\n| `address` | required, string |\n| `district_id` | nullable, string |\n| `is_loyalty_member` | nullable, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |\n| `name` | required, string, max:255 |\n| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer')) |\n| `province_id` | nullable, string |\n| `regency_id` | nullable, string |\n| `village_id` | nullable, string |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"address\": \"contoh\",\n    \"district_id\": null,\n    \"is_loyalty_member\": null,\n    \"loyalty_tier\": null,\n    \"name\": \"Contoh Name\",\n    \"no_telp\": \"081234567890\",\n    \"province_id\": null,\n    \"regency_id\": null,\n    \"village_id\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/customers/{customer} · Hapus pelanggan",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers/{{customer}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers",
+                                "{{customer}}"
+                            ]
+                        },
+                        "description": "Hapus pelanggan\n\n**Route:** api.v1.customers.destroy · CustomerController@destroy\n**Permission:** customers-delete\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila pelanggan punya transaksi atau piutang, di outlet mana pun."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customers/{customer} · Detail pelanggan dan segmennya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers/{{customer}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers",
+                                "{{customer}}"
+                            ]
+                        },
+                        "description": "Detail pelanggan dan segmennya\n\n**Route:** api.v1.customers.show · CustomerController@show\n**Permission:** customers-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/customers/{customer}/history · Riwayat belanja di outlet aktif, poin, dan voucher",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers/{{customer}}/history",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers",
+                                "{{customer}}",
+                                "history"
+                            ]
+                        },
+                        "description": "Riwayat belanja di outlet aktif, poin, dan voucher\n\n**Route:** api.v1.customers.history · CustomerController@history\n**Permission:** customers-access, transactions-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`stats`, `recent_transactions`, dan `frequent_products` hanya dari outlet aktif; poin dan voucher milik toko."
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/customers/{customer}/membership · Aktifkan atau nonaktifkan member",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers/{{customer}}/membership",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers",
+                                "{{customer}}",
+                                "membership"
+                            ]
+                        },
+                        "description": "Aktifkan atau nonaktifkan member\n\n**Route:** api.v1.customers.membership · CustomerController@membership\n**Permission:** customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`active: false` menonaktifkan member; kode dan poinnya tetap tersimpan.\n\n| Field | Aturan |\n|---|---|\n| `active` | required, boolean |\n| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyalty->tiers())) |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"active\": true,\n    \"loyalty_tier\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/customers/{customer}/segments · Atur segmen manual pelanggan",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/customers/{{customer}}/segments",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "customers",
+                                "{{customer}}",
+                                "segments"
+                            ]
+                        },
+                        "description": "Atur segmen manual pelanggan\n\n**Route:** api.v1.customers.segments · CustomerController@syncSegments\n**Permission:** customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMengganti semua segmen manual pelanggan; array kosong mengeluarkannya dari semua segmen manual.\n\n| Field | Aturan |\n|---|---|\n| `segment_ids` | present, array |\n| `segment_ids.*` | integer, exists:customer_segments,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"segment_ids\": [\n        \"{{customer_segment}}\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/documents/receivables/{receivable} · Receivable",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/documents/receivables/{{receivable}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "documents",
+                                "receivables",
+                                "{{receivable}}"
+                            ]
+                        },
+                        "description": "Receivable\n\n**Route:** api.v1.documents.receivables · DocumentController@receivable\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
                     "name": "GET /api/v1/documents/transactions/{invoice}/invoice · Invoice",
                     "request": {
                         "method": "GET",
@@ -11435,6 +12702,80 @@
                             ]
                         },
                         "description": "Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko\n\n**Route:** api.v1.me · MeController@__invoke"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/members · Daftar member, aktif dan nonaktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/members",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "members"
+                            ]
+                        },
+                        "description": "Daftar member, aktif dan nonaktif\n\n**Route:** api.v1.members.index · MemberController@index\n**Permission:** customers-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |\n| `status` | nullable, in:active,inactive |\n| `tier` | nullable, string, max:30 |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/members/summary · Ringkasan member; omzet dari outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/members/summary",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "members",
+                                "summary"
+                            ]
+                        },
+                        "description": "Ringkasan member; omzet dari outlet aktif\n\n**Route:** api.v1.members.summary · MemberController@summary\n**Permission:** customers-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/members/tiers · Pilihan tier member",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/members/tiers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "members",
+                                "tiers"
+                            ]
+                        },
+                        "description": "Pilihan tier member\n\n**Route:** api.v1.members.tiers · MemberController@tiers\n**Permission:** customers-access, customers-create, customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -12719,6 +14060,267 @@
                     }
                 },
                 {
+                    "name": "GET /api/v1/receivables · Daftar piutang outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables"
+                            ]
+                        },
+                        "description": "Daftar piutang outlet aktif\n\n**Route:** api.v1.receivables.index · ReceivableController@index\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nPiutang outlet aktif. `status=overdue` berarti belum lunas dan lewat jatuh tempo.\n\n| Field | Aturan |\n|---|---|\n| `customer` | nullable, integer |\n| `due_from` | nullable, date |\n| `due_to` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `status` | nullable, in:unpaid,partial,paid,overdue |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/receivables/aging · Umur piutang, pelanggan dengan piutang terbesar, dan tingkat penagihan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables/aging",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables",
+                                "aging"
+                            ]
+                        },
+                        "description": "Umur piutang, pelanggan dengan piutang terbesar, dan tingkat penagihan\n\n**Route:** api.v1.receivables.aging · ReceivableController@aging\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nKelompok `current`, `0-30`, `31-60`, `61-90`, dan `90+` hari setelah jatuh tempo."
+                    }
+                },
+                {
+                    "name": "GET /api/v1/receivables/bank-accounts · Rekening untuk menerima pembayaran piutang",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables/bank-accounts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables",
+                                "bank-accounts"
+                            ]
+                        },
+                        "description": "Rekening untuk menerima pembayaran piutang\n\n**Route:** api.v1.receivables.bank-accounts · ReceivableController@bankAccounts\n**Permission:** receivables-pay\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/receivables/customer-statement · Rekap piutang satu pelanggan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables/customer-statement",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables",
+                                "customer-statement"
+                            ]
+                        },
+                        "description": "Rekap piutang satu pelanggan\n\n**Route:** api.v1.receivables.customer-statement · ReceivableController@customerStatement\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | required, integer, exists:customers,id |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/receivables/{receivable} · Detail piutang dan pembayarannya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables/{{receivable}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables",
+                                "{{receivable}}"
+                            ]
+                        },
+                        "description": "Detail piutang dan pembayarannya\n\n**Route:** api.v1.receivables.show · ReceivableController@show\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/receivables/{receivable}/collection-notes · Simpan catatan penagihan",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables/{{receivable}}/collection-notes",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables",
+                                "{{receivable}}",
+                                "collection-notes"
+                            ]
+                        },
+                        "description": "Simpan catatan penagihan\n\n**Route:** api.v1.receivables.collection-notes · ReceivableController@updateCollectionNotes\n**Permission:** receivables-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `collection_notes` | nullable, string, max:2000 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"collection_notes\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/receivables/{receivable}/pay · Catat pembayaran piutang",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables/{{receivable}}/pay",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables",
+                                "{{receivable}}",
+                                "pay"
+                            ]
+                        },
+                        "description": "Catat pembayaran piutang\n\n**Route:** api.v1.receivables.pay · ReceivableController@pay\n**Permission:** receivables-pay\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n422 pada `amount` bila melebihi sisa piutang. Transaksinya menjadi `paid` saat piutang lunas.\n\n| Field | Aturan |\n|---|---|\n| `amount` | required, numeric, min:1 |\n| `bank_account_id` | nullable, integer, exists:bank_accounts,id |\n| `method` | required, string, max:30 |\n| `note` | nullable, string, max:500 |\n| `paid_at` | required, date |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 1000,\n    \"bank_account_id\": null,\n    \"method\": \"contoh\",\n    \"note\": null,\n    \"paid_at\": \"2027-06-30\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/receivables/{receivable}/share-campaign · Bagikan tagihan piutang lewat WhatsApp",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/receivables/{{receivable}}/share-campaign",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "receivables",
+                                "{{receivable}}",
+                                "share-campaign"
+                            ]
+                        },
+                        "description": "Bagikan tagihan piutang lewat WhatsApp\n\n**Route:** api.v1.receivables.share-campaign · CrmCampaignController@shareReceivable\n**Permission:** crm-campaigns-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
                     "name": "GET /api/v1/regions/districts · Daftar kecamatan satu kabupaten/kota",
                     "request": {
                         "method": "GET",
@@ -13158,6 +14760,43 @@
                                 }
                             }
                         }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/transactions/{transaction}/share-campaign · Bagikan invoice transaksi lewat WhatsApp",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions/{{transaction}}/share-campaign",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions",
+                                "{{transaction}}",
+                                "share-campaign"
+                            ]
+                        },
+                        "description": "Bagikan invoice transaksi lewat WhatsApp\n\n**Route:** api.v1.transactions.share-campaign · CrmCampaignController@shareTransaction\n**Permission:** crm-campaigns-create\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false

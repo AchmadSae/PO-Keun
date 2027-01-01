@@ -42,6 +42,10 @@ docker compose run --rm app vendor/bin/pint
 
 Runbook: `docs/runbooks/tenancy.md`.
 
+## Repo frontend
+
+UI baru dikerjakan di `AchmadSae/PO-keun-FE` (lokal: `D:\development\eazy-pos-fe`), dengan board yang sama. Halaman Inertia di repo ini tetap dirawat sampai FE baru setara, tetapi layar baru tidak dibuat di sini.
+
 ## Board dan alur kerja
 
 - Board: https://github.com/users/AchmadSae/projects/6, repo `AchmadSae/PO-Keun`. Selalu pakai `-R AchmadSae/PO-Keun` pada perintah `gh` (jangan mengandalkan repo default).

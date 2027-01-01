@@ -1519,7 +1519,7 @@
                                 "pricing-preview"
                             ]
                         },
-                        "description": "Preview Pricing\n\n**Route:** transactions.pricing-preview · TransactionController@previewPricing\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | nullable, exists:customers,id |\n| `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |\n| `discount` | nullable, integer, min:0 |\n| `redeem_points` | nullable, integer, min:0 |\n| `shipping_cost` | nullable, integer, min:0 |",
+                        "description": "Preview Pricing\n\n**Route:** transactions.pricing-preview · TransactionController@previewPricing\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | nullable, integer, exists:customers,id |\n| `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |\n| `discount` | nullable, integer, min:0 |\n| `redeem_points` | nullable, integer, min:0 |\n| `shipping_cost` | nullable, integer, min:0 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"customer_id\": null,\n    \"customer_voucher_id\": null,\n    \"discount\": null,\n    \"redeem_points\": null,\n    \"shipping_cost\": null\n}",
@@ -10642,6 +10642,362 @@
                     }
                 },
                 {
+                    "name": "GET /api/v1/cart · Isi keranjang dan totalnya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart"
+                            ]
+                        },
+                        "description": "Isi keranjang dan totalnya\n\n**Route:** api.v1.cart.show · CartController@show\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/cart/items · Tambah barang ke keranjang",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/items",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "items"
+                            ]
+                        },
+                        "description": "Tambah barang ke keranjang\n\n**Route:** api.v1.cart.items.store · CartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nHarga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer |\n| `product_unit_id` | nullable, integer |\n| `product_variant_id` | nullable, integer |\n| `qty` | required, integer, min:1 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"product_id\": 1,\n    \"qty\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/cart/items/{cartItem} · Ubah jumlah satu item",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/items/{{cart_item}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "items",
+                                "{{cart_item}}"
+                            ]
+                        },
+                        "description": "Ubah jumlah satu item\n\n**Route:** api.v1.cart.items.update · CartController@update\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `qty` | required, integer, min:1 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"qty\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/cart/items/{cartItem} · Hapus satu item",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/items/{{cart_item}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "items",
+                                "{{cart_item}}"
+                            ]
+                        },
+                        "description": "Hapus satu item\n\n**Route:** api.v1.cart.items.destroy · CartController@destroy\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/cart/preview · Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/preview",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "preview"
+                            ]
+                        },
+                        "description": "Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar\n\n**Route:** api.v1.cart.preview · CartController@preview\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | nullable, integer, exists:customers,id |\n| `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |\n| `discount` | nullable, integer, min:0 |\n| `redeem_points` | nullable, integer, min:0 |\n| `shipping_cost` | nullable, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"customer_id\": null,\n    \"customer_voucher_id\": null,\n    \"discount\": null,\n    \"redeem_points\": null,\n    \"shipping_cost\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/cashier-shifts · Buka shift kasir",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cashier-shifts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cashier-shifts"
+                            ]
+                        },
+                        "description": "Buka shift kasir\n\n**Route:** api.v1.cashier-shifts.store · CashierShiftController@store\n**Permission:** cashier-shifts-open\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `notes` | nullable, string, max:1000 |\n| `opening_cash` | required, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"notes\": null,\n    \"opening_cash\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/cashier-shifts · Daftar shift kasir",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cashier-shifts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cashier-shifts"
+                            ]
+                        },
+                        "description": "Daftar shift kasir\n\n**Route:** api.v1.cashier-shifts.index · CashierShiftController@index\n**Permission:** cashier-shifts-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `cashier_id` | nullable, integer |\n| `opened_from` | nullable, date |\n| `opened_to` | nullable, date |\n| `status` | nullable, in:open,closed,force_closed |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/cashier-shifts/{cashierShift} · Ringkasan satu shift",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cashier-shifts/{{cashier_shift}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cashier-shifts",
+                                "{{cashier_shift}}"
+                            ]
+                        },
+                        "description": "Ringkasan satu shift\n\n**Route:** api.v1.cashier-shifts.show · CashierShiftController@show\n**Permission:** cashier-shifts-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/cashier-shifts/{cashierShift}/close · Tutup shift sendiri, atau tutup paksa shift kasir lain",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cashier-shifts/{{cashier_shift}}/close",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cashier-shifts",
+                                "{{cashier_shift}}",
+                                "close"
+                            ]
+                        },
+                        "description": "Tutup shift sendiri, atau tutup paksa shift kasir lain\n\n**Route:** api.v1.cashier-shifts.close · CashierShiftController@close\n**Permission:** cashier-shifts-close\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\nMenutup shift kasir lain butuh permission `cashier-shifts-force-close` dan konfirmasi password (423 tanpa itu).\n\n| Field | Aturan |\n|---|---|\n| `actual_cash` | required, integer, min:0 |\n| `close_notes` | nullable, string, max:1000 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"actual_cash\": 100000\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
                     "name": "POST /api/v1/categories · Tambah kategori",
                     "request": {
                         "method": "POST",
@@ -10832,6 +11188,232 @@
                     }
                 },
                 {
+                    "name": "GET /api/v1/documents/transactions/{invoice}/invoice · Invoice",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/documents/transactions/{{invoice}}/invoice",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "documents",
+                                "transactions",
+                                "{{invoice}}",
+                                "invoice"
+                            ]
+                        },
+                        "description": "Invoice\n\n**Route:** api.v1.documents.transactions.invoice · DocumentController@invoice\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/documents/transactions/{invoice}/receipt/{size?} · Receipt",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/documents/transactions/{{invoice}}/receipt",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "documents",
+                                "transactions",
+                                "{{invoice}}",
+                                "receipt"
+                            ]
+                        },
+                        "description": "Receipt\n\n**Route:** api.v1.documents.transactions.receipt · DocumentController@receipt\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n**Opsional:** segmen `{size}` tidak dipasang di URL; tambahkan bila perlu."
+                    }
+                },
+                {
+                    "name": "GET /api/v1/documents/transactions/{invoice}/shipping · Shipping",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/documents/transactions/{{invoice}}/shipping",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "documents",
+                                "transactions",
+                                "{{invoice}}",
+                                "shipping"
+                            ]
+                        },
+                        "description": "Shipping\n\n**Route:** api.v1.documents.transactions.shipping · DocumentController@shipping\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/held-carts · Tahan keranjang aktif",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/held-carts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "held-carts"
+                            ]
+                        },
+                        "description": "Tahan keranjang aktif\n\n**Route:** api.v1.held-carts.store · HeldCartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `label` | nullable, string, max:50 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"label\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/held-carts · Daftar pesanan yang ditahan kasir ini",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/held-carts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "held-carts"
+                            ]
+                        },
+                        "description": "Daftar pesanan yang ditahan kasir ini\n\n**Route:** api.v1.held-carts.index · HeldCartController@index\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/held-carts/{holdId} · Hapus pesanan yang ditahan",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/held-carts/{{hold_id}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "held-carts",
+                                "{{hold_id}}"
+                            ]
+                        },
+                        "description": "Hapus pesanan yang ditahan\n\n**Route:** api.v1.held-carts.destroy · HeldCartController@destroy\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/held-carts/{holdId}/resume · Lanjutkan pesanan yang ditahan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/held-carts/{{hold_id}}/resume",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "held-carts",
+                                "{{hold_id}}",
+                                "resume"
+                            ]
+                        },
+                        "description": "Lanjutkan pesanan yang ditahan\n\n**Route:** api.v1.held-carts.resume · HeldCartController@resume\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
                     "name": "GET /api/v1/me · Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko",
                     "request": {
                         "method": "GET",
@@ -11013,6 +11595,82 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/pos/context · Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pos/context",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pos",
+                                "context"
+                            ]
+                        },
+                        "description": "Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift\n\n**Route:** api.v1.pos.context · PosController@context\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/pos/products · Cari produk di outlet aktif (nama, barcode, atau SKU)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pos/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pos",
+                                "products"
+                            ]
+                        },
+                        "description": "Cari produk di outlet aktif (nama, barcode, atau SKU)\n\n**Route:** api.v1.pos.products · PosController@products\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `category_id` | nullable, integer |\n| `in_stock` | nullable, boolean |\n| `search` | nullable, string, max:100 |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/pos/products/lookup · Cari satu barang dari kode yang dipindai (produk, varian, atau satuan)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pos/products/lookup",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pos",
+                                "products",
+                                "lookup"
+                            ]
+                        },
+                        "description": "Cari satu barang dari kode yang dipindai (produk, varian, atau satuan)\n\n**Route:** api.v1.pos.products.lookup · PosController@lookup\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | required, string, max:100 |"
                     }
                 },
                 {
@@ -12158,6 +12816,351 @@
                             ]
                         },
                         "description": "Daftar desa/kelurahan satu kecamatan\n\n**Route:** api.v1.regions.villages · RegionController@villages\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `district_id` | required, string |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/sales-returns · Daftar retur penjualan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/sales-returns",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "sales-returns"
+                            ]
+                        },
+                        "description": "Daftar retur penjualan\n\n**Route:** api.v1.sales-returns.index · SalesReturnController@index\n**Permission:** sales-returns-access\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:100 |\n| `date_from` | nullable, date |\n| `date_to` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `return_type` | nullable, in:refund_cash,store_credit,exchange |"
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/sales-returns/{salesReturn} · Ubah draft retur",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/sales-returns/{{sales_return}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "sales-returns",
+                                "{{sales_return}}"
+                            ]
+                        },
+                        "description": "Ubah draft retur\n\n**Route:** api.v1.sales-returns.update · SalesReturnController@update\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `exchange_items` | required_if:return_type,exchange, array, min:1 |\n| `exchange_items.*.product_id` | required, integer, exists:products,id |\n| `exchange_items.*.qty` | required, integer, min:1 |\n| `exchange_refund_type` | nullable, in:refund_cash,store_credit |\n| `items` | required, array, min:1 |\n| `items.*.qty_return` | nullable, integer, min:0 |\n| `items.*.restock_to_inventory` | nullable, boolean |\n| `items.*.return_reason` | nullable, string, max:255 |\n| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |\n| `notes` | nullable, string |\n| `return_type` | required, in:refund_cash,store_credit,exchange |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"exchange_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"exchange_refund_type\": null,\n    \"items\": [\n        {\n            \"qty_return\": null,\n            \"restock_to_inventory\": null,\n            \"return_reason\": null,\n            \"transaction_detail_id\": \"{{transaction_detail}}\"\n        }\n    ],\n    \"notes\": null,\n    \"return_type\": \"refund_cash\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/sales-returns/{salesReturn} · Detail retur dan transaksi asalnya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/sales-returns/{{sales_return}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "sales-returns",
+                                "{{sales_return}}"
+                            ]
+                        },
+                        "description": "Detail retur dan transaksi asalnya\n\n**Route:** api.v1.sales-returns.show · SalesReturnController@show\n**Permission:** sales-returns-access\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/sales-returns/{salesReturn}/complete · Selesaikan retur: stok kembali dan uang atau kredit dicatat",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/sales-returns/{{sales_return}}/complete",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "sales-returns",
+                                "{{sales_return}}",
+                                "complete"
+                            ]
+                        },
+                        "description": "Selesaikan retur: stok kembali dan uang atau kredit dicatat\n\n**Route:** api.v1.sales-returns.complete · SalesReturnController@complete\n**Permission:** sales-returns-complete\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/transactions · Checkout keranjang aktif",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Checkout keranjang aktif\n\n**Route:** api.v1.transactions.store · TransactionController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nMembayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.\n\n| Field | Aturan |\n|---|---|\n| `due_date` | required_if_accepted:pay_later, nullable, date |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"cash\": 100000,\n    \"discount\": 0,\n    \"shipping_cost\": 0\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/transactions · Riwayat transaksi kasir ini (super-admin: semua kasir)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Riwayat transaksi kasir ini (super-admin: semua kasir)\n\n**Route:** api.v1.transactions.index · TransactionController@index\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `end_date` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `start_date` | nullable, date |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/transactions/{transaction} · Detail transaksi",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions/{{transaction}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions",
+                                "{{transaction}}"
+                            ]
+                        },
+                        "description": "Detail transaksi\n\n**Route:** api.v1.transactions.show · TransactionController@show\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/transactions/{transaction}/confirm-payment · Konfirmasi pembayaran transfer bank atau QR tunai",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions/{{transaction}}/confirm-payment",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions",
+                                "{{transaction}}",
+                                "confirm-payment"
+                            ]
+                        },
+                        "description": "Konfirmasi pembayaran transfer bank atau QR tunai\n\n**Route:** api.v1.transactions.confirm-payment · TransactionController@confirmPayment\n**Permission:** transactions-confirm-payment\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/transactions/{transaction}/exchange-products · Cari barang pengganti untuk tukar barang (profil retail_store)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions/{{transaction}}/exchange-products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions",
+                                "{{transaction}}",
+                                "exchange-products"
+                            ]
+                        },
+                        "description": "Cari barang pengganti untuk tukar barang (profil retail_store)\n\n**Route:** api.v1.sales-returns.exchange-products · SalesReturnController@exchangeProducts\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | required, string, max:100 |"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/transactions/{transaction}/sales-returns · Buat draft retur atau tukar barang",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions/{{transaction}}/sales-returns",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions",
+                                "{{transaction}}",
+                                "sales-returns"
+                            ]
+                        },
+                        "description": "Buat draft retur atau tukar barang\n\n**Route:** api.v1.sales-returns.store · SalesReturnController@store\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `exchange_items` | required_if:return_type,exchange, array, min:1 |\n| `exchange_items.*.product_id` | required, integer, exists:products,id |\n| `exchange_items.*.qty` | required, integer, min:1 |\n| `exchange_refund_type` | nullable, in:refund_cash,store_credit |\n| `items` | required, array, min:1 |\n| `items.*.qty_return` | nullable, integer, min:0 |\n| `items.*.restock_to_inventory` | nullable, boolean |\n| `items.*.return_reason` | nullable, string, max:255 |\n| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |\n| `notes` | nullable, string |\n| `return_type` | required, in:refund_cash,store_credit,exchange |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"exchange_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"exchange_refund_type\": null,\n    \"items\": [\n        {\n            \"qty_return\": null,\n            \"restock_to_inventory\": null,\n            \"return_reason\": null,\n            \"transaction_detail_id\": \"{{transaction_detail}}\"\n        }\n    ],\n    \"notes\": null,\n    \"return_type\": \"refund_cash\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
                     }
                 }
             ]

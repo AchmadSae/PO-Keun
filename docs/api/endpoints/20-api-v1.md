@@ -13,16 +13,35 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/auth/logout` | Keluar | login tenant (sesi) |
 | PUT | `/api/v1/auth/password` | Ganti password sendiri, termasuk password sekali pakai | login tenant (sesi) |
 | POST | `/api/v1/auth/reset-password` | Buat password baru dengan token dari email | publik · throttle:forgot-password |
+| GET | `/api/v1/cart` | Isi keranjang dan totalnya | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| POST | `/api/v1/cart/items` | Tambah barang ke keranjang | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| PATCH | `/api/v1/cart/items/{cartItem}` | Ubah jumlah satu item | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| DELETE | `/api/v1/cart/items/{cartItem}` | Hapus satu item | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| POST | `/api/v1/cart/preview` | Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| POST | `/api/v1/cashier-shifts` | Buka shift kasir | login tenant (sesi) · permission `cashier-shifts-open` · capability `core.pos.checkout` |
+| GET | `/api/v1/cashier-shifts` | Daftar shift kasir | login tenant (sesi) · permission `cashier-shifts-access` · capability `core.pos.checkout` |
+| GET | `/api/v1/cashier-shifts/{cashierShift}` | Ringkasan satu shift | login tenant (sesi) · permission `cashier-shifts-access` · capability `core.pos.checkout` |
+| POST | `/api/v1/cashier-shifts/{cashierShift}/close` | Tutup shift sendiri, atau tutup paksa shift kasir lain | login tenant (sesi) · permission `cashier-shifts-close` · capability `core.pos.checkout` |
 | POST | `/api/v1/categories` | Tambah kategori | login tenant (sesi) · permission `categories-create` · capability `core.catalog.manage` |
 | GET | `/api/v1/categories` | Daftar kategori | login tenant (sesi) · permission `categories-access` · permission `products-access` · permission `products-create` · permission `products-edit` · capability `core.catalog.manage` |
 | PUT/PATCH | `/api/v1/categories/{category}` | Ubah kategori | login tenant (sesi) · permission `categories-edit` · capability `core.catalog.manage` |
 | DELETE | `/api/v1/categories/{category}` | Hapus kategori | login tenant (sesi) · permission `categories-delete` · capability `core.catalog.manage` |
 | GET | `/api/v1/categories/{category}` | Detail kategori | login tenant (sesi) · permission `categories-access` · permission `categories-edit` · capability `core.catalog.manage` |
+| GET | `/api/v1/documents/transactions/{invoice}/invoice` | Invoice | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
+| GET | `/api/v1/documents/transactions/{invoice}/receipt/{size?}` | Receipt | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
+| GET | `/api/v1/documents/transactions/{invoice}/shipping` | Shipping | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
+| POST | `/api/v1/held-carts` | Tahan keranjang aktif | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| GET | `/api/v1/held-carts` | Daftar pesanan yang ditahan kasir ini | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| DELETE | `/api/v1/held-carts/{holdId}` | Hapus pesanan yang ditahan | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| POST | `/api/v1/held-carts/{holdId}/resume` | Lanjutkan pesanan yang ditahan | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/me` | Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko | login tenant (sesi) |
 | GET | `/api/v1/notifications` | Notifikasi stok habis, piutang dan hutang jatuh tempo | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read` | Tandai satu notifikasi stok sudah dibaca | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read-all` | Tandai semua notifikasi stok sudah dibaca | login tenant (sesi) |
 | POST | `/api/v1/outlets/switch` | Ganti outlet aktif | login tenant (sesi) |
+| GET | `/api/v1/pos/context` | Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
+| GET | `/api/v1/pos/products` | Cari produk di outlet aktif (nama, barcode, atau SKU) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| GET | `/api/v1/pos/products/lookup` | Cari satu barang dari kode yang dipindai (produk, varian, atau satuan) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | PUT | `/api/v1/price-lists` | Ubah harga jual di satu outlet | login tenant (sesi) · permission `price-lists-edit` · capability `core.catalog.manage` |
 | GET | `/api/v1/price-lists` | Daftar harga per outlet | login tenant (sesi) · permission `price-lists-access` · capability `core.catalog.manage` |
 | POST | `/api/v1/pricing-rules` | Tambah aturan harga | login tenant (sesi) · permission `pricing-rules-create` · capability `core.catalog.manage` |
@@ -55,6 +74,16 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/regions/provinces` | Daftar provinsi | login tenant (sesi) |
 | GET | `/api/v1/regions/regencies` | Daftar kabupaten/kota satu provinsi | login tenant (sesi) |
 | GET | `/api/v1/regions/villages` | Daftar desa/kelurahan satu kecamatan | login tenant (sesi) |
+| GET | `/api/v1/sales-returns` | Daftar retur penjualan | login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` |
+| PATCH | `/api/v1/sales-returns/{salesReturn}` | Ubah draft retur | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
+| GET | `/api/v1/sales-returns/{salesReturn}` | Detail retur dan transaksi asalnya | login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` |
+| POST | `/api/v1/sales-returns/{salesReturn}/complete` | Selesaikan retur: stok kembali dan uang atau kredit dicatat | login tenant (sesi) · permission `sales-returns-complete` · capability `core.pos.checkout` · capability `core.returns.manage` · shift kasir aktif |
+| POST | `/api/v1/transactions` | Checkout keranjang aktif | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| GET | `/api/v1/transactions` | Riwayat transaksi kasir ini (super-admin: semua kasir) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
+| GET | `/api/v1/transactions/{transaction}` | Detail transaksi | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
+| PATCH | `/api/v1/transactions/{transaction}/confirm-payment` | Konfirmasi pembayaran transfer bank atau QR tunai | login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` |
+| GET | `/api/v1/transactions/{transaction}/exchange-products` | Cari barang pengganti untuk tukar barang (profil retail_store) | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
+| POST | `/api/v1/transactions/{transaction}/sales-returns` | Buat draft retur atau tukar barang | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 
 ## POST /api/v1/auth/confirm-password
 
@@ -196,6 +225,181 @@ Contoh body (JSON):
 }
 ```
 
+## GET /api/v1/cart
+
+Isi keranjang dan totalnya
+
+- **URL:** `{tenant_url}/api/v1/cart`
+- **Route:** `api.v1.cart.show` · `CartController@show`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+
+## POST /api/v1/cart/items
+
+Tambah barang ke keranjang
+
+- **URL:** `{tenant_url}/api/v1/cart/items`
+- **Route:** `api.v1.cart.items.store` · `CartController@store`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+- **Validasi:** `AddCartItemRequest`
+
+Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.
+
+| Field | Aturan |
+|---|---|
+| `product_id` | required, integer |
+| `product_unit_id` | nullable, integer |
+| `product_variant_id` | nullable, integer |
+| `qty` | required, integer, min:1 |
+
+Contoh body (JSON):
+
+```json
+{
+    "product_id": 1,
+    "qty": 1
+}
+```
+
+## PATCH /api/v1/cart/items/{cartItem}
+
+Ubah jumlah satu item
+
+- **URL:** `{tenant_url}/api/v1/cart/items/{cartItem}`
+- **Route:** `api.v1.cart.items.update` · `CartController@update`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+- **Parameter path:** `cartItem`
+
+| Field | Aturan |
+|---|---|
+| `qty` | required, integer, min:1 |
+
+Contoh body (JSON):
+
+```json
+{
+    "qty": 1
+}
+```
+
+## DELETE /api/v1/cart/items/{cartItem}
+
+Hapus satu item
+
+- **URL:** `{tenant_url}/api/v1/cart/items/{cartItem}`
+- **Route:** `api.v1.cart.items.destroy` · `CartController@destroy`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+- **Parameter path:** `cartItem`
+
+## POST /api/v1/cart/preview
+
+Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar
+
+- **URL:** `{tenant_url}/api/v1/cart/preview`
+- **Route:** `api.v1.cart.preview` · `CartController@preview`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** JSON
+- **Validasi:** `PricingPreviewRequest`
+
+| Field | Aturan |
+|---|---|
+| `customer_id` | nullable, integer, exists:customers,id |
+| `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |
+| `discount` | nullable, integer, min:0 |
+| `redeem_points` | nullable, integer, min:0 |
+| `shipping_cost` | nullable, integer, min:0 |
+
+Contoh body (JSON):
+
+```json
+{
+    "customer_id": null,
+    "customer_voucher_id": null,
+    "discount": null,
+    "redeem_points": null,
+    "shipping_cost": null
+}
+```
+
+## POST /api/v1/cashier-shifts
+
+Buka shift kasir
+
+- **URL:** `{tenant_url}/api/v1/cashier-shifts`
+- **Route:** `api.v1.cashier-shifts.store` · `CashierShiftController@store`
+- **Akses:** login tenant (sesi) · permission `cashier-shifts-open` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Validasi:** `StoreCashierShiftRequest`
+
+| Field | Aturan |
+|---|---|
+| `notes` | nullable, string, max:1000 |
+| `opening_cash` | required, integer, min:0 |
+
+Contoh body (JSON):
+
+```json
+{
+    "notes": null,
+    "opening_cash": 1
+}
+```
+
+## GET /api/v1/cashier-shifts
+
+Daftar shift kasir
+
+- **URL:** `{tenant_url}/api/v1/cashier-shifts`
+- **Route:** `api.v1.cashier-shifts.index` · `CashierShiftController@index`
+- **Akses:** login tenant (sesi) · permission `cashier-shifts-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `cashier_id` | nullable, integer |
+| `opened_from` | nullable, date |
+| `opened_to` | nullable, date |
+| `status` | nullable, in:open,closed,force_closed |
+
+## GET /api/v1/cashier-shifts/{cashierShift}
+
+Ringkasan satu shift
+
+- **URL:** `{tenant_url}/api/v1/cashier-shifts/{cashierShift}`
+- **Route:** `api.v1.cashier-shifts.show` · `CashierShiftController@show`
+- **Akses:** login tenant (sesi) · permission `cashier-shifts-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `cashierShift`
+
+## POST /api/v1/cashier-shifts/{cashierShift}/close
+
+Tutup shift sendiri, atau tutup paksa shift kasir lain
+
+- **URL:** `{tenant_url}/api/v1/cashier-shifts/{cashierShift}/close`
+- **Route:** `api.v1.cashier-shifts.close` · `CashierShiftController@close`
+- **Akses:** login tenant (sesi) · permission `cashier-shifts-close` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `cashierShift`
+- **Validasi:** `CloseCashierShiftRequest`
+
+Menutup shift kasir lain butuh permission `cashier-shifts-force-close` dan konfirmasi password (423 tanpa itu).
+
+| Field | Aturan |
+|---|---|
+| `actual_cash` | required, integer, min:0 |
+| `close_notes` | nullable, string, max:1000 |
+
+Contoh body (JSON):
+
+```json
+{
+    "actual_cash": 100000
+}
+```
+
 ## POST /api/v1/categories
 
 Tambah kategori
@@ -288,6 +492,86 @@ Detail kategori
 - **Respon:** lihat controller
 - **Parameter path:** `category`
 
+## GET /api/v1/documents/transactions/{invoice}/invoice
+
+Invoice
+
+- **URL:** `{tenant_url}/api/v1/documents/transactions/{invoice}/invoice`
+- **Route:** `api.v1.documents.transactions.invoice` · `DocumentController@invoice`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** file (PDF/unduhan)
+- **Parameter path:** `invoice`
+
+## GET /api/v1/documents/transactions/{invoice}/receipt/{size?}
+
+Receipt
+
+- **URL:** `{tenant_url}/api/v1/documents/transactions/{invoice}/receipt/{size?}`
+- **Route:** `api.v1.documents.transactions.receipt` · `DocumentController@receipt`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** file (PDF/unduhan)
+- **Parameter path:** `invoice`, `size` (opsional)
+
+## GET /api/v1/documents/transactions/{invoice}/shipping
+
+Shipping
+
+- **URL:** `{tenant_url}/api/v1/documents/transactions/{invoice}/shipping`
+- **Route:** `api.v1.documents.transactions.shipping` · `DocumentController@shipping`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** file (PDF/unduhan)
+- **Parameter path:** `invoice`
+
+## POST /api/v1/held-carts
+
+Tahan keranjang aktif
+
+- **URL:** `{tenant_url}/api/v1/held-carts`
+- **Route:** `api.v1.held-carts.store` · `HeldCartController@store`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `label` | nullable, string, max:50 |
+
+Contoh body (JSON):
+
+```json
+{
+    "label": null
+}
+```
+
+## GET /api/v1/held-carts
+
+Daftar pesanan yang ditahan kasir ini
+
+- **URL:** `{tenant_url}/api/v1/held-carts`
+- **Route:** `api.v1.held-carts.index` · `HeldCartController@index`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** JSON
+
+## DELETE /api/v1/held-carts/{holdId}
+
+Hapus pesanan yang ditahan
+
+- **URL:** `{tenant_url}/api/v1/held-carts/{holdId}`
+- **Route:** `api.v1.held-carts.destroy` · `HeldCartController@destroy`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+- **Parameter path:** `holdId`
+
+## POST /api/v1/held-carts/{holdId}/resume
+
+Lanjutkan pesanan yang ditahan
+
+- **URL:** `{tenant_url}/api/v1/held-carts/{holdId}/resume`
+- **Route:** `api.v1.held-carts.resume` · `HeldCartController@resume`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+- **Parameter path:** `holdId`
+
 ## GET /api/v1/me
 
 Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko
@@ -356,6 +640,43 @@ Contoh body (JSON):
     "outlet_id": 1
 }
 ```
+
+## GET /api/v1/pos/context
+
+Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift
+
+- **URL:** `{tenant_url}/api/v1/pos/context`
+- **Route:** `api.v1.pos.context` · `PosController@context`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/pos/products
+
+Cari produk di outlet aktif (nama, barcode, atau SKU)
+
+- **URL:** `{tenant_url}/api/v1/pos/products`
+- **Route:** `api.v1.pos.products` · `PosController@products`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `category_id` | nullable, integer |
+| `in_stock` | nullable, boolean |
+| `search` | nullable, string, max:100 |
+
+## GET /api/v1/pos/products/lookup
+
+Cari satu barang dari kode yang dipindai (produk, varian, atau satuan)
+
+- **URL:** `{tenant_url}/api/v1/pos/products/lookup`
+- **Route:** `api.v1.pos.products.lookup` · `PosController@lookup`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `code` | required, string, max:100 |
 
 ## PUT /api/v1/price-lists
 
@@ -1171,3 +1492,213 @@ Daftar desa/kelurahan satu kecamatan
 | Field | Aturan |
 |---|---|
 | `district_id` | required, string |
+
+## GET /api/v1/sales-returns
+
+Daftar retur penjualan
+
+- **URL:** `{tenant_url}/api/v1/sales-returns`
+- **Route:** `api.v1.sales-returns.index` · `SalesReturnController@index`
+- **Akses:** login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `code` | nullable, string, max:100 |
+| `date_from` | nullable, date |
+| `date_to` | nullable, date |
+| `invoice` | nullable, string, max:100 |
+| `return_type` | nullable, in:refund_cash,store_credit,exchange |
+
+## PATCH /api/v1/sales-returns/{salesReturn}
+
+Ubah draft retur
+
+- **URL:** `{tenant_url}/api/v1/sales-returns/{salesReturn}`
+- **Route:** `api.v1.sales-returns.update` · `SalesReturnController@update`
+- **Akses:** login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `salesReturn`
+- **Validasi:** `UpdateSalesReturnRequest`
+
+| Field | Aturan |
+|---|---|
+| `exchange_items` | required_if:return_type,exchange, array, min:1 |
+| `exchange_items.*.product_id` | required, integer, exists:products,id |
+| `exchange_items.*.qty` | required, integer, min:1 |
+| `exchange_refund_type` | nullable, in:refund_cash,store_credit |
+| `items` | required, array, min:1 |
+| `items.*.qty_return` | nullable, integer, min:0 |
+| `items.*.restock_to_inventory` | nullable, boolean |
+| `items.*.return_reason` | nullable, string, max:255 |
+| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |
+| `notes` | nullable, string |
+| `return_type` | required, in:refund_cash,store_credit,exchange |
+
+Contoh body (JSON):
+
+```json
+{
+    "exchange_items": [
+        {
+            "product_id": "{{product}}",
+            "qty": 1
+        }
+    ],
+    "exchange_refund_type": null,
+    "items": [
+        {
+            "qty_return": null,
+            "restock_to_inventory": null,
+            "return_reason": null,
+            "transaction_detail_id": "{{transaction_detail}}"
+        }
+    ],
+    "notes": null,
+    "return_type": "refund_cash"
+}
+```
+
+## GET /api/v1/sales-returns/{salesReturn}
+
+Detail retur dan transaksi asalnya
+
+- **URL:** `{tenant_url}/api/v1/sales-returns/{salesReturn}`
+- **Route:** `api.v1.sales-returns.show` · `SalesReturnController@show`
+- **Akses:** login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `salesReturn`
+
+## POST /api/v1/sales-returns/{salesReturn}/complete
+
+Selesaikan retur: stok kembali dan uang atau kredit dicatat
+
+- **URL:** `{tenant_url}/api/v1/sales-returns/{salesReturn}/complete`
+- **Route:** `api.v1.sales-returns.complete` · `SalesReturnController@complete`
+- **Akses:** login tenant (sesi) · permission `sales-returns-complete` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+- **Parameter path:** `salesReturn`
+
+## POST /api/v1/transactions
+
+Checkout keranjang aktif
+
+- **URL:** `{tenant_url}/api/v1/transactions`
+- **Route:** `api.v1.transactions.store` · `TransactionController@store`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+- **Validasi:** `ApiCheckoutRequest`
+
+Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.
+
+| Field | Aturan |
+|---|---|
+| `due_date` | required_if_accepted:pay_later, nullable, date |
+
+Contoh body (JSON):
+
+```json
+{
+    "cash": 100000,
+    "discount": 0,
+    "shipping_cost": 0
+}
+```
+
+## GET /api/v1/transactions
+
+Riwayat transaksi kasir ini (super-admin: semua kasir)
+
+- **URL:** `{tenant_url}/api/v1/transactions`
+- **Route:** `api.v1.transactions.index` · `TransactionController@index`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `end_date` | nullable, date |
+| `invoice` | nullable, string, max:100 |
+| `start_date` | nullable, date |
+
+## GET /api/v1/transactions/{transaction}
+
+Detail transaksi
+
+- **URL:** `{tenant_url}/api/v1/transactions/{transaction}`
+- **Route:** `api.v1.transactions.show` · `TransactionController@show`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `transaction`
+
+## PATCH /api/v1/transactions/{transaction}/confirm-payment
+
+Konfirmasi pembayaran transfer bank atau QR tunai
+
+- **URL:** `{tenant_url}/api/v1/transactions/{transaction}/confirm-payment`
+- **Route:** `api.v1.transactions.confirm-payment` · `TransactionController@confirmPayment`
+- **Akses:** login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `transaction`
+
+## GET /api/v1/transactions/{transaction}/exchange-products
+
+Cari barang pengganti untuk tukar barang (profil retail_store)
+
+- **URL:** `{tenant_url}/api/v1/transactions/{transaction}/exchange-products`
+- **Route:** `api.v1.sales-returns.exchange-products` · `SalesReturnController@exchangeProducts`
+- **Akses:** login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `transaction`
+
+| Field | Aturan |
+|---|---|
+| `search` | required, string, max:100 |
+
+## POST /api/v1/transactions/{transaction}/sales-returns
+
+Buat draft retur atau tukar barang
+
+- **URL:** `{tenant_url}/api/v1/transactions/{transaction}/sales-returns`
+- **Route:** `api.v1.sales-returns.store` · `SalesReturnController@store`
+- **Akses:** login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `transaction`
+- **Validasi:** `StoreSalesReturnRequest`
+
+| Field | Aturan |
+|---|---|
+| `exchange_items` | required_if:return_type,exchange, array, min:1 |
+| `exchange_items.*.product_id` | required, integer, exists:products,id |
+| `exchange_items.*.qty` | required, integer, min:1 |
+| `exchange_refund_type` | nullable, in:refund_cash,store_credit |
+| `items` | required, array, min:1 |
+| `items.*.qty_return` | nullable, integer, min:0 |
+| `items.*.restock_to_inventory` | nullable, boolean |
+| `items.*.return_reason` | nullable, string, max:255 |
+| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |
+| `notes` | nullable, string |
+| `return_type` | required, in:refund_cash,store_credit,exchange |
+
+Contoh body (JSON):
+
+```json
+{
+    "exchange_items": [
+        {
+            "product_id": "{{product}}",
+            "qty": 1
+        }
+    ],
+    "exchange_refund_type": null,
+    "items": [
+        {
+            "qty_return": null,
+            "restock_to_inventory": null,
+            "return_reason": null,
+            "transaction_detail_id": "{{transaction_detail}}"
+        }
+    ],
+    "notes": null,
+    "return_type": "refund_cash"
+}
+```

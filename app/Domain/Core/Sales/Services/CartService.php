@@ -1,0 +1,250 @@
+<?php
+
+namespace App\Domain\Core\Sales\Services;
+
+use App\Domain\Core\Sales\Models\Cart;
+use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Domain\Shared\Catalog\UnitLookup;
+use App\Domain\Shared\Catalog\VariantLookup;
+use App\Domain\Shared\Outlet\CurrentOutlet;
+use App\Support\Api\ApiException;
+use Illuminate\Support\Collection;
+
+/**
+ * The cart of one cashier at the current outlet (moved from TransactionController, P7-06.3).
+ * Every method takes the cashier's id and only sees that cashier's lines. A refused action
+ * throws an ApiException: /api/v1 renders its code, the Inertia controller shows its message.
+ */
+class CartService
+{
+    public function __construct(
+        private readonly CartPricingService $cartPricing,
+        private readonly PosCatalogService $posCatalog,
+        private readonly CurrentOutlet $currentOutlet,
+        private readonly CapabilityChecker $capabilities,
+        private readonly VariantLookup $variantLookup,
+        private readonly UnitLookup $unitLookup
+    ) {}
+
+    /**
+     * Lines of the cart being rung up, newest first. Preview and checkout both price these, in
+     * this order, so both reach the same total.
+     */
+    public function activeLines(int $cashierId): Collection
+    {
+        return Cart::with('product.category')
+            ->where('cashier_id', $cashierId)
+            ->active()
+            ->latest()
+            ->latest('id')
+            ->get();
+    }
+
+    /** Adds the variant ("Merah / L") and unit ("Dus") names shown next to the product title. */
+    public function label(Collection $lines): Collection
+    {
+        return $lines->each(function (Cart $cart) {
+            if ($cart->product_variant_id) {
+                $variant = $this->variantLookup->get($cart->product_variant_id, null);
+                $cart->setAttribute('variant_label', $variant['variant_label'] ?? null);
+            }
+
+            if ($cart->product_unit_id) {
+                $unit = $this->unitLookup->get($cart->product_unit_id);
+                $cart->setAttribute('unit_label', $unit['name'] ?? null);
+            }
+        });
+    }
+
+    /** Checkout preview of the active cart. $options: customer_id, customer_voucher_id, discount, shipping_cost, redeem_points. */
+    public function preview(int $cashierId, array $options = []): array
+    {
+        $customer = $this->cartPricing->findCustomer(isset($options['customer_id']) ? (int) $options['customer_id'] : null);
+        $voucher = $this->cartPricing->findVoucher(isset($options['customer_voucher_id']) ? (int) $options['customer_voucher_id'] : null);
+
+        [, $checkoutPreview] = $this->cartPricing->preview($this->activeLines($cashierId), $customer, [
+            'manual_discount' => (int) ($options['discount'] ?? 0),
+            'shipping_cost' => (int) ($options['shipping_cost'] ?? 0),
+            'redeem_points' => (int) ($options['redeem_points'] ?? 0),
+            'voucher' => $voucher,
+        ]);
+
+        return $checkoutPreview;
+    }
+
+    /** Only the product and quantity come from the client; the price is the server's (P3-11). */
+    public function add(int $cashierId, int $productId, int $qty, ?int $variantId = null, ?int $unitId = null): Cart
+    {
+        $product = $this->posCatalog->product($productId) ?? throw $this->unavailable('Produk tidak ditemukan.');
+        $outletId = $this->currentOutlet->id();
+
+        if ($variantId && $unitId) {
+            throw $this->unavailable('Varian dan satuan jual tidak bisa dipilih bersamaan.');
+        }
+
+        if ($variantId) {
+            // P5-01: a variant carries its own stock/price; the parent product's are not used for selling.
+            $variant = $this->variantLookup->get($variantId, $outletId);
+
+            if (! $variant || $variant['product_id'] !== $product->id) {
+                throw $this->unavailable('Varian tidak ditemukan.');
+            }
+
+            $available = (int) $variant['stock'];
+            $unitPrice = $variant['sell_price'];
+        } elseif ($unitId) {
+            if (! $this->capabilities->allows('retail.uom.manage')) {
+                throw $this->unavailable('Satuan jual tidak tersedia.');
+            }
+
+            $unit = $this->unitLookup->get($unitId);
+
+            if (! $unit || $unit['product_id'] !== $product->id) {
+                throw $this->unavailable('Satuan jual tidak ditemukan.');
+            }
+
+            // P5-02: qty is in the unit's own packaging; stock is the product's base-unit stock.
+            $available = intdiv($product->stockAt($outletId), max(1, (int) $unit['conversion_factor']));
+            $unitPrice = $unit['sell_price'];
+        } else {
+            if (! $product->isAvailableAt($outletId)) {
+                throw $this->unavailable('Produk tidak dijual di outlet ini.');
+            }
+
+            if ($this->posCatalog->soldPerVariant([$product->id]) !== []) {
+                throw $this->unavailable('Produk ini dijual per varian. Pindai atau cari kode variannya.');
+            }
+
+            $available = $product->stockAt($outletId);
+            $unitPrice = $product->priceAt($outletId);
+        }
+
+        $this->ensureStock($available, $qty);
+
+        // One line per product, variant and unit. Only the active cart: a held cart that holds the
+        // same product keeps its own line.
+        $cart = Cart::where('cashier_id', $cashierId)
+            ->active()
+            ->where('product_id', $product->id)
+            ->where('product_variant_id', $variantId)
+            ->where('product_unit_id', $unitId)
+            ->first();
+
+        if ($cart) {
+            $cart->increment('qty', $qty);
+            $cart->price = $unitPrice * $cart->qty;
+            $cart->save();
+
+            return $cart;
+        }
+
+        return Cart::create([
+            'cashier_id' => $cashierId,
+            'product_id' => $product->id,
+            'product_variant_id' => $variantId,
+            'product_unit_id' => $unitId,
+            'qty' => $qty,
+            'price' => $unitPrice * $qty,
+        ]);
+    }
+
+    public function updateQty(int $cashierId, int $cartId, int $qty): Cart
+    {
+        $cart = $this->line($cashierId, $cartId);
+        $outletId = $this->currentOutlet->id();
+
+        if ($cart->product_variant_id) {
+            $variant = $this->variantLookup->get($cart->product_variant_id, $outletId);
+            $available = $variant['stock'] ?? 0;
+            $unitPrice = $variant['sell_price'] ?? 0;
+        } elseif ($cart->product_unit_id) {
+            $unit = $this->unitLookup->get($cart->product_unit_id);
+            $available = intdiv($cart->product->stockAt($outletId), max(1, (int) ($unit['conversion_factor'] ?? 1)));
+            $unitPrice = $unit['sell_price'] ?? 0;
+        } else {
+            $available = $cart->product->stockAt($outletId);
+            $unitPrice = $cart->product->priceAt($outletId);
+        }
+
+        $this->ensureStock($available, $qty);
+        $cart->update(['qty' => $qty, 'price' => $unitPrice * $qty]);
+
+        return $cart;
+    }
+
+    public function remove(int $cashierId, int $cartId): void
+    {
+        $this->line($cashierId, $cartId)->delete();
+    }
+
+    /** Parks the active cart. @return array{hold_id: string, label: string} */
+    public function hold(int $cashierId, ?string $label): array
+    {
+        $holdId = 'HOLD-'.strtoupper(uniqid());
+        $label = $label ?: 'Transaksi '.now()->format('H:i');
+
+        $held = Cart::where('cashier_id', $cashierId)
+            ->active()
+            ->update(['hold_id' => $holdId, 'hold_label' => $label, 'held_at' => now()]);
+
+        if ($held === 0) {
+            throw new ApiException(422, 'cart_empty', 'Keranjang kosong, tidak ada yang bisa ditahan');
+        }
+
+        return ['hold_id' => $holdId, 'label' => $label];
+    }
+
+    /** Lines of the held carts, grouped by hold id. */
+    public function held(int $cashierId): Collection
+    {
+        return Cart::with('product:id,title,sell_price,image')
+            ->where('cashier_id', $cashierId)
+            ->held()
+            ->get()
+            ->groupBy('hold_id');
+    }
+
+    public function resume(int $cashierId, string $holdId): void
+    {
+        if (Cart::where('cashier_id', $cashierId)->active()->exists()) {
+            throw new ApiException(422, 'active_cart_exists', 'Selesaikan atau tahan transaksi aktif terlebih dahulu');
+        }
+
+        $resumed = Cart::where('cashier_id', $cashierId)
+            ->forHold($holdId)
+            ->update(['hold_id' => null, 'hold_label' => null, 'held_at' => null]);
+
+        $this->ensureHoldFound($resumed);
+    }
+
+    public function clearHold(int $cashierId, string $holdId): void
+    {
+        $this->ensureHoldFound(Cart::where('cashier_id', $cashierId)->forHold($holdId)->delete());
+    }
+
+    /** P3-12: another cashier's line answers the same as a missing one. */
+    private function line(int $cashierId, int $cartId): Cart
+    {
+        return Cart::with('product')->whereKey($cartId)->where('cashier_id', $cashierId)->first()
+            ?? throw new ApiException(404, 'not_found', 'Item keranjang tidak ditemukan');
+    }
+
+    private function ensureStock(int $available, int $qty): void
+    {
+        if ($available < $qty) {
+            throw new ApiException(422, 'insufficient_stock', 'Stok tidak mencukupi. Tersedia: '.$available);
+        }
+    }
+
+    private function ensureHoldFound(int $lines): void
+    {
+        if ($lines === 0) {
+            throw new ApiException(404, 'not_found', 'Transaksi ditahan tidak ditemukan');
+        }
+    }
+
+    private function unavailable(string $message): ApiException
+    {
+        return new ApiException(422, 'product_unavailable', $message);
+    }
+}

@@ -4,8 +4,10 @@ namespace App\Domain\Core\Sales\Services;
 
 use App\Domain\Core\Inventory\Services\StockMutationService;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
+use App\Support\Api\ApiException;
 
 /**
  * Takes sold quantities out of stock and writes one `sale` row per line to the stock ledger (P3-07),
@@ -27,7 +29,7 @@ class SaleStockService
         private readonly UnitLookup $unitLookup
     ) {}
 
-    public function commit(Transaction $transaction, ?int $userId = null): void
+    public function commit(Transaction $transaction, ?int $userId = null, bool $requireStock = false): void
     {
         $transaction->loadMissing('details');
 
@@ -48,6 +50,11 @@ class SaleStockService
                     userId: $userId,
                 );
 
+                if ($requireStock) {
+                    $variant = $this->variantLookup->get($detail->product_variant_id, $transaction->outlet_id);
+                    $this->ensureNotOversold($detail, (int) ($variant['stock'] ?? 0));
+                }
+
                 continue;
             }
 
@@ -63,7 +70,7 @@ class SaleStockService
             }
 
             // ADR-0004: stock leaves the outlet the sale belongs to.
-            $this->stockMutationService->recordSale(
+            $mutation = $this->stockMutationService->recordSale(
                 product: $product,
                 transactionId: $transaction->id,
                 outletId: $transaction->outlet_id,
@@ -71,6 +78,18 @@ class SaleStockService
                 invoice: $transaction->invoice,
                 userId: $userId,
             );
+
+            if ($requireStock) {
+                $this->ensureNotOversold($detail, (int) $mutation->stock_after);
+            }
+        }
+    }
+
+    /** Checked after the move, which locks the stock row: a sale at the same moment cannot slip in between. */
+    private function ensureNotOversold(TransactionDetail $detail, int $stockAfter): void
+    {
+        if ($stockAfter < 0) {
+            throw new ApiException(422, 'insufficient_stock', "Stok {$detail->product_title} tidak mencukupi. Sesuaikan jumlahnya lalu coba lagi.");
         }
     }
 }

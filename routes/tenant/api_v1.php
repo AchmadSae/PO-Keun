@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RegionController;
+use App\Http\Controllers\DocumentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->name('auth.')->group(function () {
@@ -56,5 +57,17 @@ Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(fun
 
         Route::middleware('capability:core.catalog.manage')->group(app_path('Domain/Core/Catalog/api_v1.php'));
         require app_path('Domain/Retail/Catalog/api_v1.php');
+
+        Route::middleware('capability:core.pos.checkout')->group(function () {
+            require app_path('Domain/Core/Cashier/api_v1.php');
+            require app_path('Domain/Core/Sales/api_v1.php');
+
+            // The PDFs of the dashboard, under /api/v1 because the proxy serves the rest from the frontend (ADR-0008 §1).
+            Route::prefix('documents/transactions/{invoice}')->middleware('permission:transactions-access')->name('documents.transactions.')->group(function () {
+                Route::get('invoice', [DocumentController::class, 'invoice'])->name('invoice');
+                Route::get('receipt/{size?}', [DocumentController::class, 'receipt'])->name('receipt');
+                Route::get('shipping', [DocumentController::class, 'shipping'])->name('shipping');
+            });
+        });
     });
 });

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Core\Sales\Http\Requests;
 
+use App\Domain\Core\Sales\Services\CheckoutInput;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,6 +46,27 @@ class CheckoutRequest extends FormRequest
             'customer_voucher_id' => ['nullable', 'integer', 'exists:customer_vouchers,id'],
             'bank_account_id' => ['nullable', 'integer', 'exists:bank_accounts,id'],
         ];
+    }
+
+    /** The checkout of the signed-in cashier. $requireStock refuses a sale that would take stock below zero. */
+    public function toInput(bool $requireStock = false): CheckoutInput
+    {
+        return new CheckoutInput(
+            cashierId: $this->user()->id,
+            payLater: $this->boolean('pay_later'),
+            paymentGateway: $this->input('payment_gateway'),
+            hasDueDate: $this->filled('due_date'),
+            dueDate: $this->input('due_date'),
+            manualDiscount: (int) $this->input('discount', 0),
+            shippingCost: (int) $this->input('shipping_cost', 0),
+            redeemPoints: (int) $this->input('redeem_points', 0),
+            cash: (int) $this->input('cash'),
+            customerId: $this->input('customer_id'),
+            customerLookupId: $this->filled('customer_id') ? $this->integer('customer_id') : null,
+            voucherId: $this->filled('customer_voucher_id') ? $this->integer('customer_voucher_id') : null,
+            bankAccountId: $this->input('bank_account_id'),
+            requireStock: $requireStock,
+        );
     }
 
     public function messages(): array

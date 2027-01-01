@@ -56,9 +56,9 @@ foreach (['apitest', 'apitest-retail'] as $slug) {
             ->forceFill(['name' => 'Sekali Pakai', 'password' => $password, 'must_change_password' => false, 'email_verified_at' => now()])->save();
 
         // Left behind by an interrupted run.
-        $admin = User::where('email', 'arya@gmail.com')->firstOrFail();
-        CashierShift::withoutOutletScope()->where('user_id', $admin->id)->where('status', 'open')->update(['status' => 'closed', 'closed_at' => now()]);
-        Cart::withoutOutletScope()->where('cashier_id', $admin->id)->delete();
+        $sellers = User::whereIn('email', ['arya@gmail.com', "owner@{$slug}.test"])->pluck('id');
+        CashierShift::withoutOutletScope()->whereIn('user_id', $sellers)->where('status', 'open')->update(['status' => 'closed', 'closed_at' => now()]);
+        Cart::withoutOutletScope()->whereIn('cashier_id', $sellers)->delete();
 
         // Stock transfers keep their outlets, so the receiving outlet is permanent.
         Outlet::firstOrCreate(['code' => 'APT-2'], ['name' => 'Outlet Uji 2', 'active' => true]);

@@ -242,7 +242,7 @@
     {
       "key": "api-v1",
       "title": "API v1 (FE terpisah)",
-      "module": "Platform-wide, Core/Outlet",
+      "module": "Platform-wide, Core/Outlet, Core/Cashier, Core/Sales",
       "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`.",
       "match": ["/api/v1/*"]
     }
@@ -284,6 +284,18 @@
     },
     "PATCH /api/v1/profile": {
       "notes": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`."
+    },
+    "POST /api/v1/cart/items": {
+      "notes": "Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.",
+      "body": {"product_id": 1, "qty": 1}
+    },
+    "POST /api/v1/transactions": {
+      "notes": "Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.",
+      "body": {"cash": 100000, "discount": 0, "shipping_cost": 0}
+    },
+    "POST /api/v1/cashier-shifts/{cashierShift}/close": {
+      "notes": "Menutup shift kasir lain butuh permission `cashier-shifts-force-close` dan konfirmasi password (423 tanpa itu).",
+      "body": {"actual_cash": 100000}
     },
     "POST /confirm-password": {
       "summary": "Konfirmasi password (syarat endpoint bertanda konfirmasi password terbaru)",

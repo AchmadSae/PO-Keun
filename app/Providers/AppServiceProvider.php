@@ -127,7 +127,7 @@ class AppServiceProvider extends ServiceProvider
         $id = '[0-9]{1,18}';
 
         Route::patterns(array_fill_keys([
-            'auditLog', 'bankAccount', 'cart_id', 'cashierShift', 'category', 'crmCampaign', 'crm_campaign',
+            'auditLog', 'bankAccount', 'cartItem', 'cart_id', 'cashierShift', 'category', 'crmCampaign', 'crm_campaign',
             'customer', 'customerSegment', 'customer_segment', 'customer_voucher', 'fnbOrderQueue',
             'fnbReservation', 'goodsReceiving', 'item', 'log', 'member', 'modifier_group', 'outlet', 'payable',
             'pricing_rule', 'product', 'productAttribute', 'productUnit', 'productVariant', 'purchaseOrder',

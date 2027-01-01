@@ -73,6 +73,17 @@ Bentuk: `{"message": "...", "code": "...", "errors": {...}}`. `message` untuk di
 | 500 | `server_error` | kesalahan server, tanpa detail internal | tampilkan pesan |
 | 503 | `tenant_inactive` | toko dinonaktifkan | tampilkan pesan |
 
+Kode tambahan dari kartu modul, semuanya untuk ditampilkan lewat `message`:
+
+| Status | `code` | Arti | Kartu |
+|---|---|---|---|
+| 422 | `cart_empty` | tidak ada barang untuk dibayar atau ditahan (juga pada klik bayar kedua) | P7-06.3 |
+| 422 | `active_cart_exists` | keranjang aktif harus diselesaikan atau ditahan dulu | P7-06.3 |
+| 422 | `product_unavailable` | produk, varian, atau satuan tidak bisa dijual di outlet ini | P7-06.3 |
+| 422 | `insufficient_stock` | stok kurang, juga bila berubah saat checkout; keranjang tetap ada | P7-06.3 |
+| 422 | `payment_gateway_unavailable` | metode pembayaran belum dikonfigurasi; transaksi tidak dibuat | P7-06.3 |
+| 422 | `already_paid` | transaksi sudah dibayar | P7-06.3 |
+
 Berbeda dengan dashboard dan endpoint publik: di `/api/v1`, capability yang tidak aktif membalas `403`, bukan `404`, karena pengguna sudah dikenal. Endpoint publik tetap `404`.
 
 Sekarang `EnforceAbsoluteSessionLifetime` dan `EnsureRecentPasswordConfirmation` selalu redirect, dan `EnsureCapability` membalas 404 untuk semua `api/*`. P7-06.2 harus menyesuaikan ketiganya.

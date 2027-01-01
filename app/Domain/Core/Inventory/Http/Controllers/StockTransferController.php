@@ -2,10 +2,10 @@
 
 namespace App\Domain\Core\Inventory\Http\Controllers;
 
-use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Inventory\Http\Requests\StoreStockTransferRequest;
 use App\Domain\Core\Inventory\Models\StockTransfer;
+use App\Domain\Core\Inventory\Services\InventoryProductSearch;
 use App\Domain\Core\Inventory\Services\StockTransferService;
-use App\Domain\Core\Outlet\Models\Outlet;
 use App\Domain\Shared\Outlet\CurrentOutlet;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +17,7 @@ class StockTransferController extends Controller
 {
     public function __construct(
         private readonly StockTransferService $stockTransferService,
+        private readonly InventoryProductSearch $products,
         private readonly CurrentOutlet $currentOutlet
     ) {}
 
@@ -30,11 +31,10 @@ class StockTransferController extends Controller
         ];
 
         $transfers = StockTransfer::query()
-            ->where(fn ($query) => $query->where('from_outlet_id', $outletId)->orWhere('to_outlet_id', $outletId))
+            ->involving($outletId)
             ->with(['fromOutlet:id,name', 'toOutlet:id,name'])
             ->withCount('items')
-            ->when($filters['search'], fn ($query, $search) => $query->whereLike('code', '%'.$search.'%'))
-            ->when($filters['status'], fn ($query, $status) => $query->where('status', $status))
+            ->filter($filters)
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -52,53 +52,26 @@ class StockTransferController extends Controller
 
         $availableProducts = blank($search)
             ? collect()
-            : Product::query()
-                ->with('category:id,name')
-                ->where(function ($builder) use ($search) {
-                    $builder
-                        ->whereLike('title', '%'.$search.'%')
-                        ->orWhereLike('barcode', '%'.$search.'%')
-                        ->orWhereLike('sku', '%'.$search.'%');
-                })
-                ->withOutletFigures($outletId)
-                ->orderBy('title')
+            : $this->products->query($outletId, $search)
                 ->limit(20)
                 ->get()
-                ->each(fn (Product $product) => $product->setAttribute('stock', (int) $product->outlet_stock));
+                ->each(fn ($product) => $product->setAttribute('stock', (int) $product->outlet_stock));
 
         return Inertia::render('Dashboard/StockTransfers/Create', [
-            'outlets' => Outlet::query()->active()->where('id', '!=', $outletId)->orderBy('name')->get(['id', 'name']),
-            'fromOutletName' => $this->currentOutlet->outlet()?->name ?? Outlet::default()?->name,
+            'outlets' => $this->stockTransferService->destinations($outletId),
+            'fromOutletName' => $this->stockTransferService->outletName($outletId),
             'availableProducts' => $availableProducts,
             'productFilters' => ['search' => $search],
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreStockTransferRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'to_outlet_id' => ['required', 'integer', 'exists:outlets,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
-        ]);
-
-        $fromOutletId = $this->currentOutlet->idOrDefault();
-
-        if ((int) $data['to_outlet_id'] === $fromOutletId) {
-            return back()->withErrors(['to_outlet_id' => 'Outlet tujuan harus berbeda dari outlet asal.']);
-        }
-
-        if (! Outlet::query()->active()->whereKey($data['to_outlet_id'])->exists()) {
-            return back()->withErrors(['to_outlet_id' => 'Outlet tujuan tidak aktif.']);
-        }
-
         $transfer = $this->stockTransferService->create(
-            fromOutletId: $fromOutletId,
-            toOutletId: (int) $data['to_outlet_id'],
-            items: $data['items'],
-            notes: $data['notes'] ?? null,
+            fromOutletId: $this->currentOutlet->idOrDefault(),
+            toOutletId: $request->integer('to_outlet_id'),
+            items: $request->validated('items'),
+            notes: $request->validated('notes'),
             userId: $request->user()->id,
         );
 
@@ -124,7 +97,7 @@ class StockTransferController extends Controller
 
     public function send(Request $request, StockTransfer $stockTransfer): RedirectResponse
     {
-        $this->assertOutlet($stockTransfer->from_outlet_id, 'Anda harus berada di outlet asal untuk mengirim transfer ini.');
+        $this->stockTransferService->assertAtSource($stockTransfer);
 
         $this->stockTransferService->send($stockTransfer, $request->user()->id);
 
@@ -133,7 +106,7 @@ class StockTransferController extends Controller
 
     public function receive(Request $request, StockTransfer $stockTransfer): RedirectResponse
     {
-        $this->assertOutlet($stockTransfer->to_outlet_id, 'Anda harus berada di outlet tujuan untuk menerima transfer ini.');
+        $this->stockTransferService->assertAtDestination($stockTransfer);
 
         $this->stockTransferService->receive($stockTransfer, $request->user()->id);
 
@@ -142,17 +115,10 @@ class StockTransferController extends Controller
 
     public function cancel(Request $request, StockTransfer $stockTransfer): RedirectResponse
     {
-        $this->assertOutlet($stockTransfer->from_outlet_id, 'Anda harus berada di outlet asal untuk membatalkan transfer ini.');
+        $this->stockTransferService->assertAtSource($stockTransfer);
 
         $this->stockTransferService->cancel($stockTransfer, $request->user()->id);
 
         return back()->with('success', 'Transfer stok berhasil dibatalkan.');
-    }
-
-    private function assertOutlet(int $outletId, string $message): void
-    {
-        if ($this->currentOutlet->idOrDefault() !== $outletId) {
-            abort(403, $message);
-        }
     }
 }

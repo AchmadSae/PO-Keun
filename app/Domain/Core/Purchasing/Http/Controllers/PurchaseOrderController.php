@@ -2,18 +2,22 @@
 
 namespace App\Domain\Core\Purchasing\Http\Controllers;
 
-use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Core\Purchasing\Http\Requests\StorePurchaseOrderRequest;
 use App\Domain\Core\Purchasing\Models\PurchaseOrder;
-use App\Domain\Core\Purchasing\Models\Supplier;
 use App\Domain\Core\Purchasing\Services\PurchaseOrderService;
+use App\Domain\Core\Purchasing\Services\PurchasingOptions;
+use App\Http\Controllers\Concerns\FlashesRefusals;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class PurchaseOrderController extends Controller
 {
+    use FlashesRefusals;
+
     public function __construct(
-        private readonly PurchaseOrderService $purchaseOrderService
+        private readonly PurchaseOrderService $purchaseOrderService,
+        private readonly PurchasingOptions $options
     ) {}
 
     public function index(Request $request)
@@ -31,12 +35,10 @@ class PurchaseOrderController extends Controller
         ])->withCount('items as items_count')
             ->orderByDesc('created_at');
 
-        $query->when($filters['status'], fn ($q, $s) => $q->where('status', $s))
-            ->when($filters['supplier'], fn ($q, $s) => $q->where('supplier_id', $s))
-            ->when($filters['search'], fn ($q, $s) => $q->whereLike('document_number', "%{$s}%"));
+        $query->filter($filters);
 
         $orders = $query->paginate(10)->withQueryString();
-        $suppliers = Supplier::orderBy('name')->get(['id', 'name']);
+        $suppliers = $this->options->suppliers()->get();
 
         return Inertia::render('Dashboard/PurchaseOrders/Index', [
             'orders' => $orders,
@@ -47,8 +49,8 @@ class PurchaseOrderController extends Controller
 
     public function create()
     {
-        $suppliers = Supplier::orderBy('name')->get(['id', 'name']);
-        $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'buy_price', 'stock']);
+        $suppliers = $this->options->suppliers()->get();
+        $products = $this->options->products()->get();
 
         return Inertia::render('Dashboard/PurchaseOrders/Create', [
             'suppliers' => $suppliers,
@@ -56,19 +58,9 @@ class PurchaseOrderController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StorePurchaseOrderRequest $request)
     {
-        $data = $request->validate([
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'document_number' => ['nullable', 'string', 'max:100'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.qty_ordered' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
-        ]);
-
-        $order = $this->purchaseOrderService->createOrder($data, $data['items'], $request->user()->id);
+        $order = $this->purchaseOrderService->createOrder($request->validated(), $request->validated('items'), $request->user()->id);
 
         return redirect()
             ->route('purchase-orders.show', $order)
@@ -92,29 +84,25 @@ class PurchaseOrderController extends Controller
         ]);
     }
 
-    public function placeOrder(Request $request, PurchaseOrder $purchaseOrder)
+    public function placeOrder(PurchaseOrder $purchaseOrder)
     {
-        if ($purchaseOrder->status !== 'draft') {
-            return back()->with('error', 'Hanya PO dengan status draft yang bisa dipesan.');
-        }
+        return $this->orFlash(function () use ($purchaseOrder) {
+            $this->purchaseOrderService->placeOrder($purchaseOrder);
 
-        $this->purchaseOrderService->placeOrder($purchaseOrder);
-
-        return redirect()
-            ->route('purchase-orders.show', $purchaseOrder)
-            ->with('success', 'Purchase order berhasil dipesan.');
+            return redirect()
+                ->route('purchase-orders.show', $purchaseOrder)
+                ->with('success', 'Purchase order berhasil dipesan.');
+        });
     }
 
-    public function cancel(Request $request, PurchaseOrder $purchaseOrder)
+    public function cancel(PurchaseOrder $purchaseOrder)
     {
-        if (! in_array($purchaseOrder->status, ['draft', 'ordered', 'partial_received'])) {
-            return back()->with('error', 'PO tidak dapat dibatalkan.');
-        }
+        return $this->orFlash(function () use ($purchaseOrder) {
+            $this->purchaseOrderService->cancelOrder($purchaseOrder);
 
-        $this->purchaseOrderService->cancelOrder($purchaseOrder);
-
-        return redirect()
-            ->route('purchase-orders.index')
-            ->with('success', 'Purchase order dibatalkan.');
+            return redirect()
+                ->route('purchase-orders.index')
+                ->with('success', 'Purchase order dibatalkan.');
+        });
     }
 }

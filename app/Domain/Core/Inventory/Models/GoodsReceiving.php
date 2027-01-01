@@ -6,6 +6,7 @@ use App\Domain\Core\Purchasing\Models\PurchaseOrder;
 use App\Domain\Core\Purchasing\Models\Supplier;
 use App\Domain\Shared\Outlet\BelongsToOutlet;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,6 +27,15 @@ class GoodsReceiving extends Model
     protected $casts = [
         'received_at' => 'datetime',
     ];
+
+    /** List filters of the dashboard and /api/v1; empty ones are ignored. */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['search'] ?? null, fn ($q, $value) => $q->where('document_number', 'ilike', "%{$value}%"))
+            ->when($filters['purchase_order_id'] ?? null, fn ($q, $value) => $q->where('purchase_order_id', $value))
+            ->when($filters['supplier_id'] ?? null, fn ($q, $value) => $q->where('supplier_id', $value));
+    }
 
     public function purchaseOrder()
     {

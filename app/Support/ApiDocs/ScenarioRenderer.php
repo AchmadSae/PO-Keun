@@ -214,7 +214,8 @@ JS;
     {
         $steps = [];
         foreach ($this->endpoints as $key => $endpoint) {
-            if ($endpoint['params'] === [] && array_diff($endpoint['permissions'], $allowed) !== []) {
+            // One of the listed permissions is enough (permission:a|b).
+            if ($endpoint['params'] === [] && $endpoint['permissions'] !== [] && array_intersect($endpoint['permissions'], $allowed) === []) {
                 $steps[] = ['call' => $key, 'title' => 'sebagai kasir', 'status' => 403, 'body' => [], 'query' => [], 'json' => true];
             }
         }

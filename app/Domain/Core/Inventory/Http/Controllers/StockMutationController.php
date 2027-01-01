@@ -22,10 +22,7 @@ class StockMutationController extends Controller
 
         $stockMutations = StockMutation::query()
             ->with(['product:id,title,barcode,sku', 'creator:id,name'])
-            ->when($filters['product_id'], fn ($query, $productId) => $query->where('product_id', $productId))
-            ->when($filters['mutation_type'], fn ($query, $mutationType) => $query->where('mutation_type', $mutationType))
-            ->when($filters['date_from'], fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($filters['date_to'], fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
+            ->filter($filters)
             ->latest()
             ->paginate(15)
             ->withQueryString();

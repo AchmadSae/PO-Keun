@@ -11,8 +11,6 @@ use Inertia\Response;
 
 class ProductBatchController extends Controller
 {
-    private const NEAR_EXPIRY_DAYS = 30;
-
     public function index(Request $request): Response
     {
         $filters = [
@@ -20,22 +18,8 @@ class ProductBatchController extends Controller
             'status' => $request->input('status'),
         ];
 
-        $today = now()->toDateString();
-        $nearExpiryDate = now()->addDays(self::NEAR_EXPIRY_DAYS)->toDateString();
-
         $batches = GoodsReceivingItem::query()
-            ->whereNotNull('batch_number')
-            ->whereHas('goodsReceiving')
-            ->with([
-                'product:id,title,barcode,sku',
-                'goodsReceiving:id,document_number,outlet_id,received_at',
-                'goodsReceiving.outlet:id,name',
-            ])
-            ->when($filters['product_id'], fn ($q, $id) => $q->where('product_id', $id))
-            ->when($filters['status'] === 'expired', fn ($q) => $q->whereDate('expiry_date', '<', $today))
-            ->when($filters['status'] === 'expiring_soon', fn ($q) => $q->whereDate('expiry_date', '>=', $today)->whereDate('expiry_date', '<=', $nearExpiryDate))
-            ->orderByRaw('expiry_date is null')
-            ->orderBy('expiry_date')
+            ->batches($request->integer('product_id') ?: null, $filters['status'])
             ->paginate(20)
             ->withQueryString();
 
@@ -43,7 +27,7 @@ class ProductBatchController extends Controller
             'batches' => $batches,
             'products' => Product::query()->where('requires_batch_tracking', true)->orderBy('title')->get(['id', 'title']),
             'filters' => $filters,
-            'nearExpiryDays' => self::NEAR_EXPIRY_DAYS,
+            'nearExpiryDays' => GoodsReceivingItem::NEAR_EXPIRY_DAYS,
         ]);
     }
 }

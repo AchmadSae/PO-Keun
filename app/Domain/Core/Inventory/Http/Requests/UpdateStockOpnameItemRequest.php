@@ -18,4 +18,12 @@ class UpdateStockOpnameItemRequest extends FormRequest
             'adjustment_reason' => ['nullable', 'string', 'max:255'],
         ];
     }
+
+    /** Null when the product has not been counted yet. */
+    public function physicalStock(): ?int
+    {
+        $counted = $this->validated('physical_stock');
+
+        return $counted === null ? null : (int) $counted;
+    }
 }

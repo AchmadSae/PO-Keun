@@ -7,6 +7,7 @@ use App\Domain\Core\Purchasing\Models\PurchaseOrder;
 use App\Domain\Core\Purchasing\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PurchaseOrderService
 {
@@ -68,6 +69,7 @@ class PurchaseOrderService
     public function placeOrder(PurchaseOrder $order): void
     {
         DB::transaction(function () use ($order) {
+            $this->lockInStatus($order, ['draft'], 'Hanya PO dengan status draft yang bisa dipesan.');
             $before = $order->replicate();
 
             $order->update([
@@ -90,6 +92,7 @@ class PurchaseOrderService
     public function cancelOrder(PurchaseOrder $order): void
     {
         DB::transaction(function () use ($order) {
+            $this->lockInStatus($order, ['draft', ...PurchaseOrder::RECEIVABLE], 'PO tidak dapat dibatalkan.');
             $before = $order->replicate();
 
             $order->update([
@@ -106,5 +109,15 @@ class PurchaseOrderService
                 meta: ['purchase_order_id' => $order->id],
             );
         });
+    }
+
+    /** @param array<int, string> $expected */
+    private function lockInStatus(PurchaseOrder $order, array $expected, string $message): void
+    {
+        PurchaseOrder::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+        if (! in_array($order->refresh()->status, $expected, true)) {
+            throw ValidationException::withMessages(['purchase_order' => $message]);
+        }
     }
 }

@@ -10079,7 +10079,8 @@
                                             "string",
                                             "null"
                                         ],
-                                        "maxLength": 100
+                                        "maxLength": 100,
+                                        "description": "Aturan lain: `unique:purchase_orders,document_number`"
                                     },
                                     "items": {
                                         "type": "array",
@@ -10533,8 +10534,7 @@
                                         "type": [
                                             "integer",
                                             "null"
-                                        ],
-                                        "description": "Aturan lain: `exists:goods_receivings,id`"
+                                        ]
                                     },
                                     "items": {
                                         "type": "array",
@@ -26246,6 +26246,79 @@
                 "operationId": "api.v1.categories.show"
             }
         },
+        "/api/v1/documents/payables/{payable}": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Payable",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `payables-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.documents.payables` · `DocumentController@payable`",
+                "parameters": [
+                    {
+                        "name": "payable",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payable ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "payables-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.documents.payables"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
         "/api/v1/documents/transactions/{invoice}/invoice": {
             "get": {
                 "tags": [
@@ -26439,6 +26512,271 @@
                     "core.pos.checkout"
                 ],
                 "operationId": "api.v1.documents.transactions.shipping"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/goods-receivings": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Terima barang dari PO",
+                "description": "PO harus `ordered` atau `partial_received`. Jumlah melebihi sisa pesanan: 422. Satu item PO boleh ditulis beberapa kali untuk batch yang berbeda. Stok masuk ke outlet aktif dan nilainya menambah hutang PO.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `goods-receivings-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.goods-receivings.store` · `GoodsReceivingController@store`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreGoodsReceivingRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`GoodsReceivingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/GoodsReceivingResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "goods-receivings-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.goods-receivings.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar penerimaan barang outlet aktif",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `goods-receivings-access`, `supplier-returns-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.goods-receivings.index` · `GoodsReceivingController@index`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "purchase_order_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "supplier_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "goods-receivings-access",
+                    "supplier-returns-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.goods-receivings.index"
+            }
+        },
+        "/api/v1/goods-receivings/{goodsReceiving}": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Detail penerimaan barang",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `goods-receivings-access`, `supplier-returns-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.goods-receivings.show` · `GoodsReceivingController@show`",
+                "parameters": [
+                    {
+                        "name": "goodsReceiving",
+                        "in": "path",
+                        "required": true,
+                        "description": "The goods receiving ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`GoodsReceivingResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/GoodsReceivingResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "goods-receivings-access",
+                    "supplier-returns-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.goods-receivings.show"
             },
             "servers": [
                 {
@@ -26748,6 +27086,95 @@
                     "core.pos.checkout"
                 ],
                 "operationId": "api.v1.held-carts.resume"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/inventory/products": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Cari produk untuk dokumen stok, dengan stok di outlet aktif",
+                "description": "`stock` adalah stok di outlet aktif. Untuk produk yang dicatat per batch, `requires_batch_tracking` bernilai true.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-create`, `stock-transfers-create`, `stock-mutations-access`, `product-batches-access`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.inventory.products` · `InventoryProductController@index`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-create",
+                    "stock-transfers-create",
+                    "stock-mutations-access",
+                    "product-batches-access"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.inventory.products"
             },
             "servers": [
                 {
@@ -27500,6 +27927,604 @@
                     }
                 ],
                 "operationId": "api.v1.outlets.switch"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/payables": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Catat hutang manual",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `payables-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.payables.store` · `PayableController@store`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StorePayableRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`PayableResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PayableResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "payments"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "payables-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.payables.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar hutang",
+                "description": "Hutang milik toko, sama di semua outlet. `status` mengikuti jatuh tempo: hutang yang belum lunas menjadi `overdue` dengan sendirinya.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `payables-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.payables.index` · `PayableController@index`",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "unpaid",
+                                "partial",
+                                "paid",
+                                "overdue",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "invoice",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    },
+                    {
+                        "name": "due_from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "due_to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "payables-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.payables.index"
+            }
+        },
+        "/api/v1/payables/bank-accounts": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Rekening untuk membayar hutang",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `payables-pay`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.payables.bank-accounts` · `PayableController@bankAccounts`",
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "payables-pay"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.payables.bank-accounts"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/payables/supplier-statement": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Rekap hutang satu supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `payables-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.payables.supplier-statement` · `PayableController@supplierStatement`",
+                "parameters": [
+                    {
+                        "name": "supplier_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "supplier": {
+                                                    "$ref": "#/components/schemas/SupplierResource"
+                                                },
+                                                "payables": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/PayableResource"
+                                                    }
+                                                },
+                                                "aging_summary": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "bucket": {
+                                                                "type": "string"
+                                                            },
+                                                            "count": {
+                                                                "type": "integer",
+                                                                "minimum": 0
+                                                            },
+                                                            "total": {
+                                                                "type": "string"
+                                                            },
+                                                            "paid": {
+                                                                "type": "string"
+                                                            },
+                                                            "remaining": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "bucket",
+                                                            "count",
+                                                            "total",
+                                                            "paid",
+                                                            "remaining"
+                                                        ]
+                                                    }
+                                                },
+                                                "total_outstanding": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "supplier",
+                                                "payables",
+                                                "aging_summary",
+                                                "total_outstanding"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "payables-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.payables.supplier-statement"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/payables/{payable}": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Detail hutang dan pembayarannya",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `payables-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.payables.show` · `PayableController@show`",
+                "parameters": [
+                    {
+                        "name": "payable",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payable ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PayableResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PayableResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "payments"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "payables-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.payables.show"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/payables/{payable}/pay": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Bayar hutang",
+                "description": "Nominal melebihi sisa hutang: 422. Respons berisi hutang setelah pembayaran.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `payables-pay`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.payables.pay` · `PayableController@pay`",
+                "parameters": [
+                    {
+                        "name": "payable",
+                        "in": "path",
+                        "required": true,
+                        "description": "The payable ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PayPayableRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`PayableResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PayableResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "payments"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "payables-pay"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.payables.pay"
             },
             "servers": [
                 {
@@ -29883,6 +30908,106 @@
                 }
             ]
         },
+        "/api/v1/product-batches": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Batch dan tanggal kedaluwarsa barang yang diterima",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `product-batches-access`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.product-batches.index` · `ProductBatchController@index`",
+                "parameters": [
+                    {
+                        "name": "product_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "expired",
+                                "expiring_soon",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "product-batches-access"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.product-batches.index"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
         "/api/v1/products": {
             "post": {
                 "tags": [
@@ -31132,6 +32257,654 @@
                 ],
                 "operationId": "api.v1.profile.show"
             }
+        },
+        "/api/v1/purchase-orders": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Buat PO",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `purchase-orders-create`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.purchase-orders.store` · `PurchaseOrderController@store`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StorePurchaseOrderRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`PurchaseOrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PurchaseOrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items",
+                                                        "payable"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "purchase-orders-create"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.purchase-orders.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar PO",
+                "description": "PO milik toko, sama di semua outlet. `receivable=1` hanya menampilkan PO yang masih bisa diterima.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `purchase-orders-access`, `goods-receivings-create`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.purchase-orders.index` · `PurchaseOrderController@index`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "ordered",
+                                "partial_received",
+                                "completed",
+                                "cancelled",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "receivable",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "purchase-orders-access",
+                    "goods-receivings-create"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.purchase-orders.index"
+            }
+        },
+        "/api/v1/purchase-orders/{purchaseOrder}": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Detail PO, dengan sisa yang belum diterima dan hutangnya",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `purchase-orders-access`, `goods-receivings-create`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.purchase-orders.show` · `PurchaseOrderController@show`",
+                "parameters": [
+                    {
+                        "name": "purchaseOrder",
+                        "in": "path",
+                        "required": true,
+                        "description": "The purchase order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PurchaseOrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PurchaseOrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items",
+                                                        "payable"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "purchase-orders-access",
+                    "goods-receivings-create"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.purchase-orders.show"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/purchase-orders/{purchaseOrder}/cancel": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Batalkan PO",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `purchase-orders-update`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.purchase-orders.cancel` · `PurchaseOrderController@cancel`",
+                "parameters": [
+                    {
+                        "name": "purchaseOrder",
+                        "in": "path",
+                        "required": true,
+                        "description": "The purchase order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PurchaseOrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PurchaseOrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items",
+                                                        "payable"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "purchase-orders-update"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.purchase-orders.cancel"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/purchase-orders/{purchaseOrder}/place": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Pesan PO ke supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `purchase-orders-update`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.purchase-orders.place` · `PurchaseOrderController@place`",
+                "parameters": [
+                    {
+                        "name": "purchaseOrder",
+                        "in": "path",
+                        "required": true,
+                        "description": "The purchase order ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PurchaseOrderResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PurchaseOrderResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items",
+                                                        "payable"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "purchase-orders-update"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.purchase-orders.place"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/purchasing/products": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Pilihan produk untuk PO dan retur supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `purchase-orders-create`, `supplier-returns-create`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.purchasing.products` · `PurchasingOptionsController@products`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "purchase-orders-create",
+                    "supplier-returns-create"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.purchasing.products"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/purchasing/suppliers": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Pilihan supplier untuk form dan filter pembelian",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `purchase-orders-access`, `purchase-orders-create`, `supplier-returns-access`, `supplier-returns-create`, `payables-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.purchasing.suppliers` · `PurchasingOptionsController@suppliers`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "purchase-orders-access",
+                    "purchase-orders-create",
+                    "supplier-returns-access",
+                    "supplier-returns-create",
+                    "payables-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.purchasing.suppliers"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
         },
         "/api/v1/regions/districts": {
             "get": {
@@ -33251,6 +35024,2287 @@
                 }
             ]
         },
+        "/api/v1/stock-mutations": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Riwayat mutasi stok outlet aktif",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-mutations-access`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-mutations.index` · `StockMutationController@index`",
+                "parameters": [
+                    {
+                        "name": "product_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "mutation_type",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "in",
+                                "out",
+                                "adjustment",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "date_from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "date_to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-mutations-access"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-mutations.index"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-opnames": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Mulai stock opname",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-opnames.store` · `StockOpnameController@store`",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreStockOpnameRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StockOpnameResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockOpnameResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-opnames.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar stock opname outlet aktif",
+                "description": "Hanya stock opname outlet aktif. Detail di outlet lain: 404.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-access`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-opnames.index` · `StockOpnameController@index`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "finalized",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "date_from",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "date_to",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-access"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-opnames.index"
+            }
+        },
+        "/api/v1/stock-opnames/{stockOpname}": {
+            "patch": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Ubah catatan stock opname",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-opnames.update` · `StockOpnameController@update`",
+                "parameters": [
+                    {
+                        "name": "stockOpname",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock opname ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateStockOpnameRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockOpnameResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockOpnameResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-opnames.update"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Detail stock opname",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-access`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-opnames.show` · `StockOpnameController@show`",
+                "parameters": [
+                    {
+                        "name": "stockOpname",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock opname ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockOpnameResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockOpnameResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-access"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-opnames.show"
+            }
+        },
+        "/api/v1/stock-opnames/{stockOpname}/finalize": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Selesaikan stock opname",
+                "description": "Menyamakan stok outlet dengan hitungan fisik. Hanya bisa sekali; berikutnya 422.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-finalize`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-opnames.finalize` · `StockOpnameController@finalize`",
+                "parameters": [
+                    {
+                        "name": "stockOpname",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock opname ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockOpnameResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockOpnameResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-finalize"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-opnames.finalize"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-opnames/{stockOpname}/items": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Tambah produk ke stock opname",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-opnames.items.store` · `StockOpnameController@storeItem`",
+                "parameters": [
+                    {
+                        "name": "stockOpname",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock opname ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreStockOpnameItemRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StockOpnameResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockOpnameResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-opnames.items.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-opnames/{stockOpname}/items/{item}": {
+            "patch": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Isi hitungan fisik satu produk",
+                "description": "`adjustment_reason` wajib bila hitungan fisik berbeda dari stok sistem. `physical_stock: null` mengosongkan hitungan.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `stock-opnames-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-opnames.items.update` · `StockOpnameController@updateItem`",
+                "parameters": [
+                    {
+                        "name": "stockOpname",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock opname ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The item ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateStockOpnameItemRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StockOpnameResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockOpnameResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-opnames-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-opnames.items.update"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-transfers": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Buat transfer stok dari outlet aktif",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-transfers-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-transfers.store` · `StockTransferController@store`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreStockTransferRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`StockTransferResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockTransferResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-transfers-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-transfers.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar transfer stok dari dan ke outlet aktif",
+                "description": "Transfer dari atau ke outlet aktif. Transfer antara dua outlet lain: 404.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `stock-transfers-access`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-transfers.index` · `StockTransferController@index`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "in_transit",
+                                "completed",
+                                "cancelled",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-transfers-access"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-transfers.index"
+            }
+        },
+        "/api/v1/stock-transfers/outlets": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Outlet tujuan yang bisa dipilih",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-transfers-create`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-transfers.outlets` · `StockTransferController@outlets`",
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-transfers-create"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-transfers.outlets"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-transfers/{stockTransfer}": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Detail transfer stok",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-transfers-access`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-transfers.show` · `StockTransferController@show`",
+                "parameters": [
+                    {
+                        "name": "stockTransfer",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock transfer ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockTransferResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockTransferResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-transfers-access"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-transfers.show"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-transfers/{stockTransfer}/cancel": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Batalkan transfer yang belum dikirim",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `stock-transfers-cancel`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-transfers.cancel` · `StockTransferController@cancel`",
+                "parameters": [
+                    {
+                        "name": "stockTransfer",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock transfer ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockTransferResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockTransferResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-transfers-cancel"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-transfers.cancel"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-transfers/{stockTransfer}/receive": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Terima transfer: stok masuk ke outlet tujuan",
+                "description": "Hanya dari outlet tujuan (403 dari outlet asal).\n\n**Akses:** login tenant (sesi)  \n**Permission:** `stock-transfers-receive`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-transfers.receive` · `StockTransferController@receive`",
+                "parameters": [
+                    {
+                        "name": "stockTransfer",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock transfer ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockTransferResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockTransferResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-transfers-receive"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-transfers.receive"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/stock-transfers/{stockTransfer}/send": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Kirim transfer: stok keluar dari outlet asal",
+                "description": "Hanya dari outlet asal (403 dari outlet tujuan). Stok outlet asal tidak cukup: 422.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `stock-transfers-send`  \n**Capability:** `core.inventory.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.stock-transfers.send` · `StockTransferController@send`",
+                "parameters": [
+                    {
+                        "name": "stockTransfer",
+                        "in": "path",
+                        "required": true,
+                        "description": "The stock transfer ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`StockTransferResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/StockTransferResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "stock-transfers-send"
+                ],
+                "x-capabilities": [
+                    "core.inventory.manage"
+                ],
+                "operationId": "api.v1.stock-transfers.send"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/supplier-returns": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Buat retur supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `supplier-returns-create`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.supplier-returns.store` · `SupplierReturnController@store`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreSupplierReturnRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`SupplierReturnResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/SupplierReturnResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "supplier-returns-create"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.supplier-returns.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar retur supplier outlet aktif",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `supplier-returns-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.supplier-returns.index` · `SupplierReturnController@index`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "draft",
+                                "completed",
+                                "cancelled",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "supplier-returns-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.supplier-returns.index"
+            }
+        },
+        "/api/v1/supplier-returns/{supplierReturn}": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Detail retur supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `supplier-returns-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.supplier-returns.show` · `SupplierReturnController@show`",
+                "parameters": [
+                    {
+                        "name": "supplierReturn",
+                        "in": "path",
+                        "required": true,
+                        "description": "The supplier return ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SupplierReturnResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/SupplierReturnResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "supplier-returns-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.supplier-returns.show"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/supplier-returns/{supplierReturn}/cancel": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Batalkan retur yang masih draft",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `supplier-returns-update`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.supplier-returns.cancel` · `SupplierReturnController@cancel`",
+                "parameters": [
+                    {
+                        "name": "supplierReturn",
+                        "in": "path",
+                        "required": true,
+                        "description": "The supplier return ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SupplierReturnResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/SupplierReturnResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "supplier-returns-update"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.supplier-returns.cancel"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/supplier-returns/{supplierReturn}/complete": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Selesaikan retur: stok keluar dan hutang berkurang",
+                "description": "Mengurangi stok outlet aktif dan total hutang di `payable_id`. Hanya bisa sekali.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `supplier-returns-update`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.supplier-returns.complete` · `SupplierReturnController@complete`",
+                "parameters": [
+                    {
+                        "name": "supplierReturn",
+                        "in": "path",
+                        "required": true,
+                        "description": "The supplier return ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SupplierReturnResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/SupplierReturnResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "items"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "supplier-returns-update"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.supplier-returns.complete"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/suppliers": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Tambah supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `suppliers-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.suppliers.store` · `SupplierController@store`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SupplierRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`SupplierResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SupplierResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "suppliers-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.suppliers.store"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `suppliers-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.suppliers.index` · `SupplierController@index`",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 255
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "suppliers-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.suppliers.index"
+            }
+        },
+        "/api/v1/suppliers/{supplier}": {
+            "put": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Ubah supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `suppliers-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.suppliers.update` · `SupplierController@update`",
+                "parameters": [
+                    {
+                        "name": "supplier",
+                        "in": "path",
+                        "required": true,
+                        "description": "The supplier ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SupplierRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`SupplierResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SupplierResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "suppliers-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.suppliers.update.put"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "patch": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Ubah supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `suppliers-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.suppliers.update` · `SupplierController@update`",
+                "parameters": [
+                    {
+                        "name": "supplier",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "address": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "email": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "email",
+                                        "maxLength": 150
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 150
+                                    },
+                                    "phone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 50
+                                    }
+                                },
+                                "required": [
+                                    "name"
+                                ]
+                            },
+                            "example": {
+                                "address": null,
+                                "email": null,
+                                "name": "Contoh Name",
+                                "phone": null
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "302": {
+                        "$ref": "#/components/responses/Redirect"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/CsrfMismatch"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationError"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "suppliers-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.suppliers.update.patch"
+            },
+            "delete": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Hapus supplier",
+                "description": "Supplier yang memiliki hutang tidak bisa dihapus: 422.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `suppliers-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.suppliers.destroy` · `SupplierController@destroy`",
+                "parameters": [
+                    {
+                        "name": "supplier",
+                        "in": "path",
+                        "required": true,
+                        "description": "The supplier ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "suppliers-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.suppliers.destroy"
+            },
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Detail supplier",
+                "description": "**Akses:** login tenant (sesi)  \n**Permission:** `suppliers-access`  \n**Capability:** `core.purchasing.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.suppliers.show` · `SupplierController@show`",
+                "parameters": [
+                    {
+                        "name": "supplier",
+                        "in": "path",
+                        "required": true,
+                        "description": "The supplier ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`SupplierResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/SupplierResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "x-permissions": [
+                    "suppliers-access"
+                ],
+                "x-capabilities": [
+                    "core.purchasing.manage"
+                ],
+                "operationId": "api.v1.suppliers.show"
+            }
+        },
         "/api/v1/transactions": {
             "post": {
                 "tags": [
@@ -34452,6 +38506,21 @@
                 "title": "CloseCashierShiftRequest",
                 "additionalProperties": true
             },
+            "GoodsReceivingResource": {
+                "type": "object",
+                "title": "GoodsReceivingResource",
+                "additionalProperties": true
+            },
+            "PayPayableRequest": {
+                "type": "object",
+                "title": "PayPayableRequest",
+                "additionalProperties": true
+            },
+            "PayableResource": {
+                "type": "object",
+                "title": "PayableResource",
+                "additionalProperties": true
+            },
             "PricingPreviewRequest": {
                 "type": "object",
                 "title": "PricingPreviewRequest",
@@ -34502,6 +38571,21 @@
                 "title": "ProfileUpdateRequest",
                 "additionalProperties": true
             },
+            "PurchaseOrderResource": {
+                "type": "object",
+                "title": "PurchaseOrderResource",
+                "additionalProperties": true
+            },
+            "StockOpnameResource": {
+                "type": "object",
+                "title": "StockOpnameResource",
+                "additionalProperties": true
+            },
+            "StockTransferResource": {
+                "type": "object",
+                "title": "StockTransferResource",
+                "additionalProperties": true
+            },
             "StoreCashierShiftRequest": {
                 "type": "object",
                 "title": "StoreCashierShiftRequest",
@@ -34512,14 +38596,64 @@
                 "title": "StoreCategoryRequest",
                 "additionalProperties": true
             },
+            "StoreGoodsReceivingRequest": {
+                "type": "object",
+                "title": "StoreGoodsReceivingRequest",
+                "additionalProperties": true
+            },
+            "StorePayableRequest": {
+                "type": "object",
+                "title": "StorePayableRequest",
+                "additionalProperties": true
+            },
             "StoreProductRequest": {
                 "type": "object",
                 "title": "StoreProductRequest",
                 "additionalProperties": true
             },
+            "StorePurchaseOrderRequest": {
+                "type": "object",
+                "title": "StorePurchaseOrderRequest",
+                "additionalProperties": true
+            },
             "StoreSalesReturnRequest": {
                 "type": "object",
                 "title": "StoreSalesReturnRequest",
+                "additionalProperties": true
+            },
+            "StoreStockOpnameItemRequest": {
+                "type": "object",
+                "title": "StoreStockOpnameItemRequest",
+                "additionalProperties": true
+            },
+            "StoreStockOpnameRequest": {
+                "type": "object",
+                "title": "StoreStockOpnameRequest",
+                "additionalProperties": true
+            },
+            "StoreStockTransferRequest": {
+                "type": "object",
+                "title": "StoreStockTransferRequest",
+                "additionalProperties": true
+            },
+            "StoreSupplierReturnRequest": {
+                "type": "object",
+                "title": "StoreSupplierReturnRequest",
+                "additionalProperties": true
+            },
+            "SupplierRequest": {
+                "type": "object",
+                "title": "SupplierRequest",
+                "additionalProperties": true
+            },
+            "SupplierResource": {
+                "type": "object",
+                "title": "SupplierResource",
+                "additionalProperties": true
+            },
+            "SupplierReturnResource": {
+                "type": "object",
+                "title": "SupplierReturnResource",
                 "additionalProperties": true
             },
             "Table": {
@@ -34535,6 +38669,16 @@
             "UpdateSalesReturnRequest": {
                 "type": "object",
                 "title": "UpdateSalesReturnRequest",
+                "additionalProperties": true
+            },
+            "UpdateStockOpnameItemRequest": {
+                "type": "object",
+                "title": "UpdateStockOpnameItemRequest",
+                "additionalProperties": true
+            },
+            "UpdateStockOpnameRequest": {
+                "type": "object",
+                "title": "UpdateStockOpnameRequest",
                 "additionalProperties": true
             }
         },

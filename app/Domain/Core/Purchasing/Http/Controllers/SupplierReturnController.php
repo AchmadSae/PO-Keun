@@ -2,19 +2,22 @@
 
 namespace App\Domain\Core\Purchasing\Http\Controllers;
 
-use App\Domain\Core\Catalog\Models\Product;
-use App\Domain\Core\Inventory\Models\GoodsReceiving;
-use App\Domain\Core\Purchasing\Models\Supplier;
+use App\Domain\Core\Purchasing\Http\Requests\StoreSupplierReturnRequest;
 use App\Domain\Core\Purchasing\Models\SupplierReturn;
+use App\Domain\Core\Purchasing\Services\PurchasingOptions;
 use App\Domain\Core\Purchasing\Services\SupplierReturnService;
+use App\Http\Controllers\Concerns\FlashesRefusals;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class SupplierReturnController extends Controller
 {
+    use FlashesRefusals;
+
     public function __construct(
-        private readonly SupplierReturnService $supplierReturnService
+        private readonly SupplierReturnService $supplierReturnService,
+        private readonly PurchasingOptions $options
     ) {}
 
     public function index(Request $request)
@@ -31,12 +34,10 @@ class SupplierReturnController extends Controller
         ])->withCount('items as items_count')
             ->orderByDesc('created_at');
 
-        $query->when($filters['status'], fn ($q, $s) => $q->where('status', $s))
-            ->when($filters['supplier'], fn ($q, $s) => $q->where('supplier_id', $s))
-            ->when($filters['search'], fn ($q, $s) => $q->whereLike('document_number', "%{$s}%"));
+        $query->filter($filters);
 
         $returns = $query->paginate(10)->withQueryString();
-        $suppliers = Supplier::orderBy('name')->get(['id', 'name']);
+        $suppliers = $this->options->suppliers()->get();
 
         return Inertia::render('Dashboard/SupplierReturns/Index', [
             'returns' => $returns,
@@ -47,21 +48,13 @@ class SupplierReturnController extends Controller
 
     public function create(Request $request)
     {
-        $suppliers = Supplier::orderBy('name')->get(['id', 'name']);
+        $suppliers = $this->options->suppliers()->get();
 
-        $goodsReceivings = collect();
-        if ($request->input('supplier_id')) {
-            $goodsReceivings = GoodsReceiving::with([
-                'supplier:id,name',
-                'items.product:id,title,sku',
-                'items.purchaseOrderItem:id,unit_price',
-            ])->where('supplier_id', $request->input('supplier_id'))
-                ->whereHas('purchaseOrder', fn ($q) => $q->whereIn('status', ['ordered', 'partial_received', 'completed']))
-                ->orderByDesc('received_at')
-                ->get();
-        }
+        $goodsReceivings = $request->input('supplier_id')
+            ? $this->supplierReturnService->receivingsOf($request->integer('supplier_id'))
+            : collect();
 
-        $products = Product::orderBy('title')->get(['id', 'title', 'sku', 'buy_price', 'stock']);
+        $products = $this->options->products()->get();
 
         return Inertia::render('Dashboard/SupplierReturns/Create', [
             'suppliers' => $suppliers,
@@ -70,26 +63,9 @@ class SupplierReturnController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreSupplierReturnRequest $request)
     {
-        $data = $request->validate([
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'goods_receiving_id' => ['nullable', 'exists:goods_receivings,id'],
-            'payable_id' => ['nullable', 'exists:payables,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'exists:products,id'],
-            'items.*.qty_returned' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
-            'items.*.reason' => ['nullable', 'string', 'max:100'],
-            'items.*.notes' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $return = $this->supplierReturnService->createReturn(
-            $data,
-            $data['items'],
-            $request->user()->id,
-        );
+        $return = $this->supplierReturnService->createReturn($request->validated(), $request->validated('items'), $request->user()->id);
 
         return redirect()
             ->route('supplier-returns.show', $return)
@@ -112,29 +88,25 @@ class SupplierReturnController extends Controller
         ]);
     }
 
-    public function complete(Request $request, SupplierReturn $supplierReturn)
+    public function complete(SupplierReturn $supplierReturn)
     {
-        if ($supplierReturn->status !== 'draft') {
-            return back()->with('error', 'Hanya retur dengan status draft yang bisa diselesaikan.');
-        }
+        return $this->orFlash(function () use ($supplierReturn) {
+            $this->supplierReturnService->complete($supplierReturn);
 
-        $this->supplierReturnService->complete($supplierReturn);
-
-        return redirect()
-            ->route('supplier-returns.show', $supplierReturn)
-            ->with('success', 'Retur supplier berhasil diselesaikan.');
+            return redirect()
+                ->route('supplier-returns.show', $supplierReturn)
+                ->with('success', 'Retur supplier berhasil diselesaikan.');
+        });
     }
 
-    public function cancel(Request $request, SupplierReturn $supplierReturn)
+    public function cancel(SupplierReturn $supplierReturn)
     {
-        if (! in_array($supplierReturn->status, ['draft'])) {
-            return back()->with('error', 'Retur tidak dapat dibatalkan.');
-        }
+        return $this->orFlash(function () use ($supplierReturn) {
+            $this->supplierReturnService->cancel($supplierReturn);
 
-        $this->supplierReturnService->cancel($supplierReturn);
-
-        return redirect()
-            ->route('supplier-returns.index')
-            ->with('success', 'Retur supplier dibatalkan.');
+            return redirect()
+                ->route('supplier-returns.index')
+                ->with('success', 'Retur supplier dibatalkan.');
+        });
     }
 }

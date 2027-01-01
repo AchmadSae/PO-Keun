@@ -138,7 +138,7 @@ Store Item
 
 | Field | Aturan |
 |---|---|
-| `product_id` | required, exists:products,id |
+| `product_id` | required, integer, exists:products,id |
 
 Contoh body (JSON):
 
@@ -181,6 +181,7 @@ Simpan Stock Transfers baru
 - **Route:** `stock-transfers.store` · `StockTransferController@store`
 - **Akses:** login tenant (sesi) · permission `stock-transfers-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StoreStockTransferRequest`
 
 | Field | Aturan |
 |---|---|

@@ -2,13 +2,17 @@
 
 namespace App\Domain\Core\Purchasing\Http\Controllers;
 
+use App\Domain\Core\Purchasing\Http\Requests\SupplierRequest;
 use App\Domain\Core\Purchasing\Models\Supplier;
+use App\Domain\Core\Purchasing\Services\SupplierService;
+use App\Http\Controllers\Concerns\FlashesRefusals;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class SupplierController extends Controller
 {
+    use FlashesRefusals;
+
     public function index()
     {
         $suppliers = Supplier::orderBy('name')->get();
@@ -18,41 +22,26 @@ class SupplierController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(SupplierRequest $request)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string'],
-        ]);
-
-        Supplier::create($data);
+        Supplier::create($request->validated());
 
         return back()->with('success', 'Supplier berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Supplier $supplier)
+    public function update(SupplierRequest $request, Supplier $supplier)
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['nullable', 'string'],
-        ]);
-
-        $supplier->update($data);
+        $supplier->update($request->validated());
 
         return back()->with('success', 'Supplier berhasil diperbarui.');
     }
 
-    public function destroy(Supplier $supplier)
+    public function destroy(Supplier $supplier, SupplierService $suppliers)
     {
-        if ($supplier->payables()->exists()) {
-            return back()->with('error', 'Supplier memiliki hutang, tidak dapat dihapus.');
-        }
-        $supplier->delete();
+        return $this->orFlash(function () use ($supplier, $suppliers) {
+            $suppliers->delete($supplier);
 
-        return back()->with('success', 'Supplier dihapus.');
+            return back()->with('success', 'Supplier dihapus.');
+        });
     }
 }

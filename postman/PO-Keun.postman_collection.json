@@ -3901,7 +3901,7 @@
                                 "items"
                             ]
                         },
-                        "description": "Store Item\n\n**Route:** stock-opnames.items.store · StockOpnameController@storeItem\n**Permission:** stock-opnames-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, exists:products,id |",
+                        "description": "Store Item\n\n**Route:** stock-opnames.items.store · StockOpnameController@storeItem\n**Permission:** stock-opnames-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer, exists:products,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"product_id\": \"{{product}}\"\n}",
@@ -4292,7 +4292,7 @@
                                 "goods-receivings"
                             ]
                         },
-                        "description": "Simpan Goods Receivings baru\n\n**Route:** goods-receivings.store · GoodsReceivingController@store\n**Permission:** goods-receivings-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `items` | required, array, min:1 |\n| `items.*.batch_number` | nullable, string, max:100 |\n| `items.*.expiry_date` | nullable, date |\n| `items.*.notes` | nullable, string, max:500 |\n| `items.*.purchase_order_item_id` | required, exists:purchase_order_items,id |\n| `items.*.qty_received` | required, integer, min:1 |\n| `notes` | nullable, string, max:1000 |\n| `purchase_order_id` | required, exists:purchase_orders,id |",
+                        "description": "Simpan Goods Receivings baru\n\n**Route:** goods-receivings.store · GoodsReceivingController@store\n**Permission:** goods-receivings-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `items` | required, array, min:1 |\n| `items.*.batch_number` | nullable, string, max:100 |\n| `items.*.expiry_date` | nullable, date |\n| `items.*.notes` | nullable, string, max:500 |\n| `items.*.purchase_order_item_id` | required, integer, exists:purchase_order_items,id |\n| `items.*.qty_received` | required, integer, min:1 |\n| `notes` | nullable, string, max:1000 |\n| `purchase_order_id` | required, integer, exists:purchase_orders,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"items\": [\n        {\n            \"batch_number\": null,\n            \"expiry_date\": null,\n            \"notes\": null,\n            \"purchase_order_item_id\": \"{{purchase_order_item}}\",\n            \"qty_received\": 1\n        }\n    ],\n    \"notes\": null,\n    \"purchase_order_id\": \"{{purchase_order}}\"\n}",
@@ -4446,7 +4446,7 @@
                                 "payables"
                             ]
                         },
-                        "description": "Simpan Payables baru\n\n**Route:** payables.store · PayableController@store\n**Permission:** payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `document_number` | nullable, string, max:100 |\n| `due_date` | nullable, date |\n| `note` | nullable, string |\n| `supplier_id` | nullable, exists:suppliers,id |\n| `total` | required, numeric, min:1 |",
+                        "description": "Simpan Payables baru\n\n**Route:** payables.store · PayableController@store\n**Permission:** payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `document_number` | nullable, string, max:100 |\n| `due_date` | nullable, date |\n| `note` | nullable, string |\n| `supplier_id` | nullable, integer, exists:suppliers,id |\n| `total` | required, numeric, min:1 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"document_number\": null,\n    \"due_date\": null,\n    \"note\": null,\n    \"supplier_id\": null,\n    \"total\": 1000\n}",
@@ -4596,7 +4596,7 @@
                                 "pay"
                             ]
                         },
-                        "description": "Pay\n\n**Route:** payables.pay · PayableController@pay\n**Permission:** payables-pay\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `amount` | required, numeric, min:1 |\n| `bank_account_id` | nullable, exists:bank_accounts,id |\n| `method` | required, string, max:30 |\n| `note` | nullable, string, max:500 |\n| `paid_at` | required, date |",
+                        "description": "Pay\n\n**Route:** payables.pay · PayableController@pay\n**Permission:** payables-pay\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `amount` | required, numeric, min:1 |\n| `bank_account_id` | nullable, integer, exists:bank_accounts,id |\n| `method` | required, string, max:30 |\n| `note` | nullable, string, max:500 |\n| `paid_at` | required, date |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"amount\": 1000,\n    \"bank_account_id\": null,\n    \"method\": \"contoh\",\n    \"note\": null,\n    \"paid_at\": \"2027-06-30\"\n}",
@@ -4643,7 +4643,7 @@
                                 "purchase-orders"
                             ]
                         },
-                        "description": "Simpan Purchase Orders baru\n\n**Route:** purchase-orders.store · PurchaseOrderController@store\n**Permission:** purchase-orders-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `document_number` | nullable, string, max:100 |\n| `items` | required, array, min:1 |\n| `items.*.product_id` | required, exists:products,id |\n| `items.*.qty_ordered` | required, integer, min:1 |\n| `items.*.unit_price` | required, numeric, min:0 |\n| `notes` | nullable, string, max:1000 |\n| `supplier_id` | nullable, exists:suppliers,id |",
+                        "description": "Simpan Purchase Orders baru\n\n**Route:** purchase-orders.store · PurchaseOrderController@store\n**Permission:** purchase-orders-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `document_number` | nullable, string, max:100, unique:purchase_orders,document_number |\n| `items` | required, array, min:1 |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty_ordered` | required, integer, min:1 |\n| `items.*.unit_price` | required, numeric, min:0 |\n| `notes` | nullable, string, max:1000 |\n| `supplier_id` | nullable, integer, exists:suppliers,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"document_number\": null,\n    \"items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty_ordered\": 1,\n            \"unit_price\": 1000\n        }\n    ],\n    \"notes\": null,\n    \"supplier_id\": null\n}",
@@ -4869,7 +4869,7 @@
                                 "supplier-returns"
                             ]
                         },
-                        "description": "Simpan Supplier Returns baru\n\n**Route:** supplier-returns.store · SupplierReturnController@store\n**Permission:** supplier-returns-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `goods_receiving_id` | nullable, exists:goods_receivings,id |\n| `items` | required, array, min:1 |\n| `items.*.notes` | nullable, string, max:500 |\n| `items.*.product_id` | required, exists:products,id |\n| `items.*.qty_returned` | required, integer, min:1 |\n| `items.*.reason` | nullable, string, max:100 |\n| `items.*.unit_price` | nullable, numeric, min:0 |\n| `notes` | nullable, string, max:1000 |\n| `payable_id` | nullable, exists:payables,id |\n| `supplier_id` | nullable, exists:suppliers,id |",
+                        "description": "Simpan Supplier Returns baru\n\n**Route:** supplier-returns.store · SupplierReturnController@store\n**Permission:** supplier-returns-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `goods_receiving_id` | nullable, integer |\n| `items` | required, array, min:1 |\n| `items.*.notes` | nullable, string, max:500 |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty_returned` | required, integer, min:1 |\n| `items.*.reason` | nullable, string, max:100 |\n| `items.*.unit_price` | nullable, numeric, min:0 |\n| `notes` | nullable, string, max:1000 |\n| `payable_id` | nullable, integer, exists:payables,id |\n| `supplier_id` | nullable, integer, exists:suppliers,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"goods_receiving_id\": null,\n    \"items\": [\n        {\n            \"notes\": null,\n            \"product_id\": \"{{product}}\",\n            \"qty_returned\": 1,\n            \"reason\": null,\n            \"unit_price\": null\n        }\n    ],\n    \"notes\": null,\n    \"payable_id\": null,\n    \"supplier_id\": null\n}",
@@ -11188,6 +11188,32 @@
                     }
                 },
                 {
+                    "name": "GET /api/v1/documents/payables/{payable} · Payable",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/documents/payables/{{payable}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "documents",
+                                "payables",
+                                "{{payable}}"
+                            ]
+                        },
+                        "description": "Payable\n\n**Route:** api.v1.documents.payables · DocumentController@payable\n**Permission:** payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
                     "name": "GET /api/v1/documents/transactions/{invoice}/invoice · Invoice",
                     "request": {
                         "method": "GET",
@@ -11266,6 +11292,103 @@
                             ]
                         },
                         "description": "Shipping\n\n**Route:** api.v1.documents.transactions.shipping · DocumentController@shipping\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/goods-receivings · Terima barang dari PO",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/goods-receivings",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "goods-receivings"
+                            ]
+                        },
+                        "description": "Terima barang dari PO\n\n**Route:** api.v1.goods-receivings.store · GoodsReceivingController@store\n**Permission:** goods-receivings-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nPO harus `ordered` atau `partial_received`. Jumlah melebihi sisa pesanan: 422. Satu item PO boleh ditulis beberapa kali untuk batch yang berbeda. Stok masuk ke outlet aktif dan nilainya menambah hutang PO.\n\n| Field | Aturan |\n|---|---|\n| `items` | required, array, min:1 |\n| `items.*.batch_number` | nullable, string, max:100 |\n| `items.*.expiry_date` | nullable, date |\n| `items.*.notes` | nullable, string, max:500 |\n| `items.*.purchase_order_item_id` | required, integer, exists:purchase_order_items,id |\n| `items.*.qty_received` | required, integer, min:1 |\n| `notes` | nullable, string, max:1000 |\n| `purchase_order_id` | required, integer, exists:purchase_orders,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"items\": [\n        {\n            \"batch_number\": null,\n            \"expiry_date\": null,\n            \"notes\": null,\n            \"purchase_order_item_id\": \"{{purchase_order_item}}\",\n            \"qty_received\": 1\n        }\n    ],\n    \"notes\": null,\n    \"purchase_order_id\": \"{{purchase_order}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/goods-receivings · Daftar penerimaan barang outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/goods-receivings",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "goods-receivings"
+                            ]
+                        },
+                        "description": "Daftar penerimaan barang outlet aktif\n\n**Route:** api.v1.goods-receivings.index · GoodsReceivingController@index\n**Permission:** goods-receivings-access, supplier-returns-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `purchase_order_id` | nullable, integer |\n| `search` | nullable, string, max:255 |\n| `supplier_id` | nullable, integer |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/goods-receivings/{goodsReceiving} · Detail penerimaan barang",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/goods-receivings/{{goods_receiving}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "goods-receivings",
+                                "{{goods_receiving}}"
+                            ]
+                        },
+                        "description": "Detail penerimaan barang\n\n**Route:** api.v1.goods-receivings.show · GoodsReceivingController@show\n**Permission:** goods-receivings-access, supplier-returns-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -11411,6 +11534,31 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/inventory/products · Cari produk untuk dokumen stok, dengan stok di outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/inventory/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "inventory",
+                                "products"
+                            ]
+                        },
+                        "description": "Cari produk untuk dokumen stok, dengan stok di outlet aktif\n\n**Route:** api.v1.inventory.products · InventoryProductController@index\n**Permission:** stock-opnames-create, stock-transfers-create, stock-mutations-access, product-batches-access\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`stock` adalah stok di outlet aktif. Untuk produk yang dicatat per batch, `requires_batch_tracking` bernilai true.\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
                     }
                 },
                 {
@@ -11586,6 +11734,203 @@
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"outlet_id\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/payables · Catat hutang manual",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/payables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payables"
+                            ]
+                        },
+                        "description": "Catat hutang manual\n\n**Route:** api.v1.payables.store · PayableController@store\n**Permission:** payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `document_number` | nullable, string, max:100 |\n| `due_date` | nullable, date |\n| `note` | nullable, string |\n| `supplier_id` | nullable, integer, exists:suppliers,id |\n| `total` | required, numeric, min:1 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"document_number\": null,\n    \"due_date\": null,\n    \"note\": null,\n    \"supplier_id\": null,\n    \"total\": 1000\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/payables · Daftar hutang",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/payables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payables"
+                            ]
+                        },
+                        "description": "Daftar hutang\n\n**Route:** api.v1.payables.index · PayableController@index\n**Permission:** payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nHutang milik toko, sama di semua outlet. `status` mengikuti jatuh tempo: hutang yang belum lunas menjadi `overdue` dengan sendirinya.\n\n| Field | Aturan |\n|---|---|\n| `due_from` | nullable, date |\n| `due_to` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `status` | nullable, in:unpaid,partial,paid,overdue |\n| `supplier` | nullable, integer |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/payables/bank-accounts · Rekening untuk membayar hutang",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/payables/bank-accounts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payables",
+                                "bank-accounts"
+                            ]
+                        },
+                        "description": "Rekening untuk membayar hutang\n\n**Route:** api.v1.payables.bank-accounts · PayableController@bankAccounts\n**Permission:** payables-pay\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/payables/supplier-statement · Rekap hutang satu supplier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/payables/supplier-statement",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payables",
+                                "supplier-statement"
+                            ]
+                        },
+                        "description": "Rekap hutang satu supplier\n\n**Route:** api.v1.payables.supplier-statement · PayableController@supplierStatement\n**Permission:** payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `supplier_id` | required, integer, exists:suppliers,id |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/payables/{payable} · Detail hutang dan pembayarannya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/payables/{{payable}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payables",
+                                "{{payable}}"
+                            ]
+                        },
+                        "description": "Detail hutang dan pembayarannya\n\n**Route:** api.v1.payables.show · PayableController@show\n**Permission:** payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/payables/{payable}/pay · Bayar hutang",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/payables/{{payable}}/pay",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "payables",
+                                "{{payable}}",
+                                "pay"
+                            ]
+                        },
+                        "description": "Bayar hutang\n\n**Route:** api.v1.payables.pay · PayableController@pay\n**Permission:** payables-pay\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nNominal melebihi sisa hutang: 422. Respons berisi hutang setelah pembayaran.\n\n| Field | Aturan |\n|---|---|\n| `amount` | required, numeric, min:1 |\n| `bank_account_id` | nullable, integer, exists:bank_accounts,id |\n| `method` | required, string, max:30 |\n| `note` | nullable, string, max:500 |\n| `paid_at` | required, date |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 1000,\n    \"bank_account_id\": null,\n    \"method\": \"contoh\",\n    \"note\": null,\n    \"paid_at\": \"2027-06-30\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -12132,6 +12477,30 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/product-batches · Batch dan tanggal kedaluwarsa barang yang diterima",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/product-batches",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "product-batches"
+                            ]
+                        },
+                        "description": "Batch dan tanggal kedaluwarsa barang yang diterima\n\n**Route:** api.v1.product-batches.index · ProductBatchController@index\n**Permission:** product-batches-access\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | nullable, integer |\n| `status` | nullable, in:expired,expiring_soon |"
                     }
                 },
                 {
@@ -12719,6 +13088,227 @@
                     }
                 },
                 {
+                    "name": "POST /api/v1/purchase-orders · Buat PO",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/purchase-orders",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "purchase-orders"
+                            ]
+                        },
+                        "description": "Buat PO\n\n**Route:** api.v1.purchase-orders.store · PurchaseOrderController@store\n**Permission:** purchase-orders-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `document_number` | nullable, string, max:100, unique:purchase_orders,document_number |\n| `items` | required, array, min:1 |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty_ordered` | required, integer, min:1 |\n| `items.*.unit_price` | required, numeric, min:0 |\n| `notes` | nullable, string, max:1000 |\n| `supplier_id` | nullable, integer, exists:suppliers,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"document_number\": null,\n    \"items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty_ordered\": 1,\n            \"unit_price\": 1000\n        }\n    ],\n    \"notes\": null,\n    \"supplier_id\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/purchase-orders · Daftar PO",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/purchase-orders",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "purchase-orders"
+                            ]
+                        },
+                        "description": "Daftar PO\n\n**Route:** api.v1.purchase-orders.index · PurchaseOrderController@index\n**Permission:** purchase-orders-access, goods-receivings-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nPO milik toko, sama di semua outlet. `receivable=1` hanya menampilkan PO yang masih bisa diterima.\n\n| Field | Aturan |\n|---|---|\n| `receivable` | nullable, boolean |\n| `search` | nullable, string, max:255 |\n| `status` | nullable, in:draft,ordered,partial_received,completed,cancelled |\n| `supplier` | nullable, integer |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/purchase-orders/{purchaseOrder} · Detail PO, dengan sisa yang belum diterima dan hutangnya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/purchase-orders/{{purchase_order}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "purchase-orders",
+                                "{{purchase_order}}"
+                            ]
+                        },
+                        "description": "Detail PO, dengan sisa yang belum diterima dan hutangnya\n\n**Route:** api.v1.purchase-orders.show · PurchaseOrderController@show\n**Permission:** purchase-orders-access, goods-receivings-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/purchase-orders/{purchaseOrder}/cancel · Batalkan PO",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/purchase-orders/{{purchase_order}}/cancel",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "purchase-orders",
+                                "{{purchase_order}}",
+                                "cancel"
+                            ]
+                        },
+                        "description": "Batalkan PO\n\n**Route:** api.v1.purchase-orders.cancel · PurchaseOrderController@cancel\n**Permission:** purchase-orders-update\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/purchase-orders/{purchaseOrder}/place · Pesan PO ke supplier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/purchase-orders/{{purchase_order}}/place",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "purchase-orders",
+                                "{{purchase_order}}",
+                                "place"
+                            ]
+                        },
+                        "description": "Pesan PO ke supplier\n\n**Route:** api.v1.purchase-orders.place · PurchaseOrderController@place\n**Permission:** purchase-orders-update\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/purchasing/products · Pilihan produk untuk PO dan retur supplier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/purchasing/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "purchasing",
+                                "products"
+                            ]
+                        },
+                        "description": "Pilihan produk untuk PO dan retur supplier\n\n**Route:** api.v1.purchasing.products · PurchasingOptionsController@products\n**Permission:** purchase-orders-create, supplier-returns-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/purchasing/suppliers · Pilihan supplier untuk form dan filter pembelian",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/purchasing/suppliers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "purchasing",
+                                "suppliers"
+                            ]
+                        },
+                        "description": "Pilihan supplier untuk form dan filter pembelian\n\n**Route:** api.v1.purchasing.suppliers · PurchasingOptionsController@suppliers\n**Permission:** purchase-orders-access, purchase-orders-create, supplier-returns-access, supplier-returns-create, payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
                     "name": "GET /api/v1/regions/districts · Daftar kecamatan satu kabupaten/kota",
                     "request": {
                         "method": "GET",
@@ -12951,6 +13541,900 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/stock-mutations · Riwayat mutasi stok outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-mutations",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-mutations"
+                            ]
+                        },
+                        "description": "Riwayat mutasi stok outlet aktif\n\n**Route:** api.v1.stock-mutations.index · StockMutationController@index\n**Permission:** stock-mutations-access\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `date_from` | nullable, date |\n| `date_to` | nullable, date |\n| `mutation_type` | nullable, in:in,out,adjustment |\n| `product_id` | nullable, integer |"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/stock-opnames · Mulai stock opname",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-opnames",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-opnames"
+                            ]
+                        },
+                        "description": "Mulai stock opname\n\n**Route:** api.v1.stock-opnames.store · StockOpnameController@store\n**Permission:** stock-opnames-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `notes` | nullable, string, max:1000 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"notes\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/stock-opnames · Daftar stock opname outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-opnames",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-opnames"
+                            ]
+                        },
+                        "description": "Daftar stock opname outlet aktif\n\n**Route:** api.v1.stock-opnames.index · StockOpnameController@index\n**Permission:** stock-opnames-access\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nHanya stock opname outlet aktif. Detail di outlet lain: 404.\n\n| Field | Aturan |\n|---|---|\n| `date_from` | nullable, date |\n| `date_to` | nullable, date |\n| `search` | nullable, string, max:255 |\n| `status` | nullable, in:draft,finalized |"
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/stock-opnames/{stockOpname} · Ubah catatan stock opname",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-opnames/{{stock_opname}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-opnames",
+                                "{{stock_opname}}"
+                            ]
+                        },
+                        "description": "Ubah catatan stock opname\n\n**Route:** api.v1.stock-opnames.update · StockOpnameController@update\n**Permission:** stock-opnames-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `notes` | nullable, string, max:1000 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"notes\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/stock-opnames/{stockOpname} · Detail stock opname",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-opnames/{{stock_opname}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-opnames",
+                                "{{stock_opname}}"
+                            ]
+                        },
+                        "description": "Detail stock opname\n\n**Route:** api.v1.stock-opnames.show · StockOpnameController@show\n**Permission:** stock-opnames-access\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/stock-opnames/{stockOpname}/finalize · Selesaikan stock opname",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-opnames/{{stock_opname}}/finalize",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-opnames",
+                                "{{stock_opname}}",
+                                "finalize"
+                            ]
+                        },
+                        "description": "Selesaikan stock opname\n\n**Route:** api.v1.stock-opnames.finalize · StockOpnameController@finalize\n**Permission:** stock-opnames-finalize\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMenyamakan stok outlet dengan hitungan fisik. Hanya bisa sekali; berikutnya 422."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/stock-opnames/{stockOpname}/items · Tambah produk ke stock opname",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-opnames/{{stock_opname}}/items",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-opnames",
+                                "{{stock_opname}}",
+                                "items"
+                            ]
+                        },
+                        "description": "Tambah produk ke stock opname\n\n**Route:** api.v1.stock-opnames.items.store · StockOpnameController@storeItem\n**Permission:** stock-opnames-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer, exists:products,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"product_id\": \"{{product}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/stock-opnames/{stockOpname}/items/{item} · Isi hitungan fisik satu produk",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-opnames/{{stock_opname}}/items/{{item}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-opnames",
+                                "{{stock_opname}}",
+                                "items",
+                                "{{item}}"
+                            ]
+                        },
+                        "description": "Isi hitungan fisik satu produk\n\n**Route:** api.v1.stock-opnames.items.update · StockOpnameController@updateItem\n**Permission:** stock-opnames-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`adjustment_reason` wajib bila hitungan fisik berbeda dari stok sistem. `physical_stock: null` mengosongkan hitungan.\n\n| Field | Aturan |\n|---|---|\n| `adjustment_reason` | nullable, string, max:255 |\n| `physical_stock` | nullable, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"adjustment_reason\": null,\n    \"physical_stock\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/stock-transfers · Buat transfer stok dari outlet aktif",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-transfers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-transfers"
+                            ]
+                        },
+                        "description": "Buat transfer stok dari outlet aktif\n\n**Route:** api.v1.stock-transfers.store · StockTransferController@store\n**Permission:** stock-transfers-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `items` | required, array, min:1 |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty` | required, integer, min:1 |\n| `notes` | nullable, string, max:1000 |\n| `to_outlet_id` | required, integer, exists:outlets,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"notes\": null,\n    \"to_outlet_id\": \"{{outlet}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/stock-transfers · Daftar transfer stok dari dan ke outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-transfers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-transfers"
+                            ]
+                        },
+                        "description": "Daftar transfer stok dari dan ke outlet aktif\n\n**Route:** api.v1.stock-transfers.index · StockTransferController@index\n**Permission:** stock-transfers-access\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nTransfer dari atau ke outlet aktif. Transfer antara dua outlet lain: 404.\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |\n| `status` | nullable, in:draft,in_transit,completed,cancelled |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/stock-transfers/outlets · Outlet tujuan yang bisa dipilih",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-transfers/outlets",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-transfers",
+                                "outlets"
+                            ]
+                        },
+                        "description": "Outlet tujuan yang bisa dipilih\n\n**Route:** api.v1.stock-transfers.outlets · StockTransferController@outlets\n**Permission:** stock-transfers-create\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/stock-transfers/{stockTransfer} · Detail transfer stok",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-transfers/{{stock_transfer}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-transfers",
+                                "{{stock_transfer}}"
+                            ]
+                        },
+                        "description": "Detail transfer stok\n\n**Route:** api.v1.stock-transfers.show · StockTransferController@show\n**Permission:** stock-transfers-access\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/stock-transfers/{stockTransfer}/cancel · Batalkan transfer yang belum dikirim",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-transfers/{{stock_transfer}}/cancel",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-transfers",
+                                "{{stock_transfer}}",
+                                "cancel"
+                            ]
+                        },
+                        "description": "Batalkan transfer yang belum dikirim\n\n**Route:** api.v1.stock-transfers.cancel · StockTransferController@cancel\n**Permission:** stock-transfers-cancel\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/stock-transfers/{stockTransfer}/receive · Terima transfer: stok masuk ke outlet tujuan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-transfers/{{stock_transfer}}/receive",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-transfers",
+                                "{{stock_transfer}}",
+                                "receive"
+                            ]
+                        },
+                        "description": "Terima transfer: stok masuk ke outlet tujuan\n\n**Route:** api.v1.stock-transfers.receive · StockTransferController@receive\n**Permission:** stock-transfers-receive\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nHanya dari outlet tujuan (403 dari outlet asal)."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/stock-transfers/{stockTransfer}/send · Kirim transfer: stok keluar dari outlet asal",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/stock-transfers/{{stock_transfer}}/send",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "stock-transfers",
+                                "{{stock_transfer}}",
+                                "send"
+                            ]
+                        },
+                        "description": "Kirim transfer: stok keluar dari outlet asal\n\n**Route:** api.v1.stock-transfers.send · StockTransferController@send\n**Permission:** stock-transfers-send\n**Capability:** core.inventory.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nHanya dari outlet asal (403 dari outlet tujuan). Stok outlet asal tidak cukup: 422."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/supplier-returns · Buat retur supplier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/supplier-returns",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "supplier-returns"
+                            ]
+                        },
+                        "description": "Buat retur supplier\n\n**Route:** api.v1.supplier-returns.store · SupplierReturnController@store\n**Permission:** supplier-returns-create\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `goods_receiving_id` | nullable, integer |\n| `items` | required, array, min:1 |\n| `items.*.notes` | nullable, string, max:500 |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty_returned` | required, integer, min:1 |\n| `items.*.reason` | nullable, string, max:100 |\n| `items.*.unit_price` | nullable, numeric, min:0 |\n| `notes` | nullable, string, max:1000 |\n| `payable_id` | nullable, integer, exists:payables,id |\n| `supplier_id` | nullable, integer, exists:suppliers,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"goods_receiving_id\": null,\n    \"items\": [\n        {\n            \"notes\": null,\n            \"product_id\": \"{{product}}\",\n            \"qty_returned\": 1,\n            \"reason\": null,\n            \"unit_price\": null\n        }\n    ],\n    \"notes\": null,\n    \"payable_id\": null,\n    \"supplier_id\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/supplier-returns · Daftar retur supplier outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/supplier-returns",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "supplier-returns"
+                            ]
+                        },
+                        "description": "Daftar retur supplier outlet aktif\n\n**Route:** api.v1.supplier-returns.index · SupplierReturnController@index\n**Permission:** supplier-returns-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |\n| `status` | nullable, in:draft,completed,cancelled |\n| `supplier` | nullable, integer |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/supplier-returns/{supplierReturn} · Detail retur supplier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/supplier-returns/{{supplier_return}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "supplier-returns",
+                                "{{supplier_return}}"
+                            ]
+                        },
+                        "description": "Detail retur supplier\n\n**Route:** api.v1.supplier-returns.show · SupplierReturnController@show\n**Permission:** supplier-returns-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/supplier-returns/{supplierReturn}/cancel · Batalkan retur yang masih draft",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/supplier-returns/{{supplier_return}}/cancel",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "supplier-returns",
+                                "{{supplier_return}}",
+                                "cancel"
+                            ]
+                        },
+                        "description": "Batalkan retur yang masih draft\n\n**Route:** api.v1.supplier-returns.cancel · SupplierReturnController@cancel\n**Permission:** supplier-returns-update\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/supplier-returns/{supplierReturn}/complete · Selesaikan retur: stok keluar dan hutang berkurang",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/supplier-returns/{{supplier_return}}/complete",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "supplier-returns",
+                                "{{supplier_return}}",
+                                "complete"
+                            ]
+                        },
+                        "description": "Selesaikan retur: stok keluar dan hutang berkurang\n\n**Route:** api.v1.supplier-returns.complete · SupplierReturnController@complete\n**Permission:** supplier-returns-update\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMengurangi stok outlet aktif dan total hutang di `payable_id`. Hanya bisa sekali."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/suppliers · Tambah supplier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/suppliers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "suppliers"
+                            ]
+                        },
+                        "description": "Tambah supplier\n\n**Route:** api.v1.suppliers.store · SupplierController@store\n**Permission:** suppliers-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | nullable, string |\n| `email` | nullable, email, max:150 |\n| `name` | required, string, max:150 |\n| `phone` | nullable, string, max:50 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"address\": null,\n    \"email\": null,\n    \"name\": \"Contoh Name\",\n    \"phone\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/suppliers · Daftar supplier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/suppliers",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "suppliers"
+                            ]
+                        },
+                        "description": "Daftar supplier\n\n**Route:** api.v1.suppliers.index · SupplierController@index\n**Permission:** suppliers-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/suppliers/{supplier} · Ubah supplier",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/suppliers/{{supplier}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "suppliers",
+                                "{{supplier}}"
+                            ]
+                        },
+                        "description": "Ubah supplier\n\n**Route:** api.v1.suppliers.update · SupplierController@update\n**Permission:** suppliers-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `address` | nullable, string |\n| `email` | nullable, email, max:150 |\n| `name` | required, string, max:150 |\n| `phone` | nullable, string, max:50 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"address\": null,\n    \"email\": null,\n    \"name\": \"Contoh Name\",\n    \"phone\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/suppliers/{supplier} · Hapus supplier",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/suppliers/{{supplier}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "suppliers",
+                                "{{supplier}}"
+                            ]
+                        },
+                        "description": "Hapus supplier\n\n**Route:** api.v1.suppliers.destroy · SupplierController@destroy\n**Permission:** suppliers-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nSupplier yang memiliki hutang tidak bisa dihapus: 422."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/suppliers/{supplier} · Detail supplier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/suppliers/{{supplier}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "suppliers",
+                                "{{supplier}}"
+                            ]
+                        },
+                        "description": "Detail supplier\n\n**Route:** api.v1.suppliers.show · SupplierController@show\n**Permission:** suppliers-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {

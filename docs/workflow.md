@@ -2,11 +2,11 @@
 
 Board: https://github.com/users/AchmadSae/projects/6 (repo `AchmadSae/PO-Keun`). Dashboard satu halaman: issue **#8 [ROADMAP]**.
 
-## Dua repo, satu board
+## Dua repo, dua board
 
-Backend dikerjakan di `AchmadSae/PO-Keun`, frontend di `AchmadSae/PO-keun-FE`. Keduanya memakai board dan kode kartu yang sama, dan Epic frontend tetap sub-issue dari `[PHASE 7]` (#16) di repo ini. Jalankan `/dev` dari folder repo tempat kartunya berada. Rencana frontend: `docs/plan.md` di repo FE.
+Backend dikerjakan di `AchmadSae/PO-Keun`, frontend di `AchmadSae/PO-keun-FE`. Masing-masing punya board dan issue phase sendiri: backend dan pilot di #16, semua kartu UI (termasuk wireframe P7-01) di `AchmadSae/PO-keun-FE#37` dengan [board FE](https://github.com/users/AchmadSae/projects/9). Kartu UI tidak dibuat di repo ini. Jalankan `/dev` dari folder repo tempat kartunya berada. Rencana frontend: `docs/plan.md` di repo FE.
 
-Sebelum memakai kode kartu baru, periksa kedua repo.
+Kode kartu tetap unik di kedua repo. Sebelum memakai kode baru, periksa keduanya.
 
 ## Struktur
 

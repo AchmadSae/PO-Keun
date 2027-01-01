@@ -44,7 +44,7 @@ Runbook: `docs/runbooks/tenancy.md`.
 
 ## Repo frontend
 
-UI baru dikerjakan di `AchmadSae/PO-keun-FE` (lokal: `D:\development\eazy-pos-fe`), dengan board yang sama. Halaman Inertia di repo ini tetap dirawat sampai FE baru setara, tetapi layar baru tidak dibuat di sini.
+UI baru dikerjakan di `AchmadSae/PO-keun-FE` (lokal: `D:\development\eazy-pos-fe`), dengan [board sendiri](https://github.com/users/AchmadSae/projects/9) dan induk Phase 7 sendiri (`AchmadSae/PO-keun-FE#37`). Jangan membuat kartu UI di repo ini. Halaman Inertia di repo ini tetap dirawat sampai FE baru setara, tetapi layar baru tidak dibuat di sini.
 
 ## Board dan alur kerja
 

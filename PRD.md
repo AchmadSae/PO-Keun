@@ -2,7 +2,7 @@
 ## Platform POS SaaS Multi-Tenant untuk F&B, Retail, dan Store Business
 
 > **Status:** Draft arsitektur awal  
-> **Versi dokumen:** 0.3.6  
+> **Versi dokumen:** 0.3.7  
 > **Tanggal:** 2027-01-01  
 > **Pemilik:** Product & Architecture — PO-keun  
 > **Repository:** `D:/development/eazy_pos`  
@@ -58,6 +58,7 @@ Riwayat lama tidak dihapus. Jika keputusan arsitektur yang telah disetujui berub
 | 0.3.3 | 2026-12-09 | Draft | **CI dan penutupan Phase 2**: GitHub Actions (Pint, seluruh test di PostgreSQL 17, build frontend, backup/restore per tenant), invariant rekonsiliasi eksekutabel (`docs/runbooks/reconciliation.md`), draft `docs/runbooks/cutover-recovery.md` menunggu persetujuan. Temuan: F1 profit retur memakai total baris, F2 ledger stok belum mencatat penjualan. |
 | 0.3.5 | 2026-12-31 | Draft | **UI reference (P7-01)**: bagian 18 menunjuk ke wireframe di `docs/ui/` untuk 8 surface di 18.2, memakai AntTech Design System 3.0 opsi C. Tidak ada dampak ke schema, API, migration, security, subscription, atau rollback; ADR tidak berubah. |
 | 0.3.6 | 2027-01-01 | Draft | **Frontend pindah ke repo `AchmadSae/PO-keun-FE`**: React 18 + Vite + Tailwind CSS 3 tetap, ditambah TypeScript, dan memakai backend lewat API JSON `/api/v1`. Bagian 7.2, 10, 18.1, 19, dan 22 disesuaikan. Dampak API: endpoint `/api/v1` baru (Epic P7-06); alamat FE, cara login, dan format respons ditetapkan ADR-0008 yang belum disetujui. Tidak ada dampak ke schema, migration, atau subscription. Rollback: halaman Inertia tetap berjalan sampai FE baru setara. |
+| 0.3.7 | 2027-01-01 | Draft | **ADR-0008 Approved**: kontrak FE terpisah: satu alamat per toko, `/api/v1`, login cookie sesi + CSRF, format respons/error/paginasi, dan jadwal penghapusan Inertia setelah pilot. Bagian 7.2, 10, 17, dan 23 disesuaikan. Dampak: API dan security model untuk `/api/v1` (kode mulai P7-06.2); server produksi butuh reverse proxy per path. Tidak ada dampak ke schema, migration, atau subscription. Rollback: proxy kembali ke halaman Inertia. |
 | 0.4.0 | TBD | Planned | Setelah ADR-0001, 0003–0007 disetujui: mengunci keputusan yang masih open dan menyelaraskan migration plan. |
 | 1.0.0 | TBD | Planned | Baseline MVP backend disetujui untuk implementasi/pilot. |
 
@@ -362,7 +363,7 @@ Repository `D:/development/eazy_pos` saat PRD dibuat memiliki:
 - `stancl/tenancy` untuk database-per-tenant dan tenant identification.
 - Database sentral untuk metadata tenant, domain, platform user, provisioning, plan, subscription, dan invoice.
 - Satu database operasional per tenant/client: `pos_t_<slug>`.
-- Frontend berada di repo terpisah (`AchmadSae/PO-keun-FE`) dan memakai backend lewat `/api/v1`. Backend tetap satu modular monolith (ADR-0001).
+- Frontend berada di repo terpisah (`AchmadSae/PO-keun-FE`) dan memakai backend lewat `/api/v1`, satu alamat per toko (ADR-0008). Backend tetap satu modular monolith (ADR-0001).
 - Outlet berada di dalam tenant. Subscription dimiliki tenant; limit dapat diterapkan per outlet.
 - Business profile (`fnb`, `retail_store`) dan capability registry menjadi konfigurasi tervalidasi, bukan fork aplikasi.
 - POS Core memakai aggregate transaksi/catalog/inventory yang sama; vertical menambahkan workflow, policy, dan entity optional.
@@ -526,7 +527,7 @@ Minimal log/metric/alert untuk:
 | Frontend | React 18 + Vite + TypeScript di repo `AchmadSae/PO-keun-FE`, client dibuat dari OpenAPI | Target (P7-15, P7-02 sampai P7-04). Sekarang Inertia.js 2 + React 18 di repo ini; tetap jalan sampai FE baru setara. |
 | Styling | Tailwind CSS 3 | Sudah dipakai. |
 | Auth/RBAC | Laravel Breeze + Spatie Permission | Sudah dipakai; perlu tenant-aware scope. |
-| API auth | Sanctum/internal auth as appropriate | Sudah ada dependency; boundary final perlu ADR/security review. |
+| API auth | Cookie sesi + CSRF, satu alamat dengan FE (ADR-0008) | Target (P7-06.2). Sanctum terpasang, tokennya tidak dipakai. |
 | Queue/cache/locks | Redis + Laravel Queue | Target; operational setup belum lengkap. |
 | Payment transaction | Midtrans + Xendit via gateway manager | Sudah ada. |
 | Platform billing | Reuse gateway abstraction dengan credential platform terpisah | Target; subscription flow belum ada. |
@@ -1189,7 +1190,7 @@ Fitur baru yang menyentuh data tenant **tidak boleh merge** tanpa test isolasi y
 | Group | Contoh endpoint target | Auth/boundary |
 |---|---|---|
 | Platform | `/platform/tenants`, `/platform/plans`, `/platform/subscriptions` | Platform user only |
-| Merchant | `/dashboard/*`, `/api/merchant/*` | Tenant user + role/permission |
+| Merchant | `/dashboard/*` (Inertia), `/api/v1/*` (FE baru, ADR-0008) | Tenant user + role/permission |
 | Public QR | `/api/qr/{qr_uuid}`, `/api/qr/{session}/checkout` | Tenant resolved from domain + public token/rate limit |
 | Payment webhook | `/api/webhooks/{provider}` | Provider signature; no browser session |
 | Kitchen/display | `/api/kitchen/*`, display token/channel | Tenant + outlet scoped; F&B capability |
@@ -1204,7 +1205,7 @@ Capability-specific API must fail closed when profile/plan/outlet configuration 
 - Monetary total dihitung ulang server-side.
 - Semua mutation penting memiliki idempotency strategy.
 - Response error tidak membocorkan apakah record tenant lain ada.
-- API versioning diperlukan saat ada breaking change.
+- API versioning diperlukan saat ada breaking change. Versi, format respons dan error, paginasi, dan aturan kompatibilitas: ADR-0008.
 - Webhook menerima event duplicate dan out-of-order secara aman.
 
 ---
@@ -1387,7 +1388,7 @@ Item berikut harus dijawab dalam review arsitektur dan/atau ADR, bukan diimprovi
 2. **Tenant DB lifecycle:** database per tenant di satu PostgreSQL cluster atau instance/cluster terpisah untuk tier enterprise; rekomendasi MVP: satu cluster dengan database terpisah.
 3. **Tenant identifier:** slug sebagai identifier publik immutable, UUID internal sebagai identifier tambahan; rekomendasi: slug immutable + central ID.
 4. **Outlet pricing/stock:** shared product catalog dengan `product_outlet_settings` atau product copy per outlet; rekomendasi: shared catalog + outlet settings untuk menghindari duplikasi.
-5. **Auth strategy:** session untuk staff dan token/signed session untuk public QR; rekomendasi: pisahkan public flow dari staff session. Cara login FE terpisah diputuskan di ADR-0008 (P7-06.1).
+5. **Auth strategy:** session untuk staff dan token/signed session untuk public QR; rekomendasi: pisahkan public flow dari staff session. Cara login FE terpisah: cookie sesi + CSRF (ADR-0008).
 6. **Offline mode:** PWA queue/sync terbatas atau manual fallback; rekomendasi: manual fallback dulu, offline sync penuh setelah data model stabil.
 7. **Custom domain:** ditunda sampai fase 2; tabel `domains` mendukung sejak awal.
 8. **Data residency/retention:** policy final untuk tenant export, deletion, invoice, audit, dan backup retention.

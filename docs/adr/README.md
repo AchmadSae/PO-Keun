@@ -15,6 +15,7 @@ ADR berstatus **Proposed** kecuali disebut lain. Tidak ada implementasi kode yan
 | 0005 | **Approved** (2026-12-09) |
 | 0006 | **Approved** (2026-12-09); engine switch sudah dijalankan bersama ADR-0002 |
 | 0007 | **Approved** (2026-12-09) |
+| 0008 | **Approved** (2027-01-01) |
 
 ## Daftar ADR
 
@@ -25,6 +26,7 @@ ADR berstatus **Proposed** kecuali disebut lain. Tidak ada implementasi kode yan
 5. [ADR-0005 — Core Transaction & Optional Vertical Snapshot](0005-core-transaction-optional-vertical-snapshot.md)
 6. [ADR-0006 — PostgreSQL Migration from MySQL](0006-postgresql-migration-from-mysql.md)
 7. [ADR-0007 — Service Extraction Threshold](0007-service-extraction-threshold.md)
+8. [ADR-0008 — Bentuk API, Login, dan Alamat FE](0008-api-v1-login-dan-alamat-fe.md)
 
 ## Workflow
 

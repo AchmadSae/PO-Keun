@@ -1,0 +1,57 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Tenant API v1 (/api/v1/*, ADR-0008)
+|--------------------------------------------------------------------------
+|
+| The API of the separate frontend, loaded by routes/tenant.php with the "api.v1" group: session,
+| CSRF, tenant from the host, JSON only. Route names start with "api.v1.". Module routes live in
+| the module's api_v1.php and are required here.
+|
+*/
+
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\RegionController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('auth')->name('auth.')->group(function () {
+    Route::get('form', [AuthController::class, 'form'])->name('form');
+    Route::post('login', [AuthController::class, 'login'])->middleware('bot.guard')->name('login');
+    Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware(['bot.guard', 'throttle:forgot-password'])->name('forgot-password');
+    Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:forgot-password')->name('reset-password');
+
+    // Open to every signed-in user: also with a one-time password or without a subscription.
+    Route::middleware('auth')->group(function () {
+        Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+        Route::put('password', [AuthController::class, 'changePassword'])->name('password');
+        Route::post('confirm-password', [AuthController::class, 'confirmPassword'])->name('confirm-password');
+    });
+});
+
+// The client asks this first, and it must answer for the states it has to react to.
+Route::get('me', MeController::class)->middleware(['auth', 'outlet'])->name('me');
+
+Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(function () {
+    // Like the dashboard profile page, reachable without a subscription.
+    Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::middleware('subscription')->group(function () {
+        Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/low-stock/read', [NotificationController::class, 'readLowStock'])->name('notifications.stock.read');
+        Route::post('notifications/low-stock/read-all', [NotificationController::class, 'readAllLowStock'])->name('notifications.stock.read-all');
+
+        Route::prefix('regions')->name('regions.')->group(function () {
+            Route::get('provinces', [RegionController::class, 'provinces'])->name('provinces');
+            Route::get('regencies', [RegionController::class, 'regencies'])->name('regencies');
+            Route::get('districts', [RegionController::class, 'districts'])->name('districts');
+            Route::get('villages', [RegionController::class, 'villages'])->name('villages');
+        });
+
+        require app_path('Domain/Core/Outlet/api_v1.php');
+    });
+});

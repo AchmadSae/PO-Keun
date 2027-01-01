@@ -300,12 +300,12 @@ JS;
 
     private function headers(array $step, array $endpoint, string $base): array
     {
-        $inertia = $endpoint['method'] === 'GET' && ! $endpoint['api'] && ! ($step['json'] ?? false) && $endpoint['response'] !== 'json';
+        $inertia = $endpoint['method'] === 'GET' && ! $endpoint['stateless'] && ! ($step['json'] ?? false) && $endpoint['response'] !== 'json';
         $headers = $inertia
             ? ['Accept' => 'text/html, application/xhtml+xml', 'X-Inertia' => 'true', 'X-Inertia-Version' => '{{inertia_version}}']
             : ['Accept' => 'application/json'];
 
-        if (! $endpoint['api']) {
+        if (! $endpoint['stateless']) {
             // back() answers to this page; it is cheap to render and open to every logged-in user.
             $headers += ['X-Requested-With' => 'XMLHttpRequest', 'Referer' => $base.($endpoint['surface'] === 'central' ? '/platform/login' : '/dashboard/access')];
             if ($endpoint['method'] !== 'GET') {

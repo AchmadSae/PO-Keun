@@ -230,7 +230,7 @@ class OpenApiRenderer
 
     private function security(array $e): array
     {
-        $write = $e['method'] !== 'GET' && ! $e['api'];
+        $write = $e['method'] !== 'GET' && ! $e['stateless'];
 
         return match ($e['auth']) {
             'session' => [$write ? ['tenantSession' => [], 'xsrf' => []] : ['tenantSession' => []]],

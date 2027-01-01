@@ -104,6 +104,10 @@
         {
             "name": "Lain-lain",
             "description": "Aset file tenant. Modul: -."
+        },
+        {
+            "name": "API v1 (FE terpisah)",
+            "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`. Modul: Platform-wide, Core/Outlet."
         }
     ],
     "paths": {
@@ -121,13 +125,8 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
-                                    "email": {
-                                        "type": "string",
-                                        "description": "Aturan lain: `$request->user()->email`"
-                                    },
                                     "password": {
-                                        "type": "string",
-                                        "description": "Aturan lain: `$request->password`"
+                                        "type": "string"
                                     }
                                 }
                             },
@@ -146,9 +145,6 @@
                     },
                     "419": {
                         "$ref": "#/components/responses/CsrfMismatch"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationError"
                     }
                 },
                 "security": [
@@ -16574,7 +16570,54 @@
                                                 "items": {
                                                     "type": "array",
                                                     "items": {
-                                                        "type": "string"
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "product_title": {
+                                                                "type": "string"
+                                                            },
+                                                            "qty": {
+                                                                "type": "integer"
+                                                            },
+                                                            "unit_price": {
+                                                                "type": "integer"
+                                                            },
+                                                            "price": {
+                                                                "type": "integer"
+                                                            },
+                                                            "modifiers": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "group_name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "modifier_name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "price_delta": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "qty": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "group_name",
+                                                                        "modifier_name",
+                                                                        "price_delta",
+                                                                        "qty"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "product_title",
+                                                            "qty",
+                                                            "unit_price",
+                                                            "price",
+                                                            "modifiers"
+                                                        ]
                                                     }
                                                 },
                                                 "created_at": {
@@ -17177,7 +17220,125 @@
                                                 "categories": {
                                                     "type": "array",
                                                     "items": {
-                                                        "type": "string"
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "Lainnya"
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "products": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "title": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "description": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "image": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "price": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "stock": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "out_of_stock": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "modifier_groups": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "id": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "name": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "min_select": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "max_select": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "is_required": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "modifiers": {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "id": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "name": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "price_delta": {
+                                                                                                    "type": "string"
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "id",
+                                                                                                "name",
+                                                                                                "price_delta"
+                                                                                            ]
+                                                                                        }
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "id",
+                                                                                    "name",
+                                                                                    "min_select",
+                                                                                    "max_select",
+                                                                                    "is_required",
+                                                                                    "modifiers"
+                                                                                ]
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "title",
+                                                                        "description",
+                                                                        "image",
+                                                                        "price",
+                                                                        "stock",
+                                                                        "out_of_stock",
+                                                                        "modifier_groups"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "products"
+                                                        ]
                                                     }
                                                 }
                                             },
@@ -23436,10 +23597,1774 @@
                     }
                 }
             ]
+        },
+        "/api/v1/auth/confirm-password": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Konfirmasi password sebelum aksi sensitif */",
+                "description": "**Akses:** login tenant (sesi)  \n**Route:** `api.v1.auth.confirm-password` · `AuthController@confirmPassword`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "password": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "password"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.auth.confirm-password"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/auth/forgot-password": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Minta link reset password; jawabannya sama untuk email yang tidak punya akun */",
+                "description": "Jawaban sama (204) untuk email yang tidak punya akun. Butuh token bot guard.\n\n**Akses:** publik  \n**Syarat:** `throttle:forgot-password`, `bot guard`  \n**Route:** `api.v1.auth.forgot-password` · `AuthController@forgotPassword`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    }
+                                },
+                                "required": [
+                                    "email"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "429": {
+                        "description": "An error\n\nToo many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview.",
+                                                    "examples": [
+                                                        ""
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "description": "Error overview."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.auth.forgot-password"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/auth/form": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard) */",
+                "description": "**Akses:** publik  \n**Route:** `api.v1.auth.form` · `AuthController@form`",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "bot_guard": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "enabled": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "token_field": {
+                                                            "type": "string"
+                                                        },
+                                                        "token": {
+                                                            "type": "string"
+                                                        },
+                                                        "honeypot_field": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "enabled",
+                                                        "token_field",
+                                                        "token",
+                                                        "honeypot_field"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "bot_guard"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [],
+                "operationId": "api.v1.auth.form"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Masuk */",
+                "description": "Ambil `bot_guard_token` dari `GET /api/v1/auth/form`, tunggu minimal 2 detik. Terlalu banyak percobaan: 429 dengan `Retry-After`.\n\n**Akses:** publik  \n**Syarat:** `bot guard`  \n**Route:** `api.v1.auth.login` · `AuthController@login`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiLoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "user": {
+                                                    "type": "object",
+                                                    "additionalProperties": []
+                                                },
+                                                "email_verified": {
+                                                    "type": "boolean"
+                                                },
+                                                "must_change_password": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "user",
+                                                "email_verified",
+                                                "must_change_password"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.auth.login"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Keluar */",
+                "description": "**Akses:** login tenant (sesi)  \n**Route:** `api.v1.auth.logout` · `AuthController@logout`",
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.auth.logout"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/auth/password": {
+            "put": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Ganti password sendiri, termasuk password sekali pakai */",
+                "description": "**Akses:** login tenant (sesi)  \n**Route:** `api.v1.auth.password` · `AuthController@changePassword`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "current_password": {
+                                        "type": "string"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "current_password",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.auth.password"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Buat password baru dengan token dari email */",
+                "description": "**Akses:** publik  \n**Syarat:** `throttle:forgot-password`  \n**Route:** `api.v1.auth.reset-password` · `AuthController@resetPassword`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "token",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.auth.reset-password"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/me": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko */",
+                "description": "**Akses:** login tenant (sesi)  \n**Route:** `api.v1.me` · `MeController@__invoke`",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "user": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "name": {
+                                                            "type": "string"
+                                                        },
+                                                        "email": {
+                                                            "type": "string"
+                                                        },
+                                                        "avatar_url": {
+                                                            "type": "string"
+                                                        },
+                                                        "email_verified": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "must_change_password": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "name",
+                                                        "email",
+                                                        "avatar_url",
+                                                        "email_verified",
+                                                        "must_change_password"
+                                                    ]
+                                                },
+                                                "is_super_admin": {
+                                                    "type": "boolean"
+                                                },
+                                                "permissions": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "capabilities": {
+                                                    "type": "array",
+                                                    "items": []
+                                                },
+                                                "business_profile": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "current_outlet": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": []
+                                                },
+                                                "outlets": {
+                                                    "type": "array",
+                                                    "items": []
+                                                },
+                                                "active_shift": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "opening_cash": {
+                                                            "type": "integer"
+                                                        },
+                                                        "opened_at": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "notes": {
+                                                            "type": "string"
+                                                        },
+                                                        "user": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "string"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        },
+                                                        "cash_sales_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "non_cash_sales_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "cash_refund_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "non_cash_refund_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "extra_payment_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "transactions_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "sales_returns_count": {
+                                                            "type": "integer"
+                                                        },
+                                                        "expected_cash": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "status",
+                                                        "opening_cash",
+                                                        "opened_at",
+                                                        "notes",
+                                                        "user",
+                                                        "cash_sales_total",
+                                                        "non_cash_sales_total",
+                                                        "cash_refund_total",
+                                                        "non_cash_refund_total",
+                                                        "extra_payment_total",
+                                                        "transactions_count",
+                                                        "sales_returns_count",
+                                                        "expected_cash"
+                                                    ]
+                                                },
+                                                "subscription": {
+                                                    "type": "array",
+                                                    "items": []
+                                                },
+                                                "store": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string"
+                                                                        },
+                                                                        {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "Toko Anda"
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "logo": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "address": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string"
+                                                                        },
+                                                                        {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                ""
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "phone": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string"
+                                                                        },
+                                                                        {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                ""
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "email": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string"
+                                                                        },
+                                                                        {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                ""
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "website": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string"
+                                                                        },
+                                                                        {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                ""
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "city": {
+                                                                    "anyOf": [
+                                                                        {
+                                                                            "type": "string"
+                                                                        },
+                                                                        {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                ""
+                                                                            ]
+                                                                        }
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "logo",
+                                                                "address",
+                                                                "phone",
+                                                                "email",
+                                                                "website",
+                                                                "city"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string",
+                                                                    "const": "Toko Anda"
+                                                                },
+                                                                "logo": {
+                                                                    "type": "null"
+                                                                },
+                                                                "address": {
+                                                                    "type": "string",
+                                                                    "const": ""
+                                                                },
+                                                                "phone": {
+                                                                    "type": "string",
+                                                                    "const": ""
+                                                                },
+                                                                "email": {
+                                                                    "type": "string",
+                                                                    "const": ""
+                                                                },
+                                                                "website": {
+                                                                    "type": "string",
+                                                                    "const": ""
+                                                                },
+                                                                "city": {
+                                                                    "type": "string",
+                                                                    "const": ""
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "logo",
+                                                                "address",
+                                                                "phone",
+                                                                "email",
+                                                                "website",
+                                                                "city"
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                "password_confirmed_until": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "user",
+                                                "is_super_admin",
+                                                "permissions",
+                                                "capabilities",
+                                                "business_profile",
+                                                "current_outlet",
+                                                "outlets",
+                                                "active_shift",
+                                                "subscription",
+                                                "store",
+                                                "password_confirmed_until"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "operationId": "api.v1.me"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/notifications": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Notifikasi stok habis, piutang dan hutang jatuh tempo */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.notifications.index` · `NotificationController@index`",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "low_stock": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "product_id": {
+                                                                "type": "string"
+                                                            },
+                                                            "title": {
+                                                                "type": "string"
+                                                            },
+                                                            "stock": {
+                                                                "type": "integer"
+                                                            },
+                                                            "updated_at": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "product_id",
+                                                            "title",
+                                                            "stock",
+                                                            "updated_at"
+                                                        ]
+                                                    }
+                                                },
+                                                "receivables": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "reference": {
+                                                                "type": "string"
+                                                            },
+                                                            "due_date": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "remaining": {
+                                                                "type": "integer"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "aging_bucket": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "reference",
+                                                            "due_date",
+                                                            "remaining",
+                                                            "status",
+                                                            "aging_bucket"
+                                                        ]
+                                                    }
+                                                },
+                                                "payables": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "reference": {
+                                                                "type": "string"
+                                                            },
+                                                            "due_date": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "remaining": {
+                                                                "type": "integer"
+                                                            },
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "aging_bucket": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "reference",
+                                                            "due_date",
+                                                            "remaining",
+                                                            "status",
+                                                            "aging_bucket"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "low_stock",
+                                                "receivables",
+                                                "payables"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "operationId": "api.v1.notifications.index"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/notifications/low-stock/read": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Tandai satu notifikasi stok sudah dibaca */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.notifications.stock.read` · `NotificationController@readLowStock`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "product_id": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "product_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.notifications.stock.read"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/notifications/low-stock/read-all": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Tandai semua notifikasi stok sudah dibaca */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.notifications.stock.read-all` · `NotificationController@readAllLowStock`",
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.notifications.stock.read-all"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/outlets/switch": {
+            "post": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Ganti outlet aktif */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.outlets.switch` · `OutletSwitchController@__invoke`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "outlet_id": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "required": [
+                                    "outlet_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_outlet": {
+                                                    "type": "object",
+                                                    "additionalProperties": []
+                                                }
+                                            },
+                                            "required": [
+                                                "current_outlet"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.outlets.switch"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/profile": {
+            "patch": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Ubah profil sendiri (multipart bila mengunggah avatar) */",
+                "description": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`.\n\n**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`  \n**Route:** `api.v1.profile.update` · `ProfileController@update`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProfileUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "avatar_url": {
+                                                    "type": "string"
+                                                },
+                                                "email_verified": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "email",
+                                                "avatar_url",
+                                                "email_verified"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "operationId": "api.v1.profile.update"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ],
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Profil sendiri */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`  \n**Route:** `api.v1.profile.show` · `ProfileController@show`",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "avatar_url": {
+                                                    "type": "string"
+                                                },
+                                                "email_verified": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "email",
+                                                "avatar_url",
+                                                "email_verified"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "operationId": "api.v1.profile.show"
+            }
+        },
+        "/api/v1/regions/districts": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar kecamatan satu kabupaten/kota */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.regions.districts` · `RegionController@districts`",
+                "parameters": [
+                    {
+                        "name": "regency_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "operationId": "api.v1.regions.districts"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/regions/provinces": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar provinsi */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.regions.provinces` · `RegionController@provinces`",
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "operationId": "api.v1.regions.provinces"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/regions/regencies": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar kabupaten/kota satu provinsi */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.regions.regencies` · `RegionController@regencies`",
+                "parameters": [
+                    {
+                        "name": "province_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "operationId": "api.v1.regions.regencies"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
+        "/api/v1/regions/villages": {
+            "get": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Daftar desa/kelurahan satu kecamatan */",
+                "description": "**Akses:** login tenant (sesi)  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.regions.villages` · `RegionController@villages`",
+                "parameters": [
+                    {
+                        "name": "district_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": []
+                    }
+                ],
+                "operationId": "api.v1.regions.villages"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
         }
     },
     "components": {
         "schemas": {
+            "ApiLoginRequest": {
+                "type": "object",
+                "title": "ApiLoginRequest",
+                "additionalProperties": true
+            },
+            "ProfileUpdateRequest": {
+                "type": "object",
+                "title": "ProfileUpdateRequest",
+                "additionalProperties": true
+            },
             "Table": {
                 "type": "object",
                 "title": "Table",
@@ -23500,6 +25425,25 @@
                             "required": [
                                 "message",
                                 "errors"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
                             ]
                         }
                     }

@@ -9,13 +9,19 @@ use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsurePublicRegistrationEnabled;
 use App\Http\Middleware\EnsureRecentPasswordConfirmation;
 use App\Http\Middleware\EnsureSubscriptionGrants;
+use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ScopeSessionToTenant;
 use App\Http\Middleware\SecureHeaders;
+use App\Support\Api\ApiErrorRenderer;
+use App\Support\Api\ApiException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
@@ -66,6 +72,20 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
+        // ADR-0008: the API of the separate frontend. Same session, CSRF and tenant binding as the
+        // dashboard, without Inertia. Routes in routes/tenant/api_v1.php.
+        $middleware->group('api.v1', [
+            ForceJsonResponse::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ScopeSessionToTenant::class,
+            ValidateCsrfToken::class,
+            SubstituteBindings::class,
+            SecureHeaders::class,
+            EnforceAbsoluteSessionLifetime::class,
+        ]);
+
         // A session is bound to its tenant before anything resolves the user. It must be in the
         // priority list: priority sorting otherwise hoists `auth` ahead of plain web middleware.
         $middleware->appendToPriorityList(
@@ -103,7 +123,13 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => ApiException::appliesTo($request) || $request->expectsJson());
+
         $exceptions->render(function (Throwable $exception, Request $request) {
+            if (ApiException::appliesTo($request)) {
+                return ApiErrorRenderer::render($exception);
+            }
+
             // Let Laravel handle these natively: validation errors and guest redirects to login.
             if ($exception instanceof ValidationException || $exception instanceof AuthenticationException) {
                 return null;

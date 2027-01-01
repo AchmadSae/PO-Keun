@@ -21,6 +21,9 @@
     },
     "cashier_permissions": ["dashboard-access", "transactions-access", "cashier-shifts-access", "cashier-shifts-open", "cashier-shifts-close", "customers-access", "customers-create", "receivables-access", "receivables-pay", "payables-access", "payables-pay", "suppliers-access"],
     "pages": {
+        "GET /api/v1/regions/regencies": {"query": {"province_id": "11"}},
+        "GET /api/v1/regions/districts": {"query": {"regency_id": "1101"}},
+        "GET /api/v1/regions/villages": {"query": {"district_id": "110101"}},
         "GET /": {},
         "GET /dashboard/product-attributes": {"title": "capability retail tidak ada di tenant F&B", "status": 403, "json": true},
         "GET /dashboard/reports/retail": {"title": "capability retail tidak ada di tenant F&B", "status": 403},
@@ -31,12 +34,44 @@
         "GET /sanctum/csrf-cookie": {"status": 204}
     },
     "excluded": {
+        "POST /api/v1/auth/reset-password": "Token hanya ada di email. Dicakup tests/Feature/Api/V1/AuthApiTest.",
         "GET /verify-email/{id}/{hash}": "Butuh link bertanda tangan dari email. Dicakup tests/Feature/Auth/EmailVerificationTest.",
         "GET /register": "Registrasi publik mati secara bawaan (404 diuji). Dicakup tests/Feature/Auth/RegistrationTest.",
         "POST /register": "Registrasi publik mati secara bawaan (404 diuji). Dicakup tests/Feature/Auth/RegistrationTest.",
         "POST /reset-password": "Token hanya ada di email (token salah diuji). Dicakup tests/Feature/Auth/PasswordResetTest."
     },
     "groups": [
+        {
+            "name": "API v1: fondasi",
+            "description": "Login, data awal, profil, notifikasi, wilayah dan outlet lewat /api/v1 (ADR-0008).",
+            "steps": [
+                {"call": "GET /login", "title": "versi aset Inertia untuk langkah dashboard"},
+                {"call": "GET /api/v1/auth/form", "save": {"bot_guard_token": "data.bot_guard.token"}},
+                {"call": "POST /api/v1/auth/login", "title": "tanpa token bot guard", "body": {"email": "{{owner_email}}", "password": "{{owner_password}}"}, "status": 422, "errors": ["human"]},
+                {"call": "POST /api/v1/auth/login", "title": "password salah", "wait": 2100, "body": {"email": "v1-{{run_id}}@apitest.test", "password": "salah", "bot_guard_token": "{{bot_guard_token}}"}, "status": 422, "errors": ["email"], "check": {"code": "validation_failed"}},
+                {"call": "POST /api/v1/auth/login", "title": "login owner", "body": {"email": "{{owner_email}}", "password": "{{owner_password}}", "bot_guard_token": "{{bot_guard_token}}"}, "status": 200, "check": {"data.user.email": "{{owner_email}}"}},
+                {"call": "GET /api/v1/me", "save": {"v1_outlet": "data.outlets.0.id"}, "check": {"data.user.email": "{{owner_email}}", "data.subscription.grants": true}},
+                {"call": "POST /api/v1/outlets/switch", "title": "outlet tanpa akses", "body": {"outlet_id": 999999}, "status": 403, "check": {"code": "forbidden"}},
+                {"call": "POST /api/v1/outlets/switch", "body": {"outlet_id": "{{v1_outlet}}"}, "status": 200},
+                {"call": "GET /api/v1/profile"},
+                {"call": "PATCH /api/v1/profile", "title": "email kosong", "body": {"name": "Owner", "email": ""}, "status": 422, "errors": ["email"]},
+                {"call": "PATCH /api/v1/profile", "body": {"name": "Owner", "email": "{{owner_email}}"}, "status": 200},
+                {"call": "GET /dashboard/products", "title": "produk untuk notifikasi", "save": {"v1_product": "props.products.data.0.id"}},
+                {"call": "GET /api/v1/notifications"},
+                {"call": "POST /api/v1/notifications/low-stock/read", "body": {"product_id": "{{v1_product}}"}, "status": 204},
+                {"call": "POST /api/v1/notifications/low-stock/read-all", "status": 204},
+                {"call": "GET /api/v1/regions/provinces"},
+                {"call": "GET /api/v1/regions/regencies", "query": {"province_id": "11"}},
+                {"call": "GET /api/v1/regions/districts", "query": {"regency_id": "1101"}},
+                {"call": "GET /api/v1/regions/villages", "query": {"district_id": "110101"}},
+                {"call": "POST /api/v1/auth/confirm-password", "title": "password salah", "body": {"password": "salah"}, "status": 422, "errors": ["password"]},
+                {"call": "POST /api/v1/auth/confirm-password", "body": {"password": "{{owner_password}}"}, "status": 204},
+                {"call": "PUT /api/v1/auth/password", "title": "password yang sama", "body": {"current_password": "{{owner_password}}", "password": "{{owner_password}}", "password_confirmation": "{{owner_password}}"}, "status": 204},
+                {"call": "POST /api/v1/auth/forgot-password", "title": "email tanpa akun", "wait": 2100, "body": {"email": "tidak-ada@apitest.test", "bot_guard_token": "{{bot_guard_token}}"}, "status": 204},
+                {"call": "POST /api/v1/auth/logout", "status": 204},
+                {"call": "GET /api/v1/me", "title": "sesudah logout", "status": 401, "check": {"code": "unauthenticated"}}
+            ]
+        },
         {
             "name": "Autentikasi, profil dan akses",
             "description": "Login, bot guard, peran, pengguna, password, profil.",

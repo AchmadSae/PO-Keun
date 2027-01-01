@@ -3,6 +3,7 @@
 namespace App\Domain\Core\Cashier\Http\Middleware;
 
 use App\Domain\Core\Cashier\Services\CashierShiftService;
+use App\Support\Api\ApiException;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,9 +22,7 @@ class EnsureActiveCashierShift
             $message = 'Shift kasir belum dibuka.';
 
             if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => $message,
-                ], 422);
+                throw new ApiException(422, 'shift_required', $message);
             }
 
             return to_route('transactions.index')->with('error', $message);

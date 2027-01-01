@@ -109,7 +109,7 @@
                                 "confirm-password"
                             ]
                         },
-                        "description": "Konfirmasi password (syarat endpoint bertanda konfirmasi password terbaru)\n\n**Route:** (tanpa nama) · ConfirmablePasswordController@store\n\nBerlaku sesuai `auth.password_timeout` (bawaan 3 jam). Dibutuhkan untuk peran, pengaturan pembayaran dan rekening bank.\n\n| Field | Aturan |\n|---|---|\n| `email` | $request->user()->email |\n| `password` | $request->password |",
+                        "description": "Konfirmasi password (syarat endpoint bertanda konfirmasi password terbaru)\n\n**Route:** (tanpa nama) · ConfirmablePasswordController@store\n\nBerlaku sesuai `auth.password_timeout` (bawaan 3 jam). Dibutuhkan untuk peran, pengaturan pembayaran dan rekening bank.",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"password\": \"{{tenant_password}}\"\n}",
@@ -10327,6 +10327,674 @@
                             ]
                         },
                         "description": "Asset\n\n**Route:** stancl.tenancy.asset · TenantAssetsController@asset\n**Opsional:** segmen `{path}` tidak dipasang di URL; tambahkan bila perlu."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "API v1 (FE terpisah)",
+            "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`.",
+            "item": [
+                {
+                    "name": "POST /api/v1/auth/confirm-password · Konfirmasi password sebelum aksi sensitif */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/confirm-password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "confirm-password"
+                            ]
+                        },
+                        "description": "Konfirmasi password sebelum aksi sensitif */\n\n**Route:** api.v1.auth.confirm-password · AuthController@confirmPassword\n\n| Field | Aturan |\n|---|---|\n| `password` | required, string |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"password\": \"Password123!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/auth/forgot-password · Minta link reset password; jawabannya sama untuk email yang tidak punya akun */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/forgot-password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "forgot-password"
+                            ]
+                        },
+                        "description": "Minta link reset password; jawabannya sama untuk email yang tidak punya akun */\n\n**Route:** api.v1.auth.forgot-password · AuthController@forgotPassword\n**Syarat:** throttle:forgot-password, bot guard\n\nJawaban sama (204) untuk email yang tidak punya akun. Butuh token bot guard.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, email |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{tenant_email}}\",\n    \"bot_guard_token\": \"{{bot_guard_token}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/auth/form · Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard) */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/form",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "form"
+                            ]
+                        },
+                        "description": "Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard) */\n\n**Route:** api.v1.auth.form · AuthController@form"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/auth/login · Masuk */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Masuk */\n\n**Route:** api.v1.auth.login · AuthController@login\n**Syarat:** bot guard\n\nAmbil `bot_guard_token` dari `GET /api/v1/auth/form`, tunggu minimal 2 detik. Terlalu banyak percobaan: 429 dengan `Retry-After`.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, string, email |\n| `password` | required, string |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{tenant_email}}\",\n    \"password\": \"{{tenant_password}}\",\n    \"bot_guard_token\": \"{{bot_guard_token}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/auth/logout · Keluar */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/logout",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "logout"
+                            ]
+                        },
+                        "description": "Keluar */\n\n**Route:** api.v1.auth.logout · AuthController@logout"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/auth/password · Ganti password sendiri, termasuk password sekali pakai */",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "password"
+                            ]
+                        },
+                        "description": "Ganti password sendiri, termasuk password sekali pakai */\n\n**Route:** api.v1.auth.password · AuthController@changePassword\n\n| Field | Aturan |\n|---|---|\n| `current_password` | required, current_password |\n| `password` | required, Password::defaults(), confirmed |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"current_password\": \"Password123!\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/auth/reset-password · Buat password baru dengan token dari email */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/reset-password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "reset-password"
+                            ]
+                        },
+                        "description": "Buat password baru dengan token dari email */\n\n**Route:** api.v1.auth.reset-password · AuthController@resetPassword\n**Syarat:** throttle:forgot-password\n\n| Field | Aturan |\n|---|---|\n| `email` | required, email |\n| `password` | required, confirmed, Password::defaults() |\n| `token` | required, string |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"user@example.test\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\",\n    \"token\": \"contoh\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/me · Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/me",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me"
+                            ]
+                        },
+                        "description": "Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko */\n\n**Route:** api.v1.me · MeController@__invoke"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/notifications · Notifikasi stok habis, piutang dan hutang jatuh tempo */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications"
+                            ]
+                        },
+                        "description": "Notifikasi stok habis, piutang dan hutang jatuh tempo */\n\n**Route:** api.v1.notifications.index · NotificationController@index\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/notifications/low-stock/read · Tandai satu notifikasi stok sudah dibaca */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications/low-stock/read",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "low-stock",
+                                "read"
+                            ]
+                        },
+                        "description": "Tandai satu notifikasi stok sudah dibaca */\n\n**Route:** api.v1.notifications.stock.read · NotificationController@readLowStock\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer, exists:products,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"product_id\": \"{{product}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/notifications/low-stock/read-all · Tandai semua notifikasi stok sudah dibaca */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications/low-stock/read-all",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "low-stock",
+                                "read-all"
+                            ]
+                        },
+                        "description": "Tandai semua notifikasi stok sudah dibaca */\n\n**Route:** api.v1.notifications.stock.read-all · NotificationController@readAllLowStock\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/outlets/switch · Ganti outlet aktif */",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/switch",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "switch"
+                            ]
+                        },
+                        "description": "Ganti outlet aktif */\n\n**Route:** api.v1.outlets.switch · OutletSwitchController@__invoke\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `outlet_id` | required, integer |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"outlet_id\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/profile · Ubah profil sendiri (multipart bila mengunggah avatar) */",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        },
+                        "description": "Ubah profil sendiri (multipart bila mengunggah avatar) */\n\n**Route:** api.v1.profile.update · ProfileController@update\n**Syarat:** email terverifikasi\n\nUntuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`.\n\n| Field | Aturan |\n|---|---|\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, string, lowercase, email, max:255, Rule::unique(User::class)->ignore($this->user()->id) |\n| `name` | required, string, max:255 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/profile · Profil sendiri */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        },
+                        "description": "Profil sendiri */\n\n**Route:** api.v1.profile.show · ProfileController@show\n**Syarat:** email terverifikasi"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/regions/districts · Daftar kecamatan satu kabupaten/kota */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/districts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "districts"
+                            ]
+                        },
+                        "description": "Daftar kecamatan satu kabupaten/kota */\n\n**Route:** api.v1.regions.districts · RegionController@districts\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `regency_id` | required, string |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/regions/provinces · Daftar provinsi */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/provinces",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "provinces"
+                            ]
+                        },
+                        "description": "Daftar provinsi */\n\n**Route:** api.v1.regions.provinces · RegionController@provinces\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/regions/regencies · Daftar kabupaten/kota satu provinsi */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/regencies",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "regencies"
+                            ]
+                        },
+                        "description": "Daftar kabupaten/kota satu provinsi */\n\n**Route:** api.v1.regions.regencies · RegionController@regencies\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `province_id` | required, string |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/regions/villages · Daftar desa/kelurahan satu kecamatan */",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/villages",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "villages"
+                            ]
+                        },
+                        "description": "Daftar desa/kelurahan satu kecamatan */\n\n**Route:** api.v1.regions.villages · RegionController@villages\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `district_id` | required, string |"
                     }
                 }
             ]

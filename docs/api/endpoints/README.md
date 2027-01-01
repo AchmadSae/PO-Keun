@@ -8,7 +8,7 @@ Syarat bersama semua route `/dashboard/*` (tidak diulang di tabel ringkasan): lo
 
 Laporan review backend Phase 1–6 (temuan bug yang belum diperbaiki): [`docs/api/review-phase-1-6.md`](../review-phase-1-6.md). Endpoint yang terdampak diberi "Catatan review".
 
-Total: **261 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.json`](../../../postman/PO-Keun.postman_collection.json), environment: [`postman/PO-Keun.local.postman_environment.json`](../../../postman/PO-Keun.local.postman_environment.json).
+Total: **279 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.json`](../../../postman/PO-Keun.postman_collection.json), environment: [`postman/PO-Keun.local.postman_environment.json`](../../../postman/PO-Keun.local.postman_environment.json).
 
 | Fitur | Modul | Endpoint |
 |---|---|---|
@@ -31,3 +31,4 @@ Total: **261 endpoint**. Koleksi Postman: [`postman/PO-Keun.postman_collection.j
 | [Pengguna, peran dan permission](17-access.md) | Platform-wide (Spatie) | 11 |
 | [Platform operator](18-platform.md) | Platform | 6 |
 | [Lain-lain](19-misc.md) | - | 1 |
+| [API v1 (FE terpisah)](20-api-v1.md) | Platform-wide, Core/Outlet | 18 |

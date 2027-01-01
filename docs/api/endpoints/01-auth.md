@@ -34,11 +34,6 @@ Konfirmasi password (syarat endpoint bertanda konfirmasi password terbaru)
 
 Berlaku sesuai `auth.password_timeout` (bawaan 3 jam). Dibutuhkan untuk peran, pengaturan pembayaran dan rekening bank.
 
-| Field | Aturan |
-|---|---|
-| `email` | $request->user()->email |
-| `password` | $request->password |
-
 Contoh body (JSON):
 
 ```json

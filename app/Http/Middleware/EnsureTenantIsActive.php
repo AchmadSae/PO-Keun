@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Platform\Models\Tenant;
+use App\Support\Api\ApiException;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,7 +24,7 @@ class EnsureTenantIsActive
         }
 
         if (! $tenant->isActive()) {
-            abort(Response::HTTP_SERVICE_UNAVAILABLE, __('Akun bisnis ini sedang tidak aktif.'));
+            throw new ApiException(Response::HTTP_SERVICE_UNAVAILABLE, 'tenant_inactive', __('Akun bisnis ini sedang tidak aktif.'));
         }
 
         return $next($request);

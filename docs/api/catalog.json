@@ -238,6 +238,13 @@
       "match": [
         "/tenancy/*"
       ]
+    },
+    {
+      "key": "api-v1",
+      "title": "API v1 (FE terpisah)",
+      "module": "Platform-wide, Core/Outlet",
+      "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`.",
+      "match": ["/api/v1/*"]
     }
   ],
   "endpoints": {
@@ -266,6 +273,17 @@
     "POST /logout": {
       "summary": "Logout",
       "body": null
+    },
+    "POST /api/v1/auth/login": {
+      "notes": "Ambil `bot_guard_token` dari `GET /api/v1/auth/form`, tunggu minimal 2 detik. Terlalu banyak percobaan: 429 dengan `Retry-After`.",
+      "body": {"email": "{{tenant_email}}", "password": "{{tenant_password}}", "bot_guard_token": "{{bot_guard_token}}"}
+    },
+    "POST /api/v1/auth/forgot-password": {
+      "notes": "Jawaban sama (204) untuk email yang tidak punya akun. Butuh token bot guard.",
+      "body": {"email": "{{tenant_email}}", "bot_guard_token": "{{bot_guard_token}}"}
+    },
+    "PATCH /api/v1/profile": {
+      "notes": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`."
     },
     "POST /confirm-password": {
       "summary": "Konfirmasi password (syarat endpoint bertanda konfirmasi password terbaru)",

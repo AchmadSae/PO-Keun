@@ -2,19 +2,17 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Http\Controllers\Controller;
+use App\Support\Auth\AccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ConfirmablePasswordController extends Controller
 {
     public function __construct(
-        private readonly AuditLogService $auditLogService
+        private readonly AccountService $accounts
     ) {}
 
     /**
@@ -32,52 +30,7 @@ class ConfirmablePasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        if (! Auth::guard('web')->validate([
-            'email' => $request->user()->email,
-            'password' => $request->password,
-        ])) {
-            $this->auditLogService->log(
-                event: 'auth.password_confirmation_failed',
-                module: 'auth',
-                auditable: $request->user(),
-                description: 'Konfirmasi password untuk aksi sensitif gagal.',
-                meta: [
-                    'severity' => 'warning',
-                    'route' => $request->route()?->getName(),
-                    'challenge' => session('security.step_up_context'),
-                ],
-            );
-
-            throw ValidationException::withMessages([
-                'password' => __('auth.password'),
-            ]);
-        }
-
-        $request->session()->put('auth.password_confirmed_at', time());
-
-        $challenge = $request->session()->pull('security.step_up_context');
-
-        $this->auditLogService->log(
-            event: 'auth.password_confirmed',
-            module: 'auth',
-            auditable: $request->user(),
-            description: 'Password berhasil dikonfirmasi ulang.',
-            meta: [
-                'severity' => 'info',
-                'route' => $request->route()?->getName(),
-                'challenge' => $challenge,
-            ],
-        );
-        $this->auditLogService->log(
-            event: 'security.privileged_action_confirmed',
-            module: 'security',
-            auditable: $request->user(),
-            description: 'Aksi sensitif diotorisasi setelah konfirmasi password.',
-            meta: [
-                'severity' => 'high',
-                'challenge' => $challenge,
-            ],
-        );
+        $this->accounts->confirmPassword($request, $request->password);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

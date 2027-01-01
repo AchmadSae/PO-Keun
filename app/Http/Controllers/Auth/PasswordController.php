@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Http\Controllers\Controller;
+use App\Support\Auth\AccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class PasswordController extends Controller
 {
     public function __construct(
-        private readonly AuditLogService $auditLogService
+        private readonly AccountService $accounts
     ) {}
 
     /**
@@ -27,28 +24,7 @@ class PasswordController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        Auth::logoutOtherDevices($validated['current_password']);
-
-        $request->user()->update([
-            'password' => Hash::make($validated['password']),
-            'must_change_password' => false,
-            'remember_token' => Str::random(60),
-        ]);
-        $request->session()->regenerate();
-        $request->session()->put('security.session_started_at', now()->timestamp);
-        $request->session()->put('auth.password_confirmed_at', time());
-
-        $this->auditLogService->log(
-            event: 'auth.password_changed',
-            module: 'auth',
-            auditable: $request->user(),
-            description: 'Password akun diganti.',
-            meta: [
-                'severity' => 'high',
-                'route' => $request->route()?->getName(),
-                'source' => 'profile',
-            ],
-        );
+        $this->accounts->changePassword($request, $validated['current_password'], $validated['password']);
 
         return back();
     }

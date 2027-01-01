@@ -2,6 +2,12 @@
 
 Board: https://github.com/users/AchmadSae/projects/6 (repo `AchmadSae/PO-Keun`). Dashboard satu halaman: issue **#8 [ROADMAP]**.
 
+## Dua repo, satu board
+
+Backend dikerjakan di `AchmadSae/PO-Keun`, frontend di `AchmadSae/PO-keun-FE`. Keduanya memakai board dan kode kartu yang sama, dan Epic frontend tetap sub-issue dari `[PHASE 7]` (#16) di repo ini. Jalankan `/dev` dari folder repo tempat kartunya berada. Rencana frontend: `docs/plan.md` di repo FE.
+
+Sebelum memakai kode kartu baru, periksa kedua repo.
+
 ## Struktur
 
 - **Phase** (issue `[PHASE n] …`, #10 sampai #16) adalah induk. Setiap fitur adalah **sub-issue** dari phase-nya dan judulnya berkode `Pn-nn · …` (contoh `P3-02 · Outlet dan outlet_id scope`).

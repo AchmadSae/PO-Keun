@@ -1,6 +1,6 @@
 # Referensi UI
 
-Acuan tata letak, isi, dan alur untuk kartu P7-02 (merchant), P7-03 (pelanggan dan QR), dan P7-04 (platform). Dibuat di P7-01.
+Acuan tata letak, isi, dan alur untuk kartu P7-02 (merchant), P7-03 (pelanggan dan QR), dan P7-04 (platform). Ketiganya dikerjakan di repo `AchmadSae/PO-keun-FE`; referensi ini tetap di sini, bersama PRD. Dibuat di P7-01.
 
 **Status:** usulan. Menjadi referensi beku saat Ahmad me-merge PR P7-01.
 
@@ -35,7 +35,7 @@ AntTech Design System 3.0, **opsi C (Modul)**, dipilih Ahmad untuk PO-Keun.
 - Target sentuh 44px. Tombol 34px hanya untuk baris tabel di desktop, dan 40px untuk pengatur jumlah di ponsel.
 - Sapaan "Anda". Pesan gagal menyebut langkah berikutnya, bukan kode kesalahan.
 
-`tailwind.config.js` masih memakai palet indigo dan huruf Inter. Penggantiannya dikerjakan di P7-02, bukan di sini.
+`tailwind.config.js` di repo ini masih memakai palet indigo dan huruf Inter, dan tidak diganti. Token opsi C diterapkan di repo FE (P7-15.3).
 
 ## Gerbang penerimaan (PRD 18.3)
 

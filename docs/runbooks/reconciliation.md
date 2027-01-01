@@ -17,7 +17,7 @@ Amounts are integers in rupiah. Rows of other tenants cannot appear here by cons
 | a | Transaction | `grand_total = Σ transaction_details.price − discount + shipping_cost` (detail `price` is the **line total**) | enforced by test |
 | b | Stock | Per outlet (ADR-0004, P3-02): `product_outlet_settings.stock = Σ(stock_after − stock_before)` over that outlet's `stock_mutations` — opening (`product_create`), sales (`sale`), returns, receiving, supplier returns, opname (F2 fixed by P3-07); and `products.stock = Σ` outlet stock | enforced by test |
 | c | Profit | `Σ profits.total = (Σ line − discount − Σ buy_price·qty) − net margin of returned units` per transaction | enforced by test, incl. multi-unit lines and order discount (F1 fixed by P3-06) |
-| d | Stock commit | A paid gateway/QR transaction decrements stock **exactly once**, even if the provider repeats the webhook; `stock_committed = true` | enforced by test |
+| d | Stock commit | A paid gateway/QR transaction decrements stock **exactly once**, whether a webhook or the cashier's confirmation settles it, and even if they repeat or arrive together; `stock_committed = true` | enforced by test |
 | e | Payment | `payment_status`/`payment_reference` match the outcome; gateway `gross_amount = grand_total`; cash sales are `paid` with no reference | enforced by test |
 | f | Audit | every `audit_logs.auditable_type` is a morph alias that resolves to a model class | enforced by test |
 | g | Isolation | another tenant's database has no rows of this tenant's flows | enforced by test |
@@ -88,6 +88,33 @@ Products created before this change and seeded tenants without an opening `produ
 Fixed (P3-04, #17): QR checkout computes prices and the total on the server from the ordered items; a client `grand_total` is ignored (`QrOrderCheckoutTest`).
 Fixed (P3-05, #18): webhooks fire `TransactionPaid` only on the transition into `paid`; pending/failed/expired never touch stock, and a paid
 transaction is not downgraded by a late notification (`PaymentWebhookStockCommitTest`).
+
+**F3 — QR orders confirmed by the cashier did not take stock out.** `TransactionController::confirmPayment()` only set `payment_status = paid`; the stock
+commit ran for webhooks only, so cash QR orders left system stock higher than real stock.
+**Fixed (P7-07.1, #152):** webhooks and the manual confirmation share `TransactionPaymentService`, which changes the status under a row lock and fires
+`TransactionPaid` once (`QrCashConfirmationStockTest`, `QrPaymentSettlementRaceTest`). Orders confirmed before the fix are **not** corrected automatically;
+see below.
+
+### Finding old paid orders without a stock commit (read-only)
+
+Query (d) lists the orders. This one lists what each of them should have taken out, per outlet and product. It only reads; run it per tenant database.
+
+```sql
+SELECT t.id, t.invoice, t.created_at, t.payment_method, t.outlet_id, d.product_id, p.title, sum(d.qty) AS qty_not_deducted
+FROM transactions t
+JOIN transaction_details d ON d.transaction_id = t.id
+JOIN products p ON p.id = d.product_id
+WHERE t.payment_status = 'paid' AND t.stock_committed = false
+  AND NOT EXISTS (SELECT 1 FROM stock_mutations m WHERE m.reference_type = 'sale' AND m.reference_id = t.id)
+GROUP BY t.id, d.product_id, p.title
+ORDER BY t.created_at, t.id;
+```
+
+- An order paid seconds ago can appear until the queue worker has run its job. One that stays listed after the fix means the worker is down or the job
+  failed (`php artisan queue:failed`).
+- Do not set `stock_committed` or `products.stock` by hand: that bypasses the ledger and breaks (b). Correct the quantity with a stock opname at that
+  outlet, which writes an `adjustment` mutation. The listed orders stay listed afterwards, and a later opname may already have absorbed the difference,
+  so check the opname date before correcting.
 
 Tracked as F1 = #19 and F2 = #20:
 - `[Bug] Sales return reverses profit with line total instead of unit price (multi-unit lines)`

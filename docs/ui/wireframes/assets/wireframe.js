@@ -5,13 +5,14 @@
   const PENJUALAN = ["Riwayat", "Retur", "Piutang", "Shift kasir"];
   const PEMBELIAN = ["Supplier", "Purchase order", "Penerimaan", "Retur supplier", "Hutang"];
   const PELANGGAN = ["Pelanggan", "Member", "Voucher", "Segmen", "Kampanye"];
-  const PENGATURAN = ["Profil toko", "Outlet", "Pembayaran", "Pengguna dan peran", "Loyalty dan target", "Langganan", "Audit"];
+  const PENGATURAN = ["Profil toko", "Outlet", "Pembayaran", "Pajak dan layanan", "Printer", "Pengguna dan peran", "Loyalty dan target", "Impor data", "Langganan", "Audit"];
   const NAV = {
     fnb: ["Kopi Senja", [["Beranda"], ["Kasir"], ["Pesanan", ["Dapur", "Meja dan QR", "Reservasi"]], ["Penjualan", PENJUALAN],
       ["Produk", ["Produk", "Kategori", "Modifier", "Promo", "Daftar harga"]], ["Stok", ["Mutasi", "Opname", "Transfer", "Batch"]],
       ["Pembelian", PEMBELIAN], ["Pelanggan", PELANGGAN], ["Laporan"], ["Pengaturan", PENGATURAN]], "Outlet Kemang", "Rani, pemilik", "07.58"],
     retail: ["Toko Rupa", [["Beranda"], ["Kasir"], ["Penjualan", PENJUALAN],
       ["Produk", ["Produk", "Kategori", "Promo", "Daftar harga"]], ["Stok", ["Mutasi", "Opname", "Transfer", "Batch"]],
+      ["Toko online", ["Pesanan online", "Produk online", "Ongkir", "Profil toko online"]],
       ["Pembelian", PEMBELIAN], ["Pelanggan", PELANGGAN], ["Laporan"], ["Pengaturan", PENGATURAN]], "Outlet Pusat", "Sari, pemilik", "09.02"],
     platform: ["PO-Keun Platform", [["Tenant"], ["Langganan"], ["Invoice"], ["Paket"], ["Kesehatan"], ["Audit"]], null],
   };
@@ -31,6 +32,7 @@
   });
 
   // <div class="frame" data-shell="fnb" data-active="Stok/Transfer"> isi </div>
+  // data-shift="off" untuk toko yang belum berjualan: label shift tidak tampil.
   document.querySelectorAll("[data-shell]").forEach((frame) => {
     const [brand, items, outlet, owner, shift] = NAV[frame.dataset.shell];
     const [group, child] = (frame.dataset.active || "").split("/");
@@ -41,7 +43,7 @@
     }).join("");
     const down = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS.down + "</svg>";
     const bar = outlet
-      ? `<span class="btn ghost sm">${frame.dataset.outlet || outlet} ${down}</span><span class="tag ok">Shift buka ${shift}</span><span class="sp"></span><span>${frame.dataset.user || owner}</span>`
+      ? `<span class="btn ghost sm">${frame.dataset.outlet || outlet} ${down}</span>${frame.dataset.shift === "off" ? "" : `<span class="tag ok">Shift buka ${shift}</span>`}<span class="sp"></span><span>${frame.dataset.user || owner}</span>`
       : '<span class="tag">Data central saja</span><span class="sp"></span><span>operator@po-keun</span>';
     const main = document.createElement("div");
     main.innerHTML = `<div class="bar">${bar}</div>`;

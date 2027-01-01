@@ -24,11 +24,16 @@ class Pagination
     /** The page itself, for a list whose rows are built with ->through(); return it as JsonResource::collection(). */
     public static function paginate(Builder $query, Request $request): LengthAwarePaginator
     {
+        return $query->paginate(self::perPage($request))->withQueryString();
+    }
+
+    public static function perPage(Request $request): int
+    {
         $validated = $request->validate([
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX],
         ]);
 
-        return $query->paginate((int) ($validated['per_page'] ?? self::DEFAULT))->withQueryString();
+        return (int) ($validated['per_page'] ?? self::DEFAULT);
     }
 }

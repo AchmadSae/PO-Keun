@@ -399,6 +399,69 @@
     "POST /api/v1/payables/{payable}/pay": {
       "notes": "Nominal melebihi sisa hutang: 422. Respons berisi hutang setelah pembayaran."
     },
+    "PUT /api/v1/settings/store": {
+      "notes": "`store_logo` opsional (gambar, maksimal 2 MB); tanpa `store_logo`, logo lama dipertahankan. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`."
+    },
+    "PUT /api/v1/settings/loyalty": {
+      "notes": "Nilai `tiers` harus berurutan dari `regular` ke `platinum`. Tier semua member dihitung ulang."
+    },
+    "GET /api/v1/settings/payments": {
+      "notes": "Rahasia gateway (`midtrans_server_key`, `xendit_secret_key`, `xendit_callback_token`) tidak pernah dikirim; `secrets` hanya menyebut sudah terisi atau belum."
+    },
+    "PUT /api/v1/settings/payments": {
+      "notes": "Rahasia yang kosong atau tidak dikirim tidak mengubah yang tersimpan. Rahasia dengan `managed_by_environment: true` tidak bisa diubah di sini."
+    },
+    "POST /api/v1/settings/bank-accounts": {
+      "notes": "`is_active` bawaan `true`. `logo` opsional (gambar, maksimal 1 MB, multipart)."
+    },
+    "PUT /api/v1/settings/bank-accounts/{bankAccount}": {
+      "notes": "`is_active` dan `logo` yang tidak dikirim tidak berubah. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`."
+    },
+    "DELETE /api/v1/settings/bank-accounts/{bankAccount}": {
+      "notes": "422 bila rekening sudah dipakai di transaksi; nonaktifkan saja."
+    },
+    "POST /api/v1/outlets": {
+      "notes": "422 pada `name` bila batas outlet paket tercapai."
+    },
+    "PUT /api/v1/outlets/{outlet}": {
+      "notes": "`user_ids` dan `active` yang tidak dikirim tidak berubah; `business_profile` yang tidak dikirim kembali mengikuti profil toko."
+    },
+    "GET /api/v1/permissions": {
+      "notes": "Semua izin tanpa halaman, untuk form peran."
+    },
+    "POST /api/v1/roles": {
+      "notes": "`permissions` berisi nama atau id izin. Selain super-admin, pengguna hanya bisa memberi izin yang ia miliki (422)."
+    },
+    "PUT /api/v1/roles/{role}": {
+      "notes": "Mengganti semua izin peran. Izin baru harus dimiliki pengguna; izin yang sudah ada boleh tetap. Peran `super-admin`: 403."
+    },
+    "DELETE /api/v1/roles/{role}": {
+      "notes": "422 bila peran masih dipakai pengguna. Peran `super-admin`: 403."
+    },
+    "POST /api/v1/users": {
+      "notes": "`roles` berisi nama peran. 422 pada `email` bila batas pengguna paket tercapai. Hanya super-admin yang bisa memberi peran `super-admin`; izin di peran baru harus dimiliki pemberinya."
+    },
+    "PUT /api/v1/users/{user}": {
+      "notes": "`password` opsional. Super-admin hanya bisa diubah super-admin (403), dan super-admin terakhir tidak bisa diturunkan (422). Untuk mengganti avatar kirim `POST` multipart dengan `_method=PUT`."
+    },
+    "DELETE /api/v1/users/{user}": {
+      "notes": "422 bila pengguna punya transaksi atau shift, atau merupakan super-admin terakhir."
+    },
+    "GET /api/v1/audit-logs": {
+      "notes": "Catatan seluruh toko, bukan per outlet."
+    },
+    "GET /api/v1/subscription": {
+      "notes": "Bisa dibuka tanpa langganan aktif. `invoice` hanya untuk super-admin. `limits` null berarti tanpa batas."
+    },
+    "GET /api/v1/dashboard": {
+      "notes": "Angka outlet aktif. `outlet=all` hanya berlaku untuk super-admin; untuk pengguna lain diabaikan."
+    },
+    "GET /api/v1/reports/sales": {
+      "notes": "Menghitung penjualan lunas dan bayar nanti di outlet aktif. `outlet=all` hanya berlaku untuk super-admin; untuk pengguna lain diabaikan."
+    },
+    "GET /api/v1/reports/retail": {
+      "notes": "`outlet_comparison` hanya terisi dengan `outlet=all`."
+    },
     "PATCH /api/v1/profile": {
       "notes": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`."
     },

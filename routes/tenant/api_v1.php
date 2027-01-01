@@ -12,10 +12,14 @@
 */
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RegionController;
+use App\Http\Controllers\Api\V1\RoleController;
+use App\Http\Controllers\Api\V1\SubscriptionController;
+use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\DocumentController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +44,7 @@ Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(fun
     // Like the dashboard profile page, reachable without a subscription.
     Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('subscription', SubscriptionController::class)->name('subscription.show');
 
     Route::middleware('subscription')->group(function () {
         Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -53,7 +58,29 @@ Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(fun
             Route::get('villages', [RegionController::class, 'villages'])->name('villages');
         });
 
+        Route::get('dashboard', DashboardController::class)->middleware('permission:dashboard-access')->name('dashboard');
+
+        // Changes to who may do what need a recent password confirmation (423 without one).
+        Route::get('permissions', [RoleController::class, 'permissions'])->middleware('permission:permissions-access|roles-access')->name('permissions.index');
+        Route::get('roles/options', [RoleController::class, 'options'])->middleware('permission:roles-access|users-create|users-update')->name('roles.options');
+        Route::apiResource('roles', RoleController::class)
+            ->middlewareFor(['index', 'show'], 'permission:roles-access')
+            ->middlewareFor('store', ['permission:roles-create', 'step_up'])
+            ->middlewareFor('update', ['permission:roles-update', 'step_up'])
+            ->middlewareFor('destroy', ['permission:roles-delete', 'step_up']);
+        // One user per request, unlike users.destroy of the dashboard.
+        Route::apiResource('users', UserController::class)
+            ->where(['user' => '[0-9]{1,18}'])
+            ->middlewareFor(['index', 'show'], 'permission:users-access')
+            ->middlewareFor('store', ['permission:users-create', 'step_up'])
+            ->middlewareFor('update', ['permission:users-update', 'step_up'])
+            ->middlewareFor('destroy', ['permission:users-delete', 'step_up']);
+
         require app_path('Domain/Core/Outlet/api_v1.php');
+        require app_path('Domain/Core/Settings/api_v1.php');
+
+        Route::middleware('capability:core.reports.view')->group(app_path('Domain/Core/Audit/api_v1.php'));
+        Route::middleware('capability:retail.reports.view')->group(app_path('Domain/Retail/Reports/api_v1.php'));
 
         Route::middleware('capability:core.catalog.manage')->group(app_path('Domain/Core/Catalog/api_v1.php'));
         require app_path('Domain/Retail/Catalog/api_v1.php');
@@ -74,6 +101,9 @@ Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(fun
         Route::middleware('capability:core.pos.checkout')->group(function () {
             require app_path('Domain/Core/Cashier/api_v1.php');
             require app_path('Domain/Core/Sales/api_v1.php');
+            require app_path('Domain/Core/Payment/api_v1.php');
+
+            Route::middleware('capability:core.reports.view')->group(app_path('Domain/Core/Sales/reports_v1.php'));
 
             // The PDFs of the dashboard, under /api/v1 because the proxy serves the rest from the frontend (ADR-0008 §1).
             Route::prefix('documents/transactions/{invoice}')->middleware('permission:transactions-access')->name('documents.transactions.')->group(function () {

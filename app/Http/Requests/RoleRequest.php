@@ -16,6 +16,9 @@ use Spatie\Permission\Models\Role;
  */
 class RoleRequest extends FormRequest
 {
+    /** The input field with the permissions. */
+    protected string $field = 'selectedPermission';
+
     public function authorize(): bool
     {
         return true;
@@ -38,8 +41,8 @@ class RoleRequest extends FormRequest
                     ->where('guard_name', 'web')
                     ->ignore($roleId),
             ],
-            'selectedPermission' => ['present', 'array'],
-            'selectedPermission.*' => [
+            $this->field => ['present', 'array'],
+            "{$this->field}.*" => [
                 'required',
                 function (string $attribute, mixed $value, Closure $fail): void {
                     if (! is_int($value) && ! is_string($value)) {
@@ -56,6 +59,11 @@ class RoleRequest extends FormRequest
         ];
     }
 
+    public function field(): string
+    {
+        return $this->field;
+    }
+
     /**
      * The selected permissions as models, in the order given, without duplicates.
      *
@@ -63,7 +71,7 @@ class RoleRequest extends FormRequest
      */
     public function permissions(): Collection
     {
-        return $this->findPermissions($this->validated('selectedPermission', []));
+        return $this->findPermissions($this->validated($this->field, []));
     }
 
     /**

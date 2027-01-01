@@ -6,31 +6,32 @@ Profil toko, target penjualan, loyalti, pembayaran dan rekening bank. Mengubah p
 
 | Method | Path | Ringkasan | Akses |
 |---|---|---|---|
-| POST | `/dashboard/settings/bank-accounts` | Store a new bank account | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| GET | `/dashboard/settings/bank-accounts` | Display listing of bank accounts | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
-| GET | `/dashboard/settings/bank-accounts/create` | Create form | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| POST | `/dashboard/settings/bank-accounts/order` | Update sort order | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| PUT | `/dashboard/settings/bank-accounts/{bankAccount}` | Update bank account | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| DELETE | `/dashboard/settings/bank-accounts/{bankAccount}` | Delete bank account | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| GET | `/dashboard/settings/bank-accounts/{bankAccount}/edit` | Edit form | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| PATCH | `/dashboard/settings/bank-accounts/{bankAccount}/toggle` | Toggle active status | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| POST | `/dashboard/settings/bank-accounts` | Simpan Bank Accounts baru | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| GET | `/dashboard/settings/bank-accounts` | Daftar Bank Accounts | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
+| GET | `/dashboard/settings/bank-accounts/create` | Form tambah Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| POST | `/dashboard/settings/bank-accounts/order` | Update Order | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PUT | `/dashboard/settings/bank-accounts/{bankAccount}` | Ubah Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| DELETE | `/dashboard/settings/bank-accounts/{bankAccount}` | Hapus Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| GET | `/dashboard/settings/bank-accounts/{bankAccount}/edit` | Form ubah Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PATCH | `/dashboard/settings/bank-accounts/{bankAccount}/toggle` | Toggle Active | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
 | POST | `/dashboard/settings/loyalty` | Update Loyalty | login tenant (sesi) · permission `settings-update` |
 | GET | `/dashboard/settings/loyalty` | Loyalty | login tenant (sesi) · permission `settings-access` |
 | PUT | `/dashboard/settings/payments` | Ubah Payments | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
 | GET | `/dashboard/settings/payments` | Form ubah Payments | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
-| POST | `/dashboard/settings/store` | Update store profile settings | login tenant (sesi) · permission `settings-update` |
-| GET | `/dashboard/settings/store` | Store profile settings page | login tenant (sesi) · permission `settings-access` |
-| POST | `/dashboard/settings/target` | Update target settings | login tenant (sesi) · permission `settings-update` |
+| POST | `/dashboard/settings/store` | Update Store Profile | login tenant (sesi) · permission `settings-update` |
+| GET | `/dashboard/settings/store` | Store Profile | login tenant (sesi) · permission `settings-access` |
+| POST | `/dashboard/settings/target` | Update Target | login tenant (sesi) · permission `settings-update` |
 | GET | `/dashboard/settings/target` | Target | login tenant (sesi) · permission `settings-access` |
 
 ## POST /dashboard/settings/bank-accounts
 
-Store a new bank account
+Simpan Bank Accounts baru
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts`
 - **Route:** `settings.bank-accounts.store` · `BankAccountController@store`
 - **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
-- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Respon:** lihat controller
+- **Validasi:** `BankAccountRequest`
 
 | Field | Aturan |
 |---|---|
@@ -54,7 +55,7 @@ Contoh body (JSON):
 
 ## GET /dashboard/settings/bank-accounts
 
-Display listing of bank accounts
+Daftar Bank Accounts
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts`
 - **Route:** `settings.bank-accounts.index` · `BankAccountController@index`
@@ -63,7 +64,7 @@ Display listing of bank accounts
 
 ## GET /dashboard/settings/bank-accounts/create
 
-Create form
+Form tambah Bank Accounts
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/create`
 - **Route:** `settings.bank-accounts.create` · `BankAccountController@create`
@@ -72,7 +73,7 @@ Create form
 
 ## POST /dashboard/settings/bank-accounts/order
 
-Update sort order
+Update Order
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/order`
 - **Route:** `settings.bank-accounts.order` · `BankAccountController@updateOrder`
@@ -96,13 +97,14 @@ Contoh body (JSON):
 
 ## PUT /dashboard/settings/bank-accounts/{bankAccount}
 
-Update bank account
+Ubah Bank Accounts
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}`
 - **Route:** `settings.bank-accounts.update` · `BankAccountController@update`
 - **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
-- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
+- **Validasi:** `BankAccountRequest`
 
 | Field | Aturan |
 |---|---|
@@ -126,17 +128,17 @@ Contoh body (JSON):
 
 ## DELETE /dashboard/settings/bank-accounts/{bankAccount}
 
-Delete bank account
+Hapus Bank Accounts
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}`
 - **Route:** `settings.bank-accounts.destroy` · `BankAccountController@destroy`
 - **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
-- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 
 ## GET /dashboard/settings/bank-accounts/{bankAccount}/edit
 
-Edit form
+Form ubah Bank Accounts
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}/edit`
 - **Route:** `settings.bank-accounts.edit` · `BankAccountController@edit`
@@ -146,12 +148,12 @@ Edit form
 
 ## PATCH /dashboard/settings/bank-accounts/{bankAccount}/toggle
 
-Toggle active status
+Toggle Active
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}/toggle`
 - **Route:** `settings.bank-accounts.toggle` · `BankAccountController@toggleActive`
 - **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
-- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 
 ## POST /dashboard/settings/loyalty
@@ -162,6 +164,7 @@ Update Loyalty
 - **Route:** `settings.loyalty.update` · `SettingController@updateLoyalty`
 - **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `LoyaltySettingsRequest`
 
 Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.
 
@@ -211,6 +214,7 @@ Ubah Payments
 - **Route:** `settings.payments.update` · `PaymentSettingController@update`
 - **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `PaymentSettingRequest`
 
 | Field | Aturan |
 |---|---|
@@ -255,12 +259,13 @@ Form ubah Payments
 
 ## POST /dashboard/settings/store
 
-Update store profile settings
+Update Store Profile
 
 - **URL:** `{tenant_url}/dashboard/settings/store`
 - **Route:** `settings.store.update` · `SettingController@updateStoreProfile`
 - **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StoreProfileRequest`
 
 Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.
 
@@ -290,7 +295,7 @@ Contoh body (JSON):
 
 ## GET /dashboard/settings/store
 
-Store profile settings page
+Store Profile
 
 - **URL:** `{tenant_url}/dashboard/settings/store`
 - **Route:** `settings.store` · `SettingController@storeProfile`
@@ -299,12 +304,13 @@ Store profile settings page
 
 ## POST /dashboard/settings/target
 
-Update target settings
+Update Target
 
 - **URL:** `{tenant_url}/dashboard/settings/target`
 - **Route:** `settings.target.update` · `SettingController@updateTarget`
 - **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `SalesTargetRequest`
 
 Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.
 

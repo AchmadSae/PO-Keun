@@ -2,22 +2,15 @@
 
 namespace App\Domain\Core\Sales\Http\Controllers\Reports;
 
-use App\Domain\Core\Customer\Models\Customer;
-use App\Domain\Core\Sales\Models\Profit;
-use App\Domain\Core\Sales\Models\Transaction;
-use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Domain\Core\Sales\Services\ReportScope;
+use App\Domain\Core\Sales\Services\SalesReportService;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class SalesReportController extends Controller
 {
-    /**
-     * Display the sales report.
-     */
-    public function index(Request $request, ReportScope $scope)
+    public function index(Request $request, ReportScope $scope, SalesReportService $report)
     {
         $filters = [
             'start_date' => $request->input('start_date'),
@@ -28,69 +21,13 @@ class SalesReportController extends Controller
             ...$scope->filters($request),
         ];
 
-        $baseListQuery = $this->applyFilters(
-            $scope->transactions(Transaction::query(), $filters)
-                ->with(['cashier:id,name', 'customer:id,name', 'outlet:id,name'])
-                ->withSum('details as total_items', 'qty')
-                ->withSum(['profits as total_profit' => fn ($q) => $q->withoutGlobalScope('outlet')], 'total'),
-            $filters
-        )->orderByDesc('created_at');
-
-        $transactions = (clone $baseListQuery)
-            ->paginate(10)
-            ->withQueryString();
-
-        $aggregateQuery = $this->applyFilters($scope->transactions(Transaction::query(), $filters), $filters);
-
-        $totals = (clone $aggregateQuery)
-            ->selectRaw('
-                COUNT(*) as orders_count,
-                COALESCE(SUM(grand_total), 0) as revenue_total,
-                COALESCE(SUM(discount), 0) as discount_total
-            ')
-            ->first();
-
-        $transactionIds = (clone $aggregateQuery)->pluck('id');
-
-        $itemsSold = $transactionIds->isNotEmpty()
-            ? TransactionDetail::whereIn('transaction_id', $transactionIds)->sum('qty')
-            : 0;
-
-        $profitTotal = $transactionIds->isNotEmpty()
-            ? Profit::withoutOutletScope()->whereIn('transaction_id', $transactionIds)->sum('total')
-            : 0;
-
-        $summary = [
-            'orders_count' => (int) ($totals->orders_count ?? 0),
-            'revenue_total' => (int) ($totals->revenue_total ?? 0),
-            'discount_total' => (int) ($totals->discount_total ?? 0),
-            'items_sold' => (int) $itemsSold,
-            'profit_total' => (int) $profitTotal,
-            'average_order' => ($totals->orders_count ?? 0) > 0
-                ? (int) round($totals->revenue_total / $totals->orders_count)
-                : 0,
-        ];
-
         return Inertia::render('Dashboard/Reports/Sales', [
-            'transactions' => $transactions,
-            'summary' => $summary,
+            'transactions' => $report->transactions($filters)->paginate(10)->withQueryString(),
+            'summary' => $report->salesSummary($filters),
             'filters' => $filters,
-            'cashiers' => User::select('id', 'name')->orderBy('name')->get(),
-            'customers' => Customer::select('id', 'name')->orderBy('name')->get(),
+            'cashiers' => $report->cashiers(),
+            'customers' => $report->customers(),
             'reportScope' => $scope->options($request),
         ]);
-    }
-
-    /**
-     * Apply table filters.
-     */
-    protected function applyFilters($query, array $filters)
-    {
-        return $query
-            ->when($filters['invoice'] ?? null, fn ($q, $invoice) => $q->whereLike('invoice', '%'.$invoice.'%'))
-            ->when($filters['cashier_id'] ?? null, fn ($q, $cashier) => $q->where('cashier_id', $cashier))
-            ->when($filters['customer_id'] ?? null, fn ($q, $customer) => $q->where('customer_id', $customer))
-            ->when($filters['start_date'] ?? null, fn ($q, $start) => $q->whereDate('created_at', '>=', $start))
-            ->when($filters['end_date'] ?? null, fn ($q, $end) => $q->whereDate('created_at', '<=', $end));
     }
 }

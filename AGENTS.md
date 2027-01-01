@@ -46,6 +46,8 @@ Runbook: `docs/runbooks/tenancy.md`.
 
 UI baru dikerjakan di `AchmadSae/PO-keun-FE` (lokal: `D:\development\eazy-pos-fe`), dengan [board sendiri](https://github.com/users/AchmadSae/projects/9) dan induk Phase 7 sendiri (`AchmadSae/PO-keun-FE#37`). Jangan membuat kartu UI di repo ini. Halaman Inertia di repo ini tetap dirawat sampai FE baru setara, tetapi layar baru tidak dibuat di sini.
 
+Kontrak FE dan backend ada di [ADR-0008](docs/adr/0008-api-v1-login-dan-alamat-fe.md): `/api/v1`, satu alamat per toko, cookie sesi + CSRF, format error dengan `code`, dan aturan perubahan yang tidak kompatibel. Ikuti ADR itu saat membuat atau mengubah endpoint.
+
 ## Board dan alur kerja
 
 - Board: https://github.com/users/AchmadSae/projects/6, repo `AchmadSae/PO-Keun`. Selalu pakai `-R AchmadSae/PO-Keun` pada perintah `gh` (jangan mengandalkan repo default).

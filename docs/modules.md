@@ -69,7 +69,9 @@ Each context uses the same sub-folders where needed: `Models/`, `Services/`, `Re
   `app/Domain/<Module>/<Context>/routes.php` inside the `dashboard` group, so auth, verified,
   password-changed and permission middleware still apply. Route names and URIs are a contract with the
   React pages (Ziggy) and must not change when a module moves.
-- API routes: `routes/tenant/api.php` requires `Payment/api.php` (webhooks) and `Fnb/api.php` (QR).
+- API routes: `routes/tenant/api.php` requires `Payment/api.php` (webhooks) and `Fnb/api.php` (QR). These paths are public and unversioned.
+- The API for the separate frontend is `/api/v1` ([ADR-0008](adr/0008-api-v1-login-dan-alamat-fe.md), built from P7-06.2): session and CSRF,
+  not the stateless `api` group. Its controllers belong to their module and call the same services as the Inertia controllers.
 - Listeners and commands are not auto-discovered outside `app/Listeners` and `app/Console/Commands`.
   Module directories are registered in `bootstrap/app.php` (`withEvents`, `withCommands`).
 

@@ -115,11 +115,12 @@ Pay
 - **Akses:** login tenant (sesi) · permission `receivables-pay` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `receivable`
+- **Validasi:** `PayReceivableRequest`
 
 | Field | Aturan |
 |---|---|
 | `amount` | required, numeric, min:1 |
-| `bank_account_id` | nullable, exists:bank_accounts,id |
+| `bank_account_id` | nullable, integer, exists:bank_accounts,id |
 | `method` | required, string, max:30 |
 | `note` | nullable, string, max:500 |
 | `paid_at` | required, date |

@@ -4,10 +4,54 @@ namespace App\Domain\Core\Customer\Services;
 
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Models\Receivable;
+use App\Domain\Core\Customer\Models\ReceivablePayment;
+use App\Domain\Core\Payment\Models\BankAccount;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ReceivableService
 {
+    /** @param array<string, mixed> $data validated by PayReceivableRequest */
+    public function pay(Receivable $receivable, array $data, int $userId): ReceivablePayment
+    {
+        return DB::transaction(function () use ($receivable, $data, $userId) {
+            // Two payments at once must not exceed the debt together.
+            Receivable::query()->whereKey($receivable->id)->lockForUpdate()->firstOrFail();
+            $receivable->refresh();
+
+            if ($data['amount'] > $receivable->remaining) {
+                throw ValidationException::withMessages(['amount' => 'Nominal melebihi sisa piutang.']);
+            }
+
+            $payment = ReceivablePayment::create([
+                'receivable_id' => $receivable->id,
+                'paid_at' => $data['paid_at'],
+                'amount' => $data['amount'],
+                'method' => $data['method'],
+                'bank_account_id' => $data['bank_account_id'] ?? null,
+                'note' => $data['note'] ?? null,
+                'user_id' => $userId,
+            ]);
+
+            $receivable->paid += $data['amount'];
+            $receivable->status = $receivable->statusNow();
+            $receivable->save();
+
+            $receivable->transaction?->update([
+                'payment_status' => $receivable->status === 'paid' ? 'paid' : 'unpaid',
+            ]);
+
+            return $payment;
+        });
+    }
+
+    /** Accounts a payment can arrive at. */
+    public function bankAccounts(): Collection
+    {
+        return BankAccount::active()->ordered()->get(['id', 'bank_name', 'account_number', 'account_name', 'logo']);
+    }
+
     public function getAgingSummary(): Collection
     {
         $receivables = Receivable::where('status', '!=', 'paid')

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Core\Customer\Http\Controllers;
 
+use App\Domain\Core\Customer\Http\Requests\CrmCampaignRequest;
 use App\Domain\Core\Customer\Models\CustomerCampaign;
 use App\Domain\Core\Customer\Models\CustomerCampaignLog;
 use App\Domain\Core\Customer\Models\Receivable;
@@ -9,7 +10,6 @@ use App\Domain\Core\Customer\Services\CrmAutomationService;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class CrmCampaignController extends Controller
@@ -48,9 +48,9 @@ class CrmCampaignController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(CrmCampaignRequest $request)
     {
-        $validated = $this->validateCampaign($request);
+        $validated = $request->validated();
         $campaign = $this->crmAutomationService->createCampaign($validated, $request->user()->id);
 
         if (! $request->boolean('save_as_draft')) {
@@ -84,9 +84,9 @@ class CrmCampaignController extends Controller
         ]);
     }
 
-    public function update(Request $request, CustomerCampaign $crmCampaign)
+    public function update(CrmCampaignRequest $request, CustomerCampaign $crmCampaign)
     {
-        $validated = $this->validateCampaign($request);
+        $validated = $request->validated();
         $crmCampaign = $this->crmAutomationService->updateCampaign($crmCampaign, $validated);
 
         return redirect()
@@ -151,29 +151,5 @@ class CrmCampaignController extends Controller
         return redirect()
             ->route('crm-campaigns.show', $campaign)
             ->with('success', 'Campaign share piutang berhasil dibuat.');
-    }
-
-    private function validateCampaign(Request $request): array
-    {
-        return $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in([
-                CustomerCampaign::TYPE_PROMO_BROADCAST,
-                CustomerCampaign::TYPE_INVOICE_SHARE,
-                CustomerCampaign::TYPE_DUE_DATE_REMINDER,
-                CustomerCampaign::TYPE_REPEAT_ORDER_REMINDER,
-            ])],
-            'channel' => ['required', Rule::in([
-                CustomerCampaign::CHANNEL_INTERNAL,
-                CustomerCampaign::CHANNEL_WHATSAPP_LINK,
-            ])],
-            'message_template' => ['nullable', 'string', 'max:4000'],
-            'audience_filters' => ['nullable', 'array'],
-            'audience_filters.segment_ids' => ['nullable', 'array'],
-            'audience_filters.segment_ids.*' => ['integer', 'exists:customer_segments,id'],
-            'audience_filters.customer_type' => ['nullable', Rule::in(['all', 'member', 'non_member'])],
-            'audience_filters.receivable_status' => ['nullable', Rule::in(['all', 'has_receivable', 'overdue', 'due_soon'])],
-            'audience_filters.voucher_filter' => ['nullable', Rule::in(['all', 'has_active_voucher', 'no_active_voucher'])],
-        ]);
     }
 }

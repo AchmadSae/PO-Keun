@@ -27,7 +27,43 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | PUT/PATCH | `/api/v1/categories/{category}` | Ubah kategori | login tenant (sesi) · permission `categories-edit` · capability `core.catalog.manage` |
 | DELETE | `/api/v1/categories/{category}` | Hapus kategori | login tenant (sesi) · permission `categories-delete` · capability `core.catalog.manage` |
 | GET | `/api/v1/categories/{category}` | Detail kategori | login tenant (sesi) · permission `categories-access` · permission `categories-edit` · capability `core.catalog.manage` |
+| POST | `/api/v1/crm-campaign-logs/{log}/mark-sent` | Tandai pesan sudah dikirim | login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` |
+| POST | `/api/v1/crm-campaign-logs/{log}/skip` | Lewati pesan | login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` |
+| POST | `/api/v1/crm-campaigns` | Buat kampanye, dan langsung diproses kecuali disimpan sebagai draft | login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` |
+| GET | `/api/v1/crm-campaigns` | Daftar kampanye | login tenant (sesi) · permission `crm-campaigns-access` · capability `core.customer.manage` |
+| GET | `/api/v1/crm-campaigns/audience-options` | Pilihan sasaran kampanye | login tenant (sesi) · permission `crm-campaigns-create` · permission `crm-campaigns-update` · capability `core.customer.manage` |
+| POST | `/api/v1/crm-campaigns/{crmCampaign}/cancel` | Batalkan kampanye | login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` |
+| GET | `/api/v1/crm-campaigns/{crmCampaign}/logs` | Pesan satu kampanye | login tenant (sesi) · permission `crm-campaigns-access` · permission `crm-reminders-access` · capability `core.customer.manage` |
+| POST | `/api/v1/crm-campaigns/{crmCampaign}/process` | Proses kampanye: buat ulang pesan untuk sasarannya | login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` |
+| PUT/PATCH | `/api/v1/crm-campaigns/{crm_campaign}` | Ubah kampanye | login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` |
+| DELETE | `/api/v1/crm-campaigns/{crm_campaign}` | Hapus kampanye | login tenant (sesi) · permission `crm-campaigns-delete` · capability `core.customer.manage` |
+| GET | `/api/v1/crm-campaigns/{crm_campaign}` | Detail kampanye | login tenant (sesi) · permission `crm-campaigns-access` · capability `core.customer.manage` |
+| GET | `/api/v1/crm-reminders` | Daftar pengingat dan kampanye, yang terakhir diproses lebih dulu | login tenant (sesi) · permission `crm-reminders-access` · capability `core.customer.manage` |
+| POST | `/api/v1/customer-segments` | Buat segmen | login tenant (sesi) · permission `customer-segments-create` · capability `core.customer.manage` |
+| GET | `/api/v1/customer-segments` | Daftar segmen pelanggan | login tenant (sesi) · permission `customer-segments-access` · capability `core.customer.manage` |
+| GET | `/api/v1/customer-segments/options` | Pilihan segmen aktif | login tenant (sesi) · permission `customer-segments-access` · permission `customers-edit` · capability `core.customer.manage` |
+| POST | `/api/v1/customer-segments/{customerSegment}/members` | Tambah pelanggan ke segmen manual | login tenant (sesi) · permission `customer-segments-update` · capability `core.customer.manage` |
+| GET | `/api/v1/customer-segments/{customerSegment}/members` | Pelanggan dalam satu segmen | login tenant (sesi) · permission `customer-segments-access` · capability `core.customer.manage` |
+| DELETE | `/api/v1/customer-segments/{customerSegment}/members/{customer}` | Keluarkan pelanggan dari segmen manual | login tenant (sesi) · permission `customer-segments-update` · capability `core.customer.manage` |
+| PUT/PATCH | `/api/v1/customer-segments/{customer_segment}` | Ubah segmen | login tenant (sesi) · permission `customer-segments-update` · capability `core.customer.manage` |
+| DELETE | `/api/v1/customer-segments/{customer_segment}` | Hapus segmen | login tenant (sesi) · permission `customer-segments-delete` · capability `core.customer.manage` |
+| GET | `/api/v1/customer-segments/{customer_segment}` | Detail segmen | login tenant (sesi) · permission `customer-segments-access` · capability `core.customer.manage` |
+| POST | `/api/v1/customer-vouchers` | Buat voucher pelanggan | login tenant (sesi) · permission `customer-vouchers-create` · capability `core.customer.manage` |
+| GET | `/api/v1/customer-vouchers` | Daftar voucher pelanggan | login tenant (sesi) · permission `customer-vouchers-access` · capability `core.customer.manage` |
+| PUT/PATCH | `/api/v1/customer-vouchers/{customer_voucher}` | Ubah voucher pelanggan | login tenant (sesi) · permission `customer-vouchers-update` · capability `core.customer.manage` |
+| DELETE | `/api/v1/customer-vouchers/{customer_voucher}` | Hapus voucher pelanggan | login tenant (sesi) · permission `customer-vouchers-delete` · capability `core.customer.manage` |
+| GET | `/api/v1/customer-vouchers/{customer_voucher}` | Detail voucher pelanggan | login tenant (sesi) · permission `customer-vouchers-access` · capability `core.customer.manage` |
+| POST | `/api/v1/customers` | Tambah pelanggan atau member | login tenant (sesi) · permission `customers-create` · capability `core.customer.manage` |
+| GET | `/api/v1/customers` | Daftar pelanggan | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
+| GET | `/api/v1/customers/options` | Pilihan pelanggan untuk kasir, voucher, dan segmen | login tenant (sesi) · permission `customers-access` · permission `transactions-access` · permission `customer-vouchers-create` · permission `customer-vouchers-update` · permission `customer-segments-update` · capability `core.customer.manage` |
+| PUT/PATCH | `/api/v1/customers/{customer}` | Ubah pelanggan | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
+| DELETE | `/api/v1/customers/{customer}` | Hapus pelanggan | login tenant (sesi) · permission `customers-delete` · capability `core.customer.manage` |
+| GET | `/api/v1/customers/{customer}` | Detail pelanggan dan segmennya | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
+| GET | `/api/v1/customers/{customer}/history` | Riwayat belanja di outlet aktif, poin, dan voucher | login tenant (sesi) · permission `customers-access` · permission `transactions-access` · capability `core.customer.manage` |
+| PUT | `/api/v1/customers/{customer}/membership` | Aktifkan atau nonaktifkan member | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
+| PUT | `/api/v1/customers/{customer}/segments` | Atur segmen manual pelanggan | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
 | GET | `/api/v1/documents/payables/{payable}` | Payable | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/documents/receivables/{receivable}` | Receivable | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
 | GET | `/api/v1/documents/transactions/{invoice}/invoice` | Invoice | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/documents/transactions/{invoice}/receipt/{size?}` | Receipt | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/documents/transactions/{invoice}/shipping` | Shipping | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
@@ -40,6 +76,9 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/held-carts/{holdId}/resume` | Lanjutkan pesanan yang ditahan | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/inventory/products` | Cari produk untuk dokumen stok, dengan stok di outlet aktif | login tenant (sesi) · permission `stock-opnames-create` · permission `stock-transfers-create` · permission `stock-mutations-access` · permission `product-batches-access` · capability `core.inventory.manage` |
 | GET | `/api/v1/me` | Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko | login tenant (sesi) |
+| GET | `/api/v1/members` | Daftar member, aktif dan nonaktif | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
+| GET | `/api/v1/members/summary` | Ringkasan member; omzet dari outlet aktif | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
+| GET | `/api/v1/members/tiers` | Pilihan tier member | login tenant (sesi) · permission `customers-access` · permission `customers-create` · permission `customers-edit` · capability `core.customer.manage` |
 | GET | `/api/v1/notifications` | Notifikasi stok habis, piutang dan hutang jatuh tempo | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read` | Tandai satu notifikasi stok sudah dibaca | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read-all` | Tandai semua notifikasi stok sudah dibaca | login tenant (sesi) |
@@ -89,6 +128,14 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/purchase-orders/{purchaseOrder}/place` | Pesan PO ke supplier | login tenant (sesi) · permission `purchase-orders-update` · capability `core.purchasing.manage` |
 | GET | `/api/v1/purchasing/products` | Pilihan produk untuk PO dan retur supplier | login tenant (sesi) · permission `purchase-orders-create` · permission `supplier-returns-create` · capability `core.purchasing.manage` |
 | GET | `/api/v1/purchasing/suppliers` | Pilihan supplier untuk form dan filter pembelian | login tenant (sesi) · permission `purchase-orders-access` · permission `purchase-orders-create` · permission `supplier-returns-access` · permission `supplier-returns-create` · permission `payables-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/receivables` | Daftar piutang outlet aktif | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
+| GET | `/api/v1/receivables/aging` | Umur piutang, pelanggan dengan piutang terbesar, dan tingkat penagihan | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
+| GET | `/api/v1/receivables/bank-accounts` | Rekening untuk menerima pembayaran piutang | login tenant (sesi) · permission `receivables-pay` · capability `core.customer.manage` |
+| GET | `/api/v1/receivables/customer-statement` | Rekap piutang satu pelanggan | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
+| GET | `/api/v1/receivables/{receivable}` | Detail piutang dan pembayarannya | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
+| PATCH | `/api/v1/receivables/{receivable}/collection-notes` | Simpan catatan penagihan | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
+| POST | `/api/v1/receivables/{receivable}/pay` | Catat pembayaran piutang | login tenant (sesi) · permission `receivables-pay` · capability `core.customer.manage` |
+| POST | `/api/v1/receivables/{receivable}/share-campaign` | Bagikan tagihan piutang lewat WhatsApp | login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` |
 | GET | `/api/v1/regions/districts` | Daftar kecamatan satu kabupaten/kota | login tenant (sesi) |
 | GET | `/api/v1/regions/provinces` | Daftar provinsi | login tenant (sesi) |
 | GET | `/api/v1/regions/regencies` | Daftar kabupaten/kota satu provinsi | login tenant (sesi) |
@@ -128,6 +175,7 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | PATCH | `/api/v1/transactions/{transaction}/confirm-payment` | Konfirmasi pembayaran transfer bank atau QR tunai | login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` |
 | GET | `/api/v1/transactions/{transaction}/exchange-products` | Cari barang pengganti untuk tukar barang (profil retail_store) | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/transactions/{transaction}/sales-returns` | Buat draft retur atau tukar barang | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
+| POST | `/api/v1/transactions/{transaction}/share-campaign` | Bagikan invoice transaksi lewat WhatsApp | login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` |
 
 ## POST /api/v1/auth/confirm-password
 
@@ -536,6 +584,699 @@ Detail kategori
 - **Respon:** lihat controller
 - **Parameter path:** `category`
 
+## POST /api/v1/crm-campaign-logs/{log}/mark-sent
+
+Tandai pesan sudah dikirim
+
+- **URL:** `{tenant_url}/api/v1/crm-campaign-logs/{log}/mark-sent`
+- **Route:** `api.v1.crm-campaign-logs.mark-sent` · `CrmCampaignController@markSent`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `log`
+
+## POST /api/v1/crm-campaign-logs/{log}/skip
+
+Lewati pesan
+
+- **URL:** `{tenant_url}/api/v1/crm-campaign-logs/{log}/skip`
+- **Route:** `api.v1.crm-campaign-logs.skip` · `CrmCampaignController@skip`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `log`
+
+## POST /api/v1/crm-campaigns
+
+Buat kampanye, dan langsung diproses kecuali disimpan sebagai draft
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns`
+- **Route:** `api.v1.crm-campaigns.store` · `CrmCampaignController@store`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `CrmCampaignRequest`
+
+Langsung diproses (pesan dibuat) kecuali `save_as_draft: true`.
+
+| Field | Aturan |
+|---|---|
+| `audience_filters` | nullable, array |
+| `audience_filters.customer_type` | nullable, in:all,member,non_member |
+| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |
+| `audience_filters.segment_ids` | nullable, array |
+| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |
+| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |
+| `channel` | required, in:internal,whatsapp_link |
+| `message_template` | nullable, string, max:4000 |
+| `name` | required, string, max:255 |
+| `save_as_draft` | nullable, boolean |
+| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |
+
+Contoh body (JSON):
+
+```json
+{
+    "audience_filters": {
+        "customer_type": null,
+        "receivable_status": null,
+        "segment_ids": [
+            "{{customer_segment}}"
+        ],
+        "voucher_filter": null
+    },
+    "channel": "internal",
+    "message_template": null,
+    "name": "Contoh Name",
+    "save_as_draft": null,
+    "type": "promo_broadcast"
+}
+```
+
+## GET /api/v1/crm-campaigns
+
+Daftar kampanye
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns`
+- **Route:** `api.v1.crm-campaigns.index` · `CrmCampaignController@index`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+
+| Field | Aturan |
+|---|---|
+| `status` | nullable, in:draft,ready,processed,cancelled |
+| `type` | nullable, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |
+
+## GET /api/v1/crm-campaigns/audience-options
+
+Pilihan sasaran kampanye
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns/audience-options`
+- **Route:** `api.v1.crm-campaigns.audience-options` · `CrmCampaignController@audienceOptions`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-create` · permission `crm-campaigns-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## POST /api/v1/crm-campaigns/{crmCampaign}/cancel
+
+Batalkan kampanye
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns/{crmCampaign}/cancel`
+- **Route:** `api.v1.crm-campaigns.cancel` · `CrmCampaignController@cancel`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `crmCampaign`
+
+## GET /api/v1/crm-campaigns/{crmCampaign}/logs
+
+Pesan satu kampanye
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns/{crmCampaign}/logs`
+- **Route:** `api.v1.crm-campaigns.logs` · `CrmCampaignController@logs`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-access` · permission `crm-reminders-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `crmCampaign`
+
+## POST /api/v1/crm-campaigns/{crmCampaign}/process
+
+Proses kampanye: buat ulang pesan untuk sasarannya
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns/{crmCampaign}/process`
+- **Route:** `api.v1.crm-campaigns.process` · `CrmCampaignController@process`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `crmCampaign`
+
+Pesan lama kampanye ini diganti dengan pesan baru.
+
+## PUT|PATCH /api/v1/crm-campaigns/{crm_campaign}
+
+Ubah kampanye
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns/{crm_campaign}`
+- **Route:** `api.v1.crm-campaigns.update` · `CrmCampaignController@update`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `crm_campaign`
+- **Validasi:** `CrmCampaignRequest`
+
+| Field | Aturan |
+|---|---|
+| `audience_filters` | nullable, array |
+| `audience_filters.customer_type` | nullable, in:all,member,non_member |
+| `audience_filters.receivable_status` | nullable, in:all,has_receivable,overdue,due_soon |
+| `audience_filters.segment_ids` | nullable, array |
+| `audience_filters.segment_ids.*` | integer, exists:customer_segments,id |
+| `audience_filters.voucher_filter` | nullable, in:all,has_active_voucher,no_active_voucher |
+| `channel` | required, in:internal,whatsapp_link |
+| `message_template` | nullable, string, max:4000 |
+| `name` | required, string, max:255 |
+| `save_as_draft` | nullable, boolean |
+| `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |
+
+Contoh body (JSON):
+
+```json
+{
+    "audience_filters": {
+        "customer_type": null,
+        "receivable_status": null,
+        "segment_ids": [
+            "{{customer_segment}}"
+        ],
+        "voucher_filter": null
+    },
+    "channel": "internal",
+    "message_template": null,
+    "name": "Contoh Name",
+    "save_as_draft": null,
+    "type": "promo_broadcast"
+}
+```
+
+## DELETE /api/v1/crm-campaigns/{crm_campaign}
+
+Hapus kampanye
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns/{crm_campaign}`
+- **Route:** `api.v1.crm-campaigns.destroy` · `CrmCampaignController@destroy`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-delete` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `crm_campaign`
+
+## GET /api/v1/crm-campaigns/{crm_campaign}
+
+Detail kampanye
+
+- **URL:** `{tenant_url}/api/v1/crm-campaigns/{crm_campaign}`
+- **Route:** `api.v1.crm-campaigns.show` · `CrmCampaignController@show`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `crm_campaign`
+
+## GET /api/v1/crm-reminders
+
+Daftar pengingat dan kampanye, yang terakhir diproses lebih dulu
+
+- **URL:** `{tenant_url}/api/v1/crm-reminders`
+- **Route:** `api.v1.crm-reminders.index` · `CrmCampaignController@reminders`
+- **Akses:** login tenant (sesi) · permission `crm-reminders-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+
+| Field | Aturan |
+|---|---|
+| `status` | nullable, in:draft,ready,processed,cancelled |
+| `type` | nullable, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |
+
+## POST /api/v1/customer-segments
+
+Buat segmen
+
+- **URL:** `{tenant_url}/api/v1/customer-segments`
+- **Route:** `api.v1.customer-segments.store` · `CustomerSegmentController@store`
+- **Akses:** login tenant (sesi) · permission `customer-segments-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `CustomerSegmentRequest`
+
+| Field | Aturan |
+|---|---|
+| `auto_rule_type` | nullable, in:spending,purchase_frequency,receivable_behavior |
+| `description` | nullable, string, max:1000 |
+| `is_active` | nullable, boolean |
+| `name` | required, string, max:255 |
+| `rule_config` | nullable, array |
+| `rule_config.inactivity_days_min` | nullable, integer, min:1 |
+| `rule_config.min_total_spent` | nullable, integer, min:0 |
+| `rule_config.min_transaction_count` | nullable, integer, min:0 |
+| `rule_config.overdue_only` | nullable, boolean |
+| `rule_config.recent_days` | nullable, integer, min:1 |
+| `rule_config.require_outstanding_receivable` | nullable, boolean |
+| `type` | required, in:manual,auto |
+
+Contoh body (JSON):
+
+```json
+{
+    "auto_rule_type": null,
+    "description": null,
+    "is_active": null,
+    "name": "Contoh Name",
+    "rule_config": {
+        "inactivity_days_min": null,
+        "min_total_spent": null,
+        "min_transaction_count": null,
+        "overdue_only": null,
+        "recent_days": null,
+        "require_outstanding_receivable": null
+    },
+    "type": "manual"
+}
+```
+
+## GET /api/v1/customer-segments
+
+Daftar segmen pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customer-segments`
+- **Route:** `api.v1.customer-segments.index` · `CustomerSegmentController@index`
+- **Akses:** login tenant (sesi) · permission `customer-segments-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+| `type` | nullable, in:manual,auto |
+
+## GET /api/v1/customer-segments/options
+
+Pilihan segmen aktif
+
+- **URL:** `{tenant_url}/api/v1/customer-segments/options`
+- **Route:** `api.v1.customer-segments.options` · `CustomerSegmentController@options`
+- **Akses:** login tenant (sesi) · permission `customer-segments-access` · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## POST /api/v1/customer-segments/{customerSegment}/members
+
+Tambah pelanggan ke segmen manual
+
+- **URL:** `{tenant_url}/api/v1/customer-segments/{customerSegment}/members`
+- **Route:** `api.v1.customer-segments.members.store` · `CustomerSegmentController@storeMember`
+- **Akses:** login tenant (sesi) · permission `customer-segments-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customerSegment`
+
+Hanya untuk segmen manual; segmen otomatis: 422.
+
+| Field | Aturan |
+|---|---|
+| `customer_id` | required, integer, exists:customers,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "customer_id": "{{customer}}"
+}
+```
+
+## GET /api/v1/customer-segments/{customerSegment}/members
+
+Pelanggan dalam satu segmen
+
+- **URL:** `{tenant_url}/api/v1/customer-segments/{customerSegment}/members`
+- **Route:** `api.v1.customer-segments.members.index` · `CustomerSegmentController@members`
+- **Akses:** login tenant (sesi) · permission `customer-segments-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `customerSegment`
+
+## DELETE /api/v1/customer-segments/{customerSegment}/members/{customer}
+
+Keluarkan pelanggan dari segmen manual
+
+- **URL:** `{tenant_url}/api/v1/customer-segments/{customerSegment}/members/{customer}`
+- **Route:** `api.v1.customer-segments.members.destroy` · `CustomerSegmentController@destroyMember`
+- **Akses:** login tenant (sesi) · permission `customer-segments-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customerSegment`, `customer`
+
+## PUT|PATCH /api/v1/customer-segments/{customer_segment}
+
+Ubah segmen
+
+- **URL:** `{tenant_url}/api/v1/customer-segments/{customer_segment}`
+- **Route:** `api.v1.customer-segments.update` · `CustomerSegmentController@update`
+- **Akses:** login tenant (sesi) · permission `customer-segments-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer_segment`
+- **Validasi:** `CustomerSegmentRequest`
+
+| Field | Aturan |
+|---|---|
+| `auto_rule_type` | nullable, in:spending,purchase_frequency,receivable_behavior |
+| `description` | nullable, string, max:1000 |
+| `is_active` | nullable, boolean |
+| `name` | required, string, max:255 |
+| `rule_config` | nullable, array |
+| `rule_config.inactivity_days_min` | nullable, integer, min:1 |
+| `rule_config.min_total_spent` | nullable, integer, min:0 |
+| `rule_config.min_transaction_count` | nullable, integer, min:0 |
+| `rule_config.overdue_only` | nullable, boolean |
+| `rule_config.recent_days` | nullable, integer, min:1 |
+| `rule_config.require_outstanding_receivable` | nullable, boolean |
+| `type` | required, in:manual,auto |
+
+Contoh body (JSON):
+
+```json
+{
+    "auto_rule_type": null,
+    "description": null,
+    "is_active": null,
+    "name": "Contoh Name",
+    "rule_config": {
+        "inactivity_days_min": null,
+        "min_total_spent": null,
+        "min_transaction_count": null,
+        "overdue_only": null,
+        "recent_days": null,
+        "require_outstanding_receivable": null
+    },
+    "type": "manual"
+}
+```
+
+## DELETE /api/v1/customer-segments/{customer_segment}
+
+Hapus segmen
+
+- **URL:** `{tenant_url}/api/v1/customer-segments/{customer_segment}`
+- **Route:** `api.v1.customer-segments.destroy` · `CustomerSegmentController@destroy`
+- **Akses:** login tenant (sesi) · permission `customer-segments-delete` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer_segment`
+
+## GET /api/v1/customer-segments/{customer_segment}
+
+Detail segmen
+
+- **URL:** `{tenant_url}/api/v1/customer-segments/{customer_segment}`
+- **Route:** `api.v1.customer-segments.show` · `CustomerSegmentController@show`
+- **Akses:** login tenant (sesi) · permission `customer-segments-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer_segment`
+
+## POST /api/v1/customer-vouchers
+
+Buat voucher pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customer-vouchers`
+- **Route:** `api.v1.customer-vouchers.store` · `CustomerVoucherController@store`
+- **Akses:** login tenant (sesi) · permission `customer-vouchers-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `CustomerVoucherRequest`
+
+`code` yang tidak dikirim dibuat otomatis. Diskon persen maksimal 100.
+
+| Field | Aturan |
+|---|---|
+| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |
+| `customer_id` | required, integer, exists:customers,id |
+| `discount_type` | required, in:fixed_amount,percentage |
+| `discount_value` | required, numeric, min:0.01 |
+| `expires_at` | nullable, date, after_or_equal:starts_at |
+| `is_active` | nullable, boolean |
+| `minimum_order` | nullable, integer, min:0 |
+| `name` | required, string, max:255 |
+| `notes` | nullable, string, max:1000 |
+| `starts_at` | nullable, date |
+
+Contoh body (JSON):
+
+```json
+{
+    "code": null,
+    "customer_id": "{{customer}}",
+    "discount_type": "fixed_amount",
+    "discount_value": 1000,
+    "expires_at": null,
+    "is_active": null,
+    "minimum_order": null,
+    "name": "Contoh Name",
+    "notes": null,
+    "starts_at": null
+}
+```
+
+## GET /api/v1/customer-vouchers
+
+Daftar voucher pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customer-vouchers`
+- **Route:** `api.v1.customer-vouchers.index` · `CustomerVoucherController@index`
+- **Akses:** login tenant (sesi) · permission `customer-vouchers-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+| `status` | nullable, in:active,scheduled,expired,used,inactive |
+
+## PUT|PATCH /api/v1/customer-vouchers/{customer_voucher}
+
+Ubah voucher pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customer-vouchers/{customer_voucher}`
+- **Route:** `api.v1.customer-vouchers.update` · `CustomerVoucherController@update`
+- **Akses:** login tenant (sesi) · permission `customer-vouchers-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer_voucher`
+- **Validasi:** `CustomerVoucherRequest`
+
+| Field | Aturan |
+|---|---|
+| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |
+| `customer_id` | required, integer, exists:customers,id |
+| `discount_type` | required, in:fixed_amount,percentage |
+| `discount_value` | required, numeric, min:0.01 |
+| `expires_at` | nullable, date, after_or_equal:starts_at |
+| `is_active` | nullable, boolean |
+| `minimum_order` | nullable, integer, min:0 |
+| `name` | required, string, max:255 |
+| `notes` | nullable, string, max:1000 |
+| `starts_at` | nullable, date |
+
+Contoh body (JSON):
+
+```json
+{
+    "code": null,
+    "customer_id": "{{customer}}",
+    "discount_type": "fixed_amount",
+    "discount_value": 1000,
+    "expires_at": null,
+    "is_active": null,
+    "minimum_order": null,
+    "name": "Contoh Name",
+    "notes": null,
+    "starts_at": null
+}
+```
+
+## DELETE /api/v1/customer-vouchers/{customer_voucher}
+
+Hapus voucher pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customer-vouchers/{customer_voucher}`
+- **Route:** `api.v1.customer-vouchers.destroy` · `CustomerVoucherController@destroy`
+- **Akses:** login tenant (sesi) · permission `customer-vouchers-delete` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer_voucher`
+
+## GET /api/v1/customer-vouchers/{customer_voucher}
+
+Detail voucher pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customer-vouchers/{customer_voucher}`
+- **Route:** `api.v1.customer-vouchers.show` · `CustomerVoucherController@show`
+- **Akses:** login tenant (sesi) · permission `customer-vouchers-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer_voucher`
+
+## POST /api/v1/customers
+
+Tambah pelanggan atau member
+
+- **URL:** `{tenant_url}/api/v1/customers`
+- **Route:** `api.v1.customers.store` · `CustomerController@store`
+- **Akses:** login tenant (sesi) · permission `customers-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `CustomerRequest`
+
+`no_telp` hanya angka (5-18 digit) dan unik. Wilayah opsional.
+
+| Field | Aturan |
+|---|---|
+| `address` | required, string |
+| `district_id` | nullable, string |
+| `is_loyalty_member` | nullable, boolean |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |
+| `name` | required, string, max:255 |
+| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer')) |
+| `province_id` | nullable, string |
+| `regency_id` | nullable, string |
+| `village_id` | nullable, string |
+
+Contoh body (JSON):
+
+```json
+{
+    "address": "contoh",
+    "district_id": null,
+    "is_loyalty_member": null,
+    "loyalty_tier": null,
+    "name": "Contoh Name",
+    "no_telp": "081234567890",
+    "province_id": null,
+    "regency_id": null,
+    "village_id": null
+}
+```
+
+## GET /api/v1/customers
+
+Daftar pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customers`
+- **Route:** `api.v1.customers.index` · `CustomerController@index`
+- **Akses:** login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+`search` mencari di nama, nomor telepon, dan kode member. Pelanggan milik toko, bukan outlet.
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## GET /api/v1/customers/options
+
+Pilihan pelanggan untuk kasir, voucher, dan segmen
+
+- **URL:** `{tenant_url}/api/v1/customers/options`
+- **Route:** `api.v1.customers.options` · `CustomerController@options`
+- **Akses:** login tenant (sesi) · permission `customers-access` · permission `transactions-access` · permission `customer-vouchers-create` · permission `customer-vouchers-update` · permission `customer-segments-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Data ringkas untuk memilih pelanggan, juga untuk kasir tanpa izin daftar pelanggan.
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## PUT|PATCH /api/v1/customers/{customer}
+
+Ubah pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customers/{customer}`
+- **Route:** `api.v1.customers.update` · `CustomerController@update`
+- **Akses:** login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer`
+- **Validasi:** `CustomerRequest`
+
+`is_loyalty_member` yang tidak dikirim tidak mengubah status member.
+
+| Field | Aturan |
+|---|---|
+| `address` | required, string |
+| `district_id` | nullable, string |
+| `is_loyalty_member` | nullable, boolean |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys(app(LoyaltyService::class)->tiers())) |
+| `name` | required, string, max:255 |
+| `no_telp` | required, regex:/^[0-9]{5,18}$/, Rule::unique('customers', 'no_telp')->ignore($this->route('customer')) |
+| `province_id` | nullable, string |
+| `regency_id` | nullable, string |
+| `village_id` | nullable, string |
+
+Contoh body (JSON):
+
+```json
+{
+    "address": "contoh",
+    "district_id": null,
+    "is_loyalty_member": null,
+    "loyalty_tier": null,
+    "name": "Contoh Name",
+    "no_telp": "081234567890",
+    "province_id": null,
+    "regency_id": null,
+    "village_id": null
+}
+```
+
+## DELETE /api/v1/customers/{customer}
+
+Hapus pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customers/{customer}`
+- **Route:** `api.v1.customers.destroy` · `CustomerController@destroy`
+- **Akses:** login tenant (sesi) · permission `customers-delete` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer`
+
+422 bila pelanggan punya transaksi atau piutang, di outlet mana pun.
+
+## GET /api/v1/customers/{customer}
+
+Detail pelanggan dan segmennya
+
+- **URL:** `{tenant_url}/api/v1/customers/{customer}`
+- **Route:** `api.v1.customers.show` · `CustomerController@show`
+- **Akses:** login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer`
+
+## GET /api/v1/customers/{customer}/history
+
+Riwayat belanja di outlet aktif, poin, dan voucher
+
+- **URL:** `{tenant_url}/api/v1/customers/{customer}/history`
+- **Route:** `api.v1.customers.history` · `CustomerController@history`
+- **Akses:** login tenant (sesi) · permission `customers-access` · permission `transactions-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `customer`
+
+`stats`, `recent_transactions`, dan `frequent_products` hanya dari outlet aktif; poin dan voucher milik toko.
+
+## PUT /api/v1/customers/{customer}/membership
+
+Aktifkan atau nonaktifkan member
+
+- **URL:** `{tenant_url}/api/v1/customers/{customer}/membership`
+- **Route:** `api.v1.customers.membership` · `CustomerController@membership`
+- **Akses:** login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer`
+
+`active: false` menonaktifkan member; kode dan poinnya tetap tersimpan.
+
+| Field | Aturan |
+|---|---|
+| `active` | required, boolean |
+| `loyalty_tier` | nullable, string, Rule::in(array_keys($this->loyalty->tiers())) |
+
+Contoh body (JSON):
+
+```json
+{
+    "active": true,
+    "loyalty_tier": null
+}
+```
+
+## PUT /api/v1/customers/{customer}/segments
+
+Atur segmen manual pelanggan
+
+- **URL:** `{tenant_url}/api/v1/customers/{customer}/segments`
+- **Route:** `api.v1.customers.segments` · `CustomerController@syncSegments`
+- **Akses:** login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `customer`
+
+Mengganti semua segmen manual pelanggan; array kosong mengeluarkannya dari semua segmen manual.
+
+| Field | Aturan |
+|---|---|
+| `segment_ids` | present, array |
+| `segment_ids.*` | integer, exists:customer_segments,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "segment_ids": [
+        "{{customer_segment}}"
+    ]
+}
+```
+
 ## GET /api/v1/documents/payables/{payable}
 
 Payable
@@ -545,6 +1286,16 @@ Payable
 - **Akses:** login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** file (PDF/unduhan)
 - **Parameter path:** `payable`
+
+## GET /api/v1/documents/receivables/{receivable}
+
+Receivable
+
+- **URL:** `{tenant_url}/api/v1/documents/receivables/{receivable}`
+- **Route:** `api.v1.documents.receivables` · `DocumentController@receivable`
+- **Akses:** login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** file (PDF/unduhan)
+- **Parameter path:** `receivable`
 
 ## GET /api/v1/documents/transactions/{invoice}/invoice
 
@@ -714,6 +1465,39 @@ Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko
 - **URL:** `{tenant_url}/api/v1/me`
 - **Route:** `api.v1.me` · `MeController@__invoke`
 - **Akses:** login tenant (sesi)
+- **Respon:** JSON
+
+## GET /api/v1/members
+
+Daftar member, aktif dan nonaktif
+
+- **URL:** `{tenant_url}/api/v1/members`
+- **Route:** `api.v1.members.index` · `MemberController@index`
+- **Akses:** login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+| `status` | nullable, in:active,inactive |
+| `tier` | nullable, string, max:30 |
+
+## GET /api/v1/members/summary
+
+Ringkasan member; omzet dari outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/members/summary`
+- **Route:** `api.v1.members.summary` · `MemberController@summary`
+- **Akses:** login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/members/tiers
+
+Pilihan tier member
+
+- **URL:** `{tenant_url}/api/v1/members/tiers`
+- **Route:** `api.v1.members.tiers` · `MemberController@tiers`
+- **Akses:** login tenant (sesi) · permission `customers-access` · permission `customers-create` · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 
 ## GET /api/v1/notifications
@@ -1819,6 +2603,133 @@ Pilihan supplier untuk form dan filter pembelian
 |---|---|
 | `search` | nullable, string, max:255 |
 
+## GET /api/v1/receivables
+
+Daftar piutang outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/receivables`
+- **Route:** `api.v1.receivables.index` · `ReceivableController@index`
+- **Akses:** login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Piutang outlet aktif. `status=overdue` berarti belum lunas dan lewat jatuh tempo.
+
+| Field | Aturan |
+|---|---|
+| `customer` | nullable, integer |
+| `due_from` | nullable, date |
+| `due_to` | nullable, date |
+| `invoice` | nullable, string, max:100 |
+| `status` | nullable, in:unpaid,partial,paid,overdue |
+
+## GET /api/v1/receivables/aging
+
+Umur piutang, pelanggan dengan piutang terbesar, dan tingkat penagihan
+
+- **URL:** `{tenant_url}/api/v1/receivables/aging`
+- **Route:** `api.v1.receivables.aging` · `ReceivableController@aging`
+- **Akses:** login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Kelompok `current`, `0-30`, `31-60`, `61-90`, dan `90+` hari setelah jatuh tempo.
+
+## GET /api/v1/receivables/bank-accounts
+
+Rekening untuk menerima pembayaran piutang
+
+- **URL:** `{tenant_url}/api/v1/receivables/bank-accounts`
+- **Route:** `api.v1.receivables.bank-accounts` · `ReceivableController@bankAccounts`
+- **Akses:** login tenant (sesi) · permission `receivables-pay` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/receivables/customer-statement
+
+Rekap piutang satu pelanggan
+
+- **URL:** `{tenant_url}/api/v1/receivables/customer-statement`
+- **Route:** `api.v1.receivables.customer-statement` · `ReceivableController@customerStatement`
+- **Akses:** login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `customer_id` | required, integer, exists:customers,id |
+
+## GET /api/v1/receivables/{receivable}
+
+Detail piutang dan pembayarannya
+
+- **URL:** `{tenant_url}/api/v1/receivables/{receivable}`
+- **Route:** `api.v1.receivables.show` · `ReceivableController@show`
+- **Akses:** login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `receivable`
+
+## PATCH /api/v1/receivables/{receivable}/collection-notes
+
+Simpan catatan penagihan
+
+- **URL:** `{tenant_url}/api/v1/receivables/{receivable}/collection-notes`
+- **Route:** `api.v1.receivables.collection-notes` · `ReceivableController@updateCollectionNotes`
+- **Akses:** login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `receivable`
+
+| Field | Aturan |
+|---|---|
+| `collection_notes` | nullable, string, max:2000 |
+
+Contoh body (JSON):
+
+```json
+{
+    "collection_notes": null
+}
+```
+
+## POST /api/v1/receivables/{receivable}/pay
+
+Catat pembayaran piutang
+
+- **URL:** `{tenant_url}/api/v1/receivables/{receivable}/pay`
+- **Route:** `api.v1.receivables.pay` · `ReceivableController@pay`
+- **Akses:** login tenant (sesi) · permission `receivables-pay` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `receivable`
+- **Validasi:** `PayReceivableRequest`
+
+422 pada `amount` bila melebihi sisa piutang. Transaksinya menjadi `paid` saat piutang lunas.
+
+| Field | Aturan |
+|---|---|
+| `amount` | required, numeric, min:1 |
+| `bank_account_id` | nullable, integer, exists:bank_accounts,id |
+| `method` | required, string, max:30 |
+| `note` | nullable, string, max:500 |
+| `paid_at` | required, date |
+
+Contoh body (JSON):
+
+```json
+{
+    "amount": 1000,
+    "bank_account_id": null,
+    "method": "contoh",
+    "note": null,
+    "paid_at": "2027-06-30"
+}
+```
+
+## POST /api/v1/receivables/{receivable}/share-campaign
+
+Bagikan tagihan piutang lewat WhatsApp
+
+- **URL:** `{tenant_url}/api/v1/receivables/{receivable}/share-campaign`
+- **Route:** `api.v1.receivables.share-campaign` · `CrmCampaignController@shareReceivable`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `receivable`
+
 ## GET /api/v1/regions/districts
 
 Daftar kecamatan satu kabupaten/kota
@@ -2511,3 +3422,13 @@ Contoh body (JSON):
     "return_type": "refund_cash"
 }
 ```
+
+## POST /api/v1/transactions/{transaction}/share-campaign
+
+Bagikan invoice transaksi lewat WhatsApp
+
+- **URL:** `{tenant_url}/api/v1/transactions/{transaction}/share-campaign`
+- **Route:** `api.v1.transactions.share-campaign` · `CrmCampaignController@shareTransaction`
+- **Akses:** login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `transaction`

@@ -62,6 +62,7 @@ Simpan Crm Campaigns baru
 - **Route:** `crm-campaigns.store` · `CrmCampaignController@store`
 - **Akses:** login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `CrmCampaignRequest`
 
 | Field | Aturan |
 |---|---|
@@ -74,6 +75,7 @@ Simpan Crm Campaigns baru
 | `channel` | required, in:internal,whatsapp_link |
 | `message_template` | nullable, string, max:4000 |
 | `name` | required, string, max:255 |
+| `save_as_draft` | nullable, boolean |
 | `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |
 
 Contoh body (JSON):
@@ -91,6 +93,7 @@ Contoh body (JSON):
     "channel": "internal",
     "message_template": null,
     "name": "Contoh Name",
+    "save_as_draft": null,
     "type": "promo_broadcast"
 }
 ```
@@ -142,6 +145,7 @@ Ubah Crm Campaigns
 - **Akses:** login tenant (sesi) · permission `crm-campaigns-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `crm_campaign`
+- **Validasi:** `CrmCampaignRequest`
 
 | Field | Aturan |
 |---|---|
@@ -154,6 +158,7 @@ Ubah Crm Campaigns
 | `channel` | required, in:internal,whatsapp_link |
 | `message_template` | nullable, string, max:4000 |
 | `name` | required, string, max:255 |
+| `save_as_draft` | nullable, boolean |
 | `type` | required, in:promo_broadcast,invoice_share,due_date_reminder,repeat_order_reminder |
 
 Contoh body (JSON):
@@ -171,6 +176,7 @@ Contoh body (JSON):
     "channel": "internal",
     "message_template": null,
     "name": "Contoh Name",
+    "save_as_draft": null,
     "type": "promo_broadcast"
 }
 ```
@@ -222,6 +228,7 @@ Simpan Customer Segments baru
 - **Route:** `customer-segments.store` · `CustomerSegmentController@store`
 - **Akses:** login tenant (sesi) · permission `customer-segments-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `CustomerSegmentRequest`
 
 | Field | Aturan |
 |---|---|
@@ -288,7 +295,7 @@ Store Member
 
 | Field | Aturan |
 |---|---|
-| `customer_id` | required, exists:customers,id |
+| `customer_id` | required, integer, exists:customers,id |
 
 Contoh body (JSON):
 
@@ -317,6 +324,7 @@ Ubah Customer Segments
 - **Akses:** login tenant (sesi) · permission `customer-segments-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `customer_segment`
+- **Validasi:** `CustomerSegmentRequest`
 
 | Field | Aturan |
 |---|---|
@@ -391,13 +399,14 @@ Simpan Customer Vouchers baru
 - **Route:** `customer-vouchers.store` · `CustomerVoucherController@store`
 - **Akses:** login tenant (sesi) · permission `customer-vouchers-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `CustomerVoucherRequest`
 
 | Field | Aturan |
 |---|---|
-| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($voucher?->id) |
+| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |
 | `customer_id` | required, integer, exists:customers,id |
 | `discount_type` | required, in:fixed_amount,percentage |
-| `discount_value` | required, numeric, min:0.01, max:100 |
+| `discount_value` | required, numeric, min:0.01 |
 | `expires_at` | nullable, date, after_or_equal:starts_at |
 | `is_active` | nullable, boolean |
 | `minimum_order` | nullable, integer, min:0 |
@@ -449,13 +458,14 @@ Ubah Customer Vouchers
 - **Akses:** login tenant (sesi) · permission `customer-vouchers-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `customer_voucher`
+- **Validasi:** `CustomerVoucherRequest`
 
 | Field | Aturan |
 |---|---|
-| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($voucher?->id) |
+| `code` | nullable, string, max:50, Rule::unique('customer_vouchers', 'code')->ignore($this->route('customer_voucher')) |
 | `customer_id` | required, integer, exists:customers,id |
 | `discount_type` | required, in:fixed_amount,percentage |
-| `discount_value` | required, numeric, min:0.01, max:100 |
+| `discount_value` | required, numeric, min:0.01 |
 | `expires_at` | nullable, date, after_or_equal:starts_at |
 | `is_active` | nullable, boolean |
 | `minimum_order` | nullable, integer, min:0 |

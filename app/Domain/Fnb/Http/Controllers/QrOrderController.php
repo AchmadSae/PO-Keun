@@ -3,22 +3,19 @@
 namespace App\Domain\Fnb\Http\Controllers;
 
 use App\Domain\Core\Payment\Exceptions\PaymentGatewayException;
-use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
 use App\Domain\Fnb\Repositories\TableRepository;
 use App\Domain\Fnb\Repositories\TableSessionRepository;
 use App\Domain\Fnb\Services\QrMenuService;
 use App\Domain\Fnb\Services\QrOrderService;
 use App\Domain\Fnb\Services\TableService;
+use App\Domain\Fnb\Support\TenantTime;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class QrOrderController extends Controller
 {
-    /** Session states in which a checkout may still be placed. */
-    private const CHECKOUT_STATUSES = ['ordering', 'waiting_payment'];
-
     public function __construct(
         private readonly TableRepository $tableRepository,
         private readonly TableService $tableService,
@@ -57,7 +54,7 @@ class QrOrderController extends Controller
                 'checkout_url' => route('api.qr.checkout', ['session' => $session->session_uuid]),
                 // P4-03: the tenant's configured online gateways; cash at the register is a
                 // separate, later feature and is not offered here.
-                'payment_gateways' => $this->qrPaymentGateways(),
+                'payment_gateways' => $this->qrOrderService->onlineGateways(),
             ],
         ]);
     }
@@ -104,8 +101,12 @@ class QrOrderController extends Controller
             return response()->json(['success' => false, 'message' => 'Sesi sudah berakhir'], 410);
         }
 
-        if (! in_array($tableSession->status, self::CHECKOUT_STATUSES, true)) {
+        if (! $tableSession->acceptsOrders()) {
             return response()->json(['success' => false, 'message' => 'Sesi tidak menerima pesanan baru'], 422);
+        }
+
+        if ($request->has('pickup_at')) {
+            $request->merge(['pickup_at' => TenantTime::withOffset($request->input('pickup_at'))]);
         }
 
         $payload = $request->validate([
@@ -142,21 +143,5 @@ class QrOrderController extends Controller
                 'status_url' => route('fnb.order.status', $transaction->public_receipt_token),
             ],
         ]);
-    }
-
-    /** @return array<int, array{value: string, label: string}> */
-    private function qrPaymentGateways(): array
-    {
-        $setting = PaymentSetting::first();
-
-        if (! $setting) {
-            return [];
-        }
-
-        return collect($setting->enabledGateways())
-            ->whereIn('value', [PaymentSetting::GATEWAY_MIDTRANS, PaymentSetting::GATEWAY_XENDIT])
-            ->map(fn (array $gateway) => ['value' => $gateway['value'], 'label' => $gateway['label']])
-            ->values()
-            ->all();
     }
 }

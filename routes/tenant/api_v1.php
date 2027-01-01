@@ -33,6 +33,8 @@ Route::prefix('auth')->name('auth.')->group(function () {
     });
 });
 
+Route::prefix('public')->name('public.')->group(app_path('Domain/Fnb/public_v1.php'));
+
 // The client asks this first, and it must answer for the states it has to react to.
 Route::get('me', MeController::class)->middleware(['auth', 'outlet'])->name('me');
 
@@ -70,6 +72,8 @@ Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(fun
 
             Route::get('documents/payables/{payable}', [DocumentController::class, 'payable'])->middleware('permission:payables-access')->name('documents.payables');
         });
+
+        require app_path('Domain/Fnb/api_v1.php');
 
         Route::middleware('capability:core.pos.checkout')->group(function () {
             require app_path('Domain/Core/Cashier/api_v1.php');

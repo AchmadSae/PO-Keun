@@ -2,6 +2,7 @@
 
 namespace App\Domain\Fnb\Services;
 
+use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Repositories\TableSessionRepository;
 use BaconQrCode\Renderer\GDLibRenderer;
@@ -21,13 +22,14 @@ class TableManagementService
     public const QR_FORMATS = ['svg', 'png'];
 
     public function __construct(
-        private readonly TableSessionRepository $sessionRepository
+        private readonly TableSessionRepository $sessionRepository,
+        private readonly AuditLogService $auditLogService
     ) {}
 
     /** @param array{name: string, capacity?: int|null, location?: string|null} $data */
     public function create(array $data): Table
     {
-        return Table::create([
+        $table = Table::create([
             'name' => $data['name'],
             'slug' => Str::slug($data['name']),
             'capacity' => $data['capacity'] ?? null,
@@ -35,17 +37,23 @@ class TableManagementService
             'qr_uuid' => (string) Str::uuid(),
             'status' => Table::STATUS_AVAILABLE,
         ]);
+        $this->audit('table.created', $table, 'Meja dibuat.', after: $this->snapshot($table));
+
+        return $table;
     }
 
     /** @param array{name: string, capacity?: int|null, location?: string|null} $data */
     public function update(Table $table, array $data): Table
     {
+        $before = $this->snapshot($table);
         $table->update([
             'name' => $data['name'],
             'slug' => Str::slug($data['name']),
             'capacity' => $data['capacity'] ?? null,
             'location' => $data['location'] ?? null,
         ]);
+
+        $this->audit('table.updated', $table, 'Meja diperbarui.', $before, $this->snapshot($table));
 
         return $table;
     }
@@ -61,12 +69,16 @@ class TableManagementService
 
         $table->update(['status' => Table::STATUS_INACTIVE]);
 
+        $this->audit('table.deactivated', $table, 'Meja dinonaktifkan.');
+
         return $table;
     }
 
     public function activate(Table $table): Table
     {
         $table->update(['status' => Table::STATUS_AVAILABLE]);
+
+        $this->audit('table.activated', $table, 'Meja diaktifkan.');
 
         return $table;
     }
@@ -75,6 +87,8 @@ class TableManagementService
     public function regenerateQr(Table $table): Table
     {
         $table->update(['qr_uuid' => (string) Str::uuid()]);
+
+        $this->audit('table.qr_regenerated', $table, 'QR meja dibuat ulang; QR lama tidak berlaku.');
 
         return $table;
     }
@@ -114,5 +128,15 @@ class TableManagementService
             'order_url' => $this->orderUrl($table),
             'has_open_session' => $this->hasOpenSession($table),
         ];
+    }
+
+    private function snapshot(Table $table): array
+    {
+        return $table->only(['name', 'capacity', 'location', 'status']);
+    }
+
+    private function audit(string $event, Table $table, string $description, ?array $before = null, ?array $after = null): void
+    {
+        $this->auditLogService->log(event: $event, module: 'tables', auditable: $table, description: $description, before: $before, after: $after);
     }
 }

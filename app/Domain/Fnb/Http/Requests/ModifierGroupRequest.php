@@ -16,7 +16,7 @@ class ModifierGroupRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'min_select' => ['required', 'integer', 'min:0'],
-            'max_select' => ['required', 'integer', 'min:1', 'gte:min_select'],
+            'max_select' => ['required', 'integer', 'min:1', 'max:1000', 'gte:min_select'],
             'is_required' => ['nullable', 'boolean'],
             'modifiers' => ['required', 'array', 'min:1'],
             'modifiers.*.name' => ['required', 'string', 'max:255'],

@@ -2,7 +2,6 @@
 
 namespace App\Domain\Fnb\Http\Controllers;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Fnb\Http\Requests\TableRequest;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Services\TableManagementService;
@@ -20,8 +19,7 @@ use Illuminate\Validation\Rule;
 class TableController extends Controller
 {
     public function __construct(
-        private readonly TableManagementService $tables,
-        private readonly AuditLogService $auditLogService
+        private readonly TableManagementService $tables
     ) {}
 
     /**
@@ -43,8 +41,6 @@ class TableController extends Controller
     {
         $table = $this->tables->create($request->validated());
 
-        $this->audit('table.created', $table, 'Meja dibuat.', after: $this->snapshot($table));
-
         return response()->json(['table' => $this->tables->payload($table)], 201);
     }
 
@@ -53,10 +49,7 @@ class TableController extends Controller
      */
     public function update(TableRequest $request, Table $table): JsonResponse
     {
-        $before = $this->snapshot($table);
         $this->tables->update($table, $request->validated());
-
-        $this->audit('table.updated', $table, 'Meja diperbarui.', $before, $this->snapshot($table));
 
         return response()->json(['table' => $this->tables->payload($table)]);
     }
@@ -67,7 +60,6 @@ class TableController extends Controller
     public function deactivate(Table $table): JsonResponse
     {
         $this->tables->deactivate($table);
-        $this->audit('table.deactivated', $table, 'Meja dinonaktifkan.');
 
         return response()->json(['table' => $this->tables->payload($table)]);
     }
@@ -78,7 +70,6 @@ class TableController extends Controller
     public function activate(Table $table): JsonResponse
     {
         $this->tables->activate($table);
-        $this->audit('table.activated', $table, 'Meja diaktifkan.');
 
         return response()->json(['table' => $this->tables->payload($table)]);
     }
@@ -89,7 +80,6 @@ class TableController extends Controller
     public function regenerateQr(Table $table): JsonResponse
     {
         $this->tables->regenerateQr($table);
-        $this->audit('table.qr_regenerated', $table, 'QR meja dibuat ulang; QR lama tidak berlaku.');
 
         return response()->json(['table' => $this->tables->payload($table)]);
     }
@@ -109,22 +99,5 @@ class TableController extends Controller
             'Content-Type' => $format === 'png' ? 'image/png' : 'image/svg+xml',
             'Content-Disposition' => 'inline; filename="qr-'.($table->slug ?: $table->id).'.'.$format.'"',
         ]);
-    }
-
-    private function snapshot(Table $table): array
-    {
-        return $table->only(['name', 'capacity', 'location', 'status']);
-    }
-
-    private function audit(string $event, Table $table, string $description, ?array $before = null, ?array $after = null): void
-    {
-        $this->auditLogService->log(
-            event: $event,
-            module: 'tables',
-            auditable: $table,
-            description: $description,
-            before: $before,
-            after: $after,
-        );
     }
 }

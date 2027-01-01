@@ -42,6 +42,7 @@ Halaman lain yang sekarang dibuat backend (mis. PDF di `/dashboard/documents/*`)
 
 - Versi ada di path: `/api/v1`. Semua endpoint baru untuk FE ada di sana.
 - Endpoint publik yang sudah ada (`/api/qr/*`, `/api/order-status/*`, `/api/queue-display/*`) dan webhook (`/api/webhooks/*`) **tidak dipindah** dan bentuk responsnya tidak diubah. Aturan perubahan di bagian 6 berlaku juga untuk mereka.
+- FE baru memakai padanannya di `/api/v1/public/*` (P7-06.8): tanpa login, format ADR ini, dan `404` bila capability tidak aktif.
 
 ### 4. Format respons
 
@@ -83,6 +84,8 @@ Kode tambahan dari kartu modul, semuanya untuk ditampilkan lewat `message`:
 | 422 | `insufficient_stock` | stok kurang, juga bila berubah saat checkout; keranjang tetap ada | P7-06.3 |
 | 422 | `payment_gateway_unavailable` | metode pembayaran belum dikonfigurasi; transaksi tidak dibuat | P7-06.3 |
 | 422 | `already_paid` | transaksi sudah dibayar | P7-06.3 |
+| 410 | `table_session_expired` | sesi meja sudah berakhir; pindai ulang QR | P7-06.8 |
+| 422 | `table_session_closed` | sesi meja tidak menerima pesanan baru | P7-06.8 |
 
 Berbeda dengan dashboard dan endpoint publik: di `/api/v1`, capability yang tidak aktif membalas `403`, bukan `404`, karena pengguna sudah dikenal. Endpoint publik tetap `404`.
 

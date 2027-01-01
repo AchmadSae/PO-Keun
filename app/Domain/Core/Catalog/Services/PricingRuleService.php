@@ -3,6 +3,7 @@
 namespace App\Domain\Core\Catalog\Services;
 
 use App\Domain\Core\Audit\Models\AuditLog;
+use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Catalog\Models\Category;
 use App\Domain\Core\Catalog\Models\PricingRule;
 use App\Domain\Core\Catalog\Models\PricingRuleBundleItem;
@@ -12,7 +13,9 @@ use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Services\LoyaltyService;
 use App\Domain\Core\Sales\Models\Cart;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pricing rule persistence, form data and previews, moved out of
@@ -20,9 +23,12 @@ use Illuminate\Support\Collection;
  */
 class PricingRuleService
 {
+    private const RELATIONS = ['qtyBreaks', 'bundleItems', 'buyGetItems'];
+
     public function __construct(
         private readonly LoyaltyService $loyaltyService,
-        private readonly PricingService $pricingService
+        private readonly PricingService $pricingService,
+        private readonly AuditLogService $auditLogService
     ) {}
 
     /** @return array<int, string> */
@@ -36,14 +42,47 @@ class PricingRuleService
         return [
             'products' => Product::orderBy('title')->get(['id', 'title', 'sell_price', 'category_id']),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
-            'tierOptions' => $this->loyaltyService->tierOptions(),
-            'kindOptions' => [
-                ['value' => PricingRule::KIND_STANDARD_DISCOUNT, 'label' => 'Diskon Standar'],
-                ['value' => PricingRule::KIND_QTY_BREAK, 'label' => 'Harga Grosir / Qty Break'],
-                ['value' => PricingRule::KIND_BUNDLE_PRICE, 'label' => 'Bundle Price'],
-                ['value' => PricingRule::KIND_BUY_X_GET_Y, 'label' => 'Buy X Get Y'],
-            ],
+            'tierOptions' => $this->tierOptions(),
+            'kindOptions' => $this->kindOptions(),
         ];
+    }
+
+    public function tierOptions(): array
+    {
+        return $this->loyaltyService->tierOptions();
+    }
+
+    public function kindOptions(): array
+    {
+        return [
+            ['value' => PricingRule::KIND_STANDARD_DISCOUNT, 'label' => 'Diskon Standar'],
+            ['value' => PricingRule::KIND_QTY_BREAK, 'label' => 'Harga Grosir / Qty Break'],
+            ['value' => PricingRule::KIND_BUNDLE_PRICE, 'label' => 'Bundle Price'],
+            ['value' => PricingRule::KIND_BUY_X_GET_Y, 'label' => 'Buy X Get Y'],
+        ];
+    }
+
+    /** @param array{search?: ?string, status?: ?string, target_type?: ?string, kind?: ?string} $filters */
+    public function filtered(Builder $rules, array $filters): Builder
+    {
+        return $rules
+            ->with(['product:id,title', 'category:id,name', 'creator:id,name', ...self::RELATIONS])
+            ->when($filters['search'] ?? null, fn ($query, $search) => $query->whereLike('name', '%'.$search.'%'))
+            ->when($filters['status'] ?? null, fn ($query, $status) => match ($status) {
+                'active' => $query->where('is_active', true)
+                    ->where(fn ($builder) => $builder->whereNull('starts_at')->orWhere('starts_at', '<=', now()))
+                    ->where(fn ($builder) => $builder->whereNull('ends_at')->orWhere('ends_at', '>=', now())),
+                'scheduled' => $query->where('is_active', true)->whereNotNull('starts_at')->where('starts_at', '>', now()),
+                'expired' => $query->whereNotNull('ends_at')->where('ends_at', '<', now()),
+                'inactive' => $query->where('is_active', false),
+                default => $query,
+            })
+            ->when($filters['target_type'] ?? null, fn ($query, $targetType) => $query->where('target_type', $targetType))
+            ->when($filters['kind'] ?? null, fn ($query, $kind) => $query->where('kind', $kind))
+            ->orderByDesc('is_active')
+            ->orderByDesc('priority')
+            ->orderBy('name')
+            ->orderBy('id');
     }
 
     public function recentAudits(): Collection
@@ -57,20 +96,57 @@ class PricingRuleService
 
     public function create(array $validated, ?int $userId): PricingRule
     {
-        $rule = PricingRule::create([
-            ...$validated['rule'],
-            'created_by' => $userId,
-        ]);
+        return DB::transaction(function () use ($validated, $userId) {
+            $rule = PricingRule::create([
+                ...$validated['rule'],
+                'created_by' => $userId,
+            ]);
 
-        $this->syncRelations($rule, $validated['relations']);
+            $this->syncRelations($rule, $validated['relations']);
 
-        return $rule;
+            $this->auditLogService->log(
+                event: 'pricing_rule.created',
+                module: 'pricing_rules',
+                auditable: $rule,
+                description: 'Rule promo/harga dibuat.',
+                after: $this->auditPayload($rule->fresh(self::RELATIONS))
+            );
+
+            return $rule;
+        });
     }
 
     public function update(PricingRule $rule, array $validated): void
     {
-        $rule->update($validated['rule']);
-        $this->syncRelations($rule, $validated['relations']);
+        DB::transaction(function () use ($rule, $validated) {
+            $before = $this->auditPayload($rule->load(self::RELATIONS));
+
+            $rule->update($validated['rule']);
+            $this->syncRelations($rule, $validated['relations']);
+
+            $this->auditLogService->log(
+                event: 'pricing_rule.updated',
+                module: 'pricing_rules',
+                auditable: $rule,
+                description: 'Rule promo/harga diperbarui.',
+                before: $before,
+                after: $this->auditPayload($rule->fresh(self::RELATIONS))
+            );
+        });
+    }
+
+    public function delete(PricingRule $rule): void
+    {
+        $before = $this->auditPayload($rule->load(self::RELATIONS));
+        $rule->delete();
+
+        $this->auditLogService->log(
+            event: 'pricing_rule.deleted',
+            module: 'pricing_rules',
+            auditable: $rule,
+            description: 'Rule promo/harga dihapus.',
+            before: $before
+        );
     }
 
     public function preview(array $validated, ?int $customerId): array

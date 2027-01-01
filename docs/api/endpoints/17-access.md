@@ -114,7 +114,7 @@ Simpan Users baru
 - **URL:** `{tenant_url}/dashboard/users`
 - **Route:** `users.store` · `UserController@store`
 - **Akses:** login tenant (sesi) · permission `users-create` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Validasi:** `UserRequest`
 
 | Field | Aturan |
@@ -166,7 +166,7 @@ Ubah Users
 - **URL:** `{tenant_url}/dashboard/users/{user}`
 - **Route:** `users.update` · `UserController@update`
 - **Akses:** login tenant (sesi) · permission `users-update` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `user`
 - **Validasi:** `UserRequest`
 

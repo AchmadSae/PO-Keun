@@ -83,7 +83,7 @@ Ubah Profile
 - **URL:** `{tenant_url}/dashboard/profile`
 - **Route:** `profile.update` · `ProfileController@update`
 - **Akses:** login tenant (sesi) · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Validasi:** `ProfileUpdateRequest`
 
 | Field | Aturan |

@@ -323,7 +323,15 @@ class OpenApiRenderer
 
         // Scramble reads model columns from the default connection, which is a tenant database once tenancy
         // is initialized. Always infer on central, so the document does not depend on where it is rendered.
-        $spec = DB::usingConnection('central', fn () => ($this->scramble)($config));
+        // A connection of its own: Scramble runs the rules() of a FormRequest and ignores a query that fails
+        // there (a tenant table on central), which would abort a transaction the caller has open.
+        config(['database.connections.api_docs' => config('database.connections.central')]);
+
+        try {
+            $spec = DB::usingConnection('api_docs', fn () => ($this->scramble)($config));
+        } finally {
+            DB::purge('api_docs');
+        }
 
         return json_decode(json_encode($spec), true);
     }

@@ -98,7 +98,7 @@ class RuleExtractor
     {
         $lines = [];
         foreach (preg_split('/\R/', $doc) as $line) {
-            $line = trim(preg_replace('#^\s*(/\*\*|\*/|\*)#', '', $line));
+            $line = trim(preg_replace('#^\s*(/\*\*|\*/|\*)|\*/\s*$#', '', $line));
             if ($line === '' && $lines) {
                 break;
             }
@@ -358,7 +358,7 @@ class RuleExtractor
 
         return match (true) {
             (bool) preg_match('/Inertia::render|inertia\(/', $code) => 'inertia',
-            (bool) preg_match('/->(download|stream|streamDownload)\(|Pdf::|->pdf\(|response\(\)->file|->file\(/', $code) => 'file',
+            (bool) preg_match('/->(download|stream|streamDownload)\(|Pdf::|->pdf\(|response\(\)->file|(?<!request)->file\(/', $code) => 'file',
             (bool) preg_match('/response\(\)->json|->json\(|JsonResponse|Resource::|::collection\(/', $code) => 'json',
             (bool) preg_match('/redirect\(|back\(\)|->route\(|to_route\(|Redirect::/', $code) => 'redirect',
             (bool) preg_match('/view\(/', $code) => 'html',

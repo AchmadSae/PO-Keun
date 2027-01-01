@@ -46,13 +46,14 @@ Simpan Categories baru
 - **URL:** `{tenant_url}/dashboard/categories`
 - **Route:** `categories.store` · `CategoryController@store`
 - **Akses:** login tenant (sesi) · permission `categories-create` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StoreCategoryRequest`
 
 | Field | Aturan |
 |---|---|
-| `description` | required |
+| `description` | required, string |
 | `image` | required, image, mimes:jpeg,jpg,png, max:2048 |
-| `name` | required |
+| `name` | required, string, max:255 |
 
 Contoh body (multipart/form-data; `__file__` = pilih file):
 
@@ -89,19 +90,22 @@ Ubah Categories
 - **URL:** `{tenant_url}/dashboard/categories/{category}`
 - **Route:** `categories.update` · `CategoryController@update`
 - **Akses:** login tenant (sesi) · permission `categories-edit` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `category`
+- **Validasi:** `CategoryRequest`
 
 | Field | Aturan |
 |---|---|
-| `description` | required |
-| `name` | required |
+| `description` | required, string |
+| `image` | nullable, image, mimes:jpeg,jpg,png, max:2048 |
+| `name` | required, string, max:255 |
 
 Contoh body (JSON):
 
 ```json
 {
     "description": "contoh",
+    "image": null,
     "name": "Contoh Name"
 }
 ```
@@ -524,30 +528,33 @@ Simpan Products baru
 - **URL:** `{tenant_url}/dashboard/products`
 - **Route:** `products.store` · `ProductController@store`
 - **Akses:** login tenant (sesi) · permission `products-create` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StoreProductRequest`
 
 | Field | Aturan |
 |---|---|
-| `barcode` | required, unique:products,barcode |
-| `buy_price` | required |
-| `category_id` | required |
-| `description` | required |
+| `barcode` | required, string, max:255, Rule::unique('products', 'barcode')->ignore($product) |
+| `buy_price` | required, integer, min:0 |
+| `category_id` | required, integer, exists:categories,id |
+| `description` | nullable, string |
+| `image` | nullable, image, mimes:jpeg,jpg,png,webp, max:2048 |
 | `requires_batch_tracking` | nullable, boolean |
-| `sell_price` | required |
-| `sku` | required, unique:products,sku |
+| `sell_price` | required, integer, min:0 |
+| `sku` | required, string, max:255, Rule::unique('products', 'sku')->ignore($product) |
 | `stock` | required, integer, min:0 |
-| `title` | required |
+| `title` | required, string, max:255 |
 
 Contoh body (JSON):
 
 ```json
 {
     "barcode": "TEST-001",
-    "buy_price": "contoh",
-    "category_id": "contoh",
-    "description": "contoh",
+    "buy_price": 1,
+    "category_id": "{{category}}",
+    "description": null,
+    "image": null,
     "requires_batch_tracking": null,
-    "sell_price": "contoh",
+    "sell_price": 1,
     "sku": "TEST-001",
     "stock": 1,
     "title": "Contoh Title"
@@ -579,30 +586,33 @@ Ubah Products
 - **URL:** `{tenant_url}/dashboard/products/{product}`
 - **Route:** `products.update` · `ProductController@update`
 - **Akses:** login tenant (sesi) · permission `products-edit` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `product`
+- **Validasi:** `ProductRequest`
 
 | Field | Aturan |
 |---|---|
-| `barcode` | 'required\|unique:products,barcode,' . $product->id |
-| `buy_price` | required |
-| `category_id` | required |
-| `description` | required |
+| `barcode` | required, string, max:255, Rule::unique('products', 'barcode')->ignore($product) |
+| `buy_price` | required, integer, min:0 |
+| `category_id` | required, integer, exists:categories,id |
+| `description` | nullable, string |
+| `image` | nullable, image, mimes:jpeg,jpg,png,webp, max:2048 |
 | `requires_batch_tracking` | nullable, boolean |
-| `sell_price` | required |
-| `sku` | 'required\|unique:products,sku,' . $product->id |
-| `title` | required |
+| `sell_price` | required, integer, min:0 |
+| `sku` | required, string, max:255, Rule::unique('products', 'sku')->ignore($product) |
+| `title` | required, string, max:255 |
 
 Contoh body (JSON):
 
 ```json
 {
     "barcode": "TEST-001",
-    "buy_price": "contoh",
-    "category_id": "contoh",
-    "description": "contoh",
+    "buy_price": 1,
+    "category_id": "{{category}}",
+    "description": null,
+    "image": null,
     "requires_batch_tracking": null,
-    "sell_price": "contoh",
+    "sell_price": 1,
     "sku": "TEST-001",
     "title": "Contoh Title"
 }
@@ -637,6 +647,7 @@ Simpan Units baru
 - **Akses:** login tenant (sesi) · permission `products-create` · capability `retail.uom.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 - **Parameter path:** `product`
+- **Validasi:** `ProductUnitRequest`
 
 | Field | Aturan |
 |---|---|
@@ -675,6 +686,7 @@ Ubah Units
 - **Akses:** login tenant (sesi) · permission `products-edit` · capability `retail.uom.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 - **Parameter path:** `product`, `productUnit`
+- **Validasi:** `ProductUnitRequest`
 
 | Field | Aturan |
 |---|---|
@@ -713,6 +725,7 @@ Simpan Variants baru
 - **Akses:** login tenant (sesi) · permission `products-create` · capability `retail.variant.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 - **Parameter path:** `product`
+- **Validasi:** `ProductVariantRequest`
 
 | Field | Aturan |
 |---|---|
@@ -764,6 +777,7 @@ Ubah Variants
 - **Akses:** login tenant (sesi) · permission `products-edit` · capability `retail.variant.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 - **Parameter path:** `product`, `productVariant`
+- **Validasi:** `ProductVariantRequest`
 
 | Field | Aturan |
 |---|---|

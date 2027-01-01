@@ -1,8 +1,8 @@
 # ADR-0008: Bentuk API `/api/v1`, Login, dan Alamat FE
 
-- **Status:** Proposed
+- **Status:** Approved
 - **Tanggal:** 2027-01-01
-- **Disetujui:** –
+- **Disetujui:** 2027-01-01, Ahmad
 - **Terkait:** PRD.md §7.2, §17, §23, ADR-0001, ADR-0002, ADR-0003, ADR-0004; kartu P7-06.1 (#144)
 - **Scope:** Kontrak antara backend dan FE di repo `AchmadSae/PO-keun-FE`
 
@@ -175,6 +175,14 @@ Layar baru tidak dibuat di Inertia. Perbaikan bug tetap dilakukan sampai dihapus
 - Tes: tamu mendapat 401 (bukan redirect), sesi tenant A ditolak di host tenant B, record outlet lain 404.
 - Setiap `code` error di tabel punya tes.
 - OpenAPI, Postman, dan skenario API diperbarui di setiap kartu API.
+
+## Keputusan yang Disetujui
+
+| Pertanyaan | Keputusan |
+|---|---|
+| Alamat FE | Satu alamat dengan API: `<toko>.domain/` dan `/api/v1` |
+| Cara login | Cookie sesi + CSRF |
+| Penghapusan Inertia | Setelah pilot dinyatakan stabil, lewat kartu tersendiri |
 
 ## Ditunda
 

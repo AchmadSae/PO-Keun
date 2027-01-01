@@ -15,7 +15,7 @@ ADR berstatus **Proposed** kecuali disebut lain. Tidak ada implementasi kode yan
 | 0005 | **Approved** (2026-12-09) |
 | 0006 | **Approved** (2026-12-09); engine switch sudah dijalankan bersama ADR-0002 |
 | 0007 | **Approved** (2026-12-09) |
-| 0008 | Proposed (2027-01-01) |
+| 0008 | **Approved** (2027-01-01) |
 
 ## Daftar ADR
 

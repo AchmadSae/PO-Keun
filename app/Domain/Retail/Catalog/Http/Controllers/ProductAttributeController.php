@@ -3,10 +3,10 @@
 namespace App\Domain\Retail\Catalog\Http\Controllers;
 
 use App\Domain\Retail\Catalog\Models\ProductAttribute;
+use App\Domain\Retail\Catalog\Services\ProductAttributeService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 /**
  * A tenant's reusable library of attribute names (e.g. "Warna", "Ukuran"), P5-01.
@@ -31,13 +31,9 @@ class ProductAttributeController extends Controller
         return response()->json(['data' => $attribute], 201);
     }
 
-    public function destroy(ProductAttribute $productAttribute): JsonResponse
+    public function destroy(ProductAttribute $productAttribute, ProductAttributeService $attributes): JsonResponse
     {
-        if ($productAttribute->values()->exists()) {
-            throw ValidationException::withMessages(['attribute' => 'Atribut ini masih dipakai varian produk sehingga tidak bisa dihapus.']);
-        }
-
-        $productAttribute->delete();
+        $attributes->delete($productAttribute);
 
         return response()->json(['success' => true]);
     }

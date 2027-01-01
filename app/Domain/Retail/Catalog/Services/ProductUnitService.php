@@ -22,6 +22,7 @@ class ProductUnitService
     public function create(Product $product, array $data): ProductUnit
     {
         $this->assertHasNoVariants($product);
+        $this->assertUniqueName($product->id, $data['name']);
         $this->assertUniqueBarcode($data['barcode'] ?? null);
 
         $unit = ProductUnit::create([
@@ -45,6 +46,7 @@ class ProductUnitService
 
     public function update(ProductUnit $unit, array $data): ProductUnit
     {
+        $this->assertUniqueName($unit->product_id, $data['name'] ?? $unit->name, excludeUnitId: $unit->id);
         $this->assertUniqueBarcode($data['barcode'] ?? null, excludeUnitId: $unit->id);
 
         $before = $this->auditPayload($unit);
@@ -89,6 +91,13 @@ class ProductUnitService
             throw ValidationException::withMessages([
                 'product' => 'Produk yang sudah punya varian tidak bisa diberi satuan jual (varian tidak dijual langsung).',
             ]);
+        }
+    }
+
+    private function assertUniqueName(int $productId, string $name, ?int $excludeUnitId = null): void
+    {
+        if (ProductUnit::where('product_id', $productId)->where('name', $name)->when($excludeUnitId, fn ($q, $id) => $q->whereKeyNot($id))->exists()) {
+            throw ValidationException::withMessages(['name' => 'Nama satuan ini sudah dipakai di produk yang sama.']);
         }
     }
 

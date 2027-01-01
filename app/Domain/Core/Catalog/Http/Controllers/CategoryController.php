@@ -2,15 +2,19 @@
 
 namespace App\Domain\Core\Catalog\Http\Controllers;
 
+use App\Domain\Core\Catalog\Http\Requests\CategoryRequest;
+use App\Domain\Core\Catalog\Http\Requests\StoreCategoryRequest;
 use App\Domain\Core\Catalog\Models\Category;
+use App\Domain\Core\Catalog\Services\CategoryService;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class CategoryController extends Controller
 {
+    public function __construct(private readonly CategoryService $categories) {}
+
     /**
      * Display a listing of the resource.
      *
@@ -39,34 +43,10 @@ class CategoryController extends Controller
         return Inertia::render('Dashboard/Categories/Create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @return Response
-     */
-    public function store(Request $request)
+    public function store(StoreCategoryRequest $request)
     {
-        /**
-         * validate
-         */
-        $request->validate([
-            'image' => 'required|image|mimes:jpeg,jpg,png|max:2048',
-            'name' => 'required',
-            'description' => 'required',
-        ]);
+        $this->categories->create($request->validated(), $request->file('image'));
 
-        // upload image
-        $image = $request->file('image');
-        $image->storeAs('category', $image->hashName(), 'public');
-
-        // create category
-        Category::create([
-            'image' => $image->hashName(),
-            'name' => $request->name,
-            'description' => $request->description,
-        ]);
-
-        // redirect
         return to_route('categories.index');
     }
 
@@ -83,68 +63,21 @@ class CategoryController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  int  $id
-     * @return Response
-     */
-    public function update(Request $request, Category $category)
+    public function update(CategoryRequest $request, Category $category)
     {
-        /**
-         * validate
-         */
-        $request->validate([
-            'name' => 'required',
-            'description' => 'required',
-        ]);
+        $this->categories->update($category, $request->validated(), $request->file('image'));
 
-        // check image update
-        if ($request->file('image')) {
-
-            // remove old image
-            Storage::disk('public')->delete('category/'.basename($category->image));
-
-            // upload new image
-            $image = $request->file('image');
-            $image->storeAs('category', $image->hashName(), 'public');
-
-            // update category with new image
-            $category->update([
-                'image' => $image->hashName(),
-                'name' => $request->name,
-                'description' => $request->description,
-            ]);
-        }
-
-        // update category without image
-        $category->update([
-            'name' => $request->name,
-            'description' => $request->description,
-        ]);
-
-        // redirect
         return to_route('categories.index');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return Response
-     */
-    public function destroy($id)
+    public function destroy(Category $category)
     {
-        // find by ID
-        $category = Category::findOrFail($id);
+        try {
+            $this->categories->delete($category);
+        } catch (ValidationException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
 
-        // remove image
-        Storage::disk('public')->delete('category/'.basename($category->image));
-
-        // delete
-        $category->delete();
-
-        // redirect
         return to_route('categories.index');
     }
 }

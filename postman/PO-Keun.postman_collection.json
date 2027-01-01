@@ -2302,7 +2302,7 @@
                                 "categories"
                             ]
                         },
-                        "description": "Simpan Categories baru\n\n**Route:** categories.store · CategoryController@store\n**Permission:** categories-create\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `description` | required |\n| `image` | required, image, mimes:jpeg,jpg,png, max:2048 |\n| `name` | required |",
+                        "description": "Simpan Categories baru\n\n**Route:** categories.store · CategoryController@store\n**Permission:** categories-create\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `description` | required, string |\n| `image` | required, image, mimes:jpeg,jpg,png, max:2048 |\n| `name` | required, string, max:255 |",
                         "body": {
                             "mode": "formdata",
                             "formdata": [
@@ -2433,10 +2433,10 @@
                                 "{{category}}"
                             ]
                         },
-                        "description": "Ubah Categories\n\n**Route:** categories.update · CategoryController@update\n**Permission:** categories-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `description` | required |\n| `name` | required |",
+                        "description": "Ubah Categories\n\n**Route:** categories.update · CategoryController@update\n**Permission:** categories-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `description` | required, string |\n| `image` | nullable, image, mimes:jpeg,jpg,png, max:2048 |\n| `name` | required, string, max:255 |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"description\": \"contoh\",\n    \"name\": \"Contoh Name\"\n}",
+                            "raw": "{\n    \"description\": \"contoh\",\n    \"image\": null,\n    \"name\": \"Contoh Name\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -3025,10 +3025,10 @@
                                 "products"
                             ]
                         },
-                        "description": "Simpan Products baru\n\n**Route:** products.store · ProductController@store\n**Permission:** products-create\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `barcode` | required, unique:products,barcode |\n| `buy_price` | required |\n| `category_id` | required |\n| `description` | required |\n| `requires_batch_tracking` | nullable, boolean |\n| `sell_price` | required |\n| `sku` | required, unique:products,sku |\n| `stock` | required, integer, min:0 |\n| `title` | required |",
+                        "description": "Simpan Products baru\n\n**Route:** products.store · ProductController@store\n**Permission:** products-create\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `barcode` | required, string, max:255, Rule::unique('products', 'barcode')->ignore($product) |\n| `buy_price` | required, integer, min:0 |\n| `category_id` | required, integer, exists:categories,id |\n| `description` | nullable, string |\n| `image` | nullable, image, mimes:jpeg,jpg,png,webp, max:2048 |\n| `requires_batch_tracking` | nullable, boolean |\n| `sell_price` | required, integer, min:0 |\n| `sku` | required, string, max:255, Rule::unique('products', 'sku')->ignore($product) |\n| `stock` | required, integer, min:0 |\n| `title` | required, string, max:255 |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"barcode\": \"TEST-001\",\n    \"buy_price\": \"contoh\",\n    \"category_id\": \"contoh\",\n    \"description\": \"contoh\",\n    \"requires_batch_tracking\": null,\n    \"sell_price\": \"contoh\",\n    \"sku\": \"TEST-001\",\n    \"stock\": 1,\n    \"title\": \"Contoh Title\"\n}",
+                            "raw": "{\n    \"barcode\": \"TEST-001\",\n    \"buy_price\": 1,\n    \"category_id\": \"{{category}}\",\n    \"description\": null,\n    \"image\": null,\n    \"requires_batch_tracking\": null,\n    \"sell_price\": 1,\n    \"sku\": \"TEST-001\",\n    \"stock\": 1,\n    \"title\": \"Contoh Title\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -3144,10 +3144,10 @@
                                 "{{product}}"
                             ]
                         },
-                        "description": "Ubah Products\n\n**Route:** products.update · ProductController@update\n**Permission:** products-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `barcode` | 'required\\|unique:products,barcode,' . $product->id |\n| `buy_price` | required |\n| `category_id` | required |\n| `description` | required |\n| `requires_batch_tracking` | nullable, boolean |\n| `sell_price` | required |\n| `sku` | 'required\\|unique:products,sku,' . $product->id |\n| `title` | required |",
+                        "description": "Ubah Products\n\n**Route:** products.update · ProductController@update\n**Permission:** products-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `barcode` | required, string, max:255, Rule::unique('products', 'barcode')->ignore($product) |\n| `buy_price` | required, integer, min:0 |\n| `category_id` | required, integer, exists:categories,id |\n| `description` | nullable, string |\n| `image` | nullable, image, mimes:jpeg,jpg,png,webp, max:2048 |\n| `requires_batch_tracking` | nullable, boolean |\n| `sell_price` | required, integer, min:0 |\n| `sku` | required, string, max:255, Rule::unique('products', 'sku')->ignore($product) |\n| `title` | required, string, max:255 |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"barcode\": \"TEST-001\",\n    \"buy_price\": \"contoh\",\n    \"category_id\": \"contoh\",\n    \"description\": \"contoh\",\n    \"requires_batch_tracking\": null,\n    \"sell_price\": \"contoh\",\n    \"sku\": \"TEST-001\",\n    \"title\": \"Contoh Title\"\n}",
+                            "raw": "{\n    \"barcode\": \"TEST-001\",\n    \"buy_price\": 1,\n    \"category_id\": \"{{category}}\",\n    \"description\": null,\n    \"image\": null,\n    \"requires_batch_tracking\": null,\n    \"sell_price\": 1,\n    \"sku\": \"TEST-001\",\n    \"title\": \"Contoh Title\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -7450,7 +7450,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/queue-display/{display_token} · Polled by the display screen every few seconds. */",
+                    "name": "GET /api/queue-display/{display_token} · Polled by the display screen every few seconds",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -7470,7 +7470,7 @@
                                 "{{display_token}}"
                             ]
                         },
-                        "description": "Polled by the display screen every few seconds. */\n\n**Route:** api.queue.display · QueueDisplayController@data\n**Capability:** fnb.queue.manage\n**Syarat:** throttle:queue-display"
+                        "description": "Polled by the display screen every few seconds\n\n**Route:** api.queue.display · QueueDisplayController@data\n**Capability:** fnb.queue.manage\n**Syarat:** throttle:queue-display"
                     }
                 },
                 {
@@ -7509,7 +7509,7 @@
                     }
                 },
                 {
-                    "name": "GET /dashboard/kitchen/data · Polled every few seconds by the kitchen screen (P4-05); no sockets. */",
+                    "name": "GET /dashboard/kitchen/data · Polled every few seconds by the kitchen screen (P4-05); no sockets",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -7529,7 +7529,7 @@
                                 "data"
                             ]
                         },
-                        "description": "Polled every few seconds by the kitchen screen (P4-05); no sockets. */\n\n**Route:** kitchen.data · KitchenController@data\n**Permission:** kitchen-access\n**Capability:** fnb.kitchen.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Polled every few seconds by the kitchen screen (P4-05); no sockets\n\n**Route:** kitchen.data · KitchenController@data\n**Permission:** kitchen-access\n**Capability:** fnb.kitchen.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -8300,7 +8300,7 @@
                     }
                 },
                 {
-                    "name": "GET /queue-display/{display_token} · The public queue-display page shell (no login), identified by its opaque token. */",
+                    "name": "GET /queue-display/{display_token} · The public queue-display page shell (no login), identified by its opaque token",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -8331,7 +8331,7 @@
                                 "{{display_token}}"
                             ]
                         },
-                        "description": "The public queue-display page shell (no login), identified by its opaque token. */\n\n**Route:** fnb.queue.display · QueueDisplayController@page"
+                        "description": "The public queue-display page shell (no login), identified by its opaque token\n\n**Route:** fnb.queue.display · QueueDisplayController@page"
                     }
                 }
             ]
@@ -9456,7 +9456,7 @@
                     }
                 },
                 {
-                    "name": "POST /dashboard/outlets/switch · Switch the dashboard to another outlet the user may access. */",
+                    "name": "POST /dashboard/outlets/switch · Switch the dashboard to another outlet the user may access",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -9488,7 +9488,7 @@
                                 "switch"
                             ]
                         },
-                        "description": "Switch the dashboard to another outlet the user may access. */\n\n**Route:** outlets.switch · OutletController@switch\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `outlet_id` | required, integer |",
+                        "description": "Switch the dashboard to another outlet the user may access\n\n**Route:** outlets.switch · OutletController@switch\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `outlet_id` | required, integer |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"outlet_id\": 1\n}",
@@ -10336,7 +10336,7 @@
             "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`.",
             "item": [
                 {
-                    "name": "POST /api/v1/auth/confirm-password · Konfirmasi password sebelum aksi sensitif */",
+                    "name": "POST /api/v1/auth/confirm-password · Konfirmasi password sebelum aksi sensitif",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10369,7 +10369,7 @@
                                 "confirm-password"
                             ]
                         },
-                        "description": "Konfirmasi password sebelum aksi sensitif */\n\n**Route:** api.v1.auth.confirm-password · AuthController@confirmPassword\n\n| Field | Aturan |\n|---|---|\n| `password` | required, string |",
+                        "description": "Konfirmasi password sebelum aksi sensitif\n\n**Route:** api.v1.auth.confirm-password · AuthController@confirmPassword\n\n| Field | Aturan |\n|---|---|\n| `password` | required, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"password\": \"Password123!\"\n}",
@@ -10385,7 +10385,7 @@
                     }
                 },
                 {
-                    "name": "POST /api/v1/auth/forgot-password · Minta link reset password; jawabannya sama untuk email yang tidak punya akun */",
+                    "name": "POST /api/v1/auth/forgot-password · Minta link reset password; jawabannya sama untuk email yang tidak punya akun",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10418,7 +10418,7 @@
                                 "forgot-password"
                             ]
                         },
-                        "description": "Minta link reset password; jawabannya sama untuk email yang tidak punya akun */\n\n**Route:** api.v1.auth.forgot-password · AuthController@forgotPassword\n**Syarat:** throttle:forgot-password, bot guard\n\nJawaban sama (204) untuk email yang tidak punya akun. Butuh token bot guard.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, email |",
+                        "description": "Minta link reset password; jawabannya sama untuk email yang tidak punya akun\n\n**Route:** api.v1.auth.forgot-password · AuthController@forgotPassword\n**Syarat:** throttle:forgot-password, bot guard\n\nJawaban sama (204) untuk email yang tidak punya akun. Butuh token bot guard.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, email |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"email\": \"{{tenant_email}}\",\n    \"bot_guard_token\": \"{{bot_guard_token}}\"\n}",
@@ -10434,7 +10434,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/auth/form · Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard) */",
+                    "name": "GET /api/v1/auth/form · Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard)",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -10455,11 +10455,11 @@
                                 "form"
                             ]
                         },
-                        "description": "Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard) */\n\n**Route:** api.v1.auth.form · AuthController@form"
+                        "description": "Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard)\n\n**Route:** api.v1.auth.form · AuthController@form"
                     }
                 },
                 {
-                    "name": "POST /api/v1/auth/login · Masuk */",
+                    "name": "POST /api/v1/auth/login · Masuk",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10492,7 +10492,7 @@
                                 "login"
                             ]
                         },
-                        "description": "Masuk */\n\n**Route:** api.v1.auth.login · AuthController@login\n**Syarat:** bot guard\n\nAmbil `bot_guard_token` dari `GET /api/v1/auth/form`, tunggu minimal 2 detik. Terlalu banyak percobaan: 429 dengan `Retry-After`.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, string, email |\n| `password` | required, string |",
+                        "description": "Masuk\n\n**Route:** api.v1.auth.login · AuthController@login\n**Syarat:** bot guard\n\nAmbil `bot_guard_token` dari `GET /api/v1/auth/form`, tunggu minimal 2 detik. Terlalu banyak percobaan: 429 dengan `Retry-After`.\n\n| Field | Aturan |\n|---|---|\n| `email` | required, string, email |\n| `password` | required, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"email\": \"{{tenant_email}}\",\n    \"password\": \"{{tenant_password}}\",\n    \"bot_guard_token\": \"{{bot_guard_token}}\"\n}",
@@ -10508,7 +10508,7 @@
                     }
                 },
                 {
-                    "name": "POST /api/v1/auth/logout · Keluar */",
+                    "name": "POST /api/v1/auth/logout · Keluar",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10537,14 +10537,14 @@
                                 "logout"
                             ]
                         },
-                        "description": "Keluar */\n\n**Route:** api.v1.auth.logout · AuthController@logout"
+                        "description": "Keluar\n\n**Route:** api.v1.auth.logout · AuthController@logout"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "PUT /api/v1/auth/password · Ganti password sendiri, termasuk password sekali pakai */",
+                    "name": "PUT /api/v1/auth/password · Ganti password sendiri, termasuk password sekali pakai",
                     "request": {
                         "method": "PUT",
                         "header": [
@@ -10577,7 +10577,7 @@
                                 "password"
                             ]
                         },
-                        "description": "Ganti password sendiri, termasuk password sekali pakai */\n\n**Route:** api.v1.auth.password · AuthController@changePassword\n\n| Field | Aturan |\n|---|---|\n| `current_password` | required, current_password |\n| `password` | required, Password::defaults(), confirmed |",
+                        "description": "Ganti password sendiri, termasuk password sekali pakai\n\n**Route:** api.v1.auth.password · AuthController@changePassword\n\n| Field | Aturan |\n|---|---|\n| `current_password` | required, current_password |\n| `password` | required, Password::defaults(), confirmed |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"current_password\": \"Password123!\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
@@ -10593,7 +10593,7 @@
                     }
                 },
                 {
-                    "name": "POST /api/v1/auth/reset-password · Buat password baru dengan token dari email */",
+                    "name": "POST /api/v1/auth/reset-password · Buat password baru dengan token dari email",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10626,7 +10626,7 @@
                                 "reset-password"
                             ]
                         },
-                        "description": "Buat password baru dengan token dari email */\n\n**Route:** api.v1.auth.reset-password · AuthController@resetPassword\n**Syarat:** throttle:forgot-password\n\n| Field | Aturan |\n|---|---|\n| `email` | required, email |\n| `password` | required, confirmed, Password::defaults() |\n| `token` | required, string |",
+                        "description": "Buat password baru dengan token dari email\n\n**Route:** api.v1.auth.reset-password · AuthController@resetPassword\n**Syarat:** throttle:forgot-password\n\n| Field | Aturan |\n|---|---|\n| `email` | required, email |\n| `password` | required, confirmed, Password::defaults() |\n| `token` | required, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"email\": \"user@example.test\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\",\n    \"token\": \"contoh\"\n}",
@@ -10642,7 +10642,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/cart · Isi keranjang dan totalnya */",
+                    "name": "GET /api/v1/cart · Isi keranjang dan totalnya",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -10662,11 +10662,11 @@
                                 "cart"
                             ]
                         },
-                        "description": "Isi keranjang dan totalnya */\n\n**Route:** api.v1.cart.show · CartController@show\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                        "description": "Isi keranjang dan totalnya\n\n**Route:** api.v1.cart.show · CartController@show\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
                     }
                 },
                 {
-                    "name": "POST /api/v1/cart/items · Tambah barang ke keranjang */",
+                    "name": "POST /api/v1/cart/items · Tambah barang ke keranjang",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10699,7 +10699,7 @@
                                 "items"
                             ]
                         },
-                        "description": "Tambah barang ke keranjang */\n\n**Route:** api.v1.cart.items.store · CartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nHarga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer |\n| `product_unit_id` | nullable, integer |\n| `product_variant_id` | nullable, integer |\n| `qty` | required, integer, min:1 |",
+                        "description": "Tambah barang ke keranjang\n\n**Route:** api.v1.cart.items.store · CartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nHarga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer |\n| `product_unit_id` | nullable, integer |\n| `product_variant_id` | nullable, integer |\n| `qty` | required, integer, min:1 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"product_id\": 1,\n    \"qty\": 1\n}",
@@ -10715,7 +10715,7 @@
                     }
                 },
                 {
-                    "name": "PATCH /api/v1/cart/items/{cartItem} · Ubah jumlah satu item */",
+                    "name": "PATCH /api/v1/cart/items/{cartItem} · Ubah jumlah satu item",
                     "request": {
                         "method": "PATCH",
                         "header": [
@@ -10749,7 +10749,7 @@
                                 "{{cart_item}}"
                             ]
                         },
-                        "description": "Ubah jumlah satu item */\n\n**Route:** api.v1.cart.items.update · CartController@update\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `qty` | required, integer, min:1 |",
+                        "description": "Ubah jumlah satu item\n\n**Route:** api.v1.cart.items.update · CartController@update\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `qty` | required, integer, min:1 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"qty\": 1\n}",
@@ -10765,7 +10765,7 @@
                     }
                 },
                 {
-                    "name": "DELETE /api/v1/cart/items/{cartItem} · Hapus satu item */",
+                    "name": "DELETE /api/v1/cart/items/{cartItem} · Hapus satu item",
                     "request": {
                         "method": "DELETE",
                         "header": [
@@ -10795,14 +10795,14 @@
                                 "{{cart_item}}"
                             ]
                         },
-                        "description": "Hapus satu item */\n\n**Route:** api.v1.cart.items.destroy · CartController@destroy\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                        "description": "Hapus satu item\n\n**Route:** api.v1.cart.items.destroy · CartController@destroy\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "POST /api/v1/cart/preview · Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar */",
+                    "name": "POST /api/v1/cart/preview · Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10835,7 +10835,7 @@
                                 "preview"
                             ]
                         },
-                        "description": "Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar */\n\n**Route:** api.v1.cart.preview · CartController@preview\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | nullable, integer, exists:customers,id |\n| `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |\n| `discount` | nullable, integer, min:0 |\n| `redeem_points` | nullable, integer, min:0 |\n| `shipping_cost` | nullable, integer, min:0 |",
+                        "description": "Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar\n\n**Route:** api.v1.cart.preview · CartController@preview\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | nullable, integer, exists:customers,id |\n| `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |\n| `discount` | nullable, integer, min:0 |\n| `redeem_points` | nullable, integer, min:0 |\n| `shipping_cost` | nullable, integer, min:0 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"customer_id\": null,\n    \"customer_voucher_id\": null,\n    \"discount\": null,\n    \"redeem_points\": null,\n    \"shipping_cost\": null\n}",
@@ -10851,7 +10851,7 @@
                     }
                 },
                 {
-                    "name": "POST /api/v1/cashier-shifts · Buka shift kasir */",
+                    "name": "POST /api/v1/cashier-shifts · Buka shift kasir",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10883,7 +10883,7 @@
                                 "cashier-shifts"
                             ]
                         },
-                        "description": "Buka shift kasir */\n\n**Route:** api.v1.cashier-shifts.store · CashierShiftController@store\n**Permission:** cashier-shifts-open\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `notes` | nullable, string, max:1000 |\n| `opening_cash` | required, integer, min:0 |",
+                        "description": "Buka shift kasir\n\n**Route:** api.v1.cashier-shifts.store · CashierShiftController@store\n**Permission:** cashier-shifts-open\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `notes` | nullable, string, max:1000 |\n| `opening_cash` | required, integer, min:0 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"notes\": null,\n    \"opening_cash\": 1\n}",
@@ -10899,7 +10899,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/cashier-shifts · Daftar shift kasir */",
+                    "name": "GET /api/v1/cashier-shifts · Daftar shift kasir",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -10919,11 +10919,11 @@
                                 "cashier-shifts"
                             ]
                         },
-                        "description": "Daftar shift kasir */\n\n**Route:** api.v1.cashier-shifts.index · CashierShiftController@index\n**Permission:** cashier-shifts-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `cashier_id` | nullable, integer |\n| `opened_from` | nullable, date |\n| `opened_to` | nullable, date |\n| `status` | nullable, in:open,closed,force_closed |"
+                        "description": "Daftar shift kasir\n\n**Route:** api.v1.cashier-shifts.index · CashierShiftController@index\n**Permission:** cashier-shifts-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `cashier_id` | nullable, integer |\n| `opened_from` | nullable, date |\n| `opened_to` | nullable, date |\n| `status` | nullable, in:open,closed,force_closed |"
                     }
                 },
                 {
-                    "name": "GET /api/v1/cashier-shifts/{cashierShift} · Ringkasan satu shift */",
+                    "name": "GET /api/v1/cashier-shifts/{cashierShift} · Ringkasan satu shift",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -10944,11 +10944,11 @@
                                 "{{cashier_shift}}"
                             ]
                         },
-                        "description": "Ringkasan satu shift */\n\n**Route:** api.v1.cashier-shifts.show · CashierShiftController@show\n**Permission:** cashier-shifts-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Ringkasan satu shift\n\n**Route:** api.v1.cashier-shifts.show · CashierShiftController@show\n**Permission:** cashier-shifts-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "POST /api/v1/cashier-shifts/{cashierShift}/close · Tutup shift sendiri, atau tutup paksa shift kasir lain */",
+                    "name": "POST /api/v1/cashier-shifts/{cashierShift}/close · Tutup shift sendiri, atau tutup paksa shift kasir lain",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -10982,7 +10982,7 @@
                                 "close"
                             ]
                         },
-                        "description": "Tutup shift sendiri, atau tutup paksa shift kasir lain */\n\n**Route:** api.v1.cashier-shifts.close · CashierShiftController@close\n**Permission:** cashier-shifts-close\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\nMenutup shift kasir lain butuh permission `cashier-shifts-force-close` dan konfirmasi password (423 tanpa itu).\n\n| Field | Aturan |\n|---|---|\n| `actual_cash` | required, integer, min:0 |\n| `close_notes` | nullable, string, max:1000 |",
+                        "description": "Tutup shift sendiri, atau tutup paksa shift kasir lain\n\n**Route:** api.v1.cashier-shifts.close · CashierShiftController@close\n**Permission:** cashier-shifts-close\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\nMenutup shift kasir lain butuh permission `cashier-shifts-force-close` dan konfirmasi password (423 tanpa itu).\n\n| Field | Aturan |\n|---|---|\n| `actual_cash` | required, integer, min:0 |\n| `close_notes` | nullable, string, max:1000 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"actual_cash\": 100000\n}",
@@ -10995,6 +10995,196 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/categories · Tambah kategori",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/categories",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "categories"
+                            ]
+                        },
+                        "description": "Tambah kategori\n\n**Route:** api.v1.categories.store · CategoryController@store\n**Permission:** categories-create\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nKirim multipart. `image` wajib (jpeg/png, maksimal 2 MB).\n\n| Field | Aturan |\n|---|---|\n| `description` | required, string |\n| `image` | required, image, mimes:jpeg,jpg,png, max:2048 |\n| `name` | required, string, max:255 |",
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "description",
+                                    "value": "contoh",
+                                    "type": "text"
+                                },
+                                {
+                                    "key": "image",
+                                    "type": "file",
+                                    "src": [],
+                                    "description": "Pilih file"
+                                },
+                                {
+                                    "key": "name",
+                                    "value": "Contoh Name",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/categories · Daftar kategori",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/categories",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "categories"
+                            ]
+                        },
+                        "description": "Daftar kategori\n\n**Route:** api.v1.categories.index · CategoryController@index\n**Permission:** categories-access, products-access, products-create, products-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/categories/{category} · Ubah kategori",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/categories/{{category}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "categories",
+                                "{{category}}"
+                            ]
+                        },
+                        "description": "Ubah kategori\n\n**Route:** api.v1.categories.update · CategoryController@update\n**Permission:** categories-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nTanpa `image`, gambar lama dipertahankan. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `description` | required, string |\n| `image` | nullable, image, mimes:jpeg,jpg,png, max:2048 |\n| `name` | required, string, max:255 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"description\": \"contoh\",\n    \"image\": null,\n    \"name\": \"Contoh Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/categories/{category} · Hapus kategori",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/categories/{{category}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "categories",
+                                "{{category}}"
+                            ]
+                        },
+                        "description": "Hapus kategori\n\n**Route:** api.v1.categories.destroy · CategoryController@destroy\n**Permission:** categories-delete\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila kategori masih dipakai produk."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/categories/{category} · Detail kategori",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/categories/{{category}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "categories",
+                                "{{category}}"
+                            ]
+                        },
+                        "description": "Detail kategori\n\n**Route:** api.v1.categories.show · CategoryController@show\n**Permission:** categories-access, categories-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -11079,7 +11269,7 @@
                     }
                 },
                 {
-                    "name": "POST /api/v1/held-carts · Tahan keranjang aktif */",
+                    "name": "POST /api/v1/held-carts · Tahan keranjang aktif",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11111,7 +11301,7 @@
                                 "held-carts"
                             ]
                         },
-                        "description": "Tahan keranjang aktif */\n\n**Route:** api.v1.held-carts.store · HeldCartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `label` | nullable, string, max:50 |",
+                        "description": "Tahan keranjang aktif\n\n**Route:** api.v1.held-carts.store · HeldCartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `label` | nullable, string, max:50 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"label\": null\n}",
@@ -11127,7 +11317,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/held-carts · Daftar pesanan yang ditahan kasir ini */",
+                    "name": "GET /api/v1/held-carts · Daftar pesanan yang ditahan kasir ini",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11147,11 +11337,11 @@
                                 "held-carts"
                             ]
                         },
-                        "description": "Daftar pesanan yang ditahan kasir ini */\n\n**Route:** api.v1.held-carts.index · HeldCartController@index\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                        "description": "Daftar pesanan yang ditahan kasir ini\n\n**Route:** api.v1.held-carts.index · HeldCartController@index\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
                     }
                 },
                 {
-                    "name": "DELETE /api/v1/held-carts/{holdId} · Hapus pesanan yang ditahan */",
+                    "name": "DELETE /api/v1/held-carts/{holdId} · Hapus pesanan yang ditahan",
                     "request": {
                         "method": "DELETE",
                         "header": [
@@ -11180,14 +11370,14 @@
                                 "{{hold_id}}"
                             ]
                         },
-                        "description": "Hapus pesanan yang ditahan */\n\n**Route:** api.v1.held-carts.destroy · HeldCartController@destroy\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                        "description": "Hapus pesanan yang ditahan\n\n**Route:** api.v1.held-carts.destroy · HeldCartController@destroy\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "POST /api/v1/held-carts/{holdId}/resume · Lanjutkan pesanan yang ditahan */",
+                    "name": "POST /api/v1/held-carts/{holdId}/resume · Lanjutkan pesanan yang ditahan",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11217,14 +11407,14 @@
                                 "resume"
                             ]
                         },
-                        "description": "Lanjutkan pesanan yang ditahan */\n\n**Route:** api.v1.held-carts.resume · HeldCartController@resume\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                        "description": "Lanjutkan pesanan yang ditahan\n\n**Route:** api.v1.held-carts.resume · HeldCartController@resume\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "GET /api/v1/me · Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko */",
+                    "name": "GET /api/v1/me · Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11244,11 +11434,11 @@
                                 "me"
                             ]
                         },
-                        "description": "Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko */\n\n**Route:** api.v1.me · MeController@__invoke"
+                        "description": "Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko\n\n**Route:** api.v1.me · MeController@__invoke"
                     }
                 },
                 {
-                    "name": "GET /api/v1/notifications · Notifikasi stok habis, piutang dan hutang jatuh tempo */",
+                    "name": "GET /api/v1/notifications · Notifikasi stok habis, piutang dan hutang jatuh tempo",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11268,11 +11458,11 @@
                                 "notifications"
                             ]
                         },
-                        "description": "Notifikasi stok habis, piutang dan hutang jatuh tempo */\n\n**Route:** api.v1.notifications.index · NotificationController@index\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Notifikasi stok habis, piutang dan hutang jatuh tempo\n\n**Route:** api.v1.notifications.index · NotificationController@index\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "POST /api/v1/notifications/low-stock/read · Tandai satu notifikasi stok sudah dibaca */",
+                    "name": "POST /api/v1/notifications/low-stock/read · Tandai satu notifikasi stok sudah dibaca",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11306,7 +11496,7 @@
                                 "read"
                             ]
                         },
-                        "description": "Tandai satu notifikasi stok sudah dibaca */\n\n**Route:** api.v1.notifications.stock.read · NotificationController@readLowStock\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer, exists:products,id |",
+                        "description": "Tandai satu notifikasi stok sudah dibaca\n\n**Route:** api.v1.notifications.stock.read · NotificationController@readLowStock\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer, exists:products,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"product_id\": \"{{product}}\"\n}",
@@ -11322,7 +11512,7 @@
                     }
                 },
                 {
-                    "name": "POST /api/v1/notifications/low-stock/read-all · Tandai semua notifikasi stok sudah dibaca */",
+                    "name": "POST /api/v1/notifications/low-stock/read-all · Tandai semua notifikasi stok sudah dibaca",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11352,14 +11542,14 @@
                                 "read-all"
                             ]
                         },
-                        "description": "Tandai semua notifikasi stok sudah dibaca */\n\n**Route:** api.v1.notifications.stock.read-all · NotificationController@readAllLowStock\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Tandai semua notifikasi stok sudah dibaca\n\n**Route:** api.v1.notifications.stock.read-all · NotificationController@readAllLowStock\n**Syarat:** email terverifikasi, langganan aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "POST /api/v1/outlets/switch · Ganti outlet aktif */",
+                    "name": "POST /api/v1/outlets/switch · Ganti outlet aktif",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11392,7 +11582,7 @@
                                 "switch"
                             ]
                         },
-                        "description": "Ganti outlet aktif */\n\n**Route:** api.v1.outlets.switch · OutletSwitchController@__invoke\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `outlet_id` | required, integer |",
+                        "description": "Ganti outlet aktif\n\n**Route:** api.v1.outlets.switch · OutletSwitchController@__invoke\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `outlet_id` | required, integer |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"outlet_id\": 1\n}",
@@ -11408,7 +11598,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/pos/context · Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift */",
+                    "name": "GET /api/v1/pos/context · Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11429,11 +11619,11 @@
                                 "context"
                             ]
                         },
-                        "description": "Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift */\n\n**Route:** api.v1.pos.context · PosController@context\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift\n\n**Route:** api.v1.pos.context · PosController@context\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "GET /api/v1/pos/products · Cari produk di outlet aktif (nama, barcode, atau SKU) */",
+                    "name": "GET /api/v1/pos/products · Cari produk di outlet aktif (nama, barcode, atau SKU)",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11454,11 +11644,11 @@
                                 "products"
                             ]
                         },
-                        "description": "Cari produk di outlet aktif (nama, barcode, atau SKU) */\n\n**Route:** api.v1.pos.products · PosController@products\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `category_id` | nullable, integer |\n| `in_stock` | nullable, boolean |\n| `search` | nullable, string, max:100 |"
+                        "description": "Cari produk di outlet aktif (nama, barcode, atau SKU)\n\n**Route:** api.v1.pos.products · PosController@products\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `category_id` | nullable, integer |\n| `in_stock` | nullable, boolean |\n| `search` | nullable, string, max:100 |"
                     }
                 },
                 {
-                    "name": "GET /api/v1/pos/products/lookup · Cari satu barang dari kode yang dipindai (produk, varian, atau satuan) */",
+                    "name": "GET /api/v1/pos/products/lookup · Cari satu barang dari kode yang dipindai (produk, varian, atau satuan)",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11480,11 +11670,984 @@
                                 "lookup"
                             ]
                         },
-                        "description": "Cari satu barang dari kode yang dipindai (produk, varian, atau satuan) */\n\n**Route:** api.v1.pos.products.lookup · PosController@lookup\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | required, string, max:100 |"
+                        "description": "Cari satu barang dari kode yang dipindai (produk, varian, atau satuan)\n\n**Route:** api.v1.pos.products.lookup · PosController@lookup\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | required, string, max:100 |"
                     }
                 },
                 {
-                    "name": "PATCH /api/v1/profile · Ubah profil sendiri (multipart bila mengunggah avatar) */",
+                    "name": "PUT /api/v1/price-lists · Ubah harga jual di satu outlet",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/price-lists",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "price-lists"
+                            ]
+                        },
+                        "description": "Ubah harga jual di satu outlet\n\n**Route:** api.v1.price-lists.update · PriceListController@update\n**Permission:** price-lists-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`kind: variant` butuh capability `retail.variant.manage`. Outlet tanpa akses: 422.\n\n| Field | Aturan |\n|---|---|\n| `id` | required, integer |\n| `kind` | required, in:product,variant |\n| `outlet_id` | required, integer |\n| `sell_price` | required, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"id\": 1,\n    \"kind\": \"product\",\n    \"outlet_id\": 1,\n    \"sell_price\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/price-lists · Daftar harga per outlet",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/price-lists",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "price-lists"
+                            ]
+                        },
+                        "description": "Daftar harga per outlet\n\n**Route:** api.v1.price-lists.index · PriceListController@index\n**Permission:** price-lists-access\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nSatu baris per produk, dengan harga di outlet yang boleh diakses pengguna. Produk bervarian: `prices` kosong, harganya ada di `variants`.\n\n| Field | Aturan |\n|---|---|\n| `category_id` | nullable, integer |\n| `outlet_id` | nullable, integer |\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/pricing-rules · Tambah aturan harga",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules"
+                            ]
+                        },
+                        "description": "Tambah aturan harga\n\n**Route:** api.v1.pricing-rules.store · PricingRuleController@store\n**Permission:** pricing-rules-create\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `bundle_items` | nullable, array |\n| `bundle_items.*.product_id` | required_with:bundle_items, integer, exists:products,id |\n| `bundle_items.*.quantity` | required_with:bundle_items, integer, min:1 |\n| `bundle_items.*.sort_order` | nullable, integer, min:0 |\n| `buy_get_items` | nullable, array |\n| `buy_get_items.*.product_id` | required_with:buy_get_items, integer, exists:products,id |\n| `buy_get_items.*.quantity` | required_with:buy_get_items, integer, min:1 |\n| `buy_get_items.*.role` | required_with:buy_get_items, in:buy,get |\n| `buy_get_items.*.sort_order` | nullable, integer, min:0 |\n| `category_id` | nullable, integer, exists:categories,id |\n| `customer_scope` | required, in:all,walk_in,registered,member |\n| `discount_type` | required, in:percentage,fixed_amount,fixed_price |\n| `discount_value` | required, numeric, min:0.01 |\n| `eligible_loyalty_tiers` | nullable, array |\n| `eligible_loyalty_tiers.*` | string, Rule::in(app(PricingRuleService::class)->tierCodes()) |\n| `ends_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `kind` | required, in:standard_discount,qty_break,bundle_price,buy_x_get_y |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `outlet_id` | nullable, integer, exists:outlets,id |\n| `preview_quantity_multiplier` | nullable, integer, min:1 |\n| `priority` | required, integer, min:0 |\n| `product_id` | nullable, integer, exists:products,id |\n| `qty_breaks` | nullable, array |\n| `qty_breaks.*.discount_type` | required_with:qty_breaks, in:percentage,fixed_amount,fixed_price |\n| `qty_breaks.*.discount_value` | required_with:qty_breaks, numeric, min:0.01 |\n| `qty_breaks.*.min_qty` | required_with:qty_breaks, integer, min:1 |\n| `qty_breaks.*.sort_order` | nullable, integer, min:0 |\n| `starts_at` | nullable, date |\n| `target_type` | required, in:all,product,category |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"bundle_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"quantity\": 1,\n            \"sort_order\": null\n        }\n    ],\n    \"buy_get_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"quantity\": 1,\n            \"role\": \"buy\",\n            \"sort_order\": null\n        }\n    ],\n    \"category_id\": null,\n    \"customer_scope\": \"all\",\n    \"discount_type\": \"percentage\",\n    \"discount_value\": 1000,\n    \"eligible_loyalty_tiers\": [\n        \"contoh\"\n    ],\n    \"ends_at\": null,\n    \"is_active\": null,\n    \"kind\": \"standard_discount\",\n    \"name\": \"Contoh Name\",\n    \"notes\": null,\n    \"outlet_id\": null,\n    \"preview_quantity_multiplier\": null,\n    \"priority\": 1,\n    \"product_id\": null,\n    \"qty_breaks\": [\n        {\n            \"discount_type\": \"percentage\",\n            \"discount_value\": 1000,\n            \"min_qty\": 1,\n            \"sort_order\": null\n        }\n    ],\n    \"starts_at\": null,\n    \"target_type\": \"all\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/pricing-rules · Daftar aturan harga",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules"
+                            ]
+                        },
+                        "description": "Daftar aturan harga\n\n**Route:** api.v1.pricing-rules.index · PricingRuleController@index\n**Permission:** pricing-rules-access\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nAturan untuk semua outlet (`outlet_id` null) dan untuk outlet yang boleh diakses pengguna. Aturan outlet lain: 404.\n\n| Field | Aturan |\n|---|---|\n| `kind` | nullable, in:standard_discount,qty_break,bundle_price,buy_x_get_y |\n| `search` | nullable, string, max:255 |\n| `status` | nullable, in:active,scheduled,expired,inactive |\n| `target_type` | nullable, in:all,product,category |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/pricing-rules/options · Pilihan untuk form aturan harga",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules/options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules",
+                                "options"
+                            ]
+                        },
+                        "description": "Pilihan untuk form aturan harga\n\n**Route:** api.v1.pricing-rules.options · PricingRuleController@options\n**Permission:** pricing-rules-create, pricing-rules-update\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/pricing-rules/preview · Pratinjau aturan harga tanpa menyimpan",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules/preview",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules",
+                                "preview"
+                            ]
+                        },
+                        "description": "Pratinjau aturan harga tanpa menyimpan\n\n**Route:** api.v1.pricing-rules.preview · PricingRuleController@preview\n**Permission:** pricing-rules-access\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `bundle_items` | nullable, array |\n| `bundle_items.*.product_id` | required_with:bundle_items, integer, exists:products,id |\n| `bundle_items.*.quantity` | required_with:bundle_items, integer, min:1 |\n| `bundle_items.*.sort_order` | nullable, integer, min:0 |\n| `buy_get_items` | nullable, array |\n| `buy_get_items.*.product_id` | required_with:buy_get_items, integer, exists:products,id |\n| `buy_get_items.*.quantity` | required_with:buy_get_items, integer, min:1 |\n| `buy_get_items.*.role` | required_with:buy_get_items, in:buy,get |\n| `buy_get_items.*.sort_order` | nullable, integer, min:0 |\n| `category_id` | nullable, integer, exists:categories,id |\n| `customer_scope` | required, in:all,walk_in,registered,member |\n| `discount_type` | required, in:percentage,fixed_amount,fixed_price |\n| `discount_value` | required, numeric, min:0.01 |\n| `eligible_loyalty_tiers` | nullable, array |\n| `eligible_loyalty_tiers.*` | string, Rule::in(app(PricingRuleService::class)->tierCodes()) |\n| `ends_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `kind` | required, in:standard_discount,qty_break,bundle_price,buy_x_get_y |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `outlet_id` | nullable, integer, exists:outlets,id |\n| `preview_customer_id` | nullable, integer, exists:customers,id |\n| `preview_quantity_multiplier` | nullable, integer, min:1 |\n| `priority` | required, integer, min:0 |\n| `product_id` | nullable, integer, exists:products,id |\n| `qty_breaks` | nullable, array |\n| `qty_breaks.*.discount_type` | required_with:qty_breaks, in:percentage,fixed_amount,fixed_price |\n| `qty_breaks.*.discount_value` | required_with:qty_breaks, numeric, min:0.01 |\n| `qty_breaks.*.min_qty` | required_with:qty_breaks, integer, min:1 |\n| `qty_breaks.*.sort_order` | nullable, integer, min:0 |\n| `starts_at` | nullable, date |\n| `target_type` | required, in:all,product,category |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"bundle_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"quantity\": 1,\n            \"sort_order\": null\n        }\n    ],\n    \"buy_get_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"quantity\": 1,\n            \"role\": \"buy\",\n            \"sort_order\": null\n        }\n    ],\n    \"category_id\": null,\n    \"customer_scope\": \"all\",\n    \"discount_type\": \"percentage\",\n    \"discount_value\": 1000,\n    \"eligible_loyalty_tiers\": [\n        \"contoh\"\n    ],\n    \"ends_at\": null,\n    \"is_active\": null,\n    \"kind\": \"standard_discount\",\n    \"name\": \"Contoh Name\",\n    \"notes\": null,\n    \"outlet_id\": null,\n    \"preview_customer_id\": null,\n    \"preview_quantity_multiplier\": null,\n    \"priority\": 1,\n    \"product_id\": null,\n    \"qty_breaks\": [\n        {\n            \"discount_type\": \"percentage\",\n            \"discount_value\": 1000,\n            \"min_qty\": 1,\n            \"sort_order\": null\n        }\n    ],\n    \"starts_at\": null,\n    \"target_type\": \"all\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/pricing-rules/products · Cari produk untuk form aturan harga",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules",
+                                "products"
+                            ]
+                        },
+                        "description": "Cari produk untuk form aturan harga\n\n**Route:** api.v1.pricing-rules.products · PricingRuleController@products\n**Permission:** pricing-rules-create, pricing-rules-update\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/pricing-rules/{pricing_rule} · Ubah aturan harga",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules/{{pricing_rule}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules",
+                                "{{pricing_rule}}"
+                            ]
+                        },
+                        "description": "Ubah aturan harga\n\n**Route:** api.v1.pricing-rules.update · PricingRuleController@update\n**Permission:** pricing-rules-update\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `bundle_items` | nullable, array |\n| `bundle_items.*.product_id` | required_with:bundle_items, integer, exists:products,id |\n| `bundle_items.*.quantity` | required_with:bundle_items, integer, min:1 |\n| `bundle_items.*.sort_order` | nullable, integer, min:0 |\n| `buy_get_items` | nullable, array |\n| `buy_get_items.*.product_id` | required_with:buy_get_items, integer, exists:products,id |\n| `buy_get_items.*.quantity` | required_with:buy_get_items, integer, min:1 |\n| `buy_get_items.*.role` | required_with:buy_get_items, in:buy,get |\n| `buy_get_items.*.sort_order` | nullable, integer, min:0 |\n| `category_id` | nullable, integer, exists:categories,id |\n| `customer_scope` | required, in:all,walk_in,registered,member |\n| `discount_type` | required, in:percentage,fixed_amount,fixed_price |\n| `discount_value` | required, numeric, min:0.01 |\n| `eligible_loyalty_tiers` | nullable, array |\n| `eligible_loyalty_tiers.*` | string, Rule::in(app(PricingRuleService::class)->tierCodes()) |\n| `ends_at` | nullable, date, after_or_equal:starts_at |\n| `is_active` | nullable, boolean |\n| `kind` | required, in:standard_discount,qty_break,bundle_price,buy_x_get_y |\n| `name` | required, string, max:255 |\n| `notes` | nullable, string, max:1000 |\n| `outlet_id` | nullable, integer, exists:outlets,id |\n| `preview_quantity_multiplier` | nullable, integer, min:1 |\n| `priority` | required, integer, min:0 |\n| `product_id` | nullable, integer, exists:products,id |\n| `qty_breaks` | nullable, array |\n| `qty_breaks.*.discount_type` | required_with:qty_breaks, in:percentage,fixed_amount,fixed_price |\n| `qty_breaks.*.discount_value` | required_with:qty_breaks, numeric, min:0.01 |\n| `qty_breaks.*.min_qty` | required_with:qty_breaks, integer, min:1 |\n| `qty_breaks.*.sort_order` | nullable, integer, min:0 |\n| `starts_at` | nullable, date |\n| `target_type` | required, in:all,product,category |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"bundle_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"quantity\": 1,\n            \"sort_order\": null\n        }\n    ],\n    \"buy_get_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"quantity\": 1,\n            \"role\": \"buy\",\n            \"sort_order\": null\n        }\n    ],\n    \"category_id\": null,\n    \"customer_scope\": \"all\",\n    \"discount_type\": \"percentage\",\n    \"discount_value\": 1000,\n    \"eligible_loyalty_tiers\": [\n        \"contoh\"\n    ],\n    \"ends_at\": null,\n    \"is_active\": null,\n    \"kind\": \"standard_discount\",\n    \"name\": \"Contoh Name\",\n    \"notes\": null,\n    \"outlet_id\": null,\n    \"preview_quantity_multiplier\": null,\n    \"priority\": 1,\n    \"product_id\": null,\n    \"qty_breaks\": [\n        {\n            \"discount_type\": \"percentage\",\n            \"discount_value\": 1000,\n            \"min_qty\": 1,\n            \"sort_order\": null\n        }\n    ],\n    \"starts_at\": null,\n    \"target_type\": \"all\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/pricing-rules/{pricing_rule} · Hapus aturan harga",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules/{{pricing_rule}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules",
+                                "{{pricing_rule}}"
+                            ]
+                        },
+                        "description": "Hapus aturan harga\n\n**Route:** api.v1.pricing-rules.destroy · PricingRuleController@destroy\n**Permission:** pricing-rules-delete\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/pricing-rules/{pricing_rule} · Detail aturan harga",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pricing-rules/{{pricing_rule}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pricing-rules",
+                                "{{pricing_rule}}"
+                            ]
+                        },
+                        "description": "Detail aturan harga\n\n**Route:** api.v1.pricing-rules.show · PricingRuleController@show\n**Permission:** pricing-rules-access, pricing-rules-update\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/product-attributes · Tambah atribut varian",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/product-attributes",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "product-attributes"
+                            ]
+                        },
+                        "description": "Tambah atribut varian\n\n**Route:** api.v1.product-attributes.store · ProductAttributeController@store\n**Permission:** products-create\n**Capability:** retail.variant.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `name` | required, string, max:255, unique:retail_product_attributes,name |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Contoh Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/product-attributes · Daftar atribut varian",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/product-attributes",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "product-attributes"
+                            ]
+                        },
+                        "description": "Daftar atribut varian\n\n**Route:** api.v1.product-attributes.index · ProductAttributeController@index\n**Permission:** products-access\n**Capability:** retail.variant.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/product-attributes/{productAttribute} · Hapus atribut varian",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/product-attributes/{{product_attribute}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "product-attributes",
+                                "{{product_attribute}}"
+                            ]
+                        },
+                        "description": "Hapus atribut varian\n\n**Route:** api.v1.product-attributes.destroy · ProductAttributeController@destroy\n**Permission:** products-delete\n**Capability:** retail.variant.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/products · Tambah produk",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products"
+                            ]
+                        },
+                        "description": "Tambah produk\n\n**Route:** api.v1.products.store · ProductController@store\n**Permission:** products-create\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`image` (jpeg/png/webp, maksimal 2 MB) dan `description` opsional; kirim multipart bila ada gambar. `stock` adalah stok awal di outlet aktif.\n\n| Field | Aturan |\n|---|---|\n| `barcode` | required, string, max:255, Rule::unique('products', 'barcode')->ignore($product) |\n| `buy_price` | required, integer, min:0 |\n| `category_id` | required, integer, exists:categories,id |\n| `description` | nullable, string |\n| `image` | nullable, image, mimes:jpeg,jpg,png,webp, max:2048 |\n| `requires_batch_tracking` | nullable, boolean |\n| `sell_price` | required, integer, min:0 |\n| `sku` | required, string, max:255, Rule::unique('products', 'sku')->ignore($product) |\n| `stock` | required, integer, min:0 |\n| `title` | required, string, max:255 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"barcode\": \"TEST-001\",\n    \"buy_price\": 1,\n    \"category_id\": \"{{category}}\",\n    \"description\": null,\n    \"image\": null,\n    \"requires_batch_tracking\": null,\n    \"sell_price\": 1,\n    \"sku\": \"TEST-001\",\n    \"stock\": 1,\n    \"title\": \"Contoh Title\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/products · Daftar produk",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products"
+                            ]
+                        },
+                        "description": "Daftar produk\n\n**Route:** api.v1.products.index · ProductController@index\n**Permission:** products-access\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`search` mencari di nama, SKU, dan barcode. `stock` dan `outlet_sell_price` milik outlet aktif; `total_stock` semua outlet.\n\n| Field | Aturan |\n|---|---|\n| `category_id` | nullable, integer |\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/products/{product} · Ubah produk",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}"
+                            ]
+                        },
+                        "description": "Ubah produk\n\n**Route:** api.v1.products.update · ProductController@update\n**Permission:** products-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMengganti semua field: `description` yang tidak dikirim menjadi kosong, gambar yang tidak dikirim dipertahankan. Stok tidak berubah di sini. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `barcode` | required, string, max:255, Rule::unique('products', 'barcode')->ignore($product) |\n| `buy_price` | required, integer, min:0 |\n| `category_id` | required, integer, exists:categories,id |\n| `description` | nullable, string |\n| `image` | nullable, image, mimes:jpeg,jpg,png,webp, max:2048 |\n| `requires_batch_tracking` | nullable, boolean |\n| `sell_price` | required, integer, min:0 |\n| `sku` | required, string, max:255, Rule::unique('products', 'sku')->ignore($product) |\n| `title` | required, string, max:255 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"barcode\": \"TEST-001\",\n    \"buy_price\": 1,\n    \"category_id\": \"{{category}}\",\n    \"description\": null,\n    \"image\": null,\n    \"requires_batch_tracking\": null,\n    \"sell_price\": 1,\n    \"sku\": \"TEST-001\",\n    \"title\": \"Contoh Title\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/products/{product} · Hapus produk",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}"
+                            ]
+                        },
+                        "description": "Hapus produk\n\n**Route:** api.v1.products.destroy · ProductController@destroy\n**Permission:** products-delete\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila produk sudah dipakai di transaksi, pembelian, atau stok varian."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/products/{product} · Detail produk",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}"
+                            ]
+                        },
+                        "description": "Detail produk\n\n**Route:** api.v1.products.show · ProductController@show\n**Permission:** products-access, products-edit\n**Capability:** core.catalog.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/products/{product}/units · Tambah satuan jual",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/units",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "units"
+                            ]
+                        },
+                        "description": "Tambah satuan jual\n\n**Route:** api.v1.products.units.store · ProductUnitController@store\n**Permission:** products-create\n**Capability:** retail.uom.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `barcode` | nullable, string, max:255 |\n| `conversion_factor` | required, integer, min:1 |\n| `name` | required, string, max:255 |\n| `sell_price` | required, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"barcode\": null,\n    \"conversion_factor\": 1,\n    \"name\": \"Contoh Name\",\n    \"sell_price\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/products/{product}/units · Daftar satuan jual produk",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/units",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "units"
+                            ]
+                        },
+                        "description": "Daftar satuan jual produk\n\n**Route:** api.v1.products.units.index · ProductUnitController@index\n**Permission:** products-access\n**Capability:** retail.uom.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/products/{product}/units/{productUnit} · Ubah satuan jual",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/units/{{product_unit}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "units",
+                                "{{product_unit}}"
+                            ]
+                        },
+                        "description": "Ubah satuan jual\n\n**Route:** api.v1.products.units.update · ProductUnitController@update\n**Permission:** products-edit\n**Capability:** retail.uom.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `barcode` | nullable, string, max:255 |\n| `conversion_factor` | required, integer, min:1 |\n| `name` | required, string, max:255 |\n| `sell_price` | required, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"barcode\": null,\n    \"conversion_factor\": 1,\n    \"name\": \"Contoh Name\",\n    \"sell_price\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/products/{product}/units/{productUnit} · Hapus satuan jual",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/units/{{product_unit}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "units",
+                                "{{product_unit}}"
+                            ]
+                        },
+                        "description": "Hapus satuan jual\n\n**Route:** api.v1.products.units.destroy · ProductUnitController@destroy\n**Permission:** products-delete\n**Capability:** retail.uom.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/products/{product}/variants · Tambah varian produk",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/variants",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "variants"
+                            ]
+                        },
+                        "description": "Tambah varian produk\n\n**Route:** api.v1.products.variants.store · ProductVariantController@store\n**Permission:** products-create\n**Capability:** retail.variant.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `attributes` | required, array, min:1 |\n| `attributes.*.product_attribute_id` | required, integer, exists:retail_product_attributes,id |\n| `attributes.*.value` | required, string, max:255 |\n| `barcode` | nullable, string, max:255 |\n| `buy_price` | required, integer, min:0 |\n| `is_active` | boolean |\n| `sell_price` | required, integer, min:0 |\n| `sku` | nullable, string, max:255 |\n| `stock` | required, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"attributes\": [\n        {\n            \"product_attribute_id\": \"{{retail_product_attribute}}\",\n            \"value\": \"contoh\"\n        }\n    ],\n    \"barcode\": null,\n    \"buy_price\": 1,\n    \"is_active\": true,\n    \"sell_price\": 1,\n    \"sku\": null,\n    \"stock\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/products/{product}/variants · Daftar varian produk",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/variants",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "variants"
+                            ]
+                        },
+                        "description": "Daftar varian produk\n\n**Route:** api.v1.products.variants.index · ProductVariantController@index\n**Permission:** products-access\n**Capability:** retail.variant.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/products/{product}/variants/{productVariant} · Ubah varian produk",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/variants/{{product_variant}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "variants",
+                                "{{product_variant}}"
+                            ]
+                        },
+                        "description": "Ubah varian produk\n\n**Route:** api.v1.products.variants.update · ProductVariantController@update\n**Permission:** products-edit\n**Capability:** retail.variant.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`stock` menyetel stok di outlet aktif dan tercatat di riwayat stok varian.\n\n| Field | Aturan |\n|---|---|\n| `attributes` | required, array, min:1 |\n| `attributes.*.product_attribute_id` | required, integer, exists:retail_product_attributes,id |\n| `attributes.*.value` | required, string, max:255 |\n| `barcode` | nullable, string, max:255 |\n| `buy_price` | required, integer, min:0 |\n| `is_active` | boolean |\n| `sell_price` | required, integer, min:0 |\n| `sku` | nullable, string, max:255 |\n| `stock` | required, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"attributes\": [\n        {\n            \"product_attribute_id\": \"{{retail_product_attribute}}\",\n            \"value\": \"contoh\"\n        }\n    ],\n    \"barcode\": null,\n    \"buy_price\": 1,\n    \"is_active\": true,\n    \"sell_price\": 1,\n    \"sku\": null,\n    \"stock\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/products/{product}/variants/{productVariant} · Hapus varian produk",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/products/{{product}}/variants/{{product_variant}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "products",
+                                "{{product}}",
+                                "variants",
+                                "{{product_variant}}"
+                            ]
+                        },
+                        "description": "Hapus varian produk\n\n**Route:** api.v1.products.variants.destroy · ProductVariantController@destroy\n**Permission:** products-delete\n**Capability:** retail.variant.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/profile · Ubah profil sendiri (multipart bila mengunggah avatar)",
                     "request": {
                         "method": "PATCH",
                         "header": [
@@ -11516,7 +12679,7 @@
                                 "profile"
                             ]
                         },
-                        "description": "Ubah profil sendiri (multipart bila mengunggah avatar) */\n\n**Route:** api.v1.profile.update · ProfileController@update\n**Syarat:** email terverifikasi\n\nUntuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`.\n\n| Field | Aturan |\n|---|---|\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, string, lowercase, email, max:255, Rule::unique(User::class)->ignore($this->user()->id) |\n| `name` | required, string, max:255 |",
+                        "description": "Ubah profil sendiri (multipart bila mengunggah avatar)\n\n**Route:** api.v1.profile.update · ProfileController@update\n**Syarat:** email terverifikasi\n\nUntuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`.\n\n| Field | Aturan |\n|---|---|\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, string, lowercase, email, max:255, Rule::unique(User::class)->ignore($this->user()->id) |\n| `name` | required, string, max:255 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\"\n}",
@@ -11532,7 +12695,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/profile · Profil sendiri */",
+                    "name": "GET /api/v1/profile · Profil sendiri",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11552,11 +12715,11 @@
                                 "profile"
                             ]
                         },
-                        "description": "Profil sendiri */\n\n**Route:** api.v1.profile.show · ProfileController@show\n**Syarat:** email terverifikasi"
+                        "description": "Profil sendiri\n\n**Route:** api.v1.profile.show · ProfileController@show\n**Syarat:** email terverifikasi"
                     }
                 },
                 {
-                    "name": "GET /api/v1/regions/districts · Daftar kecamatan satu kabupaten/kota */",
+                    "name": "GET /api/v1/regions/districts · Daftar kecamatan satu kabupaten/kota",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11577,11 +12740,11 @@
                                 "districts"
                             ]
                         },
-                        "description": "Daftar kecamatan satu kabupaten/kota */\n\n**Route:** api.v1.regions.districts · RegionController@districts\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `regency_id` | required, string |"
+                        "description": "Daftar kecamatan satu kabupaten/kota\n\n**Route:** api.v1.regions.districts · RegionController@districts\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `regency_id` | required, string |"
                     }
                 },
                 {
-                    "name": "GET /api/v1/regions/provinces · Daftar provinsi */",
+                    "name": "GET /api/v1/regions/provinces · Daftar provinsi",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11602,11 +12765,11 @@
                                 "provinces"
                             ]
                         },
-                        "description": "Daftar provinsi */\n\n**Route:** api.v1.regions.provinces · RegionController@provinces\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Daftar provinsi\n\n**Route:** api.v1.regions.provinces · RegionController@provinces\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "GET /api/v1/regions/regencies · Daftar kabupaten/kota satu provinsi */",
+                    "name": "GET /api/v1/regions/regencies · Daftar kabupaten/kota satu provinsi",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11627,11 +12790,11 @@
                                 "regencies"
                             ]
                         },
-                        "description": "Daftar kabupaten/kota satu provinsi */\n\n**Route:** api.v1.regions.regencies · RegionController@regencies\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `province_id` | required, string |"
+                        "description": "Daftar kabupaten/kota satu provinsi\n\n**Route:** api.v1.regions.regencies · RegionController@regencies\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `province_id` | required, string |"
                     }
                 },
                 {
-                    "name": "GET /api/v1/regions/villages · Daftar desa/kelurahan satu kecamatan */",
+                    "name": "GET /api/v1/regions/villages · Daftar desa/kelurahan satu kecamatan",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11652,11 +12815,11 @@
                                 "villages"
                             ]
                         },
-                        "description": "Daftar desa/kelurahan satu kecamatan */\n\n**Route:** api.v1.regions.villages · RegionController@villages\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `district_id` | required, string |"
+                        "description": "Daftar desa/kelurahan satu kecamatan\n\n**Route:** api.v1.regions.villages · RegionController@villages\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `district_id` | required, string |"
                     }
                 },
                 {
-                    "name": "GET /api/v1/sales-returns · Daftar retur penjualan */",
+                    "name": "GET /api/v1/sales-returns · Daftar retur penjualan",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11676,11 +12839,11 @@
                                 "sales-returns"
                             ]
                         },
-                        "description": "Daftar retur penjualan */\n\n**Route:** api.v1.sales-returns.index · SalesReturnController@index\n**Permission:** sales-returns-access\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:100 |\n| `date_from` | nullable, date |\n| `date_to` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `return_type` | nullable, in:refund_cash,store_credit,exchange |"
+                        "description": "Daftar retur penjualan\n\n**Route:** api.v1.sales-returns.index · SalesReturnController@index\n**Permission:** sales-returns-access\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `code` | nullable, string, max:100 |\n| `date_from` | nullable, date |\n| `date_to` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `return_type` | nullable, in:refund_cash,store_credit,exchange |"
                     }
                 },
                 {
-                    "name": "PATCH /api/v1/sales-returns/{salesReturn} · Ubah draft retur */",
+                    "name": "PATCH /api/v1/sales-returns/{salesReturn} · Ubah draft retur",
                     "request": {
                         "method": "PATCH",
                         "header": [
@@ -11713,7 +12876,7 @@
                                 "{{sales_return}}"
                             ]
                         },
-                        "description": "Ubah draft retur */\n\n**Route:** api.v1.sales-returns.update · SalesReturnController@update\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `exchange_items` | required_if:return_type,exchange, array, min:1 |\n| `exchange_items.*.product_id` | required, integer, exists:products,id |\n| `exchange_items.*.qty` | required, integer, min:1 |\n| `exchange_refund_type` | nullable, in:refund_cash,store_credit |\n| `items` | required, array, min:1 |\n| `items.*.qty_return` | nullable, integer, min:0 |\n| `items.*.restock_to_inventory` | nullable, boolean |\n| `items.*.return_reason` | nullable, string, max:255 |\n| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |\n| `notes` | nullable, string |\n| `return_type` | required, in:refund_cash,store_credit,exchange |",
+                        "description": "Ubah draft retur\n\n**Route:** api.v1.sales-returns.update · SalesReturnController@update\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `exchange_items` | required_if:return_type,exchange, array, min:1 |\n| `exchange_items.*.product_id` | required, integer, exists:products,id |\n| `exchange_items.*.qty` | required, integer, min:1 |\n| `exchange_refund_type` | nullable, in:refund_cash,store_credit |\n| `items` | required, array, min:1 |\n| `items.*.qty_return` | nullable, integer, min:0 |\n| `items.*.restock_to_inventory` | nullable, boolean |\n| `items.*.return_reason` | nullable, string, max:255 |\n| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |\n| `notes` | nullable, string |\n| `return_type` | required, in:refund_cash,store_credit,exchange |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"exchange_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"exchange_refund_type\": null,\n    \"items\": [\n        {\n            \"qty_return\": null,\n            \"restock_to_inventory\": null,\n            \"return_reason\": null,\n            \"transaction_detail_id\": \"{{transaction_detail}}\"\n        }\n    ],\n    \"notes\": null,\n    \"return_type\": \"refund_cash\"\n}",
@@ -11729,7 +12892,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/sales-returns/{salesReturn} · Detail retur dan transaksi asalnya */",
+                    "name": "GET /api/v1/sales-returns/{salesReturn} · Detail retur dan transaksi asalnya",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11750,11 +12913,11 @@
                                 "{{sales_return}}"
                             ]
                         },
-                        "description": "Detail retur dan transaksi asalnya */\n\n**Route:** api.v1.sales-returns.show · SalesReturnController@show\n**Permission:** sales-returns-access\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Detail retur dan transaksi asalnya\n\n**Route:** api.v1.sales-returns.show · SalesReturnController@show\n**Permission:** sales-returns-access\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "POST /api/v1/sales-returns/{salesReturn}/complete · Selesaikan retur: stok kembali dan uang atau kredit dicatat */",
+                    "name": "POST /api/v1/sales-returns/{salesReturn}/complete · Selesaikan retur: stok kembali dan uang atau kredit dicatat",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11784,14 +12947,14 @@
                                 "complete"
                             ]
                         },
-                        "description": "Selesaikan retur: stok kembali dan uang atau kredit dicatat */\n\n**Route:** api.v1.sales-returns.complete · SalesReturnController@complete\n**Permission:** sales-returns-complete\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                        "description": "Selesaikan retur: stok kembali dan uang atau kredit dicatat\n\n**Route:** api.v1.sales-returns.complete · SalesReturnController@complete\n**Permission:** sales-returns-complete\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "POST /api/v1/transactions · Checkout keranjang aktif */",
+                    "name": "POST /api/v1/transactions · Checkout keranjang aktif",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11823,7 +12986,7 @@
                                 "transactions"
                             ]
                         },
-                        "description": "Checkout keranjang aktif */\n\n**Route:** api.v1.transactions.store · TransactionController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nMembayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.\n\n| Field | Aturan |\n|---|---|\n| `due_date` | required_if_accepted:pay_later, nullable, date |",
+                        "description": "Checkout keranjang aktif\n\n**Route:** api.v1.transactions.store · TransactionController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nMembayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.\n\n| Field | Aturan |\n|---|---|\n| `due_date` | required_if_accepted:pay_later, nullable, date |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"cash\": 100000,\n    \"discount\": 0,\n    \"shipping_cost\": 0\n}",
@@ -11839,7 +13002,7 @@
                     }
                 },
                 {
-                    "name": "GET /api/v1/transactions · Riwayat transaksi kasir ini (super-admin: semua kasir) */",
+                    "name": "GET /api/v1/transactions · Riwayat transaksi kasir ini (super-admin: semua kasir)",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11859,11 +13022,11 @@
                                 "transactions"
                             ]
                         },
-                        "description": "Riwayat transaksi kasir ini (super-admin: semua kasir) */\n\n**Route:** api.v1.transactions.index · TransactionController@index\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `end_date` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `start_date` | nullable, date |"
+                        "description": "Riwayat transaksi kasir ini (super-admin: semua kasir)\n\n**Route:** api.v1.transactions.index · TransactionController@index\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `end_date` | nullable, date |\n| `invoice` | nullable, string, max:100 |\n| `start_date` | nullable, date |"
                     }
                 },
                 {
-                    "name": "GET /api/v1/transactions/{transaction} · Detail transaksi */",
+                    "name": "GET /api/v1/transactions/{transaction} · Detail transaksi",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11884,11 +13047,11 @@
                                 "{{transaction}}"
                             ]
                         },
-                        "description": "Detail transaksi */\n\n**Route:** api.v1.transactions.show · TransactionController@show\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Detail transaksi\n\n**Route:** api.v1.transactions.show · TransactionController@show\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "PATCH /api/v1/transactions/{transaction}/confirm-payment · Konfirmasi pembayaran transfer bank atau QR tunai */",
+                    "name": "PATCH /api/v1/transactions/{transaction}/confirm-payment · Konfirmasi pembayaran transfer bank atau QR tunai",
                     "request": {
                         "method": "PATCH",
                         "header": [
@@ -11918,14 +13081,14 @@
                                 "confirm-payment"
                             ]
                         },
-                        "description": "Konfirmasi pembayaran transfer bank atau QR tunai */\n\n**Route:** api.v1.transactions.confirm-payment · TransactionController@confirmPayment\n**Permission:** transactions-confirm-payment\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Konfirmasi pembayaran transfer bank atau QR tunai\n\n**Route:** api.v1.transactions.confirm-payment · TransactionController@confirmPayment\n**Permission:** transactions-confirm-payment\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "GET /api/v1/transactions/{transaction}/exchange-products · Cari barang pengganti untuk tukar barang (profil retail_store) */",
+                    "name": "GET /api/v1/transactions/{transaction}/exchange-products · Cari barang pengganti untuk tukar barang (profil retail_store)",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -11947,11 +13110,11 @@
                                 "exchange-products"
                             ]
                         },
-                        "description": "Cari barang pengganti untuk tukar barang (profil retail_store) */\n\n**Route:** api.v1.sales-returns.exchange-products · SalesReturnController@exchangeProducts\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | required, string, max:100 |"
+                        "description": "Cari barang pengganti untuk tukar barang (profil retail_store)\n\n**Route:** api.v1.sales-returns.exchange-products · SalesReturnController@exchangeProducts\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | required, string, max:100 |"
                     }
                 },
                 {
-                    "name": "POST /api/v1/transactions/{transaction}/sales-returns · Buat draft retur atau tukar barang */",
+                    "name": "POST /api/v1/transactions/{transaction}/sales-returns · Buat draft retur atau tukar barang",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -11985,7 +13148,7 @@
                                 "sales-returns"
                             ]
                         },
-                        "description": "Buat draft retur atau tukar barang */\n\n**Route:** api.v1.sales-returns.store · SalesReturnController@store\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `exchange_items` | required_if:return_type,exchange, array, min:1 |\n| `exchange_items.*.product_id` | required, integer, exists:products,id |\n| `exchange_items.*.qty` | required, integer, min:1 |\n| `exchange_refund_type` | nullable, in:refund_cash,store_credit |\n| `items` | required, array, min:1 |\n| `items.*.qty_return` | nullable, integer, min:0 |\n| `items.*.restock_to_inventory` | nullable, boolean |\n| `items.*.return_reason` | nullable, string, max:255 |\n| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |\n| `notes` | nullable, string |\n| `return_type` | required, in:refund_cash,store_credit,exchange |",
+                        "description": "Buat draft retur atau tukar barang\n\n**Route:** api.v1.sales-returns.store · SalesReturnController@store\n**Permission:** sales-returns-create\n**Capability:** core.pos.checkout, core.returns.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `exchange_items` | required_if:return_type,exchange, array, min:1 |\n| `exchange_items.*.product_id` | required, integer, exists:products,id |\n| `exchange_items.*.qty` | required, integer, min:1 |\n| `exchange_refund_type` | nullable, in:refund_cash,store_credit |\n| `items` | required, array, min:1 |\n| `items.*.qty_return` | nullable, integer, min:0 |\n| `items.*.restock_to_inventory` | nullable, boolean |\n| `items.*.return_reason` | nullable, string, max:255 |\n| `items.*.transaction_detail_id` | required, integer, exists:transaction_details,id |\n| `notes` | nullable, string |\n| `return_type` | required, in:refund_cash,store_credit,exchange |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"exchange_items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"exchange_refund_type\": null,\n    \"items\": [\n        {\n            \"qty_return\": null,\n            \"restock_to_inventory\": null,\n            \"return_reason\": null,\n            \"transaction_detail_id\": \"{{transaction_detail}}\"\n        }\n    ],\n    \"notes\": null,\n    \"return_type\": \"refund_cash\"\n}",

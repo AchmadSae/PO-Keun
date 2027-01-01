@@ -242,7 +242,7 @@
     {
       "key": "api-v1",
       "title": "API v1 (FE terpisah)",
-      "module": "Platform-wide, Core/Outlet, Core/Cashier, Core/Sales",
+      "module": "Platform-wide, Core/Outlet, Core/Cashier, Core/Sales, Core/Catalog, Retail/Catalog",
       "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`.",
       "match": ["/api/v1/*"]
     }
@@ -281,6 +281,39 @@
     "POST /api/v1/auth/forgot-password": {
       "notes": "Jawaban sama (204) untuk email yang tidak punya akun. Butuh token bot guard.",
       "body": {"email": "{{tenant_email}}", "bot_guard_token": "{{bot_guard_token}}"}
+    },
+    "POST /api/v1/categories": {
+      "notes": "Kirim multipart. `image` wajib (jpeg/png, maksimal 2 MB)."
+    },
+    "PUT /api/v1/categories/{category}": {
+      "notes": "Tanpa `image`, gambar lama dipertahankan. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`."
+    },
+    "DELETE /api/v1/categories/{category}": {
+      "notes": "422 bila kategori masih dipakai produk."
+    },
+    "GET /api/v1/products": {
+      "notes": "`search` mencari di nama, SKU, dan barcode. `stock` dan `outlet_sell_price` milik outlet aktif; `total_stock` semua outlet."
+    },
+    "POST /api/v1/products": {
+      "notes": "`image` (jpeg/png/webp, maksimal 2 MB) dan `description` opsional; kirim multipart bila ada gambar. `stock` adalah stok awal di outlet aktif."
+    },
+    "PUT /api/v1/products/{product}": {
+      "notes": "Mengganti semua field: `description` yang tidak dikirim menjadi kosong, gambar yang tidak dikirim dipertahankan. Stok tidak berubah di sini. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`."
+    },
+    "DELETE /api/v1/products/{product}": {
+      "notes": "422 bila produk sudah dipakai di transaksi, pembelian, atau stok varian."
+    },
+    "GET /api/v1/price-lists": {
+      "notes": "Satu baris per produk, dengan harga di outlet yang boleh diakses pengguna. Produk bervarian: `prices` kosong, harganya ada di `variants`."
+    },
+    "PUT /api/v1/price-lists": {
+      "notes": "`kind: variant` butuh capability `retail.variant.manage`. Outlet tanpa akses: 422."
+    },
+    "GET /api/v1/pricing-rules": {
+      "notes": "Aturan untuk semua outlet (`outlet_id` null) dan untuk outlet yang boleh diakses pengguna. Aturan outlet lain: 404."
+    },
+    "PUT /api/v1/products/{product}/variants/{productVariant}": {
+      "notes": "`stock` menyetel stok di outlet aktif dan tercatat di riwayat stok varian."
     },
     "PATCH /api/v1/profile": {
       "notes": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`."

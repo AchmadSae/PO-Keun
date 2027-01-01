@@ -2,7 +2,6 @@
 
 namespace App\Domain\Core\Catalog\Http\Controllers;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Catalog\Http\Requests\PricingRuleRequest;
 use App\Domain\Core\Catalog\Models\PricingRule;
 use App\Domain\Core\Catalog\Models\PricingRuleBundleItem;
@@ -16,7 +15,6 @@ use Inertia\Inertia;
 class PricingRuleController extends Controller
 {
     public function __construct(
-        private readonly AuditLogService $auditLogService,
         private readonly PricingRuleService $pricingRuleService
     ) {}
 
@@ -29,35 +27,7 @@ class PricingRuleController extends Controller
             'kind' => $request->input('kind'),
         ];
 
-        $rules = PricingRule::query()
-            ->with(['product:id,title', 'category:id,name', 'creator:id,name', 'qtyBreaks', 'bundleItems', 'buyGetItems'])
-            ->when($filters['search'], function ($query, $search) {
-                $query->whereLike('name', '%'.$search.'%');
-            })
-            ->when($filters['status'] !== null && $filters['status'] !== '', function ($query) use ($filters) {
-                match ($filters['status']) {
-                    'active' => $query->where('is_active', true)
-                        ->where(function ($builder) {
-                            $builder->whereNull('starts_at')->orWhere('starts_at', '<=', now());
-                        })
-                        ->where(function ($builder) {
-                            $builder->whereNull('ends_at')->orWhere('ends_at', '>=', now());
-                        }),
-                    'scheduled' => $query->where('is_active', true)->whereNotNull('starts_at')->where('starts_at', '>', now()),
-                    'expired' => $query->whereNotNull('ends_at')->where('ends_at', '<', now()),
-                    'inactive' => $query->where('is_active', false),
-                    default => null,
-                };
-            })
-            ->when($filters['target_type'], function ($query, $targetType) {
-                $query->where('target_type', $targetType);
-            })
-            ->when($filters['kind'], function ($query, $kind) {
-                $query->where('kind', $kind);
-            })
-            ->orderByDesc('is_active')
-            ->orderByDesc('priority')
-            ->orderBy('name')
+        $rules = $this->pricingRuleService->filtered(PricingRule::query(), $filters)
             ->paginate(10)
             ->withQueryString()
             ->through(fn (PricingRule $rule) => [
@@ -102,15 +72,7 @@ class PricingRuleController extends Controller
 
     public function store(PricingRuleRequest $request)
     {
-        $rule = $this->pricingRuleService->create($request->payload(), $request->user()?->id);
-
-        $this->auditLogService->log(
-            event: 'pricing_rule.created',
-            module: 'pricing_rules',
-            auditable: $rule,
-            description: 'Rule promo/harga dibuat.',
-            after: $this->pricingRuleService->auditPayload($rule->fresh(['qtyBreaks', 'bundleItems', 'buyGetItems']))
-        );
+        $this->pricingRuleService->create($request->payload(), $request->user()?->id);
 
         return redirect()
             ->route('pricing-rules.index')
@@ -151,18 +113,7 @@ class PricingRuleController extends Controller
 
     public function update(PricingRuleRequest $request, PricingRule $pricingRule)
     {
-        $before = $this->pricingRuleService->auditPayload($pricingRule->load(['qtyBreaks', 'bundleItems', 'buyGetItems']));
-
         $this->pricingRuleService->update($pricingRule, $request->payload());
-
-        $this->auditLogService->log(
-            event: 'pricing_rule.updated',
-            module: 'pricing_rules',
-            auditable: $pricingRule,
-            description: 'Rule promo/harga diperbarui.',
-            before: $before,
-            after: $this->pricingRuleService->auditPayload($pricingRule->fresh(['qtyBreaks', 'bundleItems', 'buyGetItems']))
-        );
 
         return redirect()
             ->route('pricing-rules.index')
@@ -171,16 +122,7 @@ class PricingRuleController extends Controller
 
     public function destroy(PricingRule $pricingRule)
     {
-        $before = $this->pricingRuleService->auditPayload($pricingRule->load(['qtyBreaks', 'bundleItems', 'buyGetItems']));
-        $pricingRule->delete();
-
-        $this->auditLogService->log(
-            event: 'pricing_rule.deleted',
-            module: 'pricing_rules',
-            auditable: $pricingRule,
-            description: 'Rule promo/harga dihapus.',
-            before: $before
-        );
+        $this->pricingRuleService->delete($pricingRule);
 
         return back()->with('success', 'Rule promo berhasil dihapus.');
     }

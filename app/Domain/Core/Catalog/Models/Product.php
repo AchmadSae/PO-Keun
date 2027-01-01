@@ -72,6 +72,15 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    /** Products whose title, SKU or barcode contains $term; every product when it is empty. */
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        return $term === null || $term === '' ? $query : $query->where(fn (Builder $match) => $match
+            ->whereLike('title', "%{$term}%")
+            ->orWhereLike('sku', "%{$term}%")
+            ->orWhereLike('barcode', "%{$term}%"));
+    }
+
     public function outletSettings()
     {
         return $this->hasMany(ProductOutletSetting::class);

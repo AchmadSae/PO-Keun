@@ -30,7 +30,7 @@ Store a new bank account
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts`
 - **Route:** `settings.bank-accounts.store` · `BankAccountController@store`
 - **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
 | Field | Aturan |
 |---|---|
@@ -101,7 +101,7 @@ Update bank account
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}`
 - **Route:** `settings.bank-accounts.update` · `BankAccountController@update`
 - **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `bankAccount`
 
 | Field | Aturan |
@@ -260,7 +260,7 @@ Update store profile settings
 - **URL:** `{tenant_url}/dashboard/settings/store`
 - **Route:** `settings.store.update` · `SettingController@updateStoreProfile`
 - **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
-- **Respon:** file (PDF/unduhan)
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
 Butuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.
 

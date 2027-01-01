@@ -55,6 +55,9 @@ Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(fun
 
         require app_path('Domain/Core/Outlet/api_v1.php');
 
+        Route::middleware('capability:core.catalog.manage')->group(app_path('Domain/Core/Catalog/api_v1.php'));
+        require app_path('Domain/Retail/Catalog/api_v1.php');
+
         Route::middleware('capability:core.pos.checkout')->group(function () {
             require app_path('Domain/Core/Cashier/api_v1.php');
             require app_path('Domain/Core/Sales/api_v1.php');

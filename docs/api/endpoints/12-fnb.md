@@ -10,9 +10,9 @@ Layar dapur, reservasi meja, grup modifier, halaman publik QR order, status pesa
 | GET | `/api/qr/{qr_uuid}` | Buka sesi meja dari QR | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
 | POST | `/api/qr/{session}/checkout` | Checkout a QR order. The total is computed on the server from the ordered items (P3-04); a client-supplied `grand_total` is not part of the contract and is ignored | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
 | GET | `/api/qr/{session}/menu` | The public menu for a table session (P4-01): products available at the table's outlet, with that outlet's price and stock, grouped by category | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
-| GET | `/api/queue-display/{display_token}` | Polled by the display screen every few seconds. */ | publik · capability `fnb.queue.manage` · throttle:queue-display |
+| GET | `/api/queue-display/{display_token}` | Polled by the display screen every few seconds | publik · capability `fnb.queue.manage` · throttle:queue-display |
 | GET | `/dashboard/kitchen` | Daftar Kitchen | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
-| GET | `/dashboard/kitchen/data` | Polled every few seconds by the kitchen screen (P4-05); no sockets. */ | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
+| GET | `/dashboard/kitchen/data` | Polled every few seconds by the kitchen screen (P4-05); no sockets | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
 | PATCH | `/dashboard/kitchen/{fnbOrderQueue}/status` | Update Status | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
 | POST | `/dashboard/modifier-groups` | Simpan Modifier Groups baru | login tenant (sesi) · permission `modifiers-create` · capability `fnb.modifier.manage` |
 | GET | `/dashboard/modifier-groups` | Daftar Modifier Groups | login tenant (sesi) · permission `modifiers-access` · capability `fnb.modifier.manage` |
@@ -32,7 +32,7 @@ Layar dapur, reservasi meja, grup modifier, halaman publik QR order, status pesa
 | POST | `/dashboard/tables/{table}/regenerate-qr` | Buat QR baru untuk meja; QR lama tidak berlaku | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
 | GET | `/order-status/{token}` | The public order-status/receipt page shell (no login). The page itself polls the status API below; an unknown token answers there | publik |
 | GET | `/order/{qr_uuid}` | The public QR menu page shell (no login). The page itself fetches the session and menu through the API below; an unknown or disallowed table answers there | publik |
-| GET | `/queue-display/{display_token}` | The public queue-display page shell (no login), identified by its opaque token. */ | publik |
+| GET | `/queue-display/{display_token}` | The public queue-display page shell (no login), identified by its opaque token | publik |
 
 ## GET /api/order-status/{token}
 
@@ -108,7 +108,7 @@ The public menu for a table session (P4-01): products available at the table's o
 
 ## GET /api/queue-display/{display_token}
 
-Polled by the display screen every few seconds. */
+Polled by the display screen every few seconds
 
 - **URL:** `{tenant_url}/api/queue-display/{display_token}`
 - **Route:** `api.queue.display` · `QueueDisplayController@data`
@@ -127,7 +127,7 @@ Daftar Kitchen
 
 ## GET /dashboard/kitchen/data
 
-Polled every few seconds by the kitchen screen (P4-05); no sockets. */
+Polled every few seconds by the kitchen screen (P4-05); no sockets
 
 - **URL:** `{tenant_url}/dashboard/kitchen/data`
 - **Route:** `kitchen.data` · `KitchenController@data`
@@ -488,7 +488,7 @@ The public QR menu page shell (no login). The page itself fetches the session an
 
 ## GET /queue-display/{display_token}
 
-The public queue-display page shell (no login), identified by its opaque token. */
+The public queue-display page shell (no login), identified by its opaque token
 
 - **URL:** `{tenant_url}/queue-display/{display_token}`
 - **Route:** `fnb.queue.display` · `QueueDisplayController@page`

@@ -42,6 +42,11 @@ class OutletService
             : $query->where('is_default', true);
     }
 
+    public function active(): Builder
+    {
+        return Outlet::query()->active()->orderBy('name');
+    }
+
     /** @return Collection<int, Outlet> */
     public function accessibleFor(User $user): Collection
     {

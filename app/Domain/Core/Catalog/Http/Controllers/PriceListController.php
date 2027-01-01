@@ -3,8 +3,8 @@
 namespace App\Domain\Core\Catalog\Http\Controllers;
 
 use App\Domain\Core\Catalog\Models\Product;
-use App\Domain\Core\Catalog\Models\ProductOutletSetting;
-use App\Domain\Core\Outlet\Models\Outlet;
+use App\Domain\Core\Catalog\Services\CatalogOutlets;
+use App\Domain\Core\Catalog\Services\PriceListService;
 use App\Domain\Shared\Catalog\VariantLookup;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
@@ -20,12 +20,14 @@ use Inertia\Inertia;
 class PriceListController extends Controller
 {
     public function __construct(
-        private readonly VariantLookup $variantLookup
+        private readonly VariantLookup $variantLookup,
+        private readonly CatalogOutlets $catalogOutlets,
+        private readonly PriceListService $priceLists
     ) {}
 
     public function index()
     {
-        $outlets = Outlet::active()->orderBy('name')->get(['id', 'name']);
+        $outlets = $this->catalogOutlets->active();
         $outletIds = $outlets->pluck('id')->all();
 
         $products = Product::with('category:id,name')
@@ -82,16 +84,7 @@ class PriceListController extends Controller
             'sell_price' => ['required', 'integer', 'min:0'],
         ]);
 
-        if ($validated['kind'] === 'variant') {
-            $this->variantLookup->updatePrice($validated['id'], $validated['outlet_id'], $validated['sell_price']);
-        } else {
-            $product = Product::findOrFail($validated['id']);
-
-            ProductOutletSetting::updateOrCreate(
-                ['product_id' => $product->id, 'outlet_id' => $validated['outlet_id']],
-                ['sell_price' => $validated['sell_price']]
-            );
-        }
+        $this->priceLists->setPrice($validated['kind'], (int) $validated['id'], (int) $validated['outlet_id'], (int) $validated['sell_price']);
 
         return back()->with('success', 'Harga diperbarui.');
     }

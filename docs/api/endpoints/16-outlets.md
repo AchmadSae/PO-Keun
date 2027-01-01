@@ -9,7 +9,7 @@ Outlet, akses pengguna per outlet, override profil bisnis dan pindah outlet akti
 | POST | `/dashboard/outlets` | Simpan Outlets baru | login tenant (sesi) · permission `outlets-create` · capability `core.outlet.manage` |
 | GET | `/dashboard/outlets` | Daftar Outlets | login tenant (sesi) · permission `outlets-access` · capability `core.outlet.manage` |
 | GET | `/dashboard/outlets/create` | Form tambah Outlets | login tenant (sesi) · permission `outlets-create` · capability `core.outlet.manage` |
-| POST | `/dashboard/outlets/switch` | Switch the dashboard to another outlet the user may access. */ | login tenant (sesi) |
+| POST | `/dashboard/outlets/switch` | Switch the dashboard to another outlet the user may access | login tenant (sesi) |
 | PUT/PATCH | `/dashboard/outlets/{outlet}` | Ubah Outlets | login tenant (sesi) · permission `outlets-update` · capability `core.outlet.manage` |
 | DELETE | `/dashboard/outlets/{outlet}` | Hapus Outlets | login tenant (sesi) · permission `outlets-delete` · capability `core.outlet.manage` |
 | GET | `/dashboard/outlets/{outlet}/edit` | Form ubah Outlets | login tenant (sesi) · permission `outlets-update` · capability `core.outlet.manage` |
@@ -71,7 +71,7 @@ Form tambah Outlets
 
 ## POST /dashboard/outlets/switch
 
-Switch the dashboard to another outlet the user may access. */
+Switch the dashboard to another outlet the user may access
 
 - **URL:** `{tenant_url}/dashboard/outlets/switch`
 - **Route:** `outlets.switch` · `OutletController@switch`

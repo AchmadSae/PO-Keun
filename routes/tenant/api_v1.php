@@ -64,6 +64,13 @@ Route::middleware(['auth', 'verified', 'password.changed', 'outlet'])->group(fun
             Route::get('documents/receivables/{receivable}', [DocumentController::class, 'receivable'])->middleware('permission:receivables-access')->name('documents.receivables');
         });
 
+        Route::middleware('capability:core.inventory.manage')->group(app_path('Domain/Core/Inventory/api_v1.php'));
+        Route::middleware('capability:core.purchasing.manage')->group(function () {
+            require app_path('Domain/Core/Purchasing/api_v1.php');
+
+            Route::get('documents/payables/{payable}', [DocumentController::class, 'payable'])->middleware('permission:payables-access')->name('documents.payables');
+        });
+
         Route::middleware('capability:core.pos.checkout')->group(function () {
             require app_path('Domain/Core/Cashier/api_v1.php');
             require app_path('Domain/Core/Sales/api_v1.php');

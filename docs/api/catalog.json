@@ -360,6 +360,45 @@
     "GET /api/v1/receivables/aging": {
       "notes": "Kelompok `current`, `0-30`, `31-60`, `61-90`, dan `90+` hari setelah jatuh tempo."
     },
+    "GET /api/v1/inventory/products": {
+      "notes": "`stock` adalah stok di outlet aktif. Untuk produk yang dicatat per batch, `requires_batch_tracking` bernilai true."
+    },
+    "GET /api/v1/stock-opnames": {
+      "notes": "Hanya stock opname outlet aktif. Detail di outlet lain: 404."
+    },
+    "PATCH /api/v1/stock-opnames/{stockOpname}/items/{item}": {
+      "notes": "`adjustment_reason` wajib bila hitungan fisik berbeda dari stok sistem. `physical_stock: null` mengosongkan hitungan."
+    },
+    "POST /api/v1/stock-opnames/{stockOpname}/finalize": {
+      "notes": "Menyamakan stok outlet dengan hitungan fisik. Hanya bisa sekali; berikutnya 422."
+    },
+    "POST /api/v1/goods-receivings": {
+      "notes": "PO harus `ordered` atau `partial_received`. Jumlah melebihi sisa pesanan: 422. Satu item PO boleh ditulis beberapa kali untuk batch yang berbeda. Stok masuk ke outlet aktif dan nilainya menambah hutang PO."
+    },
+    "GET /api/v1/stock-transfers": {
+      "notes": "Transfer dari atau ke outlet aktif. Transfer antara dua outlet lain: 404."
+    },
+    "POST /api/v1/stock-transfers/{stockTransfer}/send": {
+      "notes": "Hanya dari outlet asal (403 dari outlet tujuan). Stok outlet asal tidak cukup: 422."
+    },
+    "POST /api/v1/stock-transfers/{stockTransfer}/receive": {
+      "notes": "Hanya dari outlet tujuan (403 dari outlet asal)."
+    },
+    "DELETE /api/v1/suppliers/{supplier}": {
+      "notes": "Supplier yang memiliki hutang tidak bisa dihapus: 422."
+    },
+    "GET /api/v1/purchase-orders": {
+      "notes": "PO milik toko, sama di semua outlet. `receivable=1` hanya menampilkan PO yang masih bisa diterima."
+    },
+    "POST /api/v1/supplier-returns/{supplierReturn}/complete": {
+      "notes": "Mengurangi stok outlet aktif dan total hutang di `payable_id`. Hanya bisa sekali."
+    },
+    "GET /api/v1/payables": {
+      "notes": "Hutang milik toko, sama di semua outlet. `status` mengikuti jatuh tempo: hutang yang belum lunas menjadi `overdue` dengan sendirinya."
+    },
+    "POST /api/v1/payables/{payable}/pay": {
+      "notes": "Nominal melebihi sisa hutang: 422. Respons berisi hutang setelah pembayaran."
+    },
     "PATCH /api/v1/profile": {
       "notes": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`."
     },

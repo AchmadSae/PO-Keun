@@ -2,18 +2,22 @@
 
 namespace App\Domain\Core\Purchasing\Http\Controllers;
 
-use App\Domain\Core\Payment\Models\BankAccount;
+use App\Domain\Core\Purchasing\Http\Requests\PayPayableRequest;
+use App\Domain\Core\Purchasing\Http\Requests\StorePayableRequest;
 use App\Domain\Core\Purchasing\Models\Payable;
-use App\Domain\Core\Purchasing\Models\PayablePayment;
 use App\Domain\Core\Purchasing\Models\Supplier;
+use App\Domain\Core\Purchasing\Services\PayableService;
+use App\Http\Controllers\Concerns\FlashesRefusals;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class PayableController extends Controller
 {
+    use FlashesRefusals;
+
+    public function __construct(private readonly PayableService $payables) {}
+
     public function index(Request $request)
     {
         $filters = [
@@ -28,23 +32,11 @@ class PayableController extends Controller
             ->withSum('payments as total_paid', 'amount')
             ->orderByDesc('created_at');
 
-        $query->when($filters['status'], function ($q, $status) {
-            $q->where('status', $status);
-        })->when($filters['supplier'], function ($q, $supplier) {
-            $q->where('supplier_id', $supplier);
-        })->when($filters['invoice'], function ($q, $invoice) {
-            $q->whereLike('document_number', '%'.$invoice.'%');
-        })->when($filters['due_from'], function ($q, $date) {
-            $q->whereDate('due_date', '>=', $date);
-        })->when($filters['due_to'], function ($q, $date) {
-            $q->whereDate('due_date', '<=', $date);
-        });
+        $query->filter($filters);
 
         $payables = $query->paginate(10)->withQueryString();
         $payables->getCollection()->transform(function ($item) {
-            if ($item->status !== 'paid' && $item->due_date && now()->gt($item->due_date)) {
-                $item->status = 'overdue';
-            }
+            $item->status = $item->statusNow();
 
             return $item;
         });
@@ -58,23 +50,9 @@ class PayableController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StorePayableRequest $request)
     {
-        $data = $request->validate([
-            'supplier_id' => ['nullable', 'exists:suppliers,id'],
-            'document_number' => ['nullable', 'string', 'max:100'],
-            'total' => ['required', 'numeric', 'min:1'],
-            'due_date' => ['nullable', 'date'],
-            'note' => ['nullable', 'string'],
-        ]);
-
-        if (! $data['document_number']) {
-            $data['document_number'] = 'INV-'.Str::upper(Str::random(8));
-        }
-        $data['status'] = 'unpaid';
-        $data['paid'] = 0;
-
-        Payable::create($data);
+        $this->payables->create($request->validated());
 
         return redirect()
             ->route('payables.index')
@@ -90,7 +68,7 @@ class PayableController extends Controller
                 $query->orderByDesc('paid_at')->with(['bankAccount:id,bank_name,account_number,account_name,logo', 'user:id,name']);
             },
         ]);
-        $bankAccounts = BankAccount::active()->ordered()->get(['id', 'bank_name', 'account_number', 'account_name', 'logo']);
+        $bankAccounts = $this->payables->bankAccounts();
 
         return Inertia::render('Dashboard/Payables/Show', [
             'payable' => $payable,
@@ -106,86 +84,17 @@ class PayableController extends Controller
 
         $supplier = Supplier::findOrFail($request->input('supplier_id'));
 
-        $payables = Payable::where('supplier_id', $supplier->id)
-            ->withSum('payments as total_paid', 'amount')
-            ->orderBy('due_date')
-            ->get();
-
-        $payables->transform(function ($item) {
-            if ($item->status !== 'paid' && $item->due_date && now()->gt($item->due_date)) {
-                $item->status = 'overdue';
-            }
-            $daysOverdue = $item->status === 'overdue' && $item->due_date
-                ? now()->diffInDays($item->due_date)
-                : 0;
-
-            $item->aging_bucket = match (true) {
-                $item->status === 'paid' => 'paid',
-                $daysOverdue <= 0 => 'current',
-                $daysOverdue <= 30 => '0-30',
-                $daysOverdue <= 60 => '31-60',
-                $daysOverdue <= 90 => '61-90',
-                default => '90+',
-            };
-
-            return $item;
-        });
-
-        $agingSummary = $payables->groupBy('aging_bucket')->map(function ($group, $bucket) {
-            return [
-                'bucket' => $bucket,
-                'count' => $group->count(),
-                'total' => $group->sum('total'),
-                'paid' => $group->sum('total_paid'),
-                'remaining' => $group->sum(fn ($p) => max(0, $p->total - $p->total_paid)),
-            ];
-        })->values();
-
-        return response()->json([
-            'supplier' => $supplier,
-            'payables' => $payables,
-            'aging_summary' => $agingSummary,
-            'total_outstanding' => $payables->where('status', '!=', 'paid')->sum(fn ($p) => max(0, $p->total - $p->total_paid)),
-        ]);
+        return response()->json(['supplier' => $supplier, ...$this->payables->statement($supplier)]);
     }
 
-    public function pay(Request $request, Payable $payable)
+    public function pay(PayPayableRequest $request, Payable $payable)
     {
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
-            'paid_at' => ['required', 'date'],
-            'method' => ['required', 'string', 'max:30'],
-            'bank_account_id' => ['nullable', 'exists:bank_accounts,id'],
-            'note' => ['nullable', 'string', 'max:500'],
-        ]);
+        return $this->orFlash(function () use ($request, $payable) {
+            $this->payables->pay($payable, $request->validated(), $request->user()->id);
 
-        $remaining = $payable->remaining;
-        if ($validated['amount'] > $remaining) {
-            return back()->with('error', 'Nominal melebihi sisa hutang.');
-        }
-
-        DB::transaction(function () use ($validated, $payable, $request) {
-            PayablePayment::create([
-                'payable_id' => $payable->id,
-                'paid_at' => $validated['paid_at'],
-                'amount' => $validated['amount'],
-                'method' => $validated['method'],
-                'bank_account_id' => $validated['bank_account_id'] ?? null,
-                'note' => $validated['note'] ?? null,
-                'user_id' => $request->user()->id,
-            ]);
-
-            $payable->paid = ($payable->paid ?? 0) + $validated['amount'];
-            $remaining = max(0, ($payable->total ?? 0) - ($payable->paid ?? 0));
-            $payable->status = $remaining <= 0 ? 'paid' : 'partial';
-            if ($payable->status !== 'paid' && $payable->due_date && now()->gt($payable->due_date)) {
-                $payable->status = 'overdue';
-            }
-            $payable->save();
+            return redirect()
+                ->route('payables.show', $payable)
+                ->with('success', 'Pembayaran hutang berhasil dicatat.');
         });
-
-        return redirect()
-            ->route('payables.show', $payable)
-            ->with('success', 'Pembayaran hutang berhasil dicatat.');
     }
 }

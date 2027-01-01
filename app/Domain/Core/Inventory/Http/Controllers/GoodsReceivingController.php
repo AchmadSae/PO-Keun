@@ -2,15 +2,19 @@
 
 namespace App\Domain\Core\Inventory\Http\Controllers;
 
+use App\Domain\Core\Inventory\Http\Requests\StoreGoodsReceivingRequest;
 use App\Domain\Core\Inventory\Models\GoodsReceiving;
 use App\Domain\Core\Inventory\Services\GoodsReceivingService;
 use App\Domain\Core\Purchasing\Models\PurchaseOrder;
+use App\Http\Controllers\Concerns\FlashesRefusals;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class GoodsReceivingController extends Controller
 {
+    use FlashesRefusals;
+
     public function __construct(
         private readonly GoodsReceivingService $goodsReceivingService
     ) {}
@@ -28,8 +32,7 @@ class GoodsReceivingController extends Controller
             'receiver:id,name',
         ])->orderByDesc('received_at');
 
-        $query->when($filters['search'], fn ($q, $s) => $q->whereLike('document_number', "%{$s}%"))
-            ->when($filters['purchase_order_id'], fn ($q, $id) => $q->where('purchase_order_id', $id));
+        $query->filter($filters);
 
         $receivings = $query->paginate(10)->withQueryString();
 
@@ -46,7 +49,7 @@ class GoodsReceivingController extends Controller
         $orders = PurchaseOrder::with([
             'supplier:id,name',
             'items.product:id,title,sku,requires_batch_tracking',
-        ])->whereIn('status', ['ordered', 'partial_received'])
+        ])->whereIn('status', PurchaseOrder::RECEIVABLE)
             ->orderByDesc('created_at')
             ->get();
 
@@ -59,45 +62,20 @@ class GoodsReceivingController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreGoodsReceivingRequest $request)
     {
-        $data = $request->validate([
-            'purchase_order_id' => ['required', 'exists:purchase_orders,id'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.purchase_order_item_id' => ['required', 'exists:purchase_order_items,id'],
-            'items.*.qty_received' => ['required', 'integer', 'min:1'],
-            'items.*.notes' => ['nullable', 'string', 'max:500'],
-            'items.*.batch_number' => ['nullable', 'string', 'max:100'],
-            'items.*.expiry_date' => ['nullable', 'date'],
-        ]);
+        return $this->orFlash(function () use ($request) {
+            $receiving = $this->goodsReceivingService->receiveById(
+                $request->integer('purchase_order_id'),
+                $request->validated('items'),
+                $request->validated('notes'),
+                $request->user()->id,
+            );
 
-        $order = PurchaseOrder::with('items.product:id,title,requires_batch_tracking')->findOrFail($data['purchase_order_id']);
-
-        foreach ($data['items'] as $item) {
-            $poItem = $order->items->firstWhere('id', $item['purchase_order_item_id']);
-            if (! $poItem) {
-                return back()->with('error', 'Item tidak ditemukan di PO.');
-            }
-            $outstanding = $poItem->qty_ordered - $poItem->qty_received;
-            if ($item['qty_received'] > $outstanding) {
-                return back()->with('error', "Qty diterima melebihi sisa item {$poItem->product_id}.");
-            }
-            if ($poItem->product?->requires_batch_tracking && (empty($item['batch_number']) || empty($item['expiry_date']))) {
-                return back()->with('error', "Nomor batch dan tanggal kedaluwarsa wajib diisi untuk {$poItem->product->title}.");
-            }
-        }
-
-        $receiving = $this->goodsReceivingService->receive(
-            order: $order,
-            items: $data['items'],
-            notes: $data['notes'] ?? null,
-            userId: $request->user()->id,
-        );
-
-        return redirect()
-            ->route('goods-receivings.show', $receiving)
-            ->with('success', 'Penerimaan barang berhasil dicatat.');
+            return redirect()
+                ->route('goods-receivings.show', $receiving)
+                ->with('success', 'Penerimaan barang berhasil dicatat.');
+        });
     }
 
     public function show(GoodsReceiving $goodsReceiving)

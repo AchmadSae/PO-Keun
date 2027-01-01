@@ -45,17 +45,20 @@ Menangani master supplier dan pencatatan hutang supplier beserta pelunasannya.
 
 ## Efek Bisnis Penting
 
+- setiap penerimaan barang menambah hutang PO-nya; pembayaran yang sudah masuk, nomor dokumen, dan jatuh tempo dari penerimaan pertama tetap
+- supplier yang memiliki hutang tidak bisa dihapus
 - payable tidak hanya master data; status hutang menentukan visibilitas kewajiban operasional
 - dokumen PDF hutang tersedia untuk kebutuhan administrasi
 
 ## Batasan Saat Ini
 
-- belum terhubung ke purchase order formal
-- belum ada supplier return flow
+- supplier, PO, dan hutang milik toko, tidak dibagi per outlet; penerimaan barang dan retur supplier milik outlet
 
 ## File Sentral
 
 - `app/Domain/Core/Purchasing/Http/Controllers/SupplierController.php`
 - `app/Domain/Core/Purchasing/Http/Controllers/PayableController.php`
+- `app/Domain/Core/Purchasing/Services/PayableService.php`
+- `app/Domain/Core/Purchasing/api_v1.php` (endpoint `/api/v1`)
 - `resources/js/Pages/Dashboard/Suppliers`
 - `resources/js/Pages/Dashboard/Payables`

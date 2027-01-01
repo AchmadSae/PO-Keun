@@ -62,14 +62,19 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/customers/{customer}/history` | Riwayat belanja di outlet aktif, poin, dan voucher | login tenant (sesi) · permission `customers-access` · permission `transactions-access` · capability `core.customer.manage` |
 | PUT | `/api/v1/customers/{customer}/membership` | Aktifkan atau nonaktifkan member | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
 | PUT | `/api/v1/customers/{customer}/segments` | Atur segmen manual pelanggan | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
+| GET | `/api/v1/documents/payables/{payable}` | Payable | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/documents/receivables/{receivable}` | Receivable | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
 | GET | `/api/v1/documents/transactions/{invoice}/invoice` | Invoice | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/documents/transactions/{invoice}/receipt/{size?}` | Receipt | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/documents/transactions/{invoice}/shipping` | Shipping | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
+| POST | `/api/v1/goods-receivings` | Terima barang dari PO | login tenant (sesi) · permission `goods-receivings-create` · capability `core.inventory.manage` |
+| GET | `/api/v1/goods-receivings` | Daftar penerimaan barang outlet aktif | login tenant (sesi) · permission `goods-receivings-access` · permission `supplier-returns-create` · capability `core.inventory.manage` |
+| GET | `/api/v1/goods-receivings/{goodsReceiving}` | Detail penerimaan barang | login tenant (sesi) · permission `goods-receivings-access` · permission `supplier-returns-create` · capability `core.inventory.manage` |
 | POST | `/api/v1/held-carts` | Tahan keranjang aktif | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/held-carts` | Daftar pesanan yang ditahan kasir ini | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | DELETE | `/api/v1/held-carts/{holdId}` | Hapus pesanan yang ditahan | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | POST | `/api/v1/held-carts/{holdId}/resume` | Lanjutkan pesanan yang ditahan | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| GET | `/api/v1/inventory/products` | Cari produk untuk dokumen stok, dengan stok di outlet aktif | login tenant (sesi) · permission `stock-opnames-create` · permission `stock-transfers-create` · permission `stock-mutations-access` · permission `product-batches-access` · capability `core.inventory.manage` |
 | GET | `/api/v1/me` | Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko | login tenant (sesi) |
 | GET | `/api/v1/members` | Daftar member, aktif dan nonaktif | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
 | GET | `/api/v1/members/summary` | Ringkasan member; omzet dari outlet aktif | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
@@ -78,6 +83,12 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/notifications/low-stock/read` | Tandai satu notifikasi stok sudah dibaca | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read-all` | Tandai semua notifikasi stok sudah dibaca | login tenant (sesi) |
 | POST | `/api/v1/outlets/switch` | Ganti outlet aktif | login tenant (sesi) |
+| POST | `/api/v1/payables` | Catat hutang manual | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/payables` | Daftar hutang | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/payables/bank-accounts` | Rekening untuk membayar hutang | login tenant (sesi) · permission `payables-pay` · capability `core.purchasing.manage` |
+| GET | `/api/v1/payables/supplier-statement` | Rekap hutang satu supplier | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/payables/{payable}` | Detail hutang dan pembayarannya | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
+| POST | `/api/v1/payables/{payable}/pay` | Bayar hutang | login tenant (sesi) · permission `payables-pay` · capability `core.purchasing.manage` |
 | GET | `/api/v1/pos/context` | Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/pos/products` | Cari produk di outlet aktif (nama, barcode, atau SKU) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/pos/products/lookup` | Cari satu barang dari kode yang dipindai (produk, varian, atau satuan) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
@@ -94,6 +105,7 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/product-attributes` | Tambah atribut varian | login tenant (sesi) · permission `products-create` · capability `retail.variant.manage` |
 | GET | `/api/v1/product-attributes` | Daftar atribut varian | login tenant (sesi) · permission `products-access` · capability `retail.variant.manage` |
 | DELETE | `/api/v1/product-attributes/{productAttribute}` | Hapus atribut varian | login tenant (sesi) · permission `products-delete` · capability `retail.variant.manage` |
+| GET | `/api/v1/product-batches` | Batch dan tanggal kedaluwarsa barang yang diterima | login tenant (sesi) · permission `product-batches-access` · capability `core.inventory.manage` |
 | POST | `/api/v1/products` | Tambah produk | login tenant (sesi) · permission `products-create` · capability `core.catalog.manage` |
 | GET | `/api/v1/products` | Daftar produk | login tenant (sesi) · permission `products-access` · capability `core.catalog.manage` |
 | PUT/PATCH | `/api/v1/products/{product}` | Ubah produk | login tenant (sesi) · permission `products-edit` · capability `core.catalog.manage` |
@@ -109,6 +121,13 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | DELETE | `/api/v1/products/{product}/variants/{productVariant}` | Hapus varian produk | login tenant (sesi) · permission `products-delete` · capability `retail.variant.manage` |
 | PATCH | `/api/v1/profile` | Ubah profil sendiri (multipart bila mengunggah avatar) | login tenant (sesi) |
 | GET | `/api/v1/profile` | Profil sendiri | login tenant (sesi) |
+| POST | `/api/v1/purchase-orders` | Buat PO | login tenant (sesi) · permission `purchase-orders-create` · capability `core.purchasing.manage` |
+| GET | `/api/v1/purchase-orders` | Daftar PO | login tenant (sesi) · permission `purchase-orders-access` · permission `goods-receivings-create` · capability `core.purchasing.manage` |
+| GET | `/api/v1/purchase-orders/{purchaseOrder}` | Detail PO, dengan sisa yang belum diterima dan hutangnya | login tenant (sesi) · permission `purchase-orders-access` · permission `goods-receivings-create` · capability `core.purchasing.manage` |
+| POST | `/api/v1/purchase-orders/{purchaseOrder}/cancel` | Batalkan PO | login tenant (sesi) · permission `purchase-orders-update` · capability `core.purchasing.manage` |
+| POST | `/api/v1/purchase-orders/{purchaseOrder}/place` | Pesan PO ke supplier | login tenant (sesi) · permission `purchase-orders-update` · capability `core.purchasing.manage` |
+| GET | `/api/v1/purchasing/products` | Pilihan produk untuk PO dan retur supplier | login tenant (sesi) · permission `purchase-orders-create` · permission `supplier-returns-create` · capability `core.purchasing.manage` |
+| GET | `/api/v1/purchasing/suppliers` | Pilihan supplier untuk form dan filter pembelian | login tenant (sesi) · permission `purchase-orders-access` · permission `purchase-orders-create` · permission `supplier-returns-access` · permission `supplier-returns-create` · permission `payables-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/receivables` | Daftar piutang outlet aktif | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
 | GET | `/api/v1/receivables/aging` | Umur piutang, pelanggan dengan piutang terbesar, dan tingkat penagihan | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
 | GET | `/api/v1/receivables/bank-accounts` | Rekening untuk menerima pembayaran piutang | login tenant (sesi) · permission `receivables-pay` · capability `core.customer.manage` |
@@ -125,6 +144,31 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | PATCH | `/api/v1/sales-returns/{salesReturn}` | Ubah draft retur | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | GET | `/api/v1/sales-returns/{salesReturn}` | Detail retur dan transaksi asalnya | login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/sales-returns/{salesReturn}/complete` | Selesaikan retur: stok kembali dan uang atau kredit dicatat | login tenant (sesi) · permission `sales-returns-complete` · capability `core.pos.checkout` · capability `core.returns.manage` · shift kasir aktif |
+| GET | `/api/v1/stock-mutations` | Riwayat mutasi stok outlet aktif | login tenant (sesi) · permission `stock-mutations-access` · capability `core.inventory.manage` |
+| POST | `/api/v1/stock-opnames` | Mulai stock opname | login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` |
+| GET | `/api/v1/stock-opnames` | Daftar stock opname outlet aktif | login tenant (sesi) · permission `stock-opnames-access` · capability `core.inventory.manage` |
+| PATCH | `/api/v1/stock-opnames/{stockOpname}` | Ubah catatan stock opname | login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` |
+| GET | `/api/v1/stock-opnames/{stockOpname}` | Detail stock opname | login tenant (sesi) · permission `stock-opnames-access` · capability `core.inventory.manage` |
+| POST | `/api/v1/stock-opnames/{stockOpname}/finalize` | Selesaikan stock opname | login tenant (sesi) · permission `stock-opnames-finalize` · capability `core.inventory.manage` |
+| POST | `/api/v1/stock-opnames/{stockOpname}/items` | Tambah produk ke stock opname | login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` |
+| PATCH | `/api/v1/stock-opnames/{stockOpname}/items/{item}` | Isi hitungan fisik satu produk | login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` |
+| POST | `/api/v1/stock-transfers` | Buat transfer stok dari outlet aktif | login tenant (sesi) · permission `stock-transfers-create` · capability `core.inventory.manage` |
+| GET | `/api/v1/stock-transfers` | Daftar transfer stok dari dan ke outlet aktif | login tenant (sesi) · permission `stock-transfers-access` · capability `core.inventory.manage` |
+| GET | `/api/v1/stock-transfers/outlets` | Outlet tujuan yang bisa dipilih | login tenant (sesi) · permission `stock-transfers-create` · capability `core.inventory.manage` |
+| GET | `/api/v1/stock-transfers/{stockTransfer}` | Detail transfer stok | login tenant (sesi) · permission `stock-transfers-access` · capability `core.inventory.manage` |
+| POST | `/api/v1/stock-transfers/{stockTransfer}/cancel` | Batalkan transfer yang belum dikirim | login tenant (sesi) · permission `stock-transfers-cancel` · capability `core.inventory.manage` |
+| POST | `/api/v1/stock-transfers/{stockTransfer}/receive` | Terima transfer: stok masuk ke outlet tujuan | login tenant (sesi) · permission `stock-transfers-receive` · capability `core.inventory.manage` |
+| POST | `/api/v1/stock-transfers/{stockTransfer}/send` | Kirim transfer: stok keluar dari outlet asal | login tenant (sesi) · permission `stock-transfers-send` · capability `core.inventory.manage` |
+| POST | `/api/v1/supplier-returns` | Buat retur supplier | login tenant (sesi) · permission `supplier-returns-create` · capability `core.purchasing.manage` |
+| GET | `/api/v1/supplier-returns` | Daftar retur supplier outlet aktif | login tenant (sesi) · permission `supplier-returns-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/supplier-returns/{supplierReturn}` | Detail retur supplier | login tenant (sesi) · permission `supplier-returns-access` · capability `core.purchasing.manage` |
+| POST | `/api/v1/supplier-returns/{supplierReturn}/cancel` | Batalkan retur yang masih draft | login tenant (sesi) · permission `supplier-returns-update` · capability `core.purchasing.manage` |
+| POST | `/api/v1/supplier-returns/{supplierReturn}/complete` | Selesaikan retur: stok keluar dan hutang berkurang | login tenant (sesi) · permission `supplier-returns-update` · capability `core.purchasing.manage` |
+| POST | `/api/v1/suppliers` | Tambah supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/suppliers` | Daftar supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
+| PUT/PATCH | `/api/v1/suppliers/{supplier}` | Ubah supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
+| DELETE | `/api/v1/suppliers/{supplier}` | Hapus supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/suppliers/{supplier}` | Detail supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
 | POST | `/api/v1/transactions` | Checkout keranjang aktif | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/transactions` | Riwayat transaksi kasir ini (super-admin: semua kasir) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/transactions/{transaction}` | Detail transaksi | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
@@ -1233,6 +1277,16 @@ Contoh body (JSON):
 }
 ```
 
+## GET /api/v1/documents/payables/{payable}
+
+Payable
+
+- **URL:** `{tenant_url}/api/v1/documents/payables/{payable}`
+- **Route:** `api.v1.documents.payables` · `DocumentController@payable`
+- **Akses:** login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** file (PDF/unduhan)
+- **Parameter path:** `payable`
+
 ## GET /api/v1/documents/receivables/{receivable}
 
 Receivable
@@ -1272,6 +1326,72 @@ Shipping
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
 - **Respon:** file (PDF/unduhan)
 - **Parameter path:** `invoice`
+
+## POST /api/v1/goods-receivings
+
+Terima barang dari PO
+
+- **URL:** `{tenant_url}/api/v1/goods-receivings`
+- **Route:** `api.v1.goods-receivings.store` · `GoodsReceivingController@store`
+- **Akses:** login tenant (sesi) · permission `goods-receivings-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `StoreGoodsReceivingRequest`
+
+PO harus `ordered` atau `partial_received`. Jumlah melebihi sisa pesanan: 422. Satu item PO boleh ditulis beberapa kali untuk batch yang berbeda. Stok masuk ke outlet aktif dan nilainya menambah hutang PO.
+
+| Field | Aturan |
+|---|---|
+| `items` | required, array, min:1 |
+| `items.*.batch_number` | nullable, string, max:100 |
+| `items.*.expiry_date` | nullable, date |
+| `items.*.notes` | nullable, string, max:500 |
+| `items.*.purchase_order_item_id` | required, integer, exists:purchase_order_items,id |
+| `items.*.qty_received` | required, integer, min:1 |
+| `notes` | nullable, string, max:1000 |
+| `purchase_order_id` | required, integer, exists:purchase_orders,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "items": [
+        {
+            "batch_number": null,
+            "expiry_date": null,
+            "notes": null,
+            "purchase_order_item_id": "{{purchase_order_item}}",
+            "qty_received": 1
+        }
+    ],
+    "notes": null,
+    "purchase_order_id": "{{purchase_order}}"
+}
+```
+
+## GET /api/v1/goods-receivings
+
+Daftar penerimaan barang outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/goods-receivings`
+- **Route:** `api.v1.goods-receivings.index` · `GoodsReceivingController@index`
+- **Akses:** login tenant (sesi) · permission `goods-receivings-access` · permission `supplier-returns-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `purchase_order_id` | nullable, integer |
+| `search` | nullable, string, max:255 |
+| `supplier_id` | nullable, integer |
+
+## GET /api/v1/goods-receivings/{goodsReceiving}
+
+Detail penerimaan barang
+
+- **URL:** `{tenant_url}/api/v1/goods-receivings/{goodsReceiving}`
+- **Route:** `api.v1.goods-receivings.show` · `GoodsReceivingController@show`
+- **Akses:** login tenant (sesi) · permission `goods-receivings-access` · permission `supplier-returns-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `goodsReceiving`
 
 ## POST /api/v1/held-carts
 
@@ -1322,6 +1442,21 @@ Lanjutkan pesanan yang ditahan
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
 - **Respon:** lihat controller
 - **Parameter path:** `holdId`
+
+## GET /api/v1/inventory/products
+
+Cari produk untuk dokumen stok, dengan stok di outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/inventory/products`
+- **Route:** `api.v1.inventory.products` · `InventoryProductController@index`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-create` · permission `stock-transfers-create` · permission `stock-mutations-access` · permission `product-batches-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+`stock` adalah stok di outlet aktif. Untuk produk yang dicatat per batch, `requires_batch_tracking` bernilai true.
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
 
 ## GET /api/v1/me
 
@@ -1422,6 +1557,120 @@ Contoh body (JSON):
 ```json
 {
     "outlet_id": 1
+}
+```
+
+## POST /api/v1/payables
+
+Catat hutang manual
+
+- **URL:** `{tenant_url}/api/v1/payables`
+- **Route:** `api.v1.payables.store` · `PayableController@store`
+- **Akses:** login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `StorePayableRequest`
+
+| Field | Aturan |
+|---|---|
+| `document_number` | nullable, string, max:100 |
+| `due_date` | nullable, date |
+| `note` | nullable, string |
+| `supplier_id` | nullable, integer, exists:suppliers,id |
+| `total` | required, numeric, min:1 |
+
+Contoh body (JSON):
+
+```json
+{
+    "document_number": null,
+    "due_date": null,
+    "note": null,
+    "supplier_id": null,
+    "total": 1000
+}
+```
+
+## GET /api/v1/payables
+
+Daftar hutang
+
+- **URL:** `{tenant_url}/api/v1/payables`
+- **Route:** `api.v1.payables.index` · `PayableController@index`
+- **Akses:** login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Hutang milik toko, sama di semua outlet. `status` mengikuti jatuh tempo: hutang yang belum lunas menjadi `overdue` dengan sendirinya.
+
+| Field | Aturan |
+|---|---|
+| `due_from` | nullable, date |
+| `due_to` | nullable, date |
+| `invoice` | nullable, string, max:100 |
+| `status` | nullable, in:unpaid,partial,paid,overdue |
+| `supplier` | nullable, integer |
+
+## GET /api/v1/payables/bank-accounts
+
+Rekening untuk membayar hutang
+
+- **URL:** `{tenant_url}/api/v1/payables/bank-accounts`
+- **Route:** `api.v1.payables.bank-accounts` · `PayableController@bankAccounts`
+- **Akses:** login tenant (sesi) · permission `payables-pay` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/payables/supplier-statement
+
+Rekap hutang satu supplier
+
+- **URL:** `{tenant_url}/api/v1/payables/supplier-statement`
+- **Route:** `api.v1.payables.supplier-statement` · `PayableController@supplierStatement`
+- **Akses:** login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `supplier_id` | required, integer, exists:suppliers,id |
+
+## GET /api/v1/payables/{payable}
+
+Detail hutang dan pembayarannya
+
+- **URL:** `{tenant_url}/api/v1/payables/{payable}`
+- **Route:** `api.v1.payables.show` · `PayableController@show`
+- **Akses:** login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `payable`
+
+## POST /api/v1/payables/{payable}/pay
+
+Bayar hutang
+
+- **URL:** `{tenant_url}/api/v1/payables/{payable}/pay`
+- **Route:** `api.v1.payables.pay` · `PayableController@pay`
+- **Akses:** login tenant (sesi) · permission `payables-pay` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `payable`
+- **Validasi:** `PayPayableRequest`
+
+Nominal melebihi sisa hutang: 422. Respons berisi hutang setelah pembayaran.
+
+| Field | Aturan |
+|---|---|
+| `amount` | required, numeric, min:1 |
+| `bank_account_id` | nullable, integer, exists:bank_accounts,id |
+| `method` | required, string, max:30 |
+| `note` | nullable, string, max:500 |
+| `paid_at` | required, date |
+
+Contoh body (JSON):
+
+```json
+{
+    "amount": 1000,
+    "bank_account_id": null,
+    "method": "contoh",
+    "note": null,
+    "paid_at": "2027-06-30"
 }
 ```
 
@@ -1887,6 +2136,20 @@ Hapus atribut varian
 - **Respon:** lihat controller
 - **Parameter path:** `productAttribute`
 
+## GET /api/v1/product-batches
+
+Batch dan tanggal kedaluwarsa barang yang diterima
+
+- **URL:** `{tenant_url}/api/v1/product-batches`
+- **Route:** `api.v1.product-batches.index` · `ProductBatchController@index`
+- **Akses:** login tenant (sesi) · permission `product-batches-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `product_id` | nullable, integer |
+| `status` | nullable, in:expired,expiring_soon |
+
 ## POST /api/v1/products
 
 Tambah produk
@@ -2229,6 +2492,117 @@ Profil sendiri
 - **Akses:** login tenant (sesi) · email terverifikasi
 - **Respon:** lihat controller
 
+## POST /api/v1/purchase-orders
+
+Buat PO
+
+- **URL:** `{tenant_url}/api/v1/purchase-orders`
+- **Route:** `api.v1.purchase-orders.store` · `PurchaseOrderController@store`
+- **Akses:** login tenant (sesi) · permission `purchase-orders-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `StorePurchaseOrderRequest`
+
+| Field | Aturan |
+|---|---|
+| `document_number` | nullable, string, max:100, unique:purchase_orders,document_number |
+| `items` | required, array, min:1 |
+| `items.*.product_id` | required, integer, exists:products,id |
+| `items.*.qty_ordered` | required, integer, min:1 |
+| `items.*.unit_price` | required, numeric, min:0 |
+| `notes` | nullable, string, max:1000 |
+| `supplier_id` | nullable, integer, exists:suppliers,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "document_number": null,
+    "items": [
+        {
+            "product_id": "{{product}}",
+            "qty_ordered": 1,
+            "unit_price": 1000
+        }
+    ],
+    "notes": null,
+    "supplier_id": null
+}
+```
+
+## GET /api/v1/purchase-orders
+
+Daftar PO
+
+- **URL:** `{tenant_url}/api/v1/purchase-orders`
+- **Route:** `api.v1.purchase-orders.index` · `PurchaseOrderController@index`
+- **Akses:** login tenant (sesi) · permission `purchase-orders-access` · permission `goods-receivings-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+PO milik toko, sama di semua outlet. `receivable=1` hanya menampilkan PO yang masih bisa diterima.
+
+| Field | Aturan |
+|---|---|
+| `receivable` | nullable, boolean |
+| `search` | nullable, string, max:255 |
+| `status` | nullable, in:draft,ordered,partial_received,completed,cancelled |
+| `supplier` | nullable, integer |
+
+## GET /api/v1/purchase-orders/{purchaseOrder}
+
+Detail PO, dengan sisa yang belum diterima dan hutangnya
+
+- **URL:** `{tenant_url}/api/v1/purchase-orders/{purchaseOrder}`
+- **Route:** `api.v1.purchase-orders.show` · `PurchaseOrderController@show`
+- **Akses:** login tenant (sesi) · permission `purchase-orders-access` · permission `goods-receivings-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `purchaseOrder`
+
+## POST /api/v1/purchase-orders/{purchaseOrder}/cancel
+
+Batalkan PO
+
+- **URL:** `{tenant_url}/api/v1/purchase-orders/{purchaseOrder}/cancel`
+- **Route:** `api.v1.purchase-orders.cancel` · `PurchaseOrderController@cancel`
+- **Akses:** login tenant (sesi) · permission `purchase-orders-update` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `purchaseOrder`
+
+## POST /api/v1/purchase-orders/{purchaseOrder}/place
+
+Pesan PO ke supplier
+
+- **URL:** `{tenant_url}/api/v1/purchase-orders/{purchaseOrder}/place`
+- **Route:** `api.v1.purchase-orders.place` · `PurchaseOrderController@place`
+- **Akses:** login tenant (sesi) · permission `purchase-orders-update` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `purchaseOrder`
+
+## GET /api/v1/purchasing/products
+
+Pilihan produk untuk PO dan retur supplier
+
+- **URL:** `{tenant_url}/api/v1/purchasing/products`
+- **Route:** `api.v1.purchasing.products` · `PurchasingOptionsController@products`
+- **Akses:** login tenant (sesi) · permission `purchase-orders-create` · permission `supplier-returns-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## GET /api/v1/purchasing/suppliers
+
+Pilihan supplier untuk form dan filter pembelian
+
+- **URL:** `{tenant_url}/api/v1/purchasing/suppliers`
+- **Route:** `api.v1.purchasing.suppliers` · `PurchasingOptionsController@suppliers`
+- **Akses:** login tenant (sesi) · permission `purchase-orders-access` · permission `purchase-orders-create` · permission `supplier-returns-access` · permission `supplier-returns-create` · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
 ## GET /api/v1/receivables
 
 Daftar piutang outlet aktif
@@ -2489,6 +2863,441 @@ Selesaikan retur: stok kembali dan uang atau kredit dicatat
 - **Akses:** login tenant (sesi) · permission `sales-returns-complete` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif · shift kasir aktif
 - **Respon:** lihat controller
 - **Parameter path:** `salesReturn`
+
+## GET /api/v1/stock-mutations
+
+Riwayat mutasi stok outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/stock-mutations`
+- **Route:** `api.v1.stock-mutations.index` · `StockMutationController@index`
+- **Akses:** login tenant (sesi) · permission `stock-mutations-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `date_from` | nullable, date |
+| `date_to` | nullable, date |
+| `mutation_type` | nullable, in:in,out,adjustment |
+| `product_id` | nullable, integer |
+
+## POST /api/v1/stock-opnames
+
+Mulai stock opname
+
+- **URL:** `{tenant_url}/api/v1/stock-opnames`
+- **Route:** `api.v1.stock-opnames.store` · `StockOpnameController@store`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `StoreStockOpnameRequest`
+
+| Field | Aturan |
+|---|---|
+| `notes` | nullable, string, max:1000 |
+
+Contoh body (JSON):
+
+```json
+{
+    "notes": null
+}
+```
+
+## GET /api/v1/stock-opnames
+
+Daftar stock opname outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/stock-opnames`
+- **Route:** `api.v1.stock-opnames.index` · `StockOpnameController@index`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Hanya stock opname outlet aktif. Detail di outlet lain: 404.
+
+| Field | Aturan |
+|---|---|
+| `date_from` | nullable, date |
+| `date_to` | nullable, date |
+| `search` | nullable, string, max:255 |
+| `status` | nullable, in:draft,finalized |
+
+## PATCH /api/v1/stock-opnames/{stockOpname}
+
+Ubah catatan stock opname
+
+- **URL:** `{tenant_url}/api/v1/stock-opnames/{stockOpname}`
+- **Route:** `api.v1.stock-opnames.update` · `StockOpnameController@update`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockOpname`
+- **Validasi:** `UpdateStockOpnameRequest`
+
+| Field | Aturan |
+|---|---|
+| `notes` | nullable, string, max:1000 |
+
+Contoh body (JSON):
+
+```json
+{
+    "notes": null
+}
+```
+
+## GET /api/v1/stock-opnames/{stockOpname}
+
+Detail stock opname
+
+- **URL:** `{tenant_url}/api/v1/stock-opnames/{stockOpname}`
+- **Route:** `api.v1.stock-opnames.show` · `StockOpnameController@show`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockOpname`
+
+## POST /api/v1/stock-opnames/{stockOpname}/finalize
+
+Selesaikan stock opname
+
+- **URL:** `{tenant_url}/api/v1/stock-opnames/{stockOpname}/finalize`
+- **Route:** `api.v1.stock-opnames.finalize` · `StockOpnameController@finalize`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-finalize` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockOpname`
+
+Menyamakan stok outlet dengan hitungan fisik. Hanya bisa sekali; berikutnya 422.
+
+## POST /api/v1/stock-opnames/{stockOpname}/items
+
+Tambah produk ke stock opname
+
+- **URL:** `{tenant_url}/api/v1/stock-opnames/{stockOpname}/items`
+- **Route:** `api.v1.stock-opnames.items.store` · `StockOpnameController@storeItem`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockOpname`
+- **Validasi:** `StoreStockOpnameItemRequest`
+
+| Field | Aturan |
+|---|---|
+| `product_id` | required, integer, exists:products,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "product_id": "{{product}}"
+}
+```
+
+## PATCH /api/v1/stock-opnames/{stockOpname}/items/{item}
+
+Isi hitungan fisik satu produk
+
+- **URL:** `{tenant_url}/api/v1/stock-opnames/{stockOpname}/items/{item}`
+- **Route:** `api.v1.stock-opnames.items.update` · `StockOpnameController@updateItem`
+- **Akses:** login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockOpname`, `item`
+- **Validasi:** `UpdateStockOpnameItemRequest`
+
+`adjustment_reason` wajib bila hitungan fisik berbeda dari stok sistem. `physical_stock: null` mengosongkan hitungan.
+
+| Field | Aturan |
+|---|---|
+| `adjustment_reason` | nullable, string, max:255 |
+| `physical_stock` | nullable, integer, min:0 |
+
+Contoh body (JSON):
+
+```json
+{
+    "adjustment_reason": null,
+    "physical_stock": null
+}
+```
+
+## POST /api/v1/stock-transfers
+
+Buat transfer stok dari outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/stock-transfers`
+- **Route:** `api.v1.stock-transfers.store` · `StockTransferController@store`
+- **Akses:** login tenant (sesi) · permission `stock-transfers-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `StoreStockTransferRequest`
+
+| Field | Aturan |
+|---|---|
+| `items` | required, array, min:1 |
+| `items.*.product_id` | required, integer, exists:products,id |
+| `items.*.qty` | required, integer, min:1 |
+| `notes` | nullable, string, max:1000 |
+| `to_outlet_id` | required, integer, exists:outlets,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "items": [
+        {
+            "product_id": "{{product}}",
+            "qty": 1
+        }
+    ],
+    "notes": null,
+    "to_outlet_id": "{{outlet}}"
+}
+```
+
+## GET /api/v1/stock-transfers
+
+Daftar transfer stok dari dan ke outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/stock-transfers`
+- **Route:** `api.v1.stock-transfers.index` · `StockTransferController@index`
+- **Akses:** login tenant (sesi) · permission `stock-transfers-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Transfer dari atau ke outlet aktif. Transfer antara dua outlet lain: 404.
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+| `status` | nullable, in:draft,in_transit,completed,cancelled |
+
+## GET /api/v1/stock-transfers/outlets
+
+Outlet tujuan yang bisa dipilih
+
+- **URL:** `{tenant_url}/api/v1/stock-transfers/outlets`
+- **Route:** `api.v1.stock-transfers.outlets` · `StockTransferController@outlets`
+- **Akses:** login tenant (sesi) · permission `stock-transfers-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/stock-transfers/{stockTransfer}
+
+Detail transfer stok
+
+- **URL:** `{tenant_url}/api/v1/stock-transfers/{stockTransfer}`
+- **Route:** `api.v1.stock-transfers.show` · `StockTransferController@show`
+- **Akses:** login tenant (sesi) · permission `stock-transfers-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockTransfer`
+
+## POST /api/v1/stock-transfers/{stockTransfer}/cancel
+
+Batalkan transfer yang belum dikirim
+
+- **URL:** `{tenant_url}/api/v1/stock-transfers/{stockTransfer}/cancel`
+- **Route:** `api.v1.stock-transfers.cancel` · `StockTransferController@cancel`
+- **Akses:** login tenant (sesi) · permission `stock-transfers-cancel` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockTransfer`
+
+## POST /api/v1/stock-transfers/{stockTransfer}/receive
+
+Terima transfer: stok masuk ke outlet tujuan
+
+- **URL:** `{tenant_url}/api/v1/stock-transfers/{stockTransfer}/receive`
+- **Route:** `api.v1.stock-transfers.receive` · `StockTransferController@receive`
+- **Akses:** login tenant (sesi) · permission `stock-transfers-receive` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockTransfer`
+
+Hanya dari outlet tujuan (403 dari outlet asal).
+
+## POST /api/v1/stock-transfers/{stockTransfer}/send
+
+Kirim transfer: stok keluar dari outlet asal
+
+- **URL:** `{tenant_url}/api/v1/stock-transfers/{stockTransfer}/send`
+- **Route:** `api.v1.stock-transfers.send` · `StockTransferController@send`
+- **Akses:** login tenant (sesi) · permission `stock-transfers-send` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `stockTransfer`
+
+Hanya dari outlet asal (403 dari outlet tujuan). Stok outlet asal tidak cukup: 422.
+
+## POST /api/v1/supplier-returns
+
+Buat retur supplier
+
+- **URL:** `{tenant_url}/api/v1/supplier-returns`
+- **Route:** `api.v1.supplier-returns.store` · `SupplierReturnController@store`
+- **Akses:** login tenant (sesi) · permission `supplier-returns-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `StoreSupplierReturnRequest`
+
+| Field | Aturan |
+|---|---|
+| `goods_receiving_id` | nullable, integer |
+| `items` | required, array, min:1 |
+| `items.*.notes` | nullable, string, max:500 |
+| `items.*.product_id` | required, integer, exists:products,id |
+| `items.*.qty_returned` | required, integer, min:1 |
+| `items.*.reason` | nullable, string, max:100 |
+| `items.*.unit_price` | nullable, numeric, min:0 |
+| `notes` | nullable, string, max:1000 |
+| `payable_id` | nullable, integer, exists:payables,id |
+| `supplier_id` | nullable, integer, exists:suppliers,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "goods_receiving_id": null,
+    "items": [
+        {
+            "notes": null,
+            "product_id": "{{product}}",
+            "qty_returned": 1,
+            "reason": null,
+            "unit_price": null
+        }
+    ],
+    "notes": null,
+    "payable_id": null,
+    "supplier_id": null
+}
+```
+
+## GET /api/v1/supplier-returns
+
+Daftar retur supplier outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/supplier-returns`
+- **Route:** `api.v1.supplier-returns.index` · `SupplierReturnController@index`
+- **Akses:** login tenant (sesi) · permission `supplier-returns-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+| `status` | nullable, in:draft,completed,cancelled |
+| `supplier` | nullable, integer |
+
+## GET /api/v1/supplier-returns/{supplierReturn}
+
+Detail retur supplier
+
+- **URL:** `{tenant_url}/api/v1/supplier-returns/{supplierReturn}`
+- **Route:** `api.v1.supplier-returns.show` · `SupplierReturnController@show`
+- **Akses:** login tenant (sesi) · permission `supplier-returns-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `supplierReturn`
+
+## POST /api/v1/supplier-returns/{supplierReturn}/cancel
+
+Batalkan retur yang masih draft
+
+- **URL:** `{tenant_url}/api/v1/supplier-returns/{supplierReturn}/cancel`
+- **Route:** `api.v1.supplier-returns.cancel` · `SupplierReturnController@cancel`
+- **Akses:** login tenant (sesi) · permission `supplier-returns-update` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `supplierReturn`
+
+## POST /api/v1/supplier-returns/{supplierReturn}/complete
+
+Selesaikan retur: stok keluar dan hutang berkurang
+
+- **URL:** `{tenant_url}/api/v1/supplier-returns/{supplierReturn}/complete`
+- **Route:** `api.v1.supplier-returns.complete` · `SupplierReturnController@complete`
+- **Akses:** login tenant (sesi) · permission `supplier-returns-update` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `supplierReturn`
+
+Mengurangi stok outlet aktif dan total hutang di `payable_id`. Hanya bisa sekali.
+
+## POST /api/v1/suppliers
+
+Tambah supplier
+
+- **URL:** `{tenant_url}/api/v1/suppliers`
+- **Route:** `api.v1.suppliers.store` · `SupplierController@store`
+- **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `SupplierRequest`
+
+| Field | Aturan |
+|---|---|
+| `address` | nullable, string |
+| `email` | nullable, email, max:150 |
+| `name` | required, string, max:150 |
+| `phone` | nullable, string, max:50 |
+
+Contoh body (JSON):
+
+```json
+{
+    "address": null,
+    "email": null,
+    "name": "Contoh Name",
+    "phone": null
+}
+```
+
+## GET /api/v1/suppliers
+
+Daftar supplier
+
+- **URL:** `{tenant_url}/api/v1/suppliers`
+- **Route:** `api.v1.suppliers.index` · `SupplierController@index`
+- **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## PUT|PATCH /api/v1/suppliers/{supplier}
+
+Ubah supplier
+
+- **URL:** `{tenant_url}/api/v1/suppliers/{supplier}`
+- **Route:** `api.v1.suppliers.update` · `SupplierController@update`
+- **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `supplier`
+- **Validasi:** `SupplierRequest`
+
+| Field | Aturan |
+|---|---|
+| `address` | nullable, string |
+| `email` | nullable, email, max:150 |
+| `name` | required, string, max:150 |
+| `phone` | nullable, string, max:50 |
+
+Contoh body (JSON):
+
+```json
+{
+    "address": null,
+    "email": null,
+    "name": "Contoh Name",
+    "phone": null
+}
+```
+
+## DELETE /api/v1/suppliers/{supplier}
+
+Hapus supplier
+
+- **URL:** `{tenant_url}/api/v1/suppliers/{supplier}`
+- **Route:** `api.v1.suppliers.destroy` · `SupplierController@destroy`
+- **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `supplier`
+
+Supplier yang memiliki hutang tidak bisa dihapus: 422.
+
+## GET /api/v1/suppliers/{supplier}
+
+Detail supplier
+
+- **URL:** `{tenant_url}/api/v1/suppliers/{supplier}`
+- **Route:** `api.v1.suppliers.show` · `SupplierController@show`
+- **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `supplier`
 
 ## POST /api/v1/transactions
 

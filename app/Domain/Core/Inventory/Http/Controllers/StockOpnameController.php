@@ -2,29 +2,25 @@
 
 namespace App\Domain\Core\Inventory\Http\Controllers;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
-use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Core\Inventory\Http\Requests\StoreStockOpnameItemRequest;
 use App\Domain\Core\Inventory\Http\Requests\StoreStockOpnameRequest;
 use App\Domain\Core\Inventory\Http\Requests\UpdateStockOpnameItemRequest;
 use App\Domain\Core\Inventory\Http\Requests\UpdateStockOpnameRequest;
 use App\Domain\Core\Inventory\Models\StockOpname;
 use App\Domain\Core\Inventory\Models\StockOpnameItem;
-use App\Domain\Core\Inventory\Services\StockMutationService;
+use App\Domain\Core\Inventory\Services\InventoryProductSearch;
+use App\Domain\Core\Inventory\Services\StockOpnameService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StockOpnameController extends Controller
 {
     public function __construct(
-        private readonly StockMutationService $stockMutationService,
-        private readonly AuditLogService $auditLogService
+        private readonly StockOpnameService $stockOpnames,
+        private readonly InventoryProductSearch $products
     ) {}
 
     public function index(Request $request): Response
@@ -38,16 +34,7 @@ class StockOpnameController extends Controller
 
         $stockOpnames = StockOpname::query()
             ->with(['creator:id,name', 'finalizer:id,name'])
-            ->when($filters['search'], function ($query, $search) {
-                $query->where(function ($builder) use ($search) {
-                    $builder
-                        ->whereLike('code', '%'.$search.'%')
-                        ->orWhereLike('notes', '%'.$search.'%');
-                });
-            })
-            ->when($filters['status'], fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['date_from'], fn ($query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($filters['date_to'], fn ($query, $date) => $query->whereDate('created_at', '<=', $date))
+            ->filter($filters)
             ->withCount('items')
             ->latest()
             ->paginate(10)
@@ -66,12 +53,7 @@ class StockOpnameController extends Controller
 
     public function store(StoreStockOpnameRequest $request): RedirectResponse
     {
-        $stockOpname = StockOpname::create([
-            'code' => $this->generateCode(),
-            'notes' => $request->validated('notes'),
-            'status' => 'draft',
-            'created_by' => $request->user()?->id,
-        ]);
+        $stockOpname = $this->stockOpnames->create($request->validated('notes'), $request->user()?->id);
 
         return to_route('stock-opnames.show', $stockOpname);
     }
@@ -92,20 +74,11 @@ class StockOpnameController extends Controller
 
         $availableProducts = blank($productFilters['search'])
             ? collect()
-            : Product::query()
-                ->with('category:id,name')
-                ->where(function ($builder) use ($productFilters) {
-                    $builder
-                        ->whereLike('title', '%'.$productFilters['search'].'%')
-                        ->orWhereLike('barcode', '%'.$productFilters['search'].'%')
-                        ->orWhereLike('sku', '%'.$productFilters['search'].'%');
-                })
+            : $this->products->query($stockOpname->outlet_id, $productFilters['search'])
                 ->whereNotIn('id', $selectedProductIds)
-                ->withOutletFigures($stockOpname->outlet_id)
-                ->orderBy('title')
                 ->limit(20)
                 ->get()
-                ->each(fn (Product $product) => $product->setAttribute('stock', (int) $product->outlet_stock));
+                ->each(fn ($product) => $product->setAttribute('stock', (int) $product->outlet_stock));
 
         return Inertia::render('Dashboard/StockOpnames/Show', [
             'stockOpname' => $stockOpname,
@@ -116,30 +89,14 @@ class StockOpnameController extends Controller
 
     public function update(UpdateStockOpnameRequest $request, StockOpname $stockOpname): RedirectResponse
     {
-        $this->ensureDraft($stockOpname);
-
-        $stockOpname->update($request->validated());
+        $this->stockOpnames->update($stockOpname, $request->validated());
 
         return back()->with('success', 'Catatan stock opname berhasil diperbarui.');
     }
 
     public function storeItem(StoreStockOpnameItemRequest $request, StockOpname $stockOpname): RedirectResponse
     {
-        $this->ensureDraft($stockOpname);
-
-        $product = Product::findOrFail($request->validated('product_id'));
-
-        if ($stockOpname->items()->where('product_id', $product->id)->exists()) {
-            throw ValidationException::withMessages([
-                'product_id' => 'Produk sudah ada di sesi stock opname ini.',
-            ]);
-        }
-
-        $stockOpname->items()->create([
-            'product_id' => $product->id,
-            // ADR-0004: the count is of the opname's outlet.
-            'system_stock' => $product->stockAt($stockOpname->outlet_id),
-        ]);
+        $this->stockOpnames->addProduct($stockOpname, (int) $request->validated('product_id'));
 
         return back()->with('success', 'Produk berhasil ditambahkan ke stock opname.');
     }
@@ -149,129 +106,15 @@ class StockOpnameController extends Controller
         StockOpname $stockOpname,
         StockOpnameItem $item
     ): RedirectResponse {
-        $this->ensureDraft($stockOpname);
-        $this->ensureItemBelongsToOpname($stockOpname, $item);
-
-        $validated = $request->validated();
-        $physicalStock = $validated['physical_stock'] ?? null;
-        $difference = $physicalStock !== null
-            ? $physicalStock - $item->system_stock
-            : null;
-
-        $adjustmentReason = $validated['adjustment_reason'] ?? null;
-
-        if ($difference !== null && $difference !== 0 && blank($adjustmentReason)) {
-            throw ValidationException::withMessages([
-                'adjustment_reason' => 'Alasan adjustment wajib diisi jika ada selisih stok.',
-            ]);
-        }
-
-        if ($difference === 0) {
-            $adjustmentReason = null;
-        }
-
-        $item->update([
-            'physical_stock' => $physicalStock,
-            'difference' => $difference,
-            'adjustment_reason' => $adjustmentReason,
-        ]);
+        $this->stockOpnames->countItem($stockOpname, $item, $request->physicalStock(), $request->validated('adjustment_reason'));
 
         return back()->with('success', 'Item stock opname berhasil diperbarui.');
     }
 
     public function finalize(Request $request, StockOpname $stockOpname): RedirectResponse
     {
-        $this->ensureDraft($stockOpname);
-
-        $stockOpname->load('items.product');
-        $beforeStatus = $stockOpname->status;
-
-        foreach ($stockOpname->items as $item) {
-            if ($item->difference !== null && $item->difference !== 0 && blank($item->adjustment_reason)) {
-                throw ValidationException::withMessages([
-                    'finalize' => 'Masih ada item selisih yang belum memiliki alasan adjustment.',
-                ]);
-            }
-        }
-
-        DB::transaction(function () use ($request, $stockOpname) {
-            foreach ($stockOpname->items as $item) {
-                if ($item->physical_stock === null) {
-                    continue;
-                }
-
-                $product = $item->product;
-
-                if (! $product) {
-                    continue;
-                }
-
-                $this->stockMutationService->recordStockOpnameAdjustment(
-                    product: $product,
-                    stockOpname: $stockOpname,
-                    physicalStock: (int) $item->physical_stock,
-                    reason: $item->adjustment_reason,
-                    userId: $request->user()?->id,
-                );
-            }
-
-            $stockOpname->update([
-                'status' => 'finalized',
-                'finalized_by' => $request->user()?->id,
-                'finalized_at' => now(),
-            ]);
-        });
-
-        $stockOpname->refresh();
-        $stockOpname->load('items.product');
-
-        $this->auditLogService->log(
-            event: 'stock.opname.finalized',
-            module: 'stock',
-            auditable: $stockOpname,
-            description: 'Stock opname difinalisasi.',
-            before: ['status' => $beforeStatus],
-            after: ['status' => $stockOpname->status],
-            meta: [
-                'code' => $stockOpname->code,
-                'notes' => $stockOpname->notes,
-                'items' => $stockOpname->items->map(fn (StockOpnameItem $item) => [
-                    'product_id' => $item->product_id,
-                    'product_title' => $item->product?->title,
-                    'stock_before' => (int) $item->system_stock,
-                    'stock_after' => $item->physical_stock !== null ? (int) $item->physical_stock : null,
-                    'difference' => $item->difference !== null ? (int) $item->difference : null,
-                    'reason' => $item->adjustment_reason,
-                    'reference' => $stockOpname->code,
-                ])->values()->all(),
-            ],
-        );
+        $this->stockOpnames->finalize($stockOpname, $request->user()?->id);
 
         return back()->with('success', 'Stock opname berhasil difinalisasi.');
-    }
-
-    private function ensureDraft(StockOpname $stockOpname): void
-    {
-        if (! $stockOpname->isDraft()) {
-            throw ValidationException::withMessages([
-                'stock_opname' => 'Sesi stock opname yang sudah final tidak dapat diubah.',
-            ]);
-        }
-    }
-
-    private function ensureItemBelongsToOpname(StockOpname $stockOpname, StockOpnameItem $item): void
-    {
-        if ($item->stock_opname_id !== $stockOpname->id) {
-            abort(404);
-        }
-    }
-
-    private function generateCode(): string
-    {
-        do {
-            $code = 'SO-'.now()->format('YmdHis').'-'.Str::upper(Str::random(4));
-        } while (StockOpname::where('code', $code)->exists());
-
-        return $code;
     }
 }

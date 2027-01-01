@@ -51,6 +51,7 @@ Simpan Goods Receivings baru
 - **Route:** `goods-receivings.store` · `GoodsReceivingController@store`
 - **Akses:** login tenant (sesi) · permission `goods-receivings-create` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StoreGoodsReceivingRequest`
 
 | Field | Aturan |
 |---|---|
@@ -58,10 +59,10 @@ Simpan Goods Receivings baru
 | `items.*.batch_number` | nullable, string, max:100 |
 | `items.*.expiry_date` | nullable, date |
 | `items.*.notes` | nullable, string, max:500 |
-| `items.*.purchase_order_item_id` | required, exists:purchase_order_items,id |
+| `items.*.purchase_order_item_id` | required, integer, exists:purchase_order_items,id |
 | `items.*.qty_received` | required, integer, min:1 |
 | `notes` | nullable, string, max:1000 |
-| `purchase_order_id` | required, exists:purchase_orders,id |
+| `purchase_order_id` | required, integer, exists:purchase_orders,id |
 
 Contoh body (JSON):
 
@@ -117,13 +118,14 @@ Simpan Payables baru
 - **Route:** `payables.store` · `PayableController@store`
 - **Akses:** login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StorePayableRequest`
 
 | Field | Aturan |
 |---|---|
 | `document_number` | nullable, string, max:100 |
 | `due_date` | nullable, date |
 | `note` | nullable, string |
-| `supplier_id` | nullable, exists:suppliers,id |
+| `supplier_id` | nullable, integer, exists:suppliers,id |
 | `total` | required, numeric, min:1 |
 
 Contoh body (JSON):
@@ -185,11 +187,12 @@ Pay
 - **Akses:** login tenant (sesi) · permission `payables-pay` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `payable`
+- **Validasi:** `PayPayableRequest`
 
 | Field | Aturan |
 |---|---|
 | `amount` | required, numeric, min:1 |
-| `bank_account_id` | nullable, exists:bank_accounts,id |
+| `bank_account_id` | nullable, integer, exists:bank_accounts,id |
 | `method` | required, string, max:30 |
 | `note` | nullable, string, max:500 |
 | `paid_at` | required, date |
@@ -214,16 +217,17 @@ Simpan Purchase Orders baru
 - **Route:** `purchase-orders.store` · `PurchaseOrderController@store`
 - **Akses:** login tenant (sesi) · permission `purchase-orders-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StorePurchaseOrderRequest`
 
 | Field | Aturan |
 |---|---|
-| `document_number` | nullable, string, max:100 |
+| `document_number` | nullable, string, max:100, unique:purchase_orders,document_number |
 | `items` | required, array, min:1 |
-| `items.*.product_id` | required, exists:products,id |
+| `items.*.product_id` | required, integer, exists:products,id |
 | `items.*.qty_ordered` | required, integer, min:1 |
 | `items.*.unit_price` | required, numeric, min:0 |
 | `notes` | nullable, string, max:1000 |
-| `supplier_id` | nullable, exists:suppliers,id |
+| `supplier_id` | nullable, integer, exists:suppliers,id |
 
 Contoh body (JSON):
 
@@ -298,19 +302,20 @@ Simpan Supplier Returns baru
 - **Route:** `supplier-returns.store` · `SupplierReturnController@store`
 - **Akses:** login tenant (sesi) · permission `supplier-returns-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `StoreSupplierReturnRequest`
 
 | Field | Aturan |
 |---|---|
-| `goods_receiving_id` | nullable, exists:goods_receivings,id |
+| `goods_receiving_id` | nullable, integer |
 | `items` | required, array, min:1 |
 | `items.*.notes` | nullable, string, max:500 |
-| `items.*.product_id` | required, exists:products,id |
+| `items.*.product_id` | required, integer, exists:products,id |
 | `items.*.qty_returned` | required, integer, min:1 |
 | `items.*.reason` | nullable, string, max:100 |
 | `items.*.unit_price` | nullable, numeric, min:0 |
 | `notes` | nullable, string, max:1000 |
-| `payable_id` | nullable, exists:payables,id |
-| `supplier_id` | nullable, exists:suppliers,id |
+| `payable_id` | nullable, integer, exists:payables,id |
+| `supplier_id` | nullable, integer, exists:suppliers,id |
 
 Contoh body (JSON):
 
@@ -388,6 +393,7 @@ Simpan Suppliers baru
 - **Route:** `suppliers.store` · `SupplierController@store`
 - **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `SupplierRequest`
 
 | Field | Aturan |
 |---|---|
@@ -425,6 +431,7 @@ Ubah Suppliers
 - **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `supplier`
+- **Validasi:** `SupplierRequest`
 
 | Field | Aturan |
 |---|---|

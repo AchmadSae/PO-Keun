@@ -4,12 +4,16 @@ namespace App\Domain\Core\Purchasing\Models;
 
 use App\Domain\Core\Inventory\Models\GoodsReceiving;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PurchaseOrder extends Model
 {
     use HasFactory;
+
+    /** Statuses in which goods can still arrive. */
+    public const RECEIVABLE = ['ordered', 'partial_received'];
 
     protected $fillable = [
         'supplier_id',
@@ -25,6 +29,15 @@ class PurchaseOrder extends Model
         'ordered_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
+
+    /** List filters of the dashboard and /api/v1; empty ones are ignored. */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when($filters['status'] ?? null, fn ($q, $value) => $q->where('status', $value))
+            ->when($filters['supplier'] ?? null, fn ($q, $value) => $q->where('supplier_id', $value))
+            ->when($filters['search'] ?? null, fn ($q, $value) => $q->where('document_number', 'ilike', "%{$value}%"));
+    }
 
     public function supplier()
     {

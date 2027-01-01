@@ -22,5 +22,7 @@ final class CheckoutInput
         public readonly ?int $customerLookupId,
         public readonly ?int $voucherId,
         public readonly mixed $bankAccountId,
+        /** Refuse the sale when a line would take stock below zero (/api/v1). */
+        public readonly bool $requireStock = false,
     ) {}
 }

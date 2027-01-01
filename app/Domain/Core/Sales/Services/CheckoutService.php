@@ -12,6 +12,7 @@ use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
+use App\Support\Api\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +28,7 @@ class CheckoutService
     public function __construct(
         private readonly CashierShiftService $cashierShiftService,
         private readonly CartPricingService $cartPricing,
+        private readonly CartService $cartService,
         private readonly SaleStockService $saleStockService,
         private readonly PaymentGatewayManager $paymentGatewayManager,
         private readonly VariantLookup $variantLookup,
@@ -110,13 +112,10 @@ class CheckoutService
                 lockForUpdate: true
             );
 
-            $carts = Cart::with('product')
-                ->where('cashier_id', $input->cashierId)
-                ->active()
-                ->get();
+            $carts = $this->cartService->activeLines($input->cashierId);
 
             if ($carts->isEmpty()) {
-                abort(422, 'Keranjang kosong.');
+                throw new ApiException(422, 'cart_empty', 'Keranjang kosong.');
             }
 
             [$pricingPreview, $checkoutPreview] = $this->cartPricing->preview($carts, $customer, [
@@ -230,7 +229,7 @@ class CheckoutService
             }
 
             // Stock out + one `sale` row per line in the stock ledger (P3-07), same database transaction.
-            $this->saleStockService->commit($transaction, $input->cashierId);
+            $this->saleStockService->commit($transaction, $input->cashierId, $input->requireStock);
 
             Cart::where('cashier_id', $input->cashierId)->active()->delete();
 

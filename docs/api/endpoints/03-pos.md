@@ -75,6 +75,7 @@ Add To Cart
 - **Route:** `transactions.addToCart` · `TransactionController@addToCart`
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `AddCartItemRequest`
 
 | Field | Aturan |
 |---|---|
@@ -178,7 +179,7 @@ Hold current cart items for later
 - **URL:** `{tenant_url}/dashboard/transactions/hold`
 - **Route:** `transactions.hold` · `TransactionController@holdCart`
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
-- **Respon:** JSON
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 
 | Field | Aturan |
 |---|---|
@@ -200,10 +201,11 @@ Preview Pricing
 - **Route:** `transactions.pricing-preview` · `TransactionController@previewPricing`
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
 - **Respon:** JSON
+- **Validasi:** `PricingPreviewRequest`
 
 | Field | Aturan |
 |---|---|
-| `customer_id` | nullable, exists:customers,id |
+| `customer_id` | nullable, integer, exists:customers,id |
 | `customer_voucher_id` | nullable, integer, exists:customer_vouchers,id |
 | `discount` | nullable, integer, min:0 |
 | `redeem_points` | nullable, integer, min:0 |
@@ -299,7 +301,7 @@ Update cart item quantity
 - **URL:** `{tenant_url}/dashboard/transactions/{cart_id}/updateCart`
 - **Route:** `transactions.updateCart` · `TransactionController@updateCart`
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
-- **Respon:** JSON
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `cart_id`
 
 | Field | Aturan |
@@ -331,7 +333,7 @@ Resume a held cart
 - **URL:** `{tenant_url}/dashboard/transactions/{holdId}/resume`
 - **Route:** `transactions.resume` · `TransactionController@resumeCart`
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
-- **Respon:** JSON
+- **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `holdId`
 
 ## GET /dashboard/transactions/{invoice}/print

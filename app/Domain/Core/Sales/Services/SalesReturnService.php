@@ -90,6 +90,13 @@ class SalesReturnService
                 lockForUpdate: true
             );
 
+            // Read again under a row lock: a second click must not restock and refund twice.
+            if (! SalesReturn::query()->lockForUpdate()->findOrFail($salesReturn->id)->isDraft()) {
+                throw ValidationException::withMessages([
+                    'sales_return' => 'Retur penjualan yang sudah selesai tidak dapat diubah lagi.',
+                ]);
+            }
+
             // ADR-0004 (P3-08): the refund leaves the drawer of a shift at the outlet of the sale.
             if ((int) $activeShift->outlet_id !== (int) $salesReturn->outlet_id) {
                 throw ValidationException::withMessages([

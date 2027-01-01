@@ -2,7 +2,7 @@
 ## Platform POS SaaS Multi-Tenant untuk F&B, Retail, dan Store Business
 
 > **Status:** Draft arsitektur awal  
-> **Versi dokumen:** 0.3.7  
+> **Versi dokumen:** 0.3.8  
 > **Tanggal:** 2027-01-01  
 > **Pemilik:** Product & Architecture — PO-keun  
 > **Repository:** `D:/development/eazy_pos`  
@@ -59,6 +59,7 @@ Riwayat lama tidak dihapus. Jika keputusan arsitektur yang telah disetujui berub
 | 0.3.5 | 2026-12-31 | Draft | **UI reference (P7-01)**: bagian 18 menunjuk ke wireframe di `docs/ui/` untuk 8 surface di 18.2, memakai AntTech Design System 3.0 opsi C. Tidak ada dampak ke schema, API, migration, security, subscription, atau rollback; ADR tidak berubah. |
 | 0.3.6 | 2027-01-01 | Draft | **Frontend pindah ke repo `AchmadSae/PO-keun-FE`**: React 18 + Vite + Tailwind CSS 3 tetap, ditambah TypeScript, dan memakai backend lewat API JSON `/api/v1`. Bagian 7.2, 10, 18.1, 19, dan 22 disesuaikan. Dampak API: endpoint `/api/v1` baru (Epic P7-06); alamat FE, cara login, dan format respons ditetapkan ADR-0008 yang belum disetujui. Tidak ada dampak ke schema, migration, atau subscription. Rollback: halaman Inertia tetap berjalan sampai FE baru setara. |
 | 0.3.7 | 2027-01-01 | Draft | **ADR-0008 Approved**: kontrak FE terpisah: satu alamat per toko, `/api/v1`, login cookie sesi + CSRF, format respons/error/paginasi, dan jadwal penghapusan Inertia setelah pilot. Bagian 7.2, 10, 17, dan 23 disesuaikan. Dampak: API dan security model untuk `/api/v1` (kode mulai P7-06.2); server produksi butuh reverse proxy per path. Tidak ada dampak ke schema, migration, atau subscription. Rollback: proxy kembali ke halaman Inertia. |
+| 0.3.8 | 2027-01-01 | Draft | **UI reference dilengkapi (P7-15.6)**: 13 layar baru untuk printer dan laci uang, promo dan voucher, impor CSV, dan toko online, serta pajak dan biaya layanan di M-05, M-08, M-09, dan M-23. Bagian 18.1 dan 18.2 disesuaikan: butir 2, 3, dan 8 dilengkapi, butir 9 sampai 11 baru. Isi yang bergantung pada keputusan terbuka di P7-08, P7-11, dan P7-13 ditandai di wireframe. Tidak ada dampak ke schema, API, migration, security, subscription, atau rollback; ADR tidak berubah. |
 | 0.4.0 | TBD | Planned | Setelah ADR-0001, 0003–0007 disetujui: mengunci keputusan yang masih open dan menyelaraskan migration plan. |
 | 1.0.0 | TBD | Planned | Baseline MVP backend disetujui untuk implementasi/pilot. |
 
@@ -1214,9 +1215,9 @@ Capability-specific API must fail closed when profile/plan/outlet configuration 
 
 ## 18.1 Status
 
-**Wireframe low-fidelity tersedia di [`docs/ui/`](docs/ui/README.md) (P7-01, 41 layar) dan menjadi referensi beku saat PR P7-01 di-merge.** Design system: AntTech 3.0 opsi C (Modul). Uji dengan persona sungguhan belum dilakukan, dan kebutuhan layar yang belum didukung backend didaftar di `docs/ui/wireframes/index.html`.
+**Wireframe low-fidelity tersedia di [`docs/ui/`](docs/ui/README.md) (P7-01 dan P7-15.6, 54 layar) dan menjadi referensi beku saat PR P7-01 di-merge.** Design system: AntTech 3.0 opsi C (Modul). Uji dengan persona sungguhan belum dilakukan, dan kebutuhan layar yang belum didukung backend didaftar di `docs/ui/wireframes/index.html`.
 
-Referensi UI tetap di repo ini. Implementasinya di `AchmadSae/PO-keun-FE`. Layar untuk printer, promo, impor CSV, dan toko online ditambahkan di P7-15.6.
+Referensi UI tetap di repo ini. Implementasinya di `AchmadSae/PO-keun-FE`. Layar untuk printer, promo, impor CSV, dan toko online ditambahkan di P7-15.6 (M-27 sampai M-34, C-06 sampai C-10).
 
 UI harus dikomposisikan dari resolved business profile/capability:
 
@@ -1229,13 +1230,16 @@ Satu shell aplikasi boleh dipakai bersama, tetapi navigation, field, workflow, v
 ## 18.2 UI Surface yang Akan Ditentukan
 
 1. Platform operator: tenant list, provisioning status, plans, subscriptions, invoices, audit.
-2. Merchant onboarding: setup outlet, menu, user, payment, QR/table.
-3. POS cashier: product grid, cart, payment, shift, hold/resume.
+2. Merchant onboarding: setup outlet, menu, user, payment, QR/table, impor data awal dari CSV.
+3. POS cashier: product grid, cart, tax/service charge, payment, shift, hold/resume.
 4. Kitchen display: ticket lanes, timer, order number, item status.
 5. Queue display: now serving, ready, recall, branding outlet.
 6. Customer QR: menu, modifier, cart, payment, receipt, order status.
 7. Owner dashboard: sales, profit, stock, outlet comparison, subscription status.
-8. Settings: profile, outlet, payment, roles, integrations.
+8. Settings: profile, outlet, payment, tax/service charge, printer dan laci uang, roles, integrations.
+9. Promo: kampanye berjadwal, kuota, kode voucher umum.
+10. Online store management (retail, add-on): profil, produk online, tautan marketplace, tarif kirim, pesanan dan pengiriman.
+11. Online store (pembeli): katalog, detail produk, checkout dengan ongkir, status pengiriman.
 
 ## 18.3 UI Acceptance Gate
 

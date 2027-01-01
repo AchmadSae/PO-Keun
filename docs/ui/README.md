@@ -1,6 +1,6 @@
 # Referensi UI
 
-Acuan tata letak, isi, dan alur untuk kartu P7-02 (merchant), P7-03 (pelanggan dan QR), dan P7-04 (platform). Ketiganya dikerjakan di repo `AchmadSae/PO-keun-FE`; referensi ini tetap di sini, bersama PRD. Dibuat di P7-01.
+Acuan tata letak, isi, dan alur untuk kartu P7-02 (merchant), P7-03 (pelanggan dan QR), dan P7-04 (platform). Ketiganya dikerjakan di repo `AchmadSae/PO-keun-FE`; referensi ini tetap di sini, bersama PRD. Dibuat di P7-01, lalu dilengkapi di P7-15.6.
 
 **Status:** usulan. Menjadi referensi beku saat Ahmad me-merge PR P7-01.
 
@@ -11,8 +11,8 @@ Buka [`wireframes/index.html`](wireframes/index.html) langsung di browser, tanpa
 | Berkas | Isi |
 |---|---|
 | `wireframes/index.html` | Alur per persona, cakupan PRD 18.2, tabel keadaan layar, dan celah backend |
-| `wireframes/merchant.html` | M-01 sampai M-26: kasir, dapur, meja, back-office |
-| `wireframes/pelanggan.html` | C-01 sampai C-05: pesan dari QR di ponsel |
+| `wireframes/merchant.html` | M-01 sampai M-34: kasir, dapur, meja, back-office, printer, promo, impor, kelola toko online |
+| `wireframes/pelanggan.html` | C-01 sampai C-10: pesan dari QR di ponsel, belanja di toko online |
 | `wireframes/platform.html` | P-01 sampai P-10: operator platform |
 | `wireframes/assets/` | Token, komponen, menu kiri (`NAV` di `wireframe.js`) |
 
@@ -22,8 +22,9 @@ Tautan langsung ke satu layar memakai nomornya, misalnya `merchant.html#m-05`. S
 
 - **Yang mengikat:** urutan informasi, aksi utama, isi teks, aturan tampil per capability, dan keadaan memuat, kosong, gagal, serta offline.
 - **Yang tidak mengikat:** ukuran piksel, foto, dan grafik. Detail visual dikerjakan di Figma.
-- Baris **Akses** menyebut permission dan capability yang sudah ada di kode. Menyembunyikan menu bukan pengaman; backend tetap memeriksa.
-- Baris **Backend** berisi ada, sebagian, belum, atau CLI. Kotak kuning menjelaskan apa yang kurang.
+- Baris **Akses** menyebut permission dan capability yang sudah ada di kode. Yang bertanda *(usulan)* belum ada; namanya ditetapkan di kartu backend-nya. Menyembunyikan menu bukan pengaman; backend tetap memeriksa.
+- Baris **Backend** berisi ada, sebagian, belum, atau CLI. Baris **Kartu** di layar M-27 ke atas dan C-06 ke atas menyebut kartu backend-nya.
+- Kotak kuning menjelaskan apa yang kurang. "Menunggu keputusan" berarti gambar memakai saran di kartu, dan bisa berubah setelah Ahmad memutuskan.
 
 ## Design system
 
@@ -43,7 +44,7 @@ AntTech Design System 3.0, **opsi C (Modul)**, dipilih Ahmad untuk PO-Keun.
 |---|---|
 | Konteks tenant/outlet dan matriks permission final | Dipetakan per layar dari kode |
 | Kontrak API minimal stabil | Ada untuk layar berstatus "ada". Celahnya didaftar di `index.html` |
-| Keadaan gagal, memuat, kosong, dan offline didefinisikan | Selesai: tabel di `index.html`, contoh di M-26, C-05, P-10 |
+| Keadaan gagal, memuat, kosong, dan offline didefinisikan | Selesai: tabel di `index.html`, contoh di M-26, M-34, C-05, C-10, P-10 |
 | Alur ponsel pelanggan dan desktop staf diuji terhadap persona | Alur sudah disusun per persona. **Belum diuji dengan orang sungguhan** |
 | Tidak mengandalkan tombol tersembunyi sebagai pengaman | Selesai: tiap layar menyebut pemeriksaan backend |
 

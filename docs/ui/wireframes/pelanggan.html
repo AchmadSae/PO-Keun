@@ -16,8 +16,8 @@
 <nav class="doc-nav" aria-label="Daftar layar"></nav>
 <main>
 <div class="intro">
-  <h1>Pelanggan: pesan dari meja lewat QR</h1>
-  <p>Dirancang untuk ponsel selebar 360px, satu tangan, di jaringan seluler. Alur utamanya empat langkah: pindai, pilih, bayar, ambil.</p>
+  <h1>Pelanggan: pesan lewat QR dan toko online</h1>
+  <p>Dirancang untuk ponsel selebar 360px, satu tangan, di jaringan seluler. Alur utamanya empat langkah: pindai, pilih, bayar, ambil. Toko online retail memakai susunan yang sama, ditambah alamat dan pengiriman.</p>
   <p>Layar antrean di outlet ada di <a href="merchant.html#m-14">M-14</a>.</p>
 </div>
 
@@ -114,6 +114,125 @@
 <figure class="phone"><figcaption><b>Offline</b></figcaption><div class="frame" style="min-height:420px"><div class="body stack"><div class="alert warn"><i data-i="offline"></i><div><b>Anda sedang offline</b>Keranjang tersimpan di ponsel ini. Sambungkan internet untuk memesan. <b class="n">1</b></div></div><p class="mut">Menu terakhir tetap bisa dibaca.</p><span class="btn block off">Bayar Rp73.000</span></div></div></figure>
 </div>
 <ol class="notes"><li>Keranjang disimpan di ponsel per sesi meja. Sekarang keranjang hilang bila halaman dimuat ulang.</li></ol>
+</section>
+<h2 class="group">Toko online retail</h2>
+
+<section class="scr" id="c-06">
+<header><h3><span>C-06</span>Katalog toko online</h3><p>Pembeli melihat produk tanpa login. Dirancang untuk ponsel, lalu melebar di tablet dan desktop.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>RET-001, 18.2 butir 11</dd></div><div><dt>Akses</dt> <dd>publik, <code>retail.online_store.manage</code> (usulan, add-on), dibatasi per alamat IP</dd></div><div><dt>Route</dt> <dd>ditetapkan di P7-13.1</dd></div><div><dt>Kartu</dt> <dd><a href="https://github.com/AchmadSae/PO-Keun/issues/173">P7-13.1</a></dd></div><div><dt>Backend</dt> <dd>belum</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Katalog</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><span class="img sq" style="width:40px;height:40px">Logo</span><p class="strong grow">Toko Rupa</p><span class="btn ghost" aria-label="Cari"><i data-i="search"></i></span></div>
+  <div class="body stack"><div class="chips" style="flex-wrap:nowrap;overflow:hidden"><span class="chip on">Semua</span><span class="chip">Atasan</span><span class="chip">Aksesori</span><span class="chip">Kaus kaki</span></div>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span class="img">Foto</span><b class="strong">Kemeja Linen</b><span>Rp189.000</span></div><div class="tile"><span class="img">Foto</span><b class="strong">Kaos Dasar</b><span>Rp79.000</span></div><div class="tile"><span class="img">Foto</span><b class="strong">Kaus Kaki</b><span>Rp18.000</span><span>Sisa sedikit <b class="n">1</b></span></div><div class="tile out"><span class="img">Foto</span><b>Topi Kanvas</b><span>Habis</span></div></div></div>
+  <div class="foot"><span class="btn lg block" style="justify-content:space-between"><span>Keranjang, 3 barang</span><span>Rp347.000</span></span></div>
+</div></figure>
+<figure class="phone"><figcaption><b>Toko tutup sementara</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><span class="img sq" style="width:40px;height:40px">Logo</span><p class="strong grow">Toko Rupa</p></div>
+  <div class="body stack"><div class="alert warn"><i data-i="clock"></i><div><b>Toko sedang tutup <b class="n">2</b></b>Anda bisa melihat produk. Pemesanan dibuka lagi setelah toko buka.</div></div><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile"><span class="img">Foto</span><b class="strong">Kemeja Linen</b><span>Rp189.000</span></div><div class="tile"><span class="img">Foto</span><b class="strong">Kaos Dasar</b><span>Rp79.000</span></div></div></div>
+</div></figure>
+</div>
+<p class="cap" style="margin-top:24px">Desktop</p>
+<div class="scroll"><div class="frame">
+  <div class="bar"><span class="img sq" style="width:40px;height:40px">Logo</span><b>Toko Rupa</b><span class="inp ph" style="width:340px;margin-left:16px"><i data-i="search"></i>Cari produk</span><span class="sp"></span><span class="btn">Keranjang, 3 barang</span></div>
+  <div class="body" style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px"><div class="stack tight"><p class="h s">Kategori</p><span class="chip on">Semua</span><span class="chip">Atasan</span><span class="chip">Aksesori</span><span class="chip">Kaus kaki</span></div>
+    <div class="tiles"><div class="tile"><span class="img" style="height:140px">Foto</span><b class="strong">Kemeja Linen</b><span>Rp189.000</span></div><div class="tile"><span class="img" style="height:140px">Foto</span><b class="strong">Kaos Dasar</b><span>Rp79.000</span></div><div class="tile"><span class="img" style="height:140px">Foto</span><b class="strong">Kaus Kaki</b><span>Rp18.000</span></div><div class="tile out"><span class="img" style="height:140px">Foto</span><b>Topi Kanvas</b><span>Habis</span></div></div></div>
+</div></div>
+<ol class="notes"><li>Pembeli melihat tersedia, sisa sedikit, atau habis. Jumlah persisnya tidak dikirim server.</li><li>Tombol keranjang dan tambah disembunyikan, tetapi tautan marketplace tetap tampil.</li></ol>
+</section>
+
+<section class="scr" id="c-07">
+<header><h3><span>C-07</span>Detail produk</h3><p>Pilih varian, lalu tambah ke keranjang atau buka di marketplace.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>RET-002, 18.2 butir 11</dd></div><div><dt>Akses</dt> <dd>publik, <code>retail.online_store.manage</code> (usulan, add-on)</dd></div><div><dt>Kartu</dt> <dd><a href="https://github.com/AchmadSae/PO-Keun/issues/173">P7-13.1</a></dd></div><div><dt>Backend</dt> <dd>belum</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Varian dipilih</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Kemeja Linen</b></div>
+  <div class="body stack"><span class="img" style="height:180px">Foto</span><div><p class="h">Kemeja Linen</p><p>Rp189.000, termasuk PPN <b class="n">1</b></p></div>
+    <div class="stack tight"><p class="strong">Warna</p><div class="chips"><span class="chip on">Putih</span><span class="chip">Biru</span></div></div>
+    <div class="stack tight"><p class="strong">Ukuran</p><div class="chips"><span class="chip off">S, habis</span><span class="chip on">M</span><span class="chip">L</span></div></div>
+    <p>Kemeja linen ringan, potongan longgar.</p>
+    <div class="stack tight"><p class="strong">Beli di tempat lain <b class="n">2</b></p><div class="row"><span class="btn ghost">Shopee</span><span class="btn ghost">Tokopedia</span></div></div></div>
+  <div class="foot row"><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span><span class="btn lg grow">Tambah Rp189.000</span></div>
+</div></figure>
+<figure class="phone"><figcaption><b>Varian belum dipilih</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Kemeja Linen</b></div>
+  <div class="body stack"><span class="img" style="height:180px">Foto</span><div><p class="h">Kemeja Linen</p><p>Rp189.000</p></div><div class="stack tight"><p class="strong">Warna</p><div class="chips"><span class="chip on">Putih</span><span class="chip">Biru</span></div></div><div class="stack tight"><p><span class="strong">Ukuran</span> <span class="tag err">Pilih 1 dulu</span></p><div class="chips"><span class="chip off">S, habis</span><span class="chip">M</span><span class="chip">L</span></div></div></div>
+  <div class="foot"><span class="btn lg block off">Pilih ukuran dulu</span></div>
+</div></figure>
+</div>
+<ol class="notes"><li>Keterangan pajak mengikuti pengaturan outlet pengirim (M-23). Bila pajak di luar harga, tertulis "belum termasuk pajak".</li><li>Membuka tab baru. Hanya marketplace yang tautannya diisi toko.</li></ol>
+</section>
+
+<section class="scr" id="c-08">
+<header><h3><span>C-08</span>Checkout: alamat, ongkir, dan bayar</h3><p>Barang dan ongkir dibayar sekali. Pembeli melihat total akhir sebelum menekan bayar.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>POS-002, POS-003, POS-005, 18.2 butir 11</dd></div><div><dt>Akses</dt> <dd>publik, <code>retail.online_store.manage</code> (usulan, add-on), dibatasi per alamat IP</dd></div><div><dt>Kartu</dt> <dd><a href="https://github.com/AchmadSae/PO-Keun/issues/174">P7-13.2</a>, <a href="https://github.com/AchmadSae/PO-Keun/issues/175">P7-13.3</a>, <a href="https://github.com/AchmadSae/PO-Keun/issues/167">P7-11.2</a>, <a href="https://github.com/AchmadSae/PO-Keun/issues/155">P7-08.1</a></dd></div><div><dt>Backend</dt> <dd>belum</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Alamat dan pengiriman</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Pengiriman</b></div>
+  <div class="body stack"><div class="chips"><span class="chip on">Dikirim</span><span class="chip">Ambil di toko</span></div>
+    <div class="fld"><b>Nama penerima</b><span class="inp">Nadia Putri</span></div><div class="fld"><b>Nomor telepon</b><span class="inp">0812 0000 7725</span></div><div class="fld"><b>Email</b><span class="inp">nadia@contoh.id</span><small>Untuk struk dan nomor resi.</small></div>
+    <div class="fld"><b>Kecamatan <b class="n">1</b></b><span class="inp">Beji, Kota Depok, Jawa Barat</span></div><div class="fld"><b>Alamat lengkap</b><span class="inp">Jalan Contoh 12</span></div>
+    <div class="card row sb"><div><p class="strong">Ongkir</p><p class="mut">1 kg, dari Outlet Pusat</p></div><p class="strong">Rp18.000</p></div></div>
+  <div class="foot"><span class="btn lg block">Lanjut ke ringkasan</span></div>
+</div></figure>
+<figure class="phone"><figcaption><b>Ringkasan dan bayar</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Ringkasan</b></div>
+  <div class="body stack"><ul class="list"><li><div class="grow"><p class="strong">Kemeja Linen</p><p class="mut">Putih, M</p><p>Rp189.000</p></div><span class="qty"><span><i data-i="minus"></i></span>1<span><i data-i="plus"></i></span></span></li><li><div class="grow"><p class="strong">Kaos Dasar</p><p class="mut">Hitam, L</p><p>Rp158.000</p></div><span class="qty"><span><i data-i="minus"></i></span>2<span><i data-i="plus"></i></span></span></li></ul>
+    <div class="fld"><b>Kode voucher <b class="n">2</b></b><span class="inp">RUPA10<span class="end btn quiet sm" style="height:40px">Lepas</span></span></div>
+    <dl class="kv"><div><dt>Subtotal</dt><dd>Rp347.000</dd></div><div><dt>Voucher RUPA10</dt><dd>−Rp30.000</dd></div><div><dt>Ongkir</dt><dd>Rp18.000</dd></div><div class="total"><dt>Total</dt><dd>Rp335.000</dd></div><div class="mut"><dt>Termasuk PPN 11%</dt><dd>Rp31.414</dd></div></dl></div>
+  <div class="foot"><span class="btn lg block">Bayar Rp335.000 <b class="n">3</b></span></div>
+</div></figure>
+<figure class="phone"><figcaption><b>Wilayah belum dilayani</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Pengiriman</b></div>
+  <div class="body stack"><div class="chips"><span class="chip on">Dikirim</span><span class="chip">Ambil di toko</span></div><div class="fld"><b>Kecamatan</b><span class="inp err">Ubud, Kabupaten Gianyar, Bali</span><small class="bad">Toko belum mengirim ke wilayah ini. Pilih alamat lain atau ambil di toko.</small></div></div>
+  <div class="foot"><span class="btn lg block off">Ganti alamat dulu</span></div>
+</div></figure>
+<figure class="phone"><figcaption><b>Barang baru saja habis</b></figcaption><div class="frame">
+  <div class="bar" style="padding-inline:16px"><i data-i="left"></i><b>Ringkasan</b></div>
+  <div class="body stack"><div class="alert err"><i data-i="alert"></i><div><b>Kemeja Linen Putih, M sudah habis</b>Hapus barang ini atau pilih ukuran lain. Anda belum dikenai biaya.</div></div><ul class="list"><li><div class="grow"><p class="strong">Kemeja Linen</p><p class="mut">Putih, M</p></div><span class="btn ghost">Hapus</span></li></ul></div>
+  <div class="foot"><span class="btn lg block off">Perbaiki keranjang dulu</span></div>
+</div></figure>
+</div>
+<ol class="notes"><li>Dicari dengan mengetik. Ongkir muncul setelah kecamatan dipilih, dan dihitung ulang server saat bayar.</li><li>Pesan penolakan sama dengan kasir (M-29).</li><li>Setelah ditekan: "Menyiapkan pembayaran…", terkunci, lalu pindah ke halaman penyedia. Stok dipesan untuk pembeli ini sampai batas waktu bayar.</li></ol>
+<p class="gap"><b>Menunggu keputusan (P7-13.3):</b> batas waktu bayar. Gambar di C-09 memakai saran kartu: 60 menit. Bayar di tempat (COD) tidak didukung.</p>
+</section>
+
+<section class="scr" id="c-09">
+<header><h3><span>C-09</span>Status pengiriman</h3><p>Satu tautan dari bayar sampai barang diterima. Tautan yang sama dikirim lewat email.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>POS-003, 18.2 butir 11</dd></div><div><dt>Akses</dt> <dd>publik dengan token acak, <code>retail.online_store.manage</code> (usulan, add-on)</dd></div><div><dt>Kartu</dt> <dd><a href="https://github.com/AchmadSae/PO-Keun/issues/175">P7-13.3</a>, <a href="https://github.com/AchmadSae/PO-Keun/issues/176">P7-13.4</a></dd></div><div><dt>Backend</dt> <dd>belum</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Menunggu pembayaran</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Toko Rupa</b></div><div class="body stack">
+  <div class="card stack"><span class="tag warn" style="justify-self:start">Menunggu pembayaran</span><p class="h">Bayar Rp335.000 sebelum 11.02</p><p>Barang Anda disimpan sampai waktu itu. <b class="n">1</b></p><span class="btn lg block">Lanjutkan pembayaran</span></div><p class="small">Sudah bayar? Halaman ini memperbarui diri dalam beberapa detik.</p></div></div></figure>
+<figure class="phone"><figcaption><b>Dikirim</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Toko Rupa</b></div><div class="body stack">
+  <div class="card stack"><span class="tag info" style="justify-self:start">Dikirim</span><div><p class="mut">JNE, nomor resi</p><p class="h">JNE0000123456</p></div><div class="row"><span class="btn grow">Lacak di situs kurir <b class="n">2</b></span><span class="btn ghost">Salin</span></div>
+    <ul class="stack tight"><li class="row"><span class="tick r on"><i data-i="check"></i></span>Lunas, 15 Jan 10.12</li><li class="row"><span class="tick r on"><i data-i="check"></i></span>Dikemas, 15 Jan 10.40</li><li class="row strong"><span class="tick r on"><i data-i="clock"></i></span>Dikirim, 15 Jan 14.05</li><li class="row mut"><span class="tick r"></span>Diterima</li></ul></div>
+  <div class="card lite stack tight"><p class="h s">Dikirim ke <b class="n">3</b></p><p>N•••• P••••, 0812 •••• 7725</p><p>Beji, Kota Depok</p></div>
+  <div class="card lite stack"><p class="h s">Struk TRX-9W4ZK2LM7D</p><dl class="kv"><div><dt>1 Kemeja Linen</dt><dd>Rp189.000</dd></div><div><dt>2 Kaos Dasar</dt><dd>Rp158.000</dd></div><div><dt>Voucher RUPA10</dt><dd>−Rp30.000</dd></div><div><dt>Ongkir</dt><dd>Rp18.000</dd></div><div class="total"><dt>Total</dt><dd>Rp335.000</dd></div></dl></div></div></div></figure>
+<figure class="phone"><figcaption><b>Diterima</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Toko Rupa</b></div><div class="body stack">
+  <div class="card stack"><span class="tag ok" style="justify-self:start">Diterima</span><p class="h">Pesanan selesai</p><p>Diterima 18 Januari. Ada masalah dengan barangnya? Hubungi toko. <b class="n">4</b></p><span class="btn ghost block">Hubungi 0812 0000 4410</span></div><span class="btn ghost block">Belanja lagi</span></div></div></figure>
+<figure class="phone"><figcaption><b>Waktu bayar habis</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Toko Rupa</b></div><div class="body stack">
+  <div class="card stack"><span class="tag err" style="justify-self:start">Waktu pembayaran habis</span><p class="h">Pesanan dibatalkan</p><p>Anda belum dikenai biaya. Barang bisa dipesan lagi selama masih ada.</p><span class="btn lg block">Pesan lagi</span></div></div></div></figure>
+<figure class="phone"><figcaption><b>Dibayar setelah waktu habis</b></figcaption><div class="frame"><div class="bar" style="padding-inline:16px"><b>Toko Rupa</b></div><div class="body stack">
+  <div class="card stack"><span class="tag warn" style="justify-self:start">Menunggu toko</span><p class="h">Pembayaran Anda sudah kami terima</p><p>Pembayaran masuk setelah batas waktu, jadi toko memeriksa stoknya dulu. Toko akan menghubungi Anda. <b class="n">5</b></p><span class="btn ghost block">Hubungi 0812 0000 4410</span></div></div></div></figure>
+</div>
+<ol class="notes"><li>Setelah lewat, stok dan kuota voucher dilepas untuk pembeli lain.</li><li>Membuka situs kurir. Status di halaman ini diubah toko, bukan kurir.</li><li>Nama, telepon, dan alamat disamarkan karena tautan ini bisa dibagikan.</li><li>Untuk ambil di toko, langkahnya menjadi Lunas, Siap diambil, lalu Sudah diambil.</li><li>Pesanan ini muncul di M-33 sebagai "Dibayar terlambat".</li></ol>
+<p class="gap"><b>Menunggu keputusan (P7-13.4):</b> pesanan dianggap diterima otomatis. Saran kartu: 7 hari setelah dikirim. Langkah ambil di toko juga perlu dipastikan di kartu itu.</p>
+</section>
+
+<section class="scr" id="c-10">
+<header><h3><span>C-10</span>Keadaan toko online</h3><p>Yang khusus untuk C-06 sampai C-09. Terlalu sering (429) dan penyedia pembayaran gagal (502) memakai susunan <a href="#c-05">C-05</a>.</p>
+<dl class="meta"><div><dt>PRD</dt> <dd>18.3 butir 3</dd></div><div><dt>Akses</dt> <dd>publik, <code>retail.online_store.manage</code> (usulan, add-on)</dd></div><div><dt>Kartu</dt> <dd><a href="https://github.com/AchmadSae/PO-Keun/issues/173">P7-13.1</a>, <a href="https://github.com/AchmadSae/PO-Keun/issues/175">P7-13.3</a>, <a href="https://github.com/AchmadSae/PO-Keun/issues/176">P7-13.4</a></dd></div><div><dt>Backend</dt> <dd>belum</dd></div></dl></header>
+<div class="phones">
+<figure class="phone"><figcaption><b>Memuat katalog</b></figcaption><div class="frame" style="min-height:420px"><div class="bar" style="padding-inline:16px"><p class="strong">Membuka toko…</p></div><div class="body stack"><div class="skel" style="height:44px"></div><div class="cols c2"><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div><div class="skel" style="height:120px"></div></div></div></div></figure>
+<figure class="phone"><figcaption><b>Menghitung ongkir</b></figcaption><div class="frame" style="min-height:420px"><div class="body stack"><div class="fld"><b>Kecamatan</b><span class="inp">Beji, Kota Depok, Jawa Barat</span></div><div class="card row sb"><p class="strong">Ongkir</p><div class="skel" style="width:80px"></div></div><span class="btn lg block off">Menghitung ongkir…</span></div></div></figure>
+<figure class="phone"><figcaption><b>Belum ada produk</b></figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><p class="h">Produk belum tersedia</p><p>Toko ini belum menampilkan produk. Silakan kembali lagi nanti.</p></div></div></figure>
+<figure class="phone"><figcaption><b>Pencarian kosong</b></figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><p class="h">Tidak ada hasil untuk "kemja"</p><p>Periksa ejaannya, atau lihat semua produk.</p><span class="btn ghost">Lihat semua produk</span></div></div></figure>
+<figure class="phone"><figcaption><b>Keranjang kosong</b></figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><p class="h">Keranjang masih kosong</p><p>Pilih produk dulu, lalu kembali ke sini.</p><span class="btn">Lihat produk</span></div></div></figure>
+<figure class="phone"><figcaption><b>Toko atau pesanan tidak ada</b> (404)</figcaption><div class="frame" style="min-height:420px"><div class="body empty" style="align-content:center"><p class="h">Halaman tidak ditemukan</p><p>Periksa lagi tautan dari toko atau email Anda. <b class="n">1</b></p></div></div></figure>
+<figure class="phone"><figcaption><b>Gagal memuat</b></figcaption><div class="frame" style="min-height:420px"><div class="body stack"><div class="alert err"><i data-i="alert"></i><div><b>Produk tidak bisa dimuat</b>Coba lagi sebentar. Isi keranjang Anda masih ada.</div></div><span class="btn ghost block">Coba lagi</span></div></div></figure>
+<figure class="phone"><figcaption><b>Offline</b></figcaption><div class="frame" style="min-height:420px"><div class="body stack"><div class="alert warn"><i data-i="offline"></i><div><b>Anda sedang offline</b>Keranjang dan alamat tersimpan di ponsel ini. Sambungkan internet untuk membayar. <b class="n">2</b></div></div><p class="mut">Status terakhir, pukul 10.28, tetap bisa dibaca.</p><span class="btn block off">Bayar Rp335.000</span></div></div></figure>
+</div>
+<ol class="notes"><li>Kalimatnya sama untuk toko tanpa add-on, tautan salah, dan token salah, supaya tidak membocorkan toko mana yang ada.</li><li>Keranjang disimpan per toko. Alamat dihapus dari ponsel setelah pesanan dibayar.</li></ol>
 </section>
 </main>
 </div>

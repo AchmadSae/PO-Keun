@@ -3,14 +3,16 @@
 namespace App\Domain\Core\Payment\Http\Controllers;
 
 use App\Domain\Core\Payment\Models\PaymentSetting;
-use App\Domain\Core\Sales\Events\TransactionPaid;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Core\Sales\Services\TransactionPaymentService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class PaymentWebhookController extends Controller
 {
+    public function __construct(private readonly TransactionPaymentService $transactionPayments) {}
+
     /**
      * Handle Midtrans notification webhook
      * URL: POST /api/webhooks/midtrans
@@ -185,13 +187,12 @@ class PaymentWebhookController extends Controller
     /**
      * Apply a provider status to the transaction (P3-05). Returns false when the notification is ignored.
      *
-     * - `TransactionPaid` (stock commit, notifications) fires only on the transition into `paid`; pending,
-     *   failed or expired notifications never touch stock, and a repeated `paid` does not fire again.
-     * - A transaction that is already `paid` is never downgraded by a late or out-of-order notification.
+     * The rules (stock commits once, a paid transaction is never downgraded) live in
+     * TransactionPaymentService, shared with the cashier's manual confirmation (P7-07.1).
      */
     private function applyStatus(Transaction $transaction, string $newStatus, ?string $reference, string $provider): bool
     {
-        $previousStatus = $transaction->payment_status;
+        $previousStatus = $this->transactionPayments->applyStatus($transaction, $newStatus, $reference);
 
         if ($previousStatus === 'paid' && $newStatus !== 'paid') {
             Log::warning('Payment webhook: ignored status change on a paid transaction', [
@@ -202,15 +203,6 @@ class PaymentWebhookController extends Controller
             ]);
 
             return false;
-        }
-
-        $transaction->update([
-            'payment_status' => $newStatus,
-            'payment_reference' => $reference ?: $transaction->payment_reference,
-        ]);
-
-        if ($newStatus === 'paid' && $previousStatus !== 'paid') {
-            event(new TransactionPaid($transaction));
         }
 
         return true;

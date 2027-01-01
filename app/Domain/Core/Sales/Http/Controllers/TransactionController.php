@@ -11,6 +11,7 @@ use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Services\CartPricingService;
 use App\Domain\Core\Sales\Services\CheckoutInput;
 use App\Domain\Core\Sales\Services\CheckoutService;
+use App\Domain\Core\Sales\Services\TransactionPaymentService;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
@@ -28,6 +29,7 @@ class TransactionController extends Controller
         private readonly AuditLogService $auditLogService,
         private readonly CartPricingService $cartPricing,
         private readonly CheckoutService $checkoutService,
+        private readonly TransactionPaymentService $transactionPayments,
         private readonly CurrentOutlet $currentOutlet,
         private readonly CapabilityChecker $capabilities,
         private readonly VariantLookup $variantLookup,
@@ -741,16 +743,14 @@ class TransactionController extends Controller
      */
     public function confirmPayment(Transaction $transaction)
     {
-        if ($transaction->payment_status === 'paid') {
+        // Same path as the webhooks (P7-07.1): a QR order takes its stock out here, once.
+        $beforeStatus = $this->transactionPayments->applyStatus($transaction, 'paid');
+
+        if ($beforeStatus === 'paid') {
             return redirect()
                 ->back()
                 ->with('error', 'Transaksi sudah dibayar.');
         }
-
-        $beforeStatus = $transaction->payment_status;
-        $transaction->update([
-            'payment_status' => 'paid',
-        ]);
 
         $this->auditLogService->log(
             event: 'transaction.payment_confirmed',

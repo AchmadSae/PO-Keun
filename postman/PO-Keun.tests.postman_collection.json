@@ -5324,7 +5324,326 @@
                     }
                 },
                 {
-                    "name": "115 GET /platform/login · Cookie sesi dan CSRF",
+                    "name": "115 GET /api/v1/me · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/me",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "116 GET /api/v1/notifications · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "117 GET /api/v1/profile · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "118 GET /api/v1/regions/districts · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/districts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "districts"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "119 GET /api/v1/regions/provinces · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/provinces",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "provinces"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "120 GET /api/v1/regions/regencies · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/regencies",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "regencies"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "121 GET /api/v1/regions/villages · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/villages",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "villages"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "122 GET /platform/login · Cookie sesi dan CSRF",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -5376,7 +5695,7 @@
                     }
                 },
                 {
-                    "name": "116 GET /platform · tanpa login",
+                    "name": "123 GET /platform · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -5419,7 +5738,7 @@
                     }
                 },
                 {
-                    "name": "117 GET /platform/audit · tanpa login",
+                    "name": "124 GET /platform/audit · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -11423,7 +11742,358 @@
                     }
                 },
                 {
-                    "name": "122 GET /platform/login · Cookie sesi dan CSRF",
+                    "name": "122 POST /api/v1/auth/confirm-password · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/confirm-password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "confirm-password"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "123 POST /api/v1/auth/logout · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/logout",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "logout"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "124 PUT /api/v1/auth/password · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "password"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "125 POST /api/v1/notifications/low-stock/read · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications/low-stock/read",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "low-stock",
+                                "read"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "126 POST /api/v1/notifications/low-stock/read-all · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications/low-stock/read-all",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "low-stock",
+                                "read-all"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "127 POST /api/v1/outlets/switch · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/switch",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "switch"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "128 PATCH /api/v1/profile · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "129 GET /platform/login · Cookie sesi dan CSRF",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -11475,7 +12145,7 @@
                     }
                 },
                 {
-                    "name": "123 POST /platform/logout · tanpa login",
+                    "name": "130 POST /platform/logout · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19232,6 +19902,1864 @@
                                 "dashboard",
                                 "users",
                                 "create"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "079 GET /api/v1/auth/form · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/form",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "form"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "080 GET /api/v1/me · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/me",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "081 GET /api/v1/notifications · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "082 GET /api/v1/profile · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "083 GET /api/v1/regions/districts · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/districts?regency_id=1101",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "districts"
+                            ],
+                            "query": [
+                                {
+                                    "key": "regency_id",
+                                    "value": "1101"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "084 GET /api/v1/regions/provinces · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/provinces",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "provinces"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "085 GET /api/v1/regions/regencies · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/regencies?province_id=11",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "regencies"
+                            ],
+                            "query": [
+                                {
+                                    "key": "province_id",
+                                    "value": "11"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "086 GET /api/v1/regions/villages · buka halaman",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/villages?district_id=110101",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "villages"
+                            ],
+                            "query": [
+                                {
+                                    "key": "district_id",
+                                    "value": "110101"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "API v1: fondasi",
+            "description": "Login, data awal, profil, notifikasi, wilayah dan outlet lewat /api/v1 (ADR-0008).",
+            "item": [
+                {
+                    "name": "001 GET /login · versi aset Inertia untuk langkah dashboard",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200,\\\"component\\\":\\\"Auth/Login\\\"}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "002 GET /api/v1/auth/form · Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard) */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"bot_guard_token\\\":\\\"data.bot_guard.token\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/form",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "form"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "003 POST /api/v1/auth/login · tanpa token bot guard",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":422,\\\"errors\\\":[\\\"human\\\"]}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"{{owner_email}}\",\"password\":\"{{owner_password}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "004 POST /api/v1/auth/login · password salah",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":422,\\\"errors\\\":[\\\"email\\\"],\\\"check\\\":{\\\"code\\\":\\\"validation_failed\\\"}}\");",
+                                    "setTimeout(() => {}, 2100);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"v1-{{run_id}}@apitest.test\",\"password\":\"salah\",\"bot_guard_token\":\"{{bot_guard_token}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "005 POST /api/v1/auth/login · login owner",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200,\\\"check\\\":{\\\"data.user.email\\\":\\\"{{owner_email}}\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"{{owner_email}}\",\"password\":\"{{owner_password}}\",\"bot_guard_token\":\"{{bot_guard_token}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "006 GET /api/v1/me · Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"v1_outlet\\\":\\\"data.outlets.0.id\\\"},\\\"check\\\":{\\\"data.user.email\\\":\\\"{{owner_email}}\\\",\\\"data.subscription.grants\\\":true},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/me",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "007 POST /api/v1/outlets/switch · outlet tanpa akses",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":403,\\\"check\\\":{\\\"code\\\":\\\"forbidden\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/switch",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "switch"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"outlet_id\":999999}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "008 POST /api/v1/outlets/switch · Ganti outlet aktif */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/switch",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "switch"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"outlet_id\":\"{{v1_outlet}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "009 GET /api/v1/profile · Profil sendiri */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "010 PATCH /api/v1/profile · email kosong",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":422,\\\"errors\\\":[\\\"email\\\"]}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Owner\",\"email\":\"\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "011 PATCH /api/v1/profile · Ubah profil sendiri (multipart bila mengunggah avatar) */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/profile",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "profile"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Owner\",\"email\":\"{{owner_email}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "012 GET /dashboard/products · produk untuk notifikasi",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"v1_product\\\":\\\"props.products.data.0.id\\\"},\\\"status\\\":200,\\\"component\\\":\\\"Dashboard/Products/Index\\\"}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/dashboard/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "products"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "013 GET /api/v1/notifications · Notifikasi stok habis, piutang dan hutang jatuh tempo */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "014 POST /api/v1/notifications/low-stock/read · Tandai satu notifikasi stok sudah dibaca */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications/low-stock/read",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "low-stock",
+                                "read"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"product_id\":\"{{v1_product}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "015 POST /api/v1/notifications/low-stock/read-all · Tandai semua notifikasi stok sudah dibaca */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/notifications/low-stock/read-all",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "notifications",
+                                "low-stock",
+                                "read-all"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "016 GET /api/v1/regions/provinces · Daftar provinsi */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/provinces",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "provinces"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "017 GET /api/v1/regions/regencies · Daftar kabupaten/kota satu provinsi */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/regencies?province_id=11",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "regencies"
+                            ],
+                            "query": [
+                                {
+                                    "key": "province_id",
+                                    "value": "11"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "018 GET /api/v1/regions/districts · Daftar kecamatan satu kabupaten/kota */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/districts?regency_id=1101",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "districts"
+                            ],
+                            "query": [
+                                {
+                                    "key": "regency_id",
+                                    "value": "1101"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "019 GET /api/v1/regions/villages · Daftar desa/kelurahan satu kecamatan */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/regions/villages?district_id=110101",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "regions",
+                                "villages"
+                            ],
+                            "query": [
+                                {
+                                    "key": "district_id",
+                                    "value": "110101"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "020 POST /api/v1/auth/confirm-password · password salah",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":422,\\\"errors\\\":[\\\"password\\\"]}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/confirm-password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "confirm-password"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"password\":\"salah\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "021 POST /api/v1/auth/confirm-password · Konfirmasi password sebelum aksi sensitif */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/confirm-password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "confirm-password"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"password\":\"{{owner_password}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "022 PUT /api/v1/auth/password · password yang sama",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "password"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"current_password\":\"{{owner_password}}\",\"password\":\"{{owner_password}}\",\"password_confirmation\":\"{{owner_password}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "023 POST /api/v1/auth/forgot-password · email tanpa akun",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");",
+                                    "setTimeout(() => {}, 2100);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/forgot-password",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "forgot-password"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"tidak-ada@apitest.test\",\"bot_guard_token\":\"{{bot_guard_token}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "024 POST /api/v1/auth/logout · Keluar */",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/logout",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "logout"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "025 GET /api/v1/me · sesudah logout",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401,\\\"check\\\":{\\\"code\\\":\\\"unauthenticated\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/me",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "me"
                             ]
                         }
                     },

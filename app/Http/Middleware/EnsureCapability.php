@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Shared\Capabilities\CapabilityChecker;
+use App\Support\Api\ApiException;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +23,14 @@ class EnsureCapability
     {
         foreach ($codes as $code) {
             if (! $this->capabilities->allows($code)) {
-                abort($request->is('api/*') ? 404 : 403, 'Fitur ini tidak tersedia untuk paket atau profil bisnis Anda.');
+                $message = 'Fitur ini tidak tersedia untuk paket atau profil bisnis Anda.';
+
+                // ADR-0008: a signed-in /api/v1 user is told why; the public API stays a 404.
+                if (ApiException::appliesTo($request)) {
+                    throw new ApiException(403, 'capability_unavailable', $message);
+                }
+
+                abort($request->is('api/*') ? 404 : 403, $message);
             }
         }
 

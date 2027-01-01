@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Support\Auth\AccountService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,28 +28,9 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, AccountService $accounts): RedirectResponse
     {
-        $user = $request->user();
-        $data = $request->validated();
-
-        if ($request->file('avatar')) {
-            if ($user->getRawOriginal('avatar')) {
-                Storage::disk('public')->delete($user->getRawOriginal('avatar'));
-            }
-
-            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
-        } else {
-            unset($data['avatar']);
-        }
-
-        $user->fill($data);
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
-
-        $user->save();
+        $accounts->updateProfile($request->user(), $request->validated(), $request->file('avatar'));
 
         return Redirect::route('profile.edit');
     }

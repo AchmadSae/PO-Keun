@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Platform\Billing\TenantSubscriptionNotice;
+use App\Support\Api\ApiException;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,7 +27,7 @@ class EnsureSubscriptionGrants
         }
 
         if ($request->expectsJson() && ! $request->header('X-Inertia')) {
-            abort(Response::HTTP_FORBIDDEN, __('Langganan tidak aktif.'));
+            throw new ApiException(Response::HTTP_FORBIDDEN, 'subscription_inactive', __('Langganan tidak aktif.'));
         }
 
         return redirect()->route('subscription.show');

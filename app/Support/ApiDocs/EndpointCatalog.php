@@ -107,6 +107,8 @@ class EndpointCatalog
             'path' => $path,
             'surface' => $surface,
             'api' => str_starts_with($route->uri(), 'api/'),
+            // The public QR API and webhooks have no session and no CSRF; /api/v1 has both (ADR-0008).
+            'stateless' => str_starts_with($route->uri(), 'api/') && ! str_starts_with($route->uri(), 'api/v1/'),
             'name' => $route->getName(),
             'action' => $class ? class_basename($class).'@'.$action : 'Closure',
             'action_class' => $class,

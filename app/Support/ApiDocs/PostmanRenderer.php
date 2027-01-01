@@ -196,7 +196,7 @@ JS;
     private function headers(array $e): array
     {
         $headers = [];
-        if ($e['response'] === 'inertia' && $e['method'] === 'GET' && ! $e['api']) {
+        if ($e['response'] === 'inertia' && $e['method'] === 'GET' && ! $e['stateless']) {
             $headers['X-Inertia'] = 'true';
             $headers['X-Inertia-Version'] = '{{inertia_version}}';
             $headers['X-Requested-With'] = 'XMLHttpRequest';
@@ -205,7 +205,7 @@ JS;
             $headers['Accept'] = 'application/json';
         }
 
-        if ($e['method'] !== 'GET' && ! $e['api']) {
+        if ($e['method'] !== 'GET' && ! $e['stateless']) {
             $headers['X-XSRF-TOKEN'] = '{{xsrf_token}}';
             $headers['X-Requested-With'] = 'XMLHttpRequest';
         }

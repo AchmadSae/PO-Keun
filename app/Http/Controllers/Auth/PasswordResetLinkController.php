@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Http\Controllers\Controller;
+use App\Support\Auth\AccountService;
 use App\Support\BotGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,7 +15,7 @@ use Inertia\Response;
 class PasswordResetLinkController extends Controller
 {
     public function __construct(
-        private readonly AuditLogService $auditLogService
+        private readonly AccountService $accounts
     ) {}
 
     /**
@@ -43,20 +43,7 @@ class PasswordResetLinkController extends Controller
         // We will send the password reset link to this user. Once we have attempted
         // to send the link, we will examine the response then see the message we
         // need to show to the user. Finally, we'll send out a proper response.
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
-
-        $this->auditLogService->log(
-            event: 'auth.password_reset_requested',
-            module: 'auth',
-            auditable: ['target_label' => $request->email],
-            description: 'Permintaan reset password dikirim.',
-            meta: [
-                'severity' => 'info',
-                'route' => $request->route()?->getName(),
-            ],
-        );
+        $status = $this->accounts->sendResetLink($request);
 
         if ($status == Password::RESET_LINK_SENT) {
             return back()->with('status', __($status));

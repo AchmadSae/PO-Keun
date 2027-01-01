@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Api\ApiException;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +19,7 @@ class EnsurePasswordChanged
 
         if ($user && $user->must_change_password && ! $request->routeIs('profile.*', 'password.update', 'logout')) {
             if ($request->expectsJson()) {
-                abort(Response::HTTP_FORBIDDEN, __('Silakan ganti password sementara Anda terlebih dahulu.'));
+                throw new ApiException(Response::HTTP_FORBIDDEN, 'password_change_required', __('Silakan ganti password sementara Anda terlebih dahulu.'));
             }
 
             return redirect()->route('profile.edit')

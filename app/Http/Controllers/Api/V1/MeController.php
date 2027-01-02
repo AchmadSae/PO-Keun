@@ -37,7 +37,8 @@ class MeController extends Controller
             'active_shift' => $context->activeShift($user->id),
             /** @var array{status: 'trialing'|'active'|'past_due'|'grace'|'suspended'|'cancelled'|'expired'|'none', grants: bool, suspends_at: string|null, invoice: array{number: string, amount: int, due_at: string|null}|null} */
             'subscription' => $context->subscription($user),
-            'store' => $context->storeProfile(),
+            /** @var array{name: string|null, logo: string|null, address: string|null, phone: string|null, email: string|null, website: string|null, city: string|null, timezone: string} */
+            'store' => [...$context->storeProfile(), 'timezone' => $context->timezone()],
             'password_confirmed_until' => $context->passwordConfirmedUntil($request->session()),
         ]]);
     }

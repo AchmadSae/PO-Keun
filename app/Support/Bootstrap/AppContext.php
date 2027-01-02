@@ -59,6 +59,12 @@ class AppContext
         ];
     }
 
+    /** The timezone the store's dates and times are shown in. */
+    public function timezone(): string
+    {
+        return tenant('timezone') ?: config('app.timezone');
+    }
+
     /** P6-03: warning for past_due/grace; the invoice is shown to the account owner only. */
     public function subscriptionWarning(?User $user): ?array
     {

@@ -4,7 +4,7 @@ Untuk pengembang FE: endpoint `/api/v1` yang dipakai tiap layar wireframe, dan k
 
 `tests/Feature/Docs/ApiResponseShapesTest` memeriksa bahwa setiap endpoint di halaman ini memang ada.
 
-**Dipakai semua layar staf:** `GET /api/v1/me` (pengguna, izin, capability, outlet, dan langganan), `POST /api/v1/outlets/switch`, `GET /api/v1/notifications`, dan `POST /api/v1/auth/confirm-password` saat respons 423.
+**Dipakai semua layar staf:** `GET /api/v1/me` (pengguna, izin, capability, outlet, langganan, dan zona waktu toko di `store.timezone`), `POST /api/v1/outlets/switch`, `GET /api/v1/notifications`, dan `POST /api/v1/auth/confirm-password` saat respons 423.
 
 ## Merchant
 
@@ -12,7 +12,7 @@ Untuk pengembang FE: endpoint `/api/v1` yang dipakai tiap layar wireframe, dan k
 |---|---|---|
 | M-01 Masuk | `GET /api/v1/auth/form`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `POST /api/v1/auth/forgot-password`, `POST /api/v1/auth/reset-password`, `PUT /api/v1/auth/password` | |
 | M-02 Setup awal | `GET /api/v1/settings/store`, `GET /api/v1/outlets`, `GET /api/v1/products`, `GET /api/v1/settings/payments`, `GET /api/v1/tables`, `GET /api/v1/users` | Ringkasan kesiapan dalam satu panggilan. Status langkah bisa dihitung dari `meta.total` tiap daftar |
-| M-03 Kerangka aplikasi | `GET /api/v1/me`, `POST /api/v1/outlets/switch`, `GET /api/v1/notifications` | Zona waktu toko: P7-06.10 |
+| M-03 Kerangka aplikasi | `GET /api/v1/me`, `POST /api/v1/outlets/switch`, `GET /api/v1/notifications` | |
 | M-04 Buka shift | `GET /api/v1/pos/context`, `POST /api/v1/cashier-shifts`, `GET /api/v1/cashier-shifts` | |
 | M-05 Kasir F&B | `GET /api/v1/pos/context`, `GET /api/v1/pos/products`, `GET /api/v1/cart`, `POST /api/v1/cart/items`, `PATCH /api/v1/cart/items/{cartItem}`, `DELETE /api/v1/cart/items/{cartItem}`, `POST /api/v1/cart/preview` | Meja, modifier, dan tipe pesanan: P7-07.2. Pajak dan biaya layanan: P7-08.1 |
 | M-06 Pilih modifier | `GET /api/v1/pos/products` | Modifier di kasir: P7-07.2 |

@@ -24472,14 +24472,38 @@
                 "summary": "Masuk",
                 "description": "Ambil `bot_guard_token` dari `GET /api/v1/auth/form`, tunggu minimal 2 detik. Terlalu banyak percobaan: 429 dengan `Retry-After`.\n\n**Akses:** publik  \n**Syarat:** `bot guard`  \n**Route:** `api.v1.auth.login` · `AuthController@login`",
                 "requestBody": {
-                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ApiLoginRequest"
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ApiLoginRequest"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "remember": {
+                                                "type": "boolean",
+                                                "description": "Tetap masuk setelah browser ditutup."
+                                            },
+                                            "bot_guard_token": {
+                                                "type": "string",
+                                                "description": "Isi `bot_guard.token` dari `GET /api/v1/auth/form`; nama kolomnya ada di `bot_guard.token_field`. Wajib bila `bot_guard.enabled`."
+                                            },
+                                            "company_website": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "description": "Jebakan bot, dibiarkan kosong; nama kolomnya ada di `bot_guard.honeypot_field`."
+                                            }
+                                        }
+                                    }
+                                ]
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "200": {
@@ -33374,104 +33398,63 @@
                                                     ]
                                                 },
                                                 "store": {
-                                                    "anyOf": [
-                                                        {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "name": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "logo": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "address": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "phone": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "email": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "website": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                },
-                                                                "city": {
-                                                                    "type": [
-                                                                        "string",
-                                                                        "null"
-                                                                    ]
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "name",
-                                                                "logo",
-                                                                "address",
-                                                                "phone",
-                                                                "email",
-                                                                "website",
-                                                                "city"
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
                                                             ]
                                                         },
-                                                        {
-                                                            "type": "object",
-                                                            "properties": {
-                                                                "name": {
-                                                                    "type": "string",
-                                                                    "const": "Toko Anda"
-                                                                },
-                                                                "logo": {
-                                                                    "type": "null"
-                                                                },
-                                                                "address": {
-                                                                    "type": "string",
-                                                                    "const": ""
-                                                                },
-                                                                "phone": {
-                                                                    "type": "string",
-                                                                    "const": ""
-                                                                },
-                                                                "email": {
-                                                                    "type": "string",
-                                                                    "const": ""
-                                                                },
-                                                                "website": {
-                                                                    "type": "string",
-                                                                    "const": ""
-                                                                },
-                                                                "city": {
-                                                                    "type": "string",
-                                                                    "const": ""
-                                                                }
-                                                            },
-                                                            "required": [
-                                                                "name",
-                                                                "logo",
-                                                                "address",
-                                                                "phone",
-                                                                "email",
-                                                                "website",
-                                                                "city"
+                                                        "logo": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
                                                             ]
+                                                        },
+                                                        "address": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "phone": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "email": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "website": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "city": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "timezone": {
+                                                            "type": "string"
                                                         }
+                                                    },
+                                                    "required": [
+                                                        "name",
+                                                        "logo",
+                                                        "address",
+                                                        "phone",
+                                                        "email",
+                                                        "website",
+                                                        "city",
+                                                        "timezone"
                                                     ]
                                                 },
                                                 "password_confirmed_until": {
@@ -37630,7 +37613,8 @@
                                 ]
                             }
                         }
-                    }
+                    },
+                    "required": true
                 },
                 "responses": {
                     "200": {

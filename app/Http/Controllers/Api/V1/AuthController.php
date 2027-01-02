@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ApiLoginRequest;
 use App\Support\Auth\AccountService;
 use App\Support\BotGuard;
+use Dedoc\Scramble\Attributes\BodyParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,6 +32,9 @@ class AuthController extends Controller
     }
 
     /** Masuk */
+    #[BodyParameter('remember', 'Tetap masuk setelah browser ditutup.', required: false, type: 'bool')]
+    #[BodyParameter('bot_guard_token', 'Isi `bot_guard.token` dari `GET /api/v1/auth/form`; nama kolomnya ada di `bot_guard.token_field`. Wajib bila `bot_guard.enabled`.', required: false, type: 'string')]
+    #[BodyParameter('company_website', 'Jebakan bot, dibiarkan kosong; nama kolomnya ada di `bot_guard.honeypot_field`.', required: false, type: 'string|null')]
     public function login(ApiLoginRequest $request): JsonResponse
     {
         $request->authenticate();

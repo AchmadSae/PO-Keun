@@ -107,6 +107,10 @@ class OpenApiRenderer
 
         $body = $inferred['requestBody'] ?? $this->requestBody($e);
         if ($body) {
+            // Scramble forgets this when an action adds fields with #[BodyParameter].
+            if (isset($this->schemas->build($e['rules'])['required'])) {
+                $body['required'] = true;
+            }
             $operation['requestBody'] = $body;
         }
 

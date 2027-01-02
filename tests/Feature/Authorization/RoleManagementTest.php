@@ -156,7 +156,8 @@ class RoleManagementTest extends TestCase
     private function asAdmin(): static
     {
         $user = User::factory()->create();
-        $user->givePermissionTo(['roles-access', 'roles-create', 'roles-update', 'roles-delete']);
+        // Roles can only get permissions their maker has (#150).
+        $user->givePermissionTo(self::PERMISSIONS);
 
         return $this->withSession($this->recentlyConfirmedSession())->actingAs($user);
     }

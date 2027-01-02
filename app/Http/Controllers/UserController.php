@@ -2,20 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
-use App\Domain\Shared\Capabilities\PlanLimits;
+use App\Http\Controllers\Concerns\FlashesRefusals;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
+use App\Support\Auth\UserService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
-    public function __construct(
-        private readonly AuditLogService $auditLogService
-    ) {}
+    use FlashesRefusals;
+
+    public function __construct(private readonly UserService $users) {}
 
     /**
      * Display a listing of the resource.
@@ -57,41 +56,10 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(UserRequest $request, PlanLimits $planLimits)
+    public function store(UserRequest $request)
     {
-        // The plan caps the number of users (`limits.users`, P6-03); existing users are never removed.
-        $planLimits->ensureWithin('users', User::query()->count(), 'pengguna', 'email');
+        $this->users->create($request->user(), $request->validated(), $request->roles(), $request->file('avatar'), $request->field());
 
-        $avatarPath = null;
-
-        if ($request->file('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
-        }
-
-        // create new user data
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => bcrypt($request->password),
-            'avatar' => $avatarPath,
-        ]);
-
-        // assign role to user
-        $user->assignRole($request->selectedRoles);
-
-        $this->auditLogService->log(
-            event: 'user.created',
-            module: 'users',
-            auditable: $user,
-            description: 'Pengguna baru dibuat.',
-            after: $this->userPayload(
-                $user,
-                $this->auditLogService->roleNames($request->selectedRoles),
-                $avatarPath !== null
-            ),
-        );
-
-        // render view
         return to_route('users.index');
     }
 
@@ -121,96 +89,20 @@ class UserController extends Controller
      */
     public function update(UserRequest $request, User $user)
     {
-        $beforeRoles = $user->roles()->pluck('name')->all();
-        $before = $this->userPayload($user, $beforeRoles, false);
-        $avatarPath = $user->getRawOriginal('avatar');
-        $avatarChanged = false;
+        $this->users->update($request->user(), $user, $request->validated(), $request->roles(), $request->file('avatar'), $request->field());
 
-        if ($request->file('avatar')) {
-            if ($avatarPath) {
-                Storage::disk('public')->delete($avatarPath);
-            }
-
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
-            $avatarChanged = true;
-        }
-
-        // check if user send request password
-        if ($request->password) {
-            // update user data password
-            $user->update([
-                'password' => bcrypt($request->password),
-            ]);
-        }
-
-        // update user data name
-        $user->update([
-            'name' => $request->name,
-            'email' => $request->email,
-            'avatar' => $avatarPath,
-        ]);
-
-        // assign role to user
-        $user->syncRoles($request->selectedRoles);
-
-        $afterRoles = $this->auditLogService->roleNames($request->selectedRoles);
-        $after = $this->userPayload($user->fresh(), $afterRoles, $avatarChanged);
-
-        $this->auditLogService->log(
-            event: 'user.updated',
-            module: 'users',
-            auditable: $user,
-            description: 'Data pengguna diperbarui.',
-            before: $before,
-            after: $after,
-        );
-
-        if ($beforeRoles !== $afterRoles) {
-            $this->auditLogService->log(
-                event: 'user.role_changed',
-                module: 'users',
-                auditable: $user,
-                description: 'Role pengguna diperbarui.',
-                before: ['roles' => array_values($beforeRoles)],
-                after: ['roles' => array_values($afterRoles)],
-            );
-        }
-
-        // render view
         return to_route('users.index');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Remove one user, or a comma separated list of them.
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $ids = explode(',', $id);
-        $users = User::query()->with('roles')->whereIn('id', $ids)->get();
+        return $this->orFlash(function () use ($request, $id) {
+            $this->users->delete($request->user(), array_map('intval', explode(',', $id)));
 
-        foreach ($users as $user) {
-            $this->auditLogService->log(
-                event: 'user.deleted',
-                module: 'users',
-                auditable: $user,
-                description: 'Pengguna dihapus.',
-                before: $this->userPayload($user, $user->roles->pluck('name')->all(), false),
-            );
-        }
-
-        User::whereIn('id', $ids)->delete();
-
-        // render view
-        return back();
-    }
-
-    private function userPayload(User $user, array $roles, bool $avatarChanged): array
-    {
-        return [
-            'name' => $user->name,
-            'email' => $user->email,
-            'avatar_changed' => $avatarChanged,
-            'roles' => array_values($roles),
-        ];
+            return back();
+        });
     }
 }

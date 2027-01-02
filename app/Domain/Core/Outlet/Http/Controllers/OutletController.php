@@ -2,9 +2,9 @@
 
 namespace App\Domain\Core\Outlet\Http\Controllers;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Outlet\Http\Middleware\ResolveCurrentOutlet;
 use App\Domain\Core\Outlet\Http\Requests\OutletRequest;
+use App\Domain\Core\Outlet\Http\Resources\OutletResource;
 use App\Domain\Core\Outlet\Models\Outlet;
 use App\Domain\Core\Outlet\Services\OutletService;
 use App\Http\Controllers\Controller;
@@ -16,10 +16,7 @@ use Inertia\Response;
 
 class OutletController extends Controller
 {
-    public function __construct(
-        private readonly OutletService $outlets,
-        private readonly AuditLogService $auditLogService
-    ) {}
+    public function __construct(private readonly OutletService $outlets) {}
 
     public function index(): Response
     {
@@ -29,7 +26,7 @@ class OutletController extends Controller
                 ->orderByDesc('is_default')
                 ->orderBy('name')
                 ->get()
-                ->map(fn (Outlet $outlet) => $this->transform($outlet)),
+                ->map(fn (Outlet $outlet) => (new OutletResource($outlet))->resolve()),
         ]);
     }
 
@@ -40,15 +37,7 @@ class OutletController extends Controller
 
     public function store(OutletRequest $request): RedirectResponse
     {
-        $outlet = $this->outlets->create($request->attributesForOutlet(), $request->userIds(), $request->user());
-
-        $this->auditLogService->log(
-            event: 'outlet.created',
-            module: 'outlets',
-            auditable: $outlet,
-            description: 'Outlet dibuat.',
-            after: $this->auditPayload($outlet),
-        );
+        $this->outlets->create($request->attributesForOutlet(), $request->userIds() ?? [], $request->user());
 
         return to_route('outlets.index')->with('success', 'Outlet berhasil dibuat.');
     }
@@ -60,33 +49,14 @@ class OutletController extends Controller
 
     public function update(OutletRequest $request, Outlet $outlet): RedirectResponse
     {
-        $before = $this->auditPayload($outlet);
         $this->outlets->update($outlet, $request->attributesForOutlet(), $request->userIds(), $request->user());
-
-        $this->auditLogService->log(
-            event: 'outlet.updated',
-            module: 'outlets',
-            auditable: $outlet,
-            description: 'Outlet diperbarui.',
-            before: $before,
-            after: $this->auditPayload($outlet->fresh()),
-        );
 
         return to_route('outlets.index')->with('success', 'Outlet berhasil diperbarui.');
     }
 
     public function destroy(Outlet $outlet): RedirectResponse
     {
-        $before = $this->auditPayload($outlet);
         $this->outlets->delete($outlet);
-
-        $this->auditLogService->log(
-            event: 'outlet.deleted',
-            module: 'outlets',
-            auditable: $outlet,
-            description: 'Outlet dihapus.',
-            before: $before,
-        );
 
         return to_route('outlets.index')->with('success', 'Outlet berhasil dihapus.');
     }
@@ -105,42 +75,9 @@ class OutletController extends Controller
     private function formPayload(?Outlet $outlet): array
     {
         return [
-            'outlet' => $outlet ? [
-                ...$this->transform($outlet),
-                'user_ids' => $outlet->users()->pluck('users.id')->all(),
-                'profile_histories' => $outlet->profileHistories()->with('changedBy:id,name')->limit(10)->get()
-                    ->map(fn ($history) => [
-                        'from_profile' => $history->from_profile,
-                        'to_profile' => $history->to_profile,
-                        'changed_by' => $history->changedBy?->name,
-                        'changed_at' => optional($history->changed_at)?->toIso8601String(),
-                    ]),
-            ] : null,
+            'outlet' => $outlet ? (new OutletResource($outlet))->detailed()->resolve() : null,
             'users' => User::query()->orderBy('name')->get(['id', 'name', 'email']),
             'profiles' => $this->outlets->enabledProfiles(),
-        ];
-    }
-
-    private function transform(Outlet $outlet): array
-    {
-        return [
-            'id' => $outlet->id,
-            'code' => $outlet->code,
-            'name' => $outlet->name,
-            'address' => $outlet->address,
-            'phone' => $outlet->phone,
-            'business_profile' => $outlet->business_profile,
-            'is_default' => $outlet->is_default,
-            'active' => $outlet->active,
-            'users_count' => $outlet->users_count ?? null,
-        ];
-    }
-
-    private function auditPayload(Outlet $outlet): array
-    {
-        return [
-            ...collect($outlet->only(['code', 'name', 'address', 'phone', 'business_profile', 'is_default', 'active']))->all(),
-            'user_ids' => $outlet->users()->pluck('users.id')->sort()->values()->all(),
         ];
     }
 }

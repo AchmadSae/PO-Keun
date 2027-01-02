@@ -14,9 +14,9 @@ use App\Domain\Core\Customer\Http\Controllers\Api\V1\MemberController;
 use App\Domain\Core\Customer\Http\Controllers\Api\V1\ReceivableController;
 use Illuminate\Support\Facades\Route;
 
-// The POS and the voucher and segment forms choose a customer, also for a user who cannot manage them.
+// The POS, the reports and the voucher and segment forms choose a customer, also for a user who cannot manage them.
 Route::get('customers/options', [CustomerController::class, 'options'])
-    ->middleware('permission:customers-access|transactions-access|customer-vouchers-create|customer-vouchers-update|customer-segments-update')->name('customers.options');
+    ->middleware('permission:customers-access|transactions-access|customer-vouchers-create|customer-vouchers-update|customer-segments-update|reports-access|profits-access')->name('customers.options');
 Route::apiResource('customers', CustomerController::class)
     ->middlewareFor(['index', 'show'], 'permission:customers-access')
     ->middlewareFor('store', 'permission:customers-create')

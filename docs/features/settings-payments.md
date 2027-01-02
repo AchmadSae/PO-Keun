@@ -41,6 +41,8 @@ Mengelola konfigurasi bisnis dan pembayaran yang dipakai aplikasi secara operasi
 
 ## Efek Bisnis Penting
 
+- rahasia gateway tidak pernah dikirim lewat `/api/v1`, hanya status sudah terisi atau belum
+- rahasia yang dikosongkan saat menyimpan tidak mengubah yang tersimpan
 - payment gateway settings memengaruhi checkout
 - bank account aktif memengaruhi transfer manual dan pembayaran finansial lain
 - `APP_URL` yang salah dapat membuat webhook tidak usable

@@ -5,7 +5,6 @@ namespace App\Domain\Core\Audit\Http\Controllers;
 use App\Domain\Core\Audit\Models\AuditLog;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,18 +24,7 @@ class AuditLogController extends Controller
 
         $auditLogs = AuditLog::query()
             ->with('user:id,name,email')
-            ->when($filters['user_id'], fn (Builder $query, $userId) => $query->where('user_id', $userId))
-            ->when($filters['module'], fn (Builder $query, $module) => $query->where('module', $module))
-            ->when($filters['event'], fn (Builder $query, $event) => $query->where('event', $event))
-            ->when($filters['date_from'], fn (Builder $query, $date) => $query->whereDate('created_at', '>=', $date))
-            ->when($filters['date_to'], fn (Builder $query, $date) => $query->whereDate('created_at', '<=', $date))
-            ->when($filters['search'], function (Builder $query, $search) {
-                $query->where(function (Builder $builder) use ($search) {
-                    $builder
-                        ->whereLike('target_label', '%'.$search.'%')
-                        ->orWhereLike('description', '%'.$search.'%');
-                });
-            })
+            ->filter($filters)
             ->latest('created_at')
             ->paginate(15)
             ->withQueryString();

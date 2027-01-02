@@ -2,6 +2,7 @@
 
 namespace App\Domain\Core\Outlet\Services;
 
+use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Cashier\Services\CashierShiftService;
 use App\Domain\Core\Outlet\Models\Outlet;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
@@ -24,7 +25,8 @@ class OutletService
     public function __construct(
         private readonly CashierShiftService $cashierShiftService,
         private readonly CapabilityChecker $capabilities,
-        private readonly PlanLimits $planLimits
+        private readonly PlanLimits $planLimits,
+        private readonly AuditLogService $auditLogService
     ) {}
 
     public function accessibleQuery(User $user): Builder
@@ -111,7 +113,7 @@ class OutletService
             $this->ensureOutletAllowed();
         }
 
-        return DB::transaction(function () use ($attributes, $userIds, $actor) {
+        $outlet = DB::transaction(function () use ($attributes, $userIds, $actor) {
             $outlet = Outlet::create([...$attributes, 'is_default' => false]);
             $outlet->users()->sync($userIds);
 
@@ -121,10 +123,17 @@ class OutletService
 
             return $outlet;
         });
+
+        $this->record('outlet.created', $outlet, 'Outlet dibuat.', null, $this->auditPayload($outlet));
+
+        return $outlet;
     }
 
-    public function update(Outlet $outlet, array $attributes, array $userIds, User $actor): Outlet
+    /** @param int[]|null $userIds null keeps the users of the outlet */
+    public function update(Outlet $outlet, array $attributes, ?array $userIds, User $actor): Outlet
     {
+        $beforeUpdate = $this->auditPayload($outlet);
+
         if ($outlet->is_default && array_key_exists('active', $attributes) && ! $attributes['active']) {
             throw ValidationException::withMessages([
                 'active' => 'Outlet default tidak bisa dinonaktifkan.',
@@ -136,20 +145,24 @@ class OutletService
             $this->ensureOutletAllowed();
         }
 
-        return DB::transaction(function () use ($outlet, $attributes, $userIds, $actor) {
+        DB::transaction(function () use ($outlet, $attributes, $userIds, $actor) {
             $before = $outlet->business_profile;
 
             $outlet->update($attributes);
-            $outlet->users()->sync($userIds);
+            if ($userIds !== null) {
+                $outlet->users()->sync($userIds);
+            }
 
             if ($before !== $outlet->business_profile) {
                 $this->recordProfileChange($outlet, $before, $outlet->business_profile, $actor);
             }
 
             $this->capabilities->forget();
-
-            return $outlet;
         });
+
+        $this->record('outlet.updated', $outlet, 'Outlet diperbarui.', $beforeUpdate, $this->auditPayload($outlet));
+
+        return $outlet;
     }
 
     public function delete(Outlet $outlet): void
@@ -166,7 +179,22 @@ class OutletService
             ]);
         }
 
+        $before = $this->auditPayload($outlet);
         $outlet->delete();
+        $this->record('outlet.deleted', $outlet, 'Outlet dihapus.', $before, null);
+    }
+
+    private function record(string $event, Outlet $outlet, string $description, ?array $before, ?array $after): void
+    {
+        $this->auditLogService->log(event: $event, module: 'outlets', auditable: $outlet, description: $description, before: $before, after: $after);
+    }
+
+    private function auditPayload(Outlet $outlet): array
+    {
+        return [
+            ...$outlet->only(['code', 'name', 'address', 'phone', 'business_profile', 'is_default', 'active']),
+            'user_ids' => $outlet->users()->pluck('users.id')->sort()->values()->all(),
+        ];
     }
 
     private function recordProfileChange(Outlet $outlet, ?string $from, ?string $to, User $actor): void

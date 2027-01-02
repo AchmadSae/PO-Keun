@@ -6,6 +6,9 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 
 | Method | Path | Ringkasan | Akses |
 |---|---|---|---|
+| GET | `/api/v1/audit-logs` | Daftar audit log seluruh toko | login tenant (sesi) · permission `audit-logs-access` · capability `core.reports.view` |
+| GET | `/api/v1/audit-logs/options` | Pilihan filter audit log | login tenant (sesi) · permission `audit-logs-access` · capability `core.reports.view` |
+| GET | `/api/v1/audit-logs/{auditLog}` | Detail audit log, dengan data sebelum dan sesudah | login tenant (sesi) · permission `audit-logs-access` · capability `core.reports.view` |
 | POST | `/api/v1/auth/confirm-password` | Konfirmasi password sebelum aksi sensitif | login tenant (sesi) |
 | POST | `/api/v1/auth/forgot-password` | Minta link reset password; jawabannya sama untuk email yang tidak punya akun | publik · throttle:forgot-password · bot guard |
 | GET | `/api/v1/auth/form` | Data awal form masuk dan lupa password (cookie XSRF-TOKEN dan bot guard) | publik |
@@ -55,13 +58,14 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/customer-vouchers/{customer_voucher}` | Detail voucher pelanggan | login tenant (sesi) · permission `customer-vouchers-access` · capability `core.customer.manage` |
 | POST | `/api/v1/customers` | Tambah pelanggan atau member | login tenant (sesi) · permission `customers-create` · capability `core.customer.manage` |
 | GET | `/api/v1/customers` | Daftar pelanggan | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
-| GET | `/api/v1/customers/options` | Pilihan pelanggan untuk kasir, voucher, dan segmen | login tenant (sesi) · permission `customers-access` · permission `transactions-access` · permission `customer-vouchers-create` · permission `customer-vouchers-update` · permission `customer-segments-update` · capability `core.customer.manage` |
+| GET | `/api/v1/customers/options` | Pilihan pelanggan untuk kasir, voucher, dan segmen | login tenant (sesi) · permission `customers-access` · permission `transactions-access` · permission `customer-vouchers-create` · permission `customer-vouchers-update` · permission `customer-segments-update` · permission `reports-access` · permission `profits-access` · capability `core.customer.manage` |
 | PUT/PATCH | `/api/v1/customers/{customer}` | Ubah pelanggan | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
 | DELETE | `/api/v1/customers/{customer}` | Hapus pelanggan | login tenant (sesi) · permission `customers-delete` · capability `core.customer.manage` |
 | GET | `/api/v1/customers/{customer}` | Detail pelanggan dan segmennya | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
 | GET | `/api/v1/customers/{customer}/history` | Riwayat belanja di outlet aktif, poin, dan voucher | login tenant (sesi) · permission `customers-access` · permission `transactions-access` · capability `core.customer.manage` |
 | PUT | `/api/v1/customers/{customer}/membership` | Aktifkan atau nonaktifkan member | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
 | PUT | `/api/v1/customers/{customer}/segments` | Atur segmen manual pelanggan | login tenant (sesi) · permission `customers-edit` · capability `core.customer.manage` |
+| GET | `/api/v1/dashboard` | Ringkasan dashboard: penjualan, laba, target, produk, stok, pelanggan, dan shift aktif | login tenant (sesi) · permission `dashboard-access` |
 | GET | `/api/v1/documents/payables/{payable}` | Payable | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/documents/receivables/{receivable}` | Receivable | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
 | GET | `/api/v1/documents/transactions/{invoice}/invoice` | Invoice | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
@@ -90,13 +94,20 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/notifications` | Notifikasi stok habis, piutang dan hutang jatuh tempo | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read` | Tandai satu notifikasi stok sudah dibaca | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read-all` | Tandai semua notifikasi stok sudah dibaca | login tenant (sesi) |
+| POST | `/api/v1/outlets` | Tambah outlet | login tenant (sesi) · permission `outlets-create` · capability `core.outlet.manage` |
+| GET | `/api/v1/outlets` | Daftar outlet toko | login tenant (sesi) · permission `outlets-access` · capability `core.outlet.manage` |
+| GET | `/api/v1/outlets/options` | Pilihan pengguna dan profil bisnis untuk form outlet | login tenant (sesi) · permission `outlets-create` · permission `outlets-update` · capability `core.outlet.manage` |
 | POST | `/api/v1/outlets/switch` | Ganti outlet aktif | login tenant (sesi) |
+| PUT/PATCH | `/api/v1/outlets/{outlet}` | Ubah outlet | login tenant (sesi) · permission `outlets-update` · capability `core.outlet.manage` |
+| DELETE | `/api/v1/outlets/{outlet}` | Hapus outlet | login tenant (sesi) · permission `outlets-delete` · capability `core.outlet.manage` |
+| GET | `/api/v1/outlets/{outlet}` | Detail outlet, penggunanya, dan riwayat profil bisnis | login tenant (sesi) · permission `outlets-access` · capability `core.outlet.manage` |
 | POST | `/api/v1/payables` | Catat hutang manual | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/payables` | Daftar hutang | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/payables/bank-accounts` | Rekening untuk membayar hutang | login tenant (sesi) · permission `payables-pay` · capability `core.purchasing.manage` |
 | GET | `/api/v1/payables/supplier-statement` | Rekap hutang satu supplier | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/payables/{payable}` | Detail hutang dan pembayarannya | login tenant (sesi) · permission `payables-access` · capability `core.purchasing.manage` |
 | POST | `/api/v1/payables/{payable}/pay` | Bayar hutang | login tenant (sesi) · permission `payables-pay` · capability `core.purchasing.manage` |
+| GET | `/api/v1/permissions` | Semua izin yang bisa diberikan ke peran | login tenant (sesi) · permission `permissions-access` · permission `roles-access` |
 | GET | `/api/v1/pos/context` | Data layar kasir: kategori, metode pembayaran, rekening, dan ringkasan shift | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/pos/products` | Cari produk di outlet aktif (nama, barcode, atau SKU) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/pos/products/lookup` | Cari satu barang dari kode yang dipindai (produk, varian, atau satuan) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
@@ -155,14 +166,43 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/regions/provinces` | Daftar provinsi | login tenant (sesi) |
 | GET | `/api/v1/regions/regencies` | Daftar kabupaten/kota satu provinsi | login tenant (sesi) |
 | GET | `/api/v1/regions/villages` | Daftar desa/kelurahan satu kecamatan | login tenant (sesi) |
+| GET | `/api/v1/reports/insights` | Wawasan penjualan: jam ramai, produk, margin, kasir, stok, promo, loyalti, dan CRM | login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` |
+| GET | `/api/v1/reports/options` | Pilihan filter laporan | login tenant (sesi) · permission `reports-access` · permission `profits-access` · permission `retail-reports-access` · capability `core.pos.checkout` · capability `core.reports.view` |
+| GET | `/api/v1/reports/profits` | Ringkasan laporan laba | login tenant (sesi) · permission `profits-access` · capability `core.pos.checkout` · capability `core.reports.view` |
+| GET | `/api/v1/reports/profits/transactions` | Transaksi di laporan laba | login tenant (sesi) · permission `profits-access` · capability `core.pos.checkout` · capability `core.reports.view` |
+| GET | `/api/v1/reports/retail` | Ringkasan laporan retail dan perbandingan outlet | login tenant (sesi) · permission `retail-reports-access` · capability `retail.reports.view` |
+| GET | `/api/v1/reports/retail/items` | Penjualan, margin, dan retur per SKU atau varian | login tenant (sesi) · permission `retail-reports-access` · capability `retail.reports.view` |
+| GET | `/api/v1/reports/sales` | Ringkasan laporan penjualan | login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` |
+| GET | `/api/v1/reports/sales/transactions` | Transaksi di laporan penjualan | login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` |
 | POST | `/api/v1/reservations` | Tambah reservasi | login tenant (sesi) · permission `reservations-access` · permission `reservations-create` · capability `fnb.reservation.manage` |
 | GET | `/api/v1/reservations` | Daftar reservasi di outlet aktif | login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` |
 | GET | `/api/v1/reservations/tables` | Pilihan meja untuk reservasi | login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` |
 | PATCH | `/api/v1/reservations/{fnbReservation}/status` | Ubah status reservasi | login tenant (sesi) · permission `reservations-access` · permission `reservations-update` · capability `fnb.reservation.manage` |
+| POST | `/api/v1/roles` | Tambah peran | login tenant (sesi) · permission `roles-create` |
+| GET | `/api/v1/roles` | Daftar peran dan izinnya | login tenant (sesi) · permission `roles-access` |
+| GET | `/api/v1/roles/options` | Pilihan peran untuk form pengguna | login tenant (sesi) · permission `roles-access` · permission `users-create` · permission `users-update` |
+| PUT/PATCH | `/api/v1/roles/{role}` | Ubah peran dan izinnya | login tenant (sesi) · permission `roles-update` |
+| DELETE | `/api/v1/roles/{role}` | Hapus peran | login tenant (sesi) · permission `roles-delete` |
+| GET | `/api/v1/roles/{role}` | Detail peran | login tenant (sesi) · permission `roles-access` |
 | GET | `/api/v1/sales-returns` | Daftar retur penjualan | login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | PATCH | `/api/v1/sales-returns/{salesReturn}` | Ubah draft retur | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | GET | `/api/v1/sales-returns/{salesReturn}` | Detail retur dan transaksi asalnya | login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/sales-returns/{salesReturn}/complete` | Selesaikan retur: stok kembali dan uang atau kredit dicatat | login tenant (sesi) · permission `sales-returns-complete` · capability `core.pos.checkout` · capability `core.returns.manage` · shift kasir aktif |
+| POST | `/api/v1/settings/bank-accounts` | Tambah rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| GET | `/api/v1/settings/bank-accounts` | Daftar rekening bank, sesuai urutan tampil | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
+| PUT | `/api/v1/settings/bank-accounts/order` | Atur urutan tampil rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PUT | `/api/v1/settings/bank-accounts/{bankAccount}` | Ubah rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| DELETE | `/api/v1/settings/bank-accounts/{bankAccount}` | Hapus rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| GET | `/api/v1/settings/bank-accounts/{bankAccount}` | Detail rekening bank | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
+| PATCH | `/api/v1/settings/bank-accounts/{bankAccount}/toggle` | Aktifkan atau nonaktifkan rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PUT | `/api/v1/settings/loyalty` | Ubah pengaturan loyalti dan hitung ulang tier member | login tenant (sesi) · permission `settings-update` |
+| GET | `/api/v1/settings/loyalty` | Pengaturan loyalti | login tenant (sesi) · permission `settings-access` |
+| PUT | `/api/v1/settings/payments` | Ubah pengaturan pembayaran | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| GET | `/api/v1/settings/payments` | Pengaturan pembayaran, tanpa rahasia gateway | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
+| PUT | `/api/v1/settings/store` | Ubah profil toko | login tenant (sesi) · permission `settings-update` |
+| GET | `/api/v1/settings/store` | Profil toko | login tenant (sesi) · permission `settings-access` |
+| PUT | `/api/v1/settings/target` | Ubah target penjualan bulanan | login tenant (sesi) · permission `settings-update` |
+| GET | `/api/v1/settings/target` | Target penjualan bulanan | login tenant (sesi) · permission `settings-access` |
 | GET | `/api/v1/stock-mutations` | Riwayat mutasi stok outlet aktif | login tenant (sesi) · permission `stock-mutations-access` · capability `core.inventory.manage` |
 | POST | `/api/v1/stock-opnames` | Mulai stock opname | login tenant (sesi) · permission `stock-opnames-create` · capability `core.inventory.manage` |
 | GET | `/api/v1/stock-opnames` | Daftar stock opname outlet aktif | login tenant (sesi) · permission `stock-opnames-access` · capability `core.inventory.manage` |
@@ -178,6 +218,7 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/stock-transfers/{stockTransfer}/cancel` | Batalkan transfer yang belum dikirim | login tenant (sesi) · permission `stock-transfers-cancel` · capability `core.inventory.manage` |
 | POST | `/api/v1/stock-transfers/{stockTransfer}/receive` | Terima transfer: stok masuk ke outlet tujuan | login tenant (sesi) · permission `stock-transfers-receive` · capability `core.inventory.manage` |
 | POST | `/api/v1/stock-transfers/{stockTransfer}/send` | Kirim transfer: stok keluar dari outlet asal | login tenant (sesi) · permission `stock-transfers-send` · capability `core.inventory.manage` |
+| GET | `/api/v1/subscription` | Status langganan toko dan batas paketnya | login tenant (sesi) |
 | POST | `/api/v1/supplier-returns` | Buat retur supplier | login tenant (sesi) · permission `supplier-returns-create` · capability `core.purchasing.manage` |
 | GET | `/api/v1/supplier-returns` | Daftar retur supplier outlet aktif | login tenant (sesi) · permission `supplier-returns-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/supplier-returns/{supplierReturn}` | Detail retur supplier | login tenant (sesi) · permission `supplier-returns-access` · capability `core.purchasing.manage` |
@@ -202,6 +243,50 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/transactions/{transaction}/exchange-products` | Cari barang pengganti untuk tukar barang (profil retail_store) | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/transactions/{transaction}/sales-returns` | Buat draft retur atau tukar barang | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/transactions/{transaction}/share-campaign` | Bagikan invoice transaksi lewat WhatsApp | login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` |
+| POST | `/api/v1/users` | Tambah pengguna | login tenant (sesi) · permission `users-create` |
+| GET | `/api/v1/users` | Daftar pengguna | login tenant (sesi) · permission `users-access` |
+| PUT/PATCH | `/api/v1/users/{user}` | Ubah pengguna | login tenant (sesi) · permission `users-update` |
+| DELETE | `/api/v1/users/{user}` | Hapus pengguna | login tenant (sesi) · permission `users-delete` |
+| GET | `/api/v1/users/{user}` | Detail pengguna | login tenant (sesi) · permission `users-access` |
+
+## GET /api/v1/audit-logs
+
+Daftar audit log seluruh toko
+
+- **URL:** `{tenant_url}/api/v1/audit-logs`
+- **Route:** `api.v1.audit-logs.index` · `AuditLogController@index`
+- **Akses:** login tenant (sesi) · permission `audit-logs-access` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Catatan seluruh toko, bukan per outlet.
+
+| Field | Aturan |
+|---|---|
+| `date_from` | nullable, date_format:Y-m-d |
+| `date_to` | nullable, date_format:Y-m-d, after_or_equal:date_from |
+| `event` | nullable, string, max:100 |
+| `module` | nullable, string, max:100 |
+| `search` | nullable, string, max:255 |
+| `user_id` | nullable, integer |
+
+## GET /api/v1/audit-logs/options
+
+Pilihan filter audit log
+
+- **URL:** `{tenant_url}/api/v1/audit-logs/options`
+- **Route:** `api.v1.audit-logs.options` · `AuditLogController@options`
+- **Akses:** login tenant (sesi) · permission `audit-logs-access` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/audit-logs/{auditLog}
+
+Detail audit log, dengan data sebelum dan sesudah
+
+- **URL:** `{tenant_url}/api/v1/audit-logs/{auditLog}`
+- **Route:** `api.v1.audit-logs.show` · `AuditLogController@show`
+- **Akses:** login tenant (sesi) · permission `audit-logs-access` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `auditLog`
 
 ## POST /api/v1/auth/confirm-password
 
@@ -1166,7 +1251,7 @@ Pilihan pelanggan untuk kasir, voucher, dan segmen
 
 - **URL:** `{tenant_url}/api/v1/customers/options`
 - **Route:** `api.v1.customers.options` · `CustomerController@options`
-- **Akses:** login tenant (sesi) · permission `customers-access` · permission `transactions-access` · permission `customer-vouchers-create` · permission `customer-vouchers-update` · permission `customer-segments-update` · capability `core.customer.manage` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `customers-access` · permission `transactions-access` · permission `customer-vouchers-create` · permission `customer-vouchers-update` · permission `customer-segments-update` · permission `reports-access` · permission `profits-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 
 Data ringkas untuk memilih pelanggan, juga untuk kasir tanpa izin daftar pelanggan.
@@ -1302,6 +1387,22 @@ Contoh body (JSON):
     ]
 }
 ```
+
+## GET /api/v1/dashboard
+
+Ringkasan dashboard: penjualan, laba, target, produk, stok, pelanggan, dan shift aktif
+
+- **URL:** `{tenant_url}/api/v1/dashboard`
+- **Route:** `api.v1.dashboard` · `DashboardController@__invoke`
+- **Akses:** login tenant (sesi) · permission `dashboard-access` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Angka outlet aktif. `outlet=all` hanya berlaku untuk super-admin; untuk pengguna lain diabaikan.
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `outlet` | nullable, in:all |
 
 ## GET /api/v1/documents/payables/{payable}
 
@@ -1737,6 +1838,63 @@ Tandai semua notifikasi stok sudah dibaca
 - **Akses:** login tenant (sesi) · email terverifikasi · langganan aktif
 - **Respon:** lihat controller
 
+## POST /api/v1/outlets
+
+Tambah outlet
+
+- **URL:** `{tenant_url}/api/v1/outlets`
+- **Route:** `api.v1.outlets.store` · `OutletController@store`
+- **Akses:** login tenant (sesi) · permission `outlets-create` · capability `core.outlet.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `OutletRequest`
+
+422 pada `name` bila batas outlet paket tercapai.
+
+| Field | Aturan |
+|---|---|
+| `active` | boolean |
+| `address` | nullable, string, max:1000 |
+| `business_profile` | nullable, string, Rule::in(app(OutletService::class)->enabledProfiles()) |
+| `code` | required, string, max:32, alpha_dash, Rule::unique('outlets', 'code')->ignore($outlet?->id) |
+| `name` | required, string, max:255 |
+| `phone` | nullable, string, max:32 |
+| `user_ids` | nullable, array |
+| `user_ids.*` | integer, exists:users,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "active": true,
+    "address": null,
+    "business_profile": null,
+    "code": "TEST-001",
+    "name": "Contoh Name",
+    "phone": null,
+    "user_ids": [
+        "{{user}}"
+    ]
+}
+```
+
+## GET /api/v1/outlets
+
+Daftar outlet toko
+
+- **URL:** `{tenant_url}/api/v1/outlets`
+- **Route:** `api.v1.outlets.index` · `OutletController@index`
+- **Akses:** login tenant (sesi) · permission `outlets-access` · capability `core.outlet.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/outlets/options
+
+Pilihan pengguna dan profil bisnis untuk form outlet
+
+- **URL:** `{tenant_url}/api/v1/outlets/options`
+- **Route:** `api.v1.outlets.options` · `OutletController@options`
+- **Akses:** login tenant (sesi) · permission `outlets-create` · permission `outlets-update` · capability `core.outlet.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
 ## POST /api/v1/outlets/switch
 
 Ganti outlet aktif
@@ -1757,6 +1915,66 @@ Contoh body (JSON):
     "outlet_id": 1
 }
 ```
+
+## PUT|PATCH /api/v1/outlets/{outlet}
+
+Ubah outlet
+
+- **URL:** `{tenant_url}/api/v1/outlets/{outlet}`
+- **Route:** `api.v1.outlets.update` · `OutletController@update`
+- **Akses:** login tenant (sesi) · permission `outlets-update` · capability `core.outlet.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `outlet`
+- **Validasi:** `OutletRequest`
+
+`user_ids` dan `active` yang tidak dikirim tidak berubah; `business_profile` yang tidak dikirim kembali mengikuti profil toko.
+
+| Field | Aturan |
+|---|---|
+| `active` | boolean |
+| `address` | nullable, string, max:1000 |
+| `business_profile` | nullable, string, Rule::in(app(OutletService::class)->enabledProfiles()) |
+| `code` | required, string, max:32, alpha_dash, Rule::unique('outlets', 'code')->ignore($outlet?->id) |
+| `name` | required, string, max:255 |
+| `phone` | nullable, string, max:32 |
+| `user_ids` | nullable, array |
+| `user_ids.*` | integer, exists:users,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "active": true,
+    "address": null,
+    "business_profile": null,
+    "code": "TEST-001",
+    "name": "Contoh Name",
+    "phone": null,
+    "user_ids": [
+        "{{user}}"
+    ]
+}
+```
+
+## DELETE /api/v1/outlets/{outlet}
+
+Hapus outlet
+
+- **URL:** `{tenant_url}/api/v1/outlets/{outlet}`
+- **Route:** `api.v1.outlets.destroy` · `OutletController@destroy`
+- **Akses:** login tenant (sesi) · permission `outlets-delete` · capability `core.outlet.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `outlet`
+
+## GET /api/v1/outlets/{outlet}
+
+Detail outlet, penggunanya, dan riwayat profil bisnis
+
+- **URL:** `{tenant_url}/api/v1/outlets/{outlet}`
+- **Route:** `api.v1.outlets.show` · `OutletController@show`
+- **Akses:** login tenant (sesi) · permission `outlets-access` · capability `core.outlet.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `outlet`
 
 ## POST /api/v1/payables
 
@@ -1871,6 +2089,21 @@ Contoh body (JSON):
     "paid_at": "2027-06-30"
 }
 ```
+
+## GET /api/v1/permissions
+
+Semua izin yang bisa diberikan ke peran
+
+- **URL:** `{tenant_url}/api/v1/permissions`
+- **Route:** `api.v1.permissions.index` · `RoleController@permissions`
+- **Akses:** login tenant (sesi) · permission `permissions-access` · permission `roles-access` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Semua izin tanpa halaman, untuk form peran.
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
 
 ## GET /api/v1/pos/context
 
@@ -3087,6 +3320,173 @@ Daftar desa/kelurahan satu kecamatan
 |---|---|
 | `district_id` | required, string |
 
+## GET /api/v1/reports/insights
+
+Wawasan penjualan: jam ramai, produk, margin, kasir, stok, promo, loyalti, dan CRM
+
+- **URL:** `{tenant_url}/api/v1/reports/insights`
+- **Route:** `api.v1.reports.insights` · `ReportController@insights`
+- **Akses:** login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Validasi:** `ReportRequest`
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `cashier_id` | nullable, integer |
+| `category_id` | nullable, integer |
+| `customer_id` | nullable, integer |
+| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |
+| `invoice` | nullable, string, max:100 |
+| `outlet` | nullable, in:all |
+| `search` | nullable, string, max:255 |
+| `start_date` | nullable, date_format:Y-m-d |
+
+## GET /api/v1/reports/options
+
+Pilihan filter laporan
+
+- **URL:** `{tenant_url}/api/v1/reports/options`
+- **Route:** `api.v1.reports.options` · `ReportController@options`
+- **Akses:** login tenant (sesi) · permission `reports-access` · permission `profits-access` · permission `retail-reports-access` · capability `core.pos.checkout` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## GET /api/v1/reports/profits
+
+Ringkasan laporan laba
+
+- **URL:** `{tenant_url}/api/v1/reports/profits`
+- **Route:** `api.v1.reports.profits` · `ReportController@profits`
+- **Akses:** login tenant (sesi) · permission `profits-access` · capability `core.pos.checkout` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Validasi:** `ReportRequest`
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `cashier_id` | nullable, integer |
+| `category_id` | nullable, integer |
+| `customer_id` | nullable, integer |
+| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |
+| `invoice` | nullable, string, max:100 |
+| `outlet` | nullable, in:all |
+| `search` | nullable, string, max:255 |
+| `start_date` | nullable, date_format:Y-m-d |
+
+## GET /api/v1/reports/profits/transactions
+
+Transaksi di laporan laba
+
+- **URL:** `{tenant_url}/api/v1/reports/profits/transactions`
+- **Route:** `api.v1.reports.profits.transactions` · `ReportController@profitTransactions`
+- **Akses:** login tenant (sesi) · permission `profits-access` · capability `core.pos.checkout` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `ReportRequest`
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `cashier_id` | nullable, integer |
+| `category_id` | nullable, integer |
+| `customer_id` | nullable, integer |
+| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |
+| `invoice` | nullable, string, max:100 |
+| `outlet` | nullable, in:all |
+| `search` | nullable, string, max:255 |
+| `start_date` | nullable, date_format:Y-m-d |
+
+## GET /api/v1/reports/retail
+
+Ringkasan laporan retail dan perbandingan outlet
+
+- **URL:** `{tenant_url}/api/v1/reports/retail`
+- **Route:** `api.v1.reports.retail.show` · `RetailReportController@show`
+- **Akses:** login tenant (sesi) · permission `retail-reports-access` · capability `retail.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Validasi:** `ReportRequest`
+
+`outlet_comparison` hanya terisi dengan `outlet=all`.
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `cashier_id` | nullable, integer |
+| `category_id` | nullable, integer |
+| `customer_id` | nullable, integer |
+| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |
+| `invoice` | nullable, string, max:100 |
+| `outlet` | nullable, in:all |
+| `search` | nullable, string, max:255 |
+| `start_date` | nullable, date_format:Y-m-d |
+
+## GET /api/v1/reports/retail/items
+
+Penjualan, margin, dan retur per SKU atau varian
+
+- **URL:** `{tenant_url}/api/v1/reports/retail/items`
+- **Route:** `api.v1.reports.retail.items` · `RetailReportController@items`
+- **Akses:** login tenant (sesi) · permission `retail-reports-access` · capability `retail.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Validasi:** `ReportRequest`
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `cashier_id` | nullable, integer |
+| `category_id` | nullable, integer |
+| `customer_id` | nullable, integer |
+| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |
+| `invoice` | nullable, string, max:100 |
+| `outlet` | nullable, in:all |
+| `search` | nullable, string, max:255 |
+| `start_date` | nullable, date_format:Y-m-d |
+
+## GET /api/v1/reports/sales
+
+Ringkasan laporan penjualan
+
+- **URL:** `{tenant_url}/api/v1/reports/sales`
+- **Route:** `api.v1.reports.sales` · `ReportController@sales`
+- **Akses:** login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Validasi:** `ReportRequest`
+
+Menghitung penjualan lunas dan bayar nanti di outlet aktif. `outlet=all` hanya berlaku untuk super-admin; untuk pengguna lain diabaikan.
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `cashier_id` | nullable, integer |
+| `category_id` | nullable, integer |
+| `customer_id` | nullable, integer |
+| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |
+| `invoice` | nullable, string, max:100 |
+| `outlet` | nullable, in:all |
+| `search` | nullable, string, max:255 |
+| `start_date` | nullable, date_format:Y-m-d |
+
+## GET /api/v1/reports/sales/transactions
+
+Transaksi di laporan penjualan
+
+- **URL:** `{tenant_url}/api/v1/reports/sales/transactions`
+- **Route:** `api.v1.reports.sales.transactions` · `ReportController@salesTransactions`
+- **Akses:** login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `ReportRequest`
+
+| Field | Aturan |
+|---|---|
+| `business_profile` | nullable, string, max:50 |
+| `cashier_id` | nullable, integer |
+| `category_id` | nullable, integer |
+| `customer_id` | nullable, integer |
+| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |
+| `invoice` | nullable, string, max:100 |
+| `outlet` | nullable, in:all |
+| `search` | nullable, string, max:255 |
+| `start_date` | nullable, date_format:Y-m-d |
+
 ## POST /api/v1/reservations
 
 Tambah reservasi
@@ -3167,6 +3567,103 @@ Contoh body (JSON):
     "status": "booked"
 }
 ```
+
+## POST /api/v1/roles
+
+Tambah peran
+
+- **URL:** `{tenant_url}/api/v1/roles`
+- **Route:** `api.v1.roles.store` · `RoleController@store`
+- **Akses:** login tenant (sesi) · permission `roles-create` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `RoleRequest`
+
+`permissions` berisi nama atau id izin. Selain super-admin, pengguna hanya bisa memberi izin yang ia miliki (422).
+
+| Field | Aturan |
+|---|---|
+| `"{$this->field}.*"` | required, (closure) |
+| `$this->field` | present, array |
+| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |
+
+Contoh body (JSON):
+
+```json
+{
+    "name": "Contoh Name"
+}
+```
+
+## GET /api/v1/roles
+
+Daftar peran dan izinnya
+
+- **URL:** `{tenant_url}/api/v1/roles`
+- **Route:** `api.v1.roles.index` · `RoleController@index`
+- **Akses:** login tenant (sesi) · permission `roles-access` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## GET /api/v1/roles/options
+
+Pilihan peran untuk form pengguna
+
+- **URL:** `{tenant_url}/api/v1/roles/options`
+- **Route:** `api.v1.roles.options` · `RoleController@options`
+- **Akses:** login tenant (sesi) · permission `roles-access` · permission `users-create` · permission `users-update` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## PUT|PATCH /api/v1/roles/{role}
+
+Ubah peran dan izinnya
+
+- **URL:** `{tenant_url}/api/v1/roles/{role}`
+- **Route:** `api.v1.roles.update` · `RoleController@update`
+- **Akses:** login tenant (sesi) · permission `roles-update` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `role`
+- **Validasi:** `RoleRequest`
+
+Mengganti semua izin peran. Izin baru harus dimiliki pengguna; izin yang sudah ada boleh tetap. Peran `super-admin`: 403.
+
+| Field | Aturan |
+|---|---|
+| `"{$this->field}.*"` | required, (closure) |
+| `$this->field` | present, array |
+| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |
+
+Contoh body (JSON):
+
+```json
+{
+    "name": "Contoh Name"
+}
+```
+
+## DELETE /api/v1/roles/{role}
+
+Hapus peran
+
+- **URL:** `{tenant_url}/api/v1/roles/{role}`
+- **Route:** `api.v1.roles.destroy` · `RoleController@destroy`
+- **Akses:** login tenant (sesi) · permission `roles-delete` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `role`
+
+422 bila peran masih dipakai pengguna. Peran `super-admin`: 403.
+
+## GET /api/v1/roles/{role}
+
+Detail peran
+
+- **URL:** `{tenant_url}/api/v1/roles/{role}`
+- **Route:** `api.v1.roles.show` · `RoleController@show`
+- **Akses:** login tenant (sesi) · permission `roles-access` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `role`
 
 ## GET /api/v1/sales-returns
 
@@ -3253,6 +3750,317 @@ Selesaikan retur: stok kembali dan uang atau kredit dicatat
 - **Akses:** login tenant (sesi) · permission `sales-returns-complete` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif · shift kasir aktif
 - **Respon:** lihat controller
 - **Parameter path:** `salesReturn`
+
+## POST /api/v1/settings/bank-accounts
+
+Tambah rekening bank
+
+- **URL:** `{tenant_url}/api/v1/settings/bank-accounts`
+- **Route:** `api.v1.settings.bank-accounts.store` · `BankAccountController@store`
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `BankAccountRequest`
+
+`is_active` bawaan `true`. `logo` opsional (gambar, maksimal 1 MB, multipart).
+
+| Field | Aturan |
+|---|---|
+| `account_name` | required, string, max:100 |
+| `account_number` | required, string, max:50 |
+| `bank_name` | required, string, max:100 |
+| `is_active` | nullable, boolean |
+| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |
+
+Contoh body (JSON):
+
+```json
+{
+    "account_name": "Contoh Account Name",
+    "account_number": "TEST-001",
+    "bank_name": "Contoh Bank Name",
+    "is_active": null,
+    "logo": null
+}
+```
+
+## GET /api/v1/settings/bank-accounts
+
+Daftar rekening bank, sesuai urutan tampil
+
+- **URL:** `{tenant_url}/api/v1/settings/bank-accounts`
+- **Route:** `api.v1.settings.bank-accounts.index` · `BankAccountController@index`
+- **Akses:** login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## PUT /api/v1/settings/bank-accounts/order
+
+Atur urutan tampil rekening bank
+
+- **URL:** `{tenant_url}/api/v1/settings/bank-accounts/order`
+- **Route:** `api.v1.settings.bank-accounts.order` · `BankAccountController@reorder`
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+
+| Field | Aturan |
+|---|---|
+| `order` | required, array |
+| `order.*` | integer, distinct, exists:bank_accounts,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "order": [
+        "{{bank_account}}"
+    ]
+}
+```
+
+## PUT /api/v1/settings/bank-accounts/{bankAccount}
+
+Ubah rekening bank
+
+- **URL:** `{tenant_url}/api/v1/settings/bank-accounts/{bankAccount}`
+- **Route:** `api.v1.settings.bank-accounts.update` · `BankAccountController@update`
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `bankAccount`
+- **Validasi:** `BankAccountRequest`
+
+`is_active` dan `logo` yang tidak dikirim tidak berubah. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.
+
+| Field | Aturan |
+|---|---|
+| `account_name` | required, string, max:100 |
+| `account_number` | required, string, max:50 |
+| `bank_name` | required, string, max:100 |
+| `is_active` | nullable, boolean |
+| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |
+
+Contoh body (JSON):
+
+```json
+{
+    "account_name": "Contoh Account Name",
+    "account_number": "TEST-001",
+    "bank_name": "Contoh Bank Name",
+    "is_active": null,
+    "logo": null
+}
+```
+
+## DELETE /api/v1/settings/bank-accounts/{bankAccount}
+
+Hapus rekening bank
+
+- **URL:** `{tenant_url}/api/v1/settings/bank-accounts/{bankAccount}`
+- **Route:** `api.v1.settings.bank-accounts.destroy` · `BankAccountController@destroy`
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `bankAccount`
+
+422 bila rekening sudah dipakai di transaksi; nonaktifkan saja.
+
+## GET /api/v1/settings/bank-accounts/{bankAccount}
+
+Detail rekening bank
+
+- **URL:** `{tenant_url}/api/v1/settings/bank-accounts/{bankAccount}`
+- **Route:** `api.v1.settings.bank-accounts.show` · `BankAccountController@show`
+- **Akses:** login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `bankAccount`
+
+## PATCH /api/v1/settings/bank-accounts/{bankAccount}/toggle
+
+Aktifkan atau nonaktifkan rekening bank
+
+- **URL:** `{tenant_url}/api/v1/settings/bank-accounts/{bankAccount}/toggle`
+- **Route:** `api.v1.settings.bank-accounts.toggle` · `BankAccountController@toggle`
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `bankAccount`
+
+## PUT /api/v1/settings/loyalty
+
+Ubah pengaturan loyalti dan hitung ulang tier member
+
+- **URL:** `{tenant_url}/api/v1/settings/loyalty`
+- **Route:** `api.v1.settings.loyalty.update` · `SettingController@updateLoyalty`
+- **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `LoyaltySettingsRequest`
+
+Nilai `tiers` harus berurutan dari `regular` ke `platinum`. Tier semua member dihitung ulang.
+
+| Field | Aturan |
+|---|---|
+| `earn_rate_amount` | required, integer, min:1 |
+| `enable_earn` | required, boolean |
+| `enable_redeem` | required, boolean |
+| `redeem_point_value` | required, integer, min:1 |
+| `tiers` | required, array |
+| `tiers.gold` | required, integer, min:0 |
+| `tiers.platinum` | required, integer, min:0 |
+| `tiers.regular` | required, integer, min:0 |
+| `tiers.silver` | required, integer, min:0 |
+
+Contoh body (JSON):
+
+```json
+{
+    "earn_rate_amount": 1,
+    "enable_earn": true,
+    "enable_redeem": true,
+    "redeem_point_value": 1,
+    "tiers": {
+        "gold": 1,
+        "platinum": 1,
+        "regular": 1,
+        "silver": 1
+    }
+}
+```
+
+## GET /api/v1/settings/loyalty
+
+Pengaturan loyalti
+
+- **URL:** `{tenant_url}/api/v1/settings/loyalty`
+- **Route:** `api.v1.settings.loyalty` · `SettingController@loyalty`
+- **Akses:** login tenant (sesi) · permission `settings-access` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## PUT /api/v1/settings/payments
+
+Ubah pengaturan pembayaran
+
+- **URL:** `{tenant_url}/api/v1/settings/payments`
+- **Route:** `api.v1.settings.payments.update` · `PaymentSettingController@update`
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `PaymentSettingRequest`
+
+Rahasia yang kosong atau tidak dikirim tidak mengubah yang tersimpan. Rahasia dengan `managed_by_environment: true` tidak bisa diubah di sini.
+
+| Field | Aturan |
+|---|---|
+| `bank_transfer_enabled` | boolean |
+| `default_gateway` | required, in:cash,bank_transfer,midtrans,xendit |
+| `midtrans_client_key` | nullable, string |
+| `midtrans_enabled` | boolean |
+| `midtrans_production` | boolean |
+| `midtrans_server_key` | nullable, string |
+| `xendit_callback_token` | nullable, string, max:255 |
+| `xendit_enabled` | boolean |
+| `xendit_production` | boolean |
+| `xendit_public_key` | nullable, string |
+| `xendit_secret_key` | nullable, string |
+
+Contoh body (JSON):
+
+```json
+{
+    "bank_transfer_enabled": true,
+    "default_gateway": "cash",
+    "midtrans_client_key": null,
+    "midtrans_enabled": true,
+    "midtrans_production": true,
+    "midtrans_server_key": null,
+    "xendit_callback_token": null,
+    "xendit_enabled": true,
+    "xendit_production": true,
+    "xendit_public_key": null,
+    "xendit_secret_key": null
+}
+```
+
+## GET /api/v1/settings/payments
+
+Pengaturan pembayaran, tanpa rahasia gateway
+
+- **URL:** `{tenant_url}/api/v1/settings/payments`
+- **Route:** `api.v1.settings.payments` · `PaymentSettingController@show`
+- **Akses:** login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+
+Rahasia gateway (`midtrans_server_key`, `xendit_secret_key`, `xendit_callback_token`) tidak pernah dikirim; `secrets` hanya menyebut sudah terisi atau belum.
+
+## PUT /api/v1/settings/store
+
+Ubah profil toko
+
+- **URL:** `{tenant_url}/api/v1/settings/store`
+- **Route:** `api.v1.settings.store.update` · `SettingController@updateStoreProfile`
+- **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `StoreProfileRequest`
+
+`store_logo` opsional (gambar, maksimal 2 MB); tanpa `store_logo`, logo lama dipertahankan. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.
+
+| Field | Aturan |
+|---|---|
+| `store_address` | required, string, max:500 |
+| `store_city` | nullable, string, max:255 |
+| `store_email` | nullable, email, max:255 |
+| `store_logo` | nullable, image, max:2048 |
+| `store_name` | required, string, max:255 |
+| `store_phone` | nullable, string, max:50 |
+| `store_website` | nullable, string, max:255 |
+
+Contoh body (JSON):
+
+```json
+{
+    "store_address": "contoh",
+    "store_city": null,
+    "store_email": null,
+    "store_logo": null,
+    "store_name": "Contoh Store Name",
+    "store_phone": null,
+    "store_website": null
+}
+```
+
+## GET /api/v1/settings/store
+
+Profil toko
+
+- **URL:** `{tenant_url}/api/v1/settings/store`
+- **Route:** `api.v1.settings.store` · `SettingController@storeProfile`
+- **Akses:** login tenant (sesi) · permission `settings-access` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## PUT /api/v1/settings/target
+
+Ubah target penjualan bulanan
+
+- **URL:** `{tenant_url}/api/v1/settings/target`
+- **Route:** `api.v1.settings.target.update` · `SettingController@updateTarget`
+- **Akses:** login tenant (sesi) · permission `settings-update` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `SalesTargetRequest`
+
+| Field | Aturan |
+|---|---|
+| `monthly_sales_target` | required, numeric, min:0 |
+
+Contoh body (JSON):
+
+```json
+{
+    "monthly_sales_target": 1000
+}
+```
+
+## GET /api/v1/settings/target
+
+Target penjualan bulanan
+
+- **URL:** `{tenant_url}/api/v1/settings/target`
+- **Route:** `api.v1.settings.target` · `SettingController@target`
+- **Akses:** login tenant (sesi) · permission `settings-access` · email terverifikasi · langganan aktif
+- **Respon:** JSON
 
 ## GET /api/v1/stock-mutations
 
@@ -3506,6 +4314,17 @@ Kirim transfer: stok keluar dari outlet asal
 - **Parameter path:** `stockTransfer`
 
 Hanya dari outlet asal (403 dari outlet tujuan). Stok outlet asal tidak cukup: 422.
+
+## GET /api/v1/subscription
+
+Status langganan toko dan batas paketnya
+
+- **URL:** `{tenant_url}/api/v1/subscription`
+- **Route:** `api.v1.subscription.show` · `SubscriptionController@__invoke`
+- **Akses:** login tenant (sesi) · email terverifikasi
+- **Respon:** JSON
+
+Bisa dibuka tanpa langganan aktif. `invoice` hanya untuk super-admin. `limits` null berarti tanpa batas.
 
 ## POST /api/v1/supplier-returns
 
@@ -3940,3 +4759,105 @@ Bagikan invoice transaksi lewat WhatsApp
 - **Akses:** login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** lihat controller
 - **Parameter path:** `transaction`
+
+## POST /api/v1/users
+
+Tambah pengguna
+
+- **URL:** `{tenant_url}/api/v1/users`
+- **Route:** `api.v1.users.store` · `UserController@store`
+- **Akses:** login tenant (sesi) · permission `users-create` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `UserRequest`
+
+`roles` berisi nama peran. 422 pada `email` bila batas pengguna paket tercapai. Hanya super-admin yang bisa memberi peran `super-admin`; izin di peran baru harus dimiliki pemberinya.
+
+| Field | Aturan |
+|---|---|
+| `"{$this->field}.*"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |
+| `$this->field` | required, array, min:1 |
+| `avatar` | nullable, image, max:2048 |
+| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |
+| `name` | required, string, max:255 |
+| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |
+
+Contoh body (JSON):
+
+```json
+{
+    "avatar": null,
+    "email": "user@example.test",
+    "name": "Contoh Name",
+    "password": "Password123!",
+    "password_confirmation": "Password123!"
+}
+```
+
+## GET /api/v1/users
+
+Daftar pengguna
+
+- **URL:** `{tenant_url}/api/v1/users`
+- **Route:** `api.v1.users.index` · `UserController@index`
+- **Akses:** login tenant (sesi) · permission `users-access` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## PUT|PATCH /api/v1/users/{user}
+
+Ubah pengguna
+
+- **URL:** `{tenant_url}/api/v1/users/{user}`
+- **Route:** `api.v1.users.update` · `UserController@update`
+- **Akses:** login tenant (sesi) · permission `users-update` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `user`
+- **Validasi:** `UserRequest`
+
+`password` opsional. Super-admin hanya bisa diubah super-admin (403), dan super-admin terakhir tidak bisa diturunkan (422). Untuk mengganti avatar kirim `POST` multipart dengan `_method=PUT`.
+
+| Field | Aturan |
+|---|---|
+| `"{$this->field}.*"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |
+| `$this->field` | required, array, min:1 |
+| `avatar` | nullable, image, max:2048 |
+| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |
+| `name` | required, string, max:255 |
+| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |
+
+Contoh body (JSON):
+
+```json
+{
+    "avatar": null,
+    "email": "user@example.test",
+    "name": "Contoh Name",
+    "password": "Password123!",
+    "password_confirmation": "Password123!"
+}
+```
+
+## DELETE /api/v1/users/{user}
+
+Hapus pengguna
+
+- **URL:** `{tenant_url}/api/v1/users/{user}`
+- **Route:** `api.v1.users.destroy` · `UserController@destroy`
+- **Akses:** login tenant (sesi) · permission `users-delete` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `user`
+
+422 bila pengguna punya transaksi atau shift, atau merupakan super-admin terakhir.
+
+## GET /api/v1/users/{user}
+
+Detail pengguna
+
+- **URL:** `{tenant_url}/api/v1/users/{user}`
+- **Route:** `api.v1.users.show` · `UserController@show`
+- **Akses:** login tenant (sesi) · permission `users-access` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `user`

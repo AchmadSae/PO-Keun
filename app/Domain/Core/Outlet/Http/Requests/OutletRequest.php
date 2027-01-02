@@ -18,7 +18,7 @@ class OutletRequest extends FormRequest
         $this->merge([
             'code' => strtoupper(trim((string) $this->input('code'))),
             'business_profile' => $this->input('business_profile') ?: null,
-            'active' => $this->boolean('active', true),
+            'active' => $this->boolean('active', $this->route('outlet')?->active ?? true),
         ]);
     }
 
@@ -43,9 +43,13 @@ class OutletRequest extends FormRequest
         return collect($this->validated())->only(['code', 'name', 'address', 'phone', 'business_profile', 'active'])->all();
     }
 
-    /** @return int[] */
-    public function userIds(): array
+    /** @return int[]|null null when the request does not name the users */
+    public function userIds(): ?array
     {
+        if (! $this->has('user_ids')) {
+            return null;
+        }
+
         return array_values(array_unique(array_map('intval', $this->validated('user_ids') ?? [])));
     }
 }

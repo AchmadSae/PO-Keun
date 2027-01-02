@@ -8666,7 +8666,7 @@
             "description": "Profil toko, target penjualan, loyalti, pembayaran dan rekening bank. Mengubah pembayaran dan rekening butuh konfirmasi password terbaru (`POST /confirm-password`).",
             "item": [
                 {
-                    "name": "POST /dashboard/settings/bank-accounts · Store a new bank account",
+                    "name": "POST /dashboard/settings/bank-accounts · Simpan Bank Accounts baru",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -8698,7 +8698,7 @@
                                 "bank-accounts"
                             ]
                         },
-                        "description": "Store a new bank account\n\n**Route:** settings.bank-accounts.store · BankAccountController@store\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "description": "Simpan Bank Accounts baru\n\n**Route:** settings.bank-accounts.store · BankAccountController@store\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
@@ -8714,7 +8714,7 @@
                     }
                 },
                 {
-                    "name": "GET /dashboard/settings/bank-accounts · Display listing of bank accounts",
+                    "name": "GET /dashboard/settings/bank-accounts · Daftar Bank Accounts",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -8746,11 +8746,11 @@
                                 "bank-accounts"
                             ]
                         },
-                        "description": "Display listing of bank accounts\n\n**Route:** settings.bank-accounts.index · BankAccountController@index\n**Permission:** payment-settings-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Daftar Bank Accounts\n\n**Route:** settings.bank-accounts.index · BankAccountController@index\n**Permission:** payment-settings-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "GET /dashboard/settings/bank-accounts/create · Create form",
+                    "name": "GET /dashboard/settings/bank-accounts/create · Form tambah Bank Accounts",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -8783,11 +8783,11 @@
                                 "create"
                             ]
                         },
-                        "description": "Create form\n\n**Route:** settings.bank-accounts.create · BankAccountController@create\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Form tambah Bank Accounts\n\n**Route:** settings.bank-accounts.create · BankAccountController@create\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "POST /dashboard/settings/bank-accounts/order · Update sort order",
+                    "name": "POST /dashboard/settings/bank-accounts/order · Update Order",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -8820,7 +8820,7 @@
                                 "order"
                             ]
                         },
-                        "description": "Update sort order\n\n**Route:** settings.bank-accounts.order · BankAccountController@updateOrder\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `order` | required, array |\n| `order.*` | integer, exists:bank_accounts,id |",
+                        "description": "Update Order\n\n**Route:** settings.bank-accounts.order · BankAccountController@updateOrder\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `order` | required, array |\n| `order.*` | integer, exists:bank_accounts,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"order\": [\n        \"{{bank_account}}\"\n    ]\n}",
@@ -8836,7 +8836,7 @@
                     }
                 },
                 {
-                    "name": "PUT /dashboard/settings/bank-accounts/{bankAccount} · Update bank account",
+                    "name": "PUT /dashboard/settings/bank-accounts/{bankAccount} · Ubah Bank Accounts",
                     "request": {
                         "method": "PUT",
                         "header": [
@@ -8869,7 +8869,7 @@
                                 "{{bank_account}}"
                             ]
                         },
-                        "description": "Update bank account\n\n**Route:** settings.bank-accounts.update · BankAccountController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "description": "Ubah Bank Accounts\n\n**Route:** settings.bank-accounts.update · BankAccountController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
@@ -8885,7 +8885,7 @@
                     }
                 },
                 {
-                    "name": "DELETE /dashboard/settings/bank-accounts/{bankAccount} · Delete bank account",
+                    "name": "DELETE /dashboard/settings/bank-accounts/{bankAccount} · Hapus Bank Accounts",
                     "request": {
                         "method": "DELETE",
                         "header": [
@@ -8914,14 +8914,14 @@
                                 "{{bank_account}}"
                             ]
                         },
-                        "description": "Delete bank account\n\n**Route:** settings.bank-accounts.destroy · BankAccountController@destroy\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Hapus Bank Accounts\n\n**Route:** settings.bank-accounts.destroy · BankAccountController@destroy\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
                     }
                 },
                 {
-                    "name": "GET /dashboard/settings/bank-accounts/{bankAccount}/edit · Edit form",
+                    "name": "GET /dashboard/settings/bank-accounts/{bankAccount}/edit · Form ubah Bank Accounts",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -8955,11 +8955,11 @@
                                 "edit"
                             ]
                         },
-                        "description": "Edit form\n\n**Route:** settings.bank-accounts.edit · BankAccountController@edit\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Form ubah Bank Accounts\n\n**Route:** settings.bank-accounts.edit · BankAccountController@edit\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "PATCH /dashboard/settings/bank-accounts/{bankAccount}/toggle · Toggle active status",
+                    "name": "PATCH /dashboard/settings/bank-accounts/{bankAccount}/toggle · Toggle Active",
                     "request": {
                         "method": "PATCH",
                         "header": [
@@ -8989,7 +8989,7 @@
                                 "toggle"
                             ]
                         },
-                        "description": "Toggle active status\n\n**Route:** settings.bank-accounts.toggle · BankAccountController@toggleActive\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Toggle Active\n\n**Route:** settings.bank-accounts.toggle · BankAccountController@toggleActive\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -9164,7 +9164,7 @@
                     }
                 },
                 {
-                    "name": "POST /dashboard/settings/store · Update store profile settings",
+                    "name": "POST /dashboard/settings/store · Update Store Profile",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -9196,7 +9196,7 @@
                                 "store"
                             ]
                         },
-                        "description": "Update store profile settings\n\n**Route:** settings.store.update · SettingController@updateStoreProfile\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nButuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.\n\n| Field | Aturan |\n|---|---|\n| `store_address` | required, string, max:500 |\n| `store_city` | nullable, string, max:255 |\n| `store_email` | nullable, email, max:255 |\n| `store_logo` | nullable, image, max:2048 |\n| `store_name` | required, string, max:255 |\n| `store_phone` | nullable, string, max:50 |\n| `store_website` | nullable, string, max:255 |",
+                        "description": "Update Store Profile\n\n**Route:** settings.store.update · SettingController@updateStoreProfile\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nButuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.\n\n| Field | Aturan |\n|---|---|\n| `store_address` | required, string, max:500 |\n| `store_city` | nullable, string, max:255 |\n| `store_email` | nullable, email, max:255 |\n| `store_logo` | nullable, image, max:2048 |\n| `store_name` | required, string, max:255 |\n| `store_phone` | nullable, string, max:50 |\n| `store_website` | nullable, string, max:255 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"store_address\": \"contoh\",\n    \"store_city\": null,\n    \"store_email\": null,\n    \"store_logo\": null,\n    \"store_name\": \"Contoh Store Name\",\n    \"store_phone\": null,\n    \"store_website\": null\n}",
@@ -9212,7 +9212,7 @@
                     }
                 },
                 {
-                    "name": "GET /dashboard/settings/store · Store profile settings page",
+                    "name": "GET /dashboard/settings/store · Store Profile",
                     "request": {
                         "method": "GET",
                         "header": [
@@ -9244,11 +9244,11 @@
                                 "store"
                             ]
                         },
-                        "description": "Store profile settings page\n\n**Route:** settings.store · SettingController@storeProfile\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Store Profile\n\n**Route:** settings.store · SettingController@storeProfile\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
-                    "name": "POST /dashboard/settings/target · Update target settings",
+                    "name": "POST /dashboard/settings/target · Update Target",
                     "request": {
                         "method": "POST",
                         "header": [
@@ -9280,7 +9280,7 @@
                                 "target"
                             ]
                         },
-                        "description": "Update target settings\n\n**Route:** settings.target.update · SettingController@updateTarget\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nButuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.\n\n| Field | Aturan |\n|---|---|\n| `monthly_sales_target` | required, numeric, min:0 |",
+                        "description": "Update Target\n\n**Route:** settings.target.update · SettingController@updateTarget\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nButuh `settings-update` (halaman GET butuh `settings-access`). Peran `cashier` tidak mendapat keduanya.\n\n| Field | Aturan |\n|---|---|\n| `monthly_sales_target` | required, numeric, min:0 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"monthly_sales_target\": 1000\n}",
@@ -9696,7 +9696,7 @@
                                 "roles"
                             ]
                         },
-                        "description": "Simpan Roles baru\n\n**Route:** roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`selectedPermission` berisi id atau nama permission (dashboard mengirim id); array kosong berarti tanpa permission. Butuh `POST /confirm-password` lebih dulu.\n\n| Field | Aturan |\n|---|---|\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |\n| `selectedPermission` | present, array |\n| `selectedPermission.*` | required, (closure) |",
+                        "description": "Simpan Roles baru\n\n**Route:** roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`selectedPermission` berisi id atau nama permission (dashboard mengirim id); array kosong berarti tanpa permission. Butuh `POST /confirm-password` lebih dulu.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Peran\",\n    \"selectedPermission\": [\n        \"dashboard-access\"\n    ]\n}",
@@ -9779,7 +9779,7 @@
                                 "{{role}}"
                             ]
                         },
-                        "description": "Ubah Roles\n\n**Route:** roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif\n\nSama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403).\n\n| Field | Aturan |\n|---|---|\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |\n| `selectedPermission` | present, array |\n| `selectedPermission.*` | required, (closure) |",
+                        "description": "Ubah Roles\n\n**Route:** roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif\n\nSama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403).\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Peran\",\n    \"selectedPermission\": [\n        \"dashboard-access\"\n    ]\n}",
@@ -9861,10 +9861,10 @@
                                 "users"
                             ]
                         },
-                        "description": "Simpan Users baru\n\n**Route:** users.store · UserController@store\n**Permission:** users-create\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |\n| `selectedRoles` | required, array, min:1 |\n| `selectedRoles.*` | string |",
+                        "description": "Simpan Users baru\n\n**Route:** users.store · UserController@store\n**Permission:** users-create\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\",\n    \"selectedRoles\": [\n        \"contoh\"\n    ]\n}",
+                            "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -9980,10 +9980,10 @@
                                 "{{user}}"
                             ]
                         },
-                        "description": "Ubah Users\n\n**Route:** users.update · UserController@update\n**Permission:** users-update\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |\n| `selectedRoles` | required, array, min:1 |\n| `selectedRoles.*` | string |",
+                        "description": "Ubah Users\n\n**Route:** users.update · UserController@update\n**Permission:** users-update\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\",\n    \"selectedRoles\": [\n        \"contoh\"\n    ]\n}",
+                            "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -9996,7 +9996,7 @@
                     }
                 },
                 {
-                    "name": "DELETE /dashboard/users/{user} · Hapus Users",
+                    "name": "DELETE /dashboard/users/{user} · Remove one user, or a comma separated list of them",
                     "request": {
                         "method": "DELETE",
                         "header": [
@@ -10024,7 +10024,7 @@
                                 "{{user}}"
                             ]
                         },
-                        "description": "Hapus Users\n\n**Route:** users.destroy · UserController@destroy\n**Permission:** users-delete\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Remove one user, or a comma separated list of them\n\n**Route:** users.destroy · UserController@destroy\n**Permission:** users-delete\n**Syarat:** email terverifikasi, langganan aktif"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -10335,6 +10335,80 @@
             "name": "API v1 (FE terpisah)",
             "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`.",
             "item": [
+                {
+                    "name": "GET /api/v1/audit-logs · Daftar audit log seluruh toko",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/audit-logs",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "audit-logs"
+                            ]
+                        },
+                        "description": "Daftar audit log seluruh toko\n\n**Route:** api.v1.audit-logs.index · AuditLogController@index\n**Permission:** audit-logs-access\n**Capability:** core.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\nCatatan seluruh toko, bukan per outlet.\n\n| Field | Aturan |\n|---|---|\n| `date_from` | nullable, date_format:Y-m-d |\n| `date_to` | nullable, date_format:Y-m-d, after_or_equal:date_from |\n| `event` | nullable, string, max:100 |\n| `module` | nullable, string, max:100 |\n| `search` | nullable, string, max:255 |\n| `user_id` | nullable, integer |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/audit-logs/options · Pilihan filter audit log",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/audit-logs/options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "audit-logs",
+                                "options"
+                            ]
+                        },
+                        "description": "Pilihan filter audit log\n\n**Route:** api.v1.audit-logs.options · AuditLogController@options\n**Permission:** audit-logs-access\n**Capability:** core.reports.view\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/audit-logs/{auditLog} · Detail audit log, dengan data sebelum dan sesudah",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/audit-logs/{{audit_log}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "audit-logs",
+                                "{{audit_log}}"
+                            ]
+                        },
+                        "description": "Detail audit log, dengan data sebelum dan sesudah\n\n**Route:** api.v1.audit-logs.show · AuditLogController@show\n**Permission:** audit-logs-access\n**Capability:** core.reports.view\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
                 {
                     "name": "POST /api/v1/auth/confirm-password · Konfirmasi password sebelum aksi sensitif",
                     "request": {
@@ -12189,7 +12263,7 @@
                                 "options"
                             ]
                         },
-                        "description": "Pilihan pelanggan untuk kasir, voucher, dan segmen\n\n**Route:** api.v1.customers.options · CustomerController@options\n**Permission:** customers-access, transactions-access, customer-vouchers-create, customer-vouchers-update, customer-segments-update\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nData ringkas untuk memilih pelanggan, juga untuk kasir tanpa izin daftar pelanggan.\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                        "description": "Pilihan pelanggan untuk kasir, voucher, dan segmen\n\n**Route:** api.v1.customers.options · CustomerController@options\n**Permission:** customers-access, transactions-access, customer-vouchers-create, customer-vouchers-update, customer-segments-update, reports-access, profits-access\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nData ringkas untuk memilih pelanggan, juga untuk kasir tanpa izin daftar pelanggan.\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
                     }
                 },
                 {
@@ -12426,6 +12500,30 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/dashboard · Ringkasan dashboard: penjualan, laba, target, produk, stok, pelanggan, dan shift aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/dashboard",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "dashboard"
+                            ]
+                        },
+                        "description": "Ringkasan dashboard: penjualan, laba, target, produk, stok, pelanggan, dan shift aktif\n\n**Route:** api.v1.dashboard · DashboardController@__invoke\n**Permission:** dashboard-access\n**Syarat:** email terverifikasi, langganan aktif\n\nAngka outlet aktif. `outlet=all` hanya berlaku untuk super-admin; untuk pengguna lain diabaikan.\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `outlet` | nullable, in:all |"
                     }
                 },
                 {
@@ -13321,6 +13419,103 @@
                     }
                 },
                 {
+                    "name": "POST /api/v1/outlets · Tambah outlet",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets"
+                            ]
+                        },
+                        "description": "Tambah outlet\n\n**Route:** api.v1.outlets.store · OutletController@store\n**Permission:** outlets-create\n**Capability:** core.outlet.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n422 pada `name` bila batas outlet paket tercapai.\n\n| Field | Aturan |\n|---|---|\n| `active` | boolean |\n| `address` | nullable, string, max:1000 |\n| `business_profile` | nullable, string, Rule::in(app(OutletService::class)->enabledProfiles()) |\n| `code` | required, string, max:32, alpha_dash, Rule::unique('outlets', 'code')->ignore($outlet?->id) |\n| `name` | required, string, max:255 |\n| `phone` | nullable, string, max:32 |\n| `user_ids` | nullable, array |\n| `user_ids.*` | integer, exists:users,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"active\": true,\n    \"address\": null,\n    \"business_profile\": null,\n    \"code\": \"TEST-001\",\n    \"name\": \"Contoh Name\",\n    \"phone\": null,\n    \"user_ids\": [\n        \"{{user}}\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/outlets · Daftar outlet toko",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets"
+                            ]
+                        },
+                        "description": "Daftar outlet toko\n\n**Route:** api.v1.outlets.index · OutletController@index\n**Permission:** outlets-access\n**Capability:** core.outlet.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/outlets/options · Pilihan pengguna dan profil bisnis untuk form outlet",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "options"
+                            ]
+                        },
+                        "description": "Pilihan pengguna dan profil bisnis untuk form outlet\n\n**Route:** api.v1.outlets.options · OutletController@options\n**Permission:** outlets-create, outlets-update\n**Capability:** core.outlet.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
                     "name": "POST /api/v1/outlets/switch · Ganti outlet aktif",
                     "request": {
                         "method": "POST",
@@ -13367,6 +13562,116 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/outlets/{outlet} · Ubah outlet",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/{{outlet}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "{{outlet}}"
+                            ]
+                        },
+                        "description": "Ubah outlet\n\n**Route:** api.v1.outlets.update · OutletController@update\n**Permission:** outlets-update\n**Capability:** core.outlet.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`user_ids` dan `active` yang tidak dikirim tidak berubah; `business_profile` yang tidak dikirim kembali mengikuti profil toko.\n\n| Field | Aturan |\n|---|---|\n| `active` | boolean |\n| `address` | nullable, string, max:1000 |\n| `business_profile` | nullable, string, Rule::in(app(OutletService::class)->enabledProfiles()) |\n| `code` | required, string, max:32, alpha_dash, Rule::unique('outlets', 'code')->ignore($outlet?->id) |\n| `name` | required, string, max:255 |\n| `phone` | nullable, string, max:32 |\n| `user_ids` | nullable, array |\n| `user_ids.*` | integer, exists:users,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"active\": true,\n    \"address\": null,\n    \"business_profile\": null,\n    \"code\": \"TEST-001\",\n    \"name\": \"Contoh Name\",\n    \"phone\": null,\n    \"user_ids\": [\n        \"{{user}}\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/outlets/{outlet} · Hapus outlet",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/{{outlet}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "{{outlet}}"
+                            ]
+                        },
+                        "description": "Hapus outlet\n\n**Route:** api.v1.outlets.destroy · OutletController@destroy\n**Permission:** outlets-delete\n**Capability:** core.outlet.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/outlets/{outlet} · Detail outlet, penggunanya, dan riwayat profil bisnis",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/outlets/{{outlet}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "outlets",
+                                "{{outlet}}"
+                            ]
+                        },
+                        "description": "Detail outlet, penggunanya, dan riwayat profil bisnis\n\n**Route:** api.v1.outlets.show · OutletController@show\n**Permission:** outlets-access\n**Capability:** core.outlet.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -13564,6 +13869,30 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/permissions · Semua izin yang bisa diberikan ke peran",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/permissions",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "permissions"
+                            ]
+                        },
+                        "description": "Semua izin yang bisa diberikan ke peran\n\n**Route:** api.v1.permissions.index · RoleController@permissions\n**Permission:** permissions-access, roles-access\n**Syarat:** email terverifikasi, langganan aktif\n\nSemua izin tanpa halaman, untuk form peran.\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
                     }
                 },
                 {
@@ -15510,6 +15839,209 @@
                     }
                 },
                 {
+                    "name": "GET /api/v1/reports/insights · Wawasan penjualan: jam ramai, produk, margin, kasir, stok, promo, loyalti, dan CRM",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/insights",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "insights"
+                            ]
+                        },
+                        "description": "Wawasan penjualan: jam ramai, produk, margin, kasir, stok, promo, loyalti, dan CRM\n\n**Route:** api.v1.reports.insights · ReportController@insights\n**Permission:** reports-access\n**Capability:** core.pos.checkout, core.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reports/options · Pilihan filter laporan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "options"
+                            ]
+                        },
+                        "description": "Pilihan filter laporan\n\n**Route:** api.v1.reports.options · ReportController@options\n**Permission:** reports-access, profits-access, retail-reports-access\n**Capability:** core.pos.checkout, core.reports.view\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reports/profits · Ringkasan laporan laba",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/profits",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "profits"
+                            ]
+                        },
+                        "description": "Ringkasan laporan laba\n\n**Route:** api.v1.reports.profits · ReportController@profits\n**Permission:** profits-access\n**Capability:** core.pos.checkout, core.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reports/profits/transactions · Transaksi di laporan laba",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/profits/transactions",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "profits",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Transaksi di laporan laba\n\n**Route:** api.v1.reports.profits.transactions · ReportController@profitTransactions\n**Permission:** profits-access\n**Capability:** core.pos.checkout, core.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reports/retail · Ringkasan laporan retail dan perbandingan outlet",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/retail",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "retail"
+                            ]
+                        },
+                        "description": "Ringkasan laporan retail dan perbandingan outlet\n\n**Route:** api.v1.reports.retail.show · RetailReportController@show\n**Permission:** retail-reports-access\n**Capability:** retail.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\n`outlet_comparison` hanya terisi dengan `outlet=all`.\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reports/retail/items · Penjualan, margin, dan retur per SKU atau varian",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/retail/items",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "retail",
+                                "items"
+                            ]
+                        },
+                        "description": "Penjualan, margin, dan retur per SKU atau varian\n\n**Route:** api.v1.reports.retail.items · RetailReportController@items\n**Permission:** retail-reports-access\n**Capability:** retail.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reports/sales · Ringkasan laporan penjualan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/sales",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "sales"
+                            ]
+                        },
+                        "description": "Ringkasan laporan penjualan\n\n**Route:** api.v1.reports.sales · ReportController@sales\n**Permission:** reports-access\n**Capability:** core.pos.checkout, core.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\nMenghitung penjualan lunas dan bayar nanti di outlet aktif. `outlet=all` hanya berlaku untuk super-admin; untuk pengguna lain diabaikan.\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reports/sales/transactions · Transaksi di laporan penjualan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reports/sales/transactions",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reports",
+                                "sales",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Transaksi di laporan penjualan\n\n**Route:** api.v1.reports.sales.transactions · ReportController@salesTransactions\n**Permission:** reports-access\n**Capability:** core.pos.checkout, core.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
                     "name": "POST /api/v1/reservations · Tambah reservasi",
                     "request": {
                         "method": "POST",
@@ -15657,6 +16189,213 @@
                     }
                 },
                 {
+                    "name": "POST /api/v1/roles · Tambah peran",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/roles",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "roles"
+                            ]
+                        },
+                        "description": "Tambah peran\n\n**Route:** api.v1.roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`permissions` berisi nama atau id izin. Selain super-admin, pengguna hanya bisa memberi izin yang ia miliki (422).\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Contoh Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/roles · Daftar peran dan izinnya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/roles",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "roles"
+                            ]
+                        },
+                        "description": "Daftar peran dan izinnya\n\n**Route:** api.v1.roles.index · RoleController@index\n**Permission:** roles-access\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/roles/options · Pilihan peran untuk form pengguna",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/roles/options",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "roles",
+                                "options"
+                            ]
+                        },
+                        "description": "Pilihan peran untuk form pengguna\n\n**Route:** api.v1.roles.options · RoleController@options\n**Permission:** roles-access, users-create, users-update\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/roles/{role} · Ubah peran dan izinnya",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/roles/{{role}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "roles",
+                                "{{role}}"
+                            ]
+                        },
+                        "description": "Ubah peran dan izinnya\n\n**Route:** api.v1.roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif\n\nMengganti semua izin peran. Izin baru harus dimiliki pengguna; izin yang sudah ada boleh tetap. Peran `super-admin`: 403.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Contoh Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/roles/{role} · Hapus peran",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/roles/{{role}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "roles",
+                                "{{role}}"
+                            ]
+                        },
+                        "description": "Hapus peran\n\n**Route:** api.v1.roles.destroy · RoleController@destroy\n**Permission:** roles-delete\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila peran masih dipakai pengguna. Peran `super-admin`: 403."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/roles/{role} · Detail peran",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/roles/{{role}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "roles",
+                                "{{role}}"
+                            ]
+                        },
+                        "description": "Detail peran\n\n**Route:** api.v1.roles.show · RoleController@show\n**Permission:** roles-access\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
                     "name": "GET /api/v1/sales-returns · Daftar retur penjualan",
                     "request": {
                         "method": "GET",
@@ -15789,6 +16528,577 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/settings/bank-accounts · Tambah rekening bank",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/bank-accounts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "bank-accounts"
+                            ]
+                        },
+                        "description": "Tambah rekening bank\n\n**Route:** api.v1.settings.bank-accounts.store · BankAccountController@store\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n`is_active` bawaan `true`. `logo` opsional (gambar, maksimal 1 MB, multipart).\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/settings/bank-accounts · Daftar rekening bank, sesuai urutan tampil",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/bank-accounts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "bank-accounts"
+                            ]
+                        },
+                        "description": "Daftar rekening bank, sesuai urutan tampil\n\n**Route:** api.v1.settings.bank-accounts.index · BankAccountController@index\n**Permission:** payment-settings-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/settings/bank-accounts/order · Atur urutan tampil rekening bank",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/bank-accounts/order",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "bank-accounts",
+                                "order"
+                            ]
+                        },
+                        "description": "Atur urutan tampil rekening bank\n\n**Route:** api.v1.settings.bank-accounts.order · BankAccountController@reorder\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `order` | required, array |\n| `order.*` | integer, distinct, exists:bank_accounts,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"order\": [\n        \"{{bank_account}}\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/settings/bank-accounts/{bankAccount} · Ubah rekening bank",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/bank-accounts/{{bank_account}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "bank-accounts",
+                                "{{bank_account}}"
+                            ]
+                        },
+                        "description": "Ubah rekening bank\n\n**Route:** api.v1.settings.bank-accounts.update · BankAccountController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n`is_active` dan `logo` yang tidak dikirim tidak berubah. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/settings/bank-accounts/{bankAccount} · Hapus rekening bank",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/bank-accounts/{{bank_account}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "bank-accounts",
+                                "{{bank_account}}"
+                            ]
+                        },
+                        "description": "Hapus rekening bank\n\n**Route:** api.v1.settings.bank-accounts.destroy · BankAccountController@destroy\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila rekening sudah dipakai di transaksi; nonaktifkan saja."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/settings/bank-accounts/{bankAccount} · Detail rekening bank",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/bank-accounts/{{bank_account}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "bank-accounts",
+                                "{{bank_account}}"
+                            ]
+                        },
+                        "description": "Detail rekening bank\n\n**Route:** api.v1.settings.bank-accounts.show · BankAccountController@show\n**Permission:** payment-settings-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/settings/bank-accounts/{bankAccount}/toggle · Aktifkan atau nonaktifkan rekening bank",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/bank-accounts/{{bank_account}}/toggle",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "bank-accounts",
+                                "{{bank_account}}",
+                                "toggle"
+                            ]
+                        },
+                        "description": "Aktifkan atau nonaktifkan rekening bank\n\n**Route:** api.v1.settings.bank-accounts.toggle · BankAccountController@toggle\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/settings/loyalty · Ubah pengaturan loyalti dan hitung ulang tier member",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/loyalty",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "loyalty"
+                            ]
+                        },
+                        "description": "Ubah pengaturan loyalti dan hitung ulang tier member\n\n**Route:** api.v1.settings.loyalty.update · SettingController@updateLoyalty\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\nNilai `tiers` harus berurutan dari `regular` ke `platinum`. Tier semua member dihitung ulang.\n\n| Field | Aturan |\n|---|---|\n| `earn_rate_amount` | required, integer, min:1 |\n| `enable_earn` | required, boolean |\n| `enable_redeem` | required, boolean |\n| `redeem_point_value` | required, integer, min:1 |\n| `tiers` | required, array |\n| `tiers.gold` | required, integer, min:0 |\n| `tiers.platinum` | required, integer, min:0 |\n| `tiers.regular` | required, integer, min:0 |\n| `tiers.silver` | required, integer, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"earn_rate_amount\": 1,\n    \"enable_earn\": true,\n    \"enable_redeem\": true,\n    \"redeem_point_value\": 1,\n    \"tiers\": {\n        \"gold\": 1,\n        \"platinum\": 1,\n        \"regular\": 1,\n        \"silver\": 1\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/settings/loyalty · Pengaturan loyalti",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/loyalty",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "loyalty"
+                            ]
+                        },
+                        "description": "Pengaturan loyalti\n\n**Route:** api.v1.settings.loyalty · SettingController@loyalty\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/settings/payments · Ubah pengaturan pembayaran",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/payments",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "payments"
+                            ]
+                        },
+                        "description": "Ubah pengaturan pembayaran\n\n**Route:** api.v1.settings.payments.update · PaymentSettingController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\nRahasia yang kosong atau tidak dikirim tidak mengubah yang tersimpan. Rahasia dengan `managed_by_environment: true` tidak bisa diubah di sini.\n\n| Field | Aturan |\n|---|---|\n| `bank_transfer_enabled` | boolean |\n| `default_gateway` | required, in:cash,bank_transfer,midtrans,xendit |\n| `midtrans_client_key` | nullable, string |\n| `midtrans_enabled` | boolean |\n| `midtrans_production` | boolean |\n| `midtrans_server_key` | nullable, string |\n| `xendit_callback_token` | nullable, string, max:255 |\n| `xendit_enabled` | boolean |\n| `xendit_production` | boolean |\n| `xendit_public_key` | nullable, string |\n| `xendit_secret_key` | nullable, string |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"bank_transfer_enabled\": true,\n    \"default_gateway\": \"cash\",\n    \"midtrans_client_key\": null,\n    \"midtrans_enabled\": true,\n    \"midtrans_production\": true,\n    \"midtrans_server_key\": null,\n    \"xendit_callback_token\": null,\n    \"xendit_enabled\": true,\n    \"xendit_production\": true,\n    \"xendit_public_key\": null,\n    \"xendit_secret_key\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/settings/payments · Pengaturan pembayaran, tanpa rahasia gateway",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/payments",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "payments"
+                            ]
+                        },
+                        "description": "Pengaturan pembayaran, tanpa rahasia gateway\n\n**Route:** api.v1.settings.payments · PaymentSettingController@show\n**Permission:** payment-settings-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\nRahasia gateway (`midtrans_server_key`, `xendit_secret_key`, `xendit_callback_token`) tidak pernah dikirim; `secrets` hanya menyebut sudah terisi atau belum."
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/settings/store · Ubah profil toko",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/store",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "store"
+                            ]
+                        },
+                        "description": "Ubah profil toko\n\n**Route:** api.v1.settings.store.update · SettingController@updateStoreProfile\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\n`store_logo` opsional (gambar, maksimal 2 MB); tanpa `store_logo`, logo lama dipertahankan. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `store_address` | required, string, max:500 |\n| `store_city` | nullable, string, max:255 |\n| `store_email` | nullable, email, max:255 |\n| `store_logo` | nullable, image, max:2048 |\n| `store_name` | required, string, max:255 |\n| `store_phone` | nullable, string, max:50 |\n| `store_website` | nullable, string, max:255 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"store_address\": \"contoh\",\n    \"store_city\": null,\n    \"store_email\": null,\n    \"store_logo\": null,\n    \"store_name\": \"Contoh Store Name\",\n    \"store_phone\": null,\n    \"store_website\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/settings/store · Profil toko",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/store",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "store"
+                            ]
+                        },
+                        "description": "Profil toko\n\n**Route:** api.v1.settings.store · SettingController@storeProfile\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/settings/target · Ubah target penjualan bulanan",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/target",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "target"
+                            ]
+                        },
+                        "description": "Ubah target penjualan bulanan\n\n**Route:** api.v1.settings.target.update · SettingController@updateTarget\n**Permission:** settings-update\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `monthly_sales_target` | required, numeric, min:0 |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"monthly_sales_target\": 1000\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/settings/target · Target penjualan bulanan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/settings/target",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "settings",
+                                "target"
+                            ]
+                        },
+                        "description": "Target penjualan bulanan\n\n**Route:** api.v1.settings.target · SettingController@target\n**Permission:** settings-access\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -16330,6 +17640,30 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/subscription · Status langganan toko dan batas paketnya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/subscription",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "subscription"
+                            ]
+                        },
+                        "description": "Status langganan toko dan batas paketnya\n\n**Route:** api.v1.subscription.show · SubscriptionController@__invoke\n**Syarat:** email terverifikasi\n\nBisa dibuka tanpa langganan aktif. `invoice` hanya untuk super-admin. `limits` null berarti tanpa batas."
                     }
                 },
                 {
@@ -17188,6 +18522,188 @@
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/users · Tambah pengguna",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/users",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "users"
+                            ]
+                        },
+                        "description": "Tambah pengguna\n\n**Route:** api.v1.users.store · UserController@store\n**Permission:** users-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`roles` berisi nama peran. 422 pada `email` bila batas pengguna paket tercapai. Hanya super-admin yang bisa memberi peran `super-admin`; izin di peran baru harus dimiliki pemberinya.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/users · Daftar pengguna",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/users",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "users"
+                            ]
+                        },
+                        "description": "Daftar pengguna\n\n**Route:** api.v1.users.index · UserController@index\n**Permission:** users-access\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "PUT|PATCH /api/v1/users/{user} · Ubah pengguna",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/users/{{user}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "users",
+                                "{{user}}"
+                            ]
+                        },
+                        "description": "Ubah pengguna\n\n**Route:** api.v1.users.update · UserController@update\n**Permission:** users-update\n**Syarat:** email terverifikasi, langganan aktif\n\n`password` opsional. Super-admin hanya bisa diubah super-admin (403), dan super-admin terakhir tidak bisa diturunkan (422). Untuk mengganti avatar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/users/{user} · Hapus pengguna",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/users/{{user}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "users",
+                                "{{user}}"
+                            ]
+                        },
+                        "description": "Hapus pengguna\n\n**Route:** api.v1.users.destroy · UserController@destroy\n**Permission:** users-delete\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila pengguna punya transaksi atau shift, atau merupakan super-admin terakhir."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/users/{user} · Detail pengguna",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/users/{{user}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "users",
+                                "{{user}}"
+                            ]
+                        },
+                        "description": "Detail pengguna\n\n**Route:** api.v1.users.show · UserController@show\n**Permission:** users-access\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 }
             ]

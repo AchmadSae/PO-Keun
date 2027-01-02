@@ -46,6 +46,15 @@ Setiap modul memakai permission sendiri, contohnya:
 - cache permission Spatie harus di-reset saat seeding agar permission baru terbaca konsisten
 - role lama `permission-access` dinormalisasi ke `permissions-access` saat seeding agar naming RBAC tidak ambigu
 
+## Aturan Memberi dan Mencabut Akses
+
+Berlaku di dashboard dan `/api/v1` (`App\Support\Auth\AccessGuard`):
+
+- hanya super-admin yang bisa memberi role `super-admin`, atau mengubah dan menghapus user super-admin
+- user lain hanya bisa memberi permission yang ia miliki sendiri, langsung ke role atau lewat role yang diberikan ke user
+- super-admin terakhir tidak bisa dihapus atau diturunkan
+- role yang masih dipakai, serta user yang punya transaksi atau shift, tidak bisa dihapus; cabut aksesnya dengan mengganti role atau password
+
 ## Integrasi Frontend
 
 Frontend membaca:

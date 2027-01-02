@@ -28,6 +28,7 @@ Menyediakan visibilitas operasional melalui laporan dan dokumen siap cetak / sha
 
 ## Permission
 
+- angka di halaman lama dan di `/api/v1/reports/*` berasal dari service yang sama
 - `reports-access`
 - `profits-access`
 - akses dokumen mengikuti modul asal seperti `transactions-access`, `receivables-access`, dan `payables-access`

@@ -15,7 +15,7 @@ Pengguna tenant, peran dan daftar permission.
 | GET | `/dashboard/users` | Daftar Users | login tenant (sesi) · permission `users-access` |
 | GET | `/dashboard/users/create` | Form tambah Users | login tenant (sesi) · permission `users-create` |
 | PUT/PATCH | `/dashboard/users/{user}` | Ubah Users | login tenant (sesi) · permission `users-update` |
-| DELETE | `/dashboard/users/{user}` | Hapus Users | login tenant (sesi) · permission `users-delete` |
+| DELETE | `/dashboard/users/{user}` | Remove one user, or a comma separated list of them | login tenant (sesi) · permission `users-delete` |
 | GET | `/dashboard/users/{user}/edit` | Form ubah Users | login tenant (sesi) · permission `users-update` |
 
 ## GET /dashboard/permissions
@@ -41,9 +41,9 @@ Simpan Roles baru
 
 | Field | Aturan |
 |---|---|
+| `"{$this->field}.*"` | required, (closure) |
+| `$this->field` | present, array |
 | `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |
-| `selectedPermission` | present, array |
-| `selectedPermission.*` | required, (closure) |
 
 Contoh body (JSON):
 
@@ -80,9 +80,9 @@ Sama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403
 
 | Field | Aturan |
 |---|---|
+| `"{$this->field}.*"` | required, (closure) |
+| `$this->field` | present, array |
 | `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |
-| `selectedPermission` | present, array |
-| `selectedPermission.*` | required, (closure) |
 
 Contoh body (JSON):
 
@@ -119,12 +119,12 @@ Simpan Users baru
 
 | Field | Aturan |
 |---|---|
+| `"{$this->field}.*"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |
+| `$this->field` | required, array, min:1 |
 | `avatar` | nullable, image, max:2048 |
 | `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |
 | `name` | required, string, max:255 |
 | `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |
-| `selectedRoles` | required, array, min:1 |
-| `selectedRoles.*` | string |
 
 Contoh body (JSON):
 
@@ -134,10 +134,7 @@ Contoh body (JSON):
     "email": "user@example.test",
     "name": "Contoh Name",
     "password": "Password123!",
-    "password_confirmation": "Password123!",
-    "selectedRoles": [
-        "contoh"
-    ]
+    "password_confirmation": "Password123!"
 }
 ```
 
@@ -172,12 +169,12 @@ Ubah Users
 
 | Field | Aturan |
 |---|---|
+| `"{$this->field}.*"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |
+| `$this->field` | required, array, min:1 |
 | `avatar` | nullable, image, max:2048 |
 | `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |
 | `name` | required, string, max:255 |
 | `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |
-| `selectedRoles` | required, array, min:1 |
-| `selectedRoles.*` | string |
 
 Contoh body (JSON):
 
@@ -187,16 +184,13 @@ Contoh body (JSON):
     "email": "user@example.test",
     "name": "Contoh Name",
     "password": "Password123!",
-    "password_confirmation": "Password123!",
-    "selectedRoles": [
-        "contoh"
-    ]
+    "password_confirmation": "Password123!"
 }
 ```
 
 ## DELETE /dashboard/users/{user}
 
-Hapus Users
+Remove one user, or a comma separated list of them
 
 - **URL:** `{tenant_url}/dashboard/users/{user}`
 - **Route:** `users.destroy` · `UserController@destroy`

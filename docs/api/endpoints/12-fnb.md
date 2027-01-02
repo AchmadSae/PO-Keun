@@ -169,7 +169,7 @@ Simpan Modifier Groups baru
 | Field | Aturan |
 |---|---|
 | `is_required` | nullable, boolean |
-| `max_select` | required, integer, min:1, gte:min_select |
+| `max_select` | required, integer, min:1, max:1000, gte:min_select |
 | `min_select` | required, integer, min:0 |
 | `modifiers` | required, array, min:1 |
 | `modifiers.*.is_active` | nullable, boolean |
@@ -232,7 +232,7 @@ Ubah Modifier Groups
 | Field | Aturan |
 |---|---|
 | `is_required` | nullable, boolean |
-| `max_select` | required, integer, min:1, gte:min_select |
+| `max_select` | required, integer, min:1, max:1000, gte:min_select |
 | `min_select` | required, integer, min:0 |
 | `modifiers` | required, array, min:1 |
 | `modifiers.*.is_active` | nullable, boolean |
@@ -291,11 +291,12 @@ Simpan Reservations baru
 - **Route:** `reservations.store` · `ReservationController@store`
 - **Akses:** login tenant (sesi) · permission `reservations-access` · permission `reservations-create` · capability `fnb.reservation.manage` · email terverifikasi · langganan aktif
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
+- **Validasi:** `ReservationRequest`
 
 | Field | Aturan |
 |---|---|
 | `customer_name` | required, string, max:255 |
-| `party_size` | required, integer, min:1 |
+| `party_size` | required, integer, min:1, max:1000 |
 | `phone` | required, string, max:30 |
 | `reserved_at` | required, date, after:now |
 | `table_id` | required, integer |

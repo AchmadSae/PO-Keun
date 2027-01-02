@@ -2,6 +2,7 @@
 
 namespace App\Domain\Fnb\Services;
 
+use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Core\Catalog\Models\Product;
 use App\Domain\Fnb\Models\Modifier;
 use App\Domain\Fnb\Models\ModifierGroup;
@@ -16,6 +17,8 @@ use Illuminate\Validation\ValidationException;
  */
 class ModifierGroupService
 {
+    public function __construct(private readonly AuditLogService $auditLogService) {}
+
     public function formPayload(): array
     {
         return [
@@ -29,14 +32,25 @@ class ModifierGroupService
         $this->syncModifiers($group, $validated['modifiers']);
         $this->syncProducts($group, $validated['product_ids'] ?? []);
 
+        $this->audit('created', $group, 'Grup modifier dibuat.', after: $this->auditPayload($group->fresh(['modifiers', 'products'])));
+
         return $group;
     }
 
     public function update(ModifierGroup $group, array $validated): void
     {
+        $before = $this->auditPayload($group->load(['modifiers', 'products']));
         $group->update($this->groupAttributes($validated));
         $this->syncModifiers($group, $validated['modifiers']);
         $this->syncProducts($group, $validated['product_ids'] ?? []);
+        $this->audit('updated', $group, 'Grup modifier diperbarui.', $before, $this->auditPayload($group->fresh(['modifiers', 'products'])));
+    }
+
+    public function delete(ModifierGroup $group): void
+    {
+        $before = $this->auditPayload($group->load(['modifiers', 'products']));
+        $group->delete();
+        $this->audit('deleted', $group, 'Grup modifier dihapus.', $before);
     }
 
     public function auditPayload(ModifierGroup $group): array
@@ -130,5 +144,10 @@ class ModifierGroupService
     private function syncProducts(ModifierGroup $group, array $productIds): void
     {
         $group->products()->sync(array_values(array_unique(array_map('intval', $productIds))));
+    }
+
+    private function audit(string $event, ModifierGroup $group, string $description, ?array $before = null, ?array $after = null): void
+    {
+        $this->auditLogService->log(event: "modifier_group.{$event}", module: 'modifiers', auditable: $group, description: $description, before: $before, after: $after);
     }
 }

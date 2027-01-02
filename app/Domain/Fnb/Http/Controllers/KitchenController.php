@@ -2,7 +2,6 @@
 
 namespace App\Domain\Fnb\Http\Controllers;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Fnb\Models\FnbOrderQueue;
 use App\Domain\Fnb\Services\KitchenQueueService;
 use App\Domain\Shared\Outlet\CurrentOutlet;
@@ -14,7 +13,6 @@ use Inertia\Inertia;
 class KitchenController extends Controller
 {
     public function __construct(
-        private readonly AuditLogService $auditLogService,
         private readonly KitchenQueueService $kitchenQueueService,
         private readonly CurrentOutlet $currentOutlet
     ) {}
@@ -40,18 +38,7 @@ class KitchenController extends Controller
             'status' => ['required', Rule::in(FnbOrderQueue::STATUSES)],
         ]);
 
-        $before = $fnbOrderQueue->status;
-
         $this->kitchenQueueService->transition($fnbOrderQueue, $validated['status']);
-
-        $this->auditLogService->log(
-            event: 'fnb_order_queue.status_changed',
-            module: 'kitchen',
-            auditable: $fnbOrderQueue,
-            description: "Status pesanan diubah dari \"{$before}\" ke \"{$validated['status']}\".",
-            before: ['status' => $before],
-            after: ['status' => $validated['status']]
-        );
 
         return response()->json(['data' => ['status' => $fnbOrderQueue->fresh()->status]]);
     }

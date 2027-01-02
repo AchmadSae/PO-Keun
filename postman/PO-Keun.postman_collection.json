@@ -7613,7 +7613,7 @@
                                 "modifier-groups"
                             ]
                         },
-                        "description": "Simpan Modifier Groups baru\n\n**Route:** modifier-groups.store · ModifierGroupController@store\n**Permission:** modifiers-create\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
+                        "description": "Simpan Modifier Groups baru\n\n**Route:** modifier-groups.store · ModifierGroupController@store\n**Permission:** modifiers-create\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, max:1000, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"is_required\": null,\n    \"max_select\": 1,\n    \"min_select\": 1,\n    \"modifiers\": [\n        {\n            \"is_active\": null,\n            \"name\": \"Contoh Name\",\n            \"price_delta\": 1\n        }\n    ],\n    \"name\": \"Contoh Name\",\n    \"product_ids\": [\n        \"{{product}}\"\n    ]\n}",
@@ -7732,7 +7732,7 @@
                                 "{{modifier_group}}"
                             ]
                         },
-                        "description": "Ubah Modifier Groups\n\n**Route:** modifier-groups.update · ModifierGroupController@update\n**Permission:** modifiers-update\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
+                        "description": "Ubah Modifier Groups\n\n**Route:** modifier-groups.update · ModifierGroupController@update\n**Permission:** modifiers-update\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, max:1000, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"is_required\": null,\n    \"max_select\": 1,\n    \"min_select\": 1,\n    \"modifiers\": [\n        {\n            \"is_active\": null,\n            \"name\": \"Contoh Name\",\n            \"price_delta\": 1\n        }\n    ],\n    \"name\": \"Contoh Name\",\n    \"product_ids\": [\n        \"{{product}}\"\n    ]\n}",
@@ -7851,7 +7851,7 @@
                                 "reservations"
                             ]
                         },
-                        "description": "Simpan Reservations baru\n\n**Route:** reservations.store · ReservationController@store\n**Permission:** reservations-access, reservations-create\n**Capability:** fnb.reservation.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_name` | required, string, max:255 |\n| `party_size` | required, integer, min:1 |\n| `phone` | required, string, max:30 |\n| `reserved_at` | required, date, after:now |\n| `table_id` | required, integer |",
+                        "description": "Simpan Reservations baru\n\n**Route:** reservations.store · ReservationController@store\n**Permission:** reservations-access, reservations-create\n**Capability:** fnb.reservation.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `customer_name` | required, string, max:255 |\n| `party_size` | required, integer, min:1, max:1000 |\n| `phone` | required, string, max:30 |\n| `reserved_at` | required, date, after:now |\n| `table_id` | required, integer |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"customer_name\": \"Contoh Customer Name\",\n    \"party_size\": 1,\n    \"phone\": \"081234567890\",\n    \"reserved_at\": \"2027-06-30\",\n    \"table_id\": 1\n}",
@@ -12927,6 +12927,82 @@
                     }
                 },
                 {
+                    "name": "GET /api/v1/kitchen/orders · Pesanan dapur yang belum selesai di outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/kitchen/orders",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "kitchen",
+                                "orders"
+                            ]
+                        },
+                        "description": "Pesanan dapur yang belum selesai di outlet aktif\n\n**Route:** api.v1.kitchen.orders.index · KitchenController@index\n**Permission:** kitchen-access\n**Capability:** fnb.kitchen.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nHanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur."
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status · Ubah status pesanan dapur",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/kitchen/orders/{{fnb_order_queue}}/status",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "kitchen",
+                                "orders",
+                                "{{fnb_order_queue}}",
+                                "status"
+                            ]
+                        },
+                        "description": "Ubah status pesanan dapur\n\n**Route:** api.v1.kitchen.orders.status.update · KitchenController@updateStatus\n**Permission:** kitchen-access\n**Capability:** fnb.kitchen.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nUrutan: `queued`, `preparing`, `ready`, `served`; `cancelled` dari status mana pun yang belum selesai. Melompat: 422.\n\n| Field | Aturan |\n|---|---|\n| `status` | required, in:queued,preparing,ready,served,cancelled |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"queued\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
                     "name": "GET /api/v1/me · Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko",
                     "request": {
                         "method": "GET",
@@ -13022,6 +13098,213 @@
                             ]
                         },
                         "description": "Pilihan tier member\n\n**Route:** api.v1.members.tiers · MemberController@tiers\n**Permission:** customers-access, customers-create, customers-edit\n**Capability:** core.customer.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/modifier-groups · Tambah grup modifier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups"
+                            ]
+                        },
+                        "description": "Tambah grup modifier\n\n**Route:** api.v1.modifier-groups.store · ModifierGroupController@store\n**Permission:** modifiers-create\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, max:1000, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"is_required\": null,\n    \"max_select\": 1,\n    \"min_select\": 1,\n    \"modifiers\": [\n        {\n            \"is_active\": null,\n            \"name\": \"Contoh Name\",\n            \"price_delta\": 1\n        }\n    ],\n    \"name\": \"Contoh Name\",\n    \"product_ids\": [\n        \"{{product}}\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/modifier-groups · Daftar grup modifier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups"
+                            ]
+                        },
+                        "description": "Daftar grup modifier\n\n**Route:** api.v1.modifier-groups.index · ModifierGroupController@index\n**Permission:** modifiers-access\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/modifier-groups/products · Cari produk untuk grup modifier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups/products",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups",
+                                "products"
+                            ]
+                        },
+                        "description": "Cari produk untuk grup modifier\n\n**Route:** api.v1.modifier-groups.products · ModifierGroupController@products\n**Permission:** modifiers-create, modifiers-update\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/modifier-groups/{modifierGroup} · Ubah grup modifier",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups/{{modifier_group}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups",
+                                "{{modifier_group}}"
+                            ]
+                        },
+                        "description": "Ubah grup modifier\n\n**Route:** api.v1.modifier-groups.update · ModifierGroupController@update\n**Permission:** modifiers-update\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMengganti seluruh isi grup: pilihan modifier mendapat `id` baru. Pesanan lama tidak berubah.\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, max:1000, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"is_required\": null,\n    \"max_select\": 1,\n    \"min_select\": 1,\n    \"modifiers\": [\n        {\n            \"is_active\": null,\n            \"name\": \"Contoh Name\",\n            \"price_delta\": 1\n        }\n    ],\n    \"name\": \"Contoh Name\",\n    \"product_ids\": [\n        \"{{product}}\"\n    ]\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "DELETE /api/v1/modifier-groups/{modifierGroup} · Hapus grup modifier",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups/{{modifier_group}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups",
+                                "{{modifier_group}}"
+                            ]
+                        },
+                        "description": "Hapus grup modifier\n\n**Route:** api.v1.modifier-groups.destroy · ModifierGroupController@destroy\n**Permission:** modifiers-delete\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/modifier-groups/{modifierGroup} · Detail grup modifier",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups/{{modifier_group}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups",
+                                "{{modifier_group}}"
+                            ]
+                        },
+                        "description": "Detail grup modifier\n\n**Route:** api.v1.modifier-groups.show · ModifierGroupController@show\n**Permission:** modifiers-access, modifiers-update\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif"
                     }
                 },
                 {
@@ -14758,6 +15041,162 @@
                     }
                 },
                 {
+                    "name": "GET /api/v1/public/orders/{token} · Status pesanan dan struk",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/public/orders/{{token}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "public",
+                                "orders",
+                                "{{token}}"
+                            ]
+                        },
+                        "description": "Status pesanan dan struk\n\n**Route:** api.v1.public.orders.show · PublicController@order\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\nTanpa login. Status pesanan dan isi struk."
+                    }
+                },
+                {
+                    "name": "GET /api/v1/public/qr/{qr_uuid} · Buka sesi meja dari QR",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/public/qr/{{qr_uuid}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "public",
+                                "qr",
+                                "{{qr_uuid}}"
+                            ]
+                        },
+                        "description": "Buka sesi meja dari QR\n\n**Route:** api.v1.public.qr.open · PublicController@open\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\nTanpa login. Membuka sesi meja, atau memakai sesi yang masih berjalan, dan memasang cookie `XSRF-TOKEN` untuk checkout. Kirim `session.session_uuid` ke endpoint `table-sessions`."
+                    }
+                },
+                {
+                    "name": "GET /api/v1/public/queue-display/{display_token} · Isi layar antrean",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/public/queue-display/{{display_token}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "public",
+                                "queue-display",
+                                "{{display_token}}"
+                            ]
+                        },
+                        "description": "Isi layar antrean\n\n**Route:** api.v1.public.queue-display · PublicController@queueDisplay\n**Capability:** fnb.queue.manage\n**Syarat:** throttle:queue-display\n\nTanpa login. Nomor antrean hari ini yang sudah dibayar."
+                    }
+                },
+                {
+                    "name": "POST /api/v1/public/table-sessions/{session}/checkout · Kirim pesanan dari sesi meja",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/public/table-sessions/{{session}}/checkout",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "public",
+                                "table-sessions",
+                                "{{session}}",
+                                "checkout"
+                            ]
+                        },
+                        "description": "Kirim pesanan dari sesi meja\n\n**Route:** api.v1.public.table-sessions.checkout · PublicController@checkout\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\nTanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.\n\n| Field | Aturan |\n|---|---|\n| `items` | required, array, min:1, max:100 |\n| `items.*.modifier_ids` | nullable, array |\n| `items.*.modifier_ids.*` | integer, exists:modifiers,id |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty` | required, integer, min:1, max:999 |\n| `payment_method` | required, Rule::in(['cash', ...array_column(app(QrOrderService::class)->onlineGateways(), 'value')]) |\n| `pickup_at` | nullable, date, after:now |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"items\": [\n        {\n            \"modifier_ids\": [\n                \"{{modifier}}\"\n            ],\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"payment_method\": \"cash\",\n    \"pickup_at\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/public/table-sessions/{session}/menu · Menu untuk sesi meja",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/public/table-sessions/{{session}}/menu",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "public",
+                                "table-sessions",
+                                "{{session}}",
+                                "menu"
+                            ]
+                        },
+                        "description": "Menu untuk sesi meja\n\n**Route:** api.v1.public.table-sessions.menu · PublicController@menu\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\nTanpa login. Sesi berakhir: 410 `table_session_expired`, pindai ulang QR."
+                    }
+                },
+                {
                     "name": "POST /api/v1/purchase-orders · Buat PO",
                     "request": {
                         "method": "POST",
@@ -14976,6 +15415,66 @@
                             ]
                         },
                         "description": "Pilihan supplier untuk form dan filter pembelian\n\n**Route:** api.v1.purchasing.suppliers · PurchasingOptionsController@suppliers\n**Permission:** purchase-orders-access, purchase-orders-create, supplier-returns-access, supplier-returns-create, payables-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `search` | nullable, string, max:255 |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/queue-display · Link layar antrean outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/queue-display",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "queue-display"
+                            ]
+                        },
+                        "description": "Link layar antrean outlet aktif\n\n**Route:** api.v1.queue-display.show · QueueDisplayController@show\n**Permission:** kitchen-access, tables-update\n**Capability:** fnb.queue.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`token` dan `url` kosong bila belum pernah dibuat."
+                    }
+                },
+                {
+                    "name": "POST /api/v1/queue-display/token · Buat token layar antrean baru",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/queue-display/token",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "queue-display",
+                                "token"
+                            ]
+                        },
+                        "description": "Buat token layar antrean baru\n\n**Route:** api.v1.queue-display.token · QueueDisplayController@issue\n**Permission:** tables-update\n**Capability:** fnb.queue.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMembuat token baru untuk outlet aktif. Layar yang memakai token lama berhenti menampilkan data."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
                     }
                 },
                 {
@@ -15540,6 +16039,153 @@
                             ]
                         },
                         "description": "Transaksi di laporan penjualan\n\n**Route:** api.v1.reports.sales.transactions · ReportController@salesTransactions\n**Permission:** reports-access\n**Capability:** core.pos.checkout, core.reports.view\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `business_profile` | nullable, string, max:50 |\n| `cashier_id` | nullable, integer |\n| `category_id` | nullable, integer |\n| `customer_id` | nullable, integer |\n| `end_date` | nullable, date_format:Y-m-d, after_or_equal:start_date |\n| `invoice` | nullable, string, max:100 |\n| `outlet` | nullable, in:all |\n| `search` | nullable, string, max:255 |\n| `start_date` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/reservations · Tambah reservasi",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reservations",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reservations"
+                            ]
+                        },
+                        "description": "Tambah reservasi\n\n**Route:** api.v1.reservations.store · ReservationController@store\n**Permission:** reservations-access, reservations-create\n**Capability:** fnb.reservation.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`reserved_at` tanpa offset dibaca dalam zona waktu toko. Bentrok dengan reservasi lain di meja yang sama: 422.\n\n| Field | Aturan |\n|---|---|\n| `customer_name` | required, string, max:255 |\n| `party_size` | required, integer, min:1, max:1000 |\n| `phone` | required, string, max:30 |\n| `reserved_at` | required, date, after:now |\n| `table_id` | required, integer |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"customer_name\": \"Contoh Customer Name\",\n    \"party_size\": 1,\n    \"phone\": \"081234567890\",\n    \"reserved_at\": \"2027-06-30\",\n    \"table_id\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reservations · Daftar reservasi di outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reservations",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reservations"
+                            ]
+                        },
+                        "description": "Daftar reservasi di outlet aktif\n\n**Route:** api.v1.reservations.index · ReservationController@index\n**Permission:** reservations-access\n**Capability:** fnb.reservation.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n`from` dan `to` adalah hari di zona waktu toko. Urut dari waktu reservasi paling awal.\n\n| Field | Aturan |\n|---|---|\n| `from` | nullable, date_format:Y-m-d |\n| `status` | nullable, in:booked,seated,cancelled,no_show |\n| `table_id` | nullable, integer |\n| `to` | nullable, date_format:Y-m-d |"
+                    }
+                },
+                {
+                    "name": "GET /api/v1/reservations/tables · Pilihan meja untuk reservasi",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reservations/tables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reservations",
+                                "tables"
+                            ]
+                        },
+                        "description": "Pilihan meja untuk reservasi\n\n**Route:** api.v1.reservations.tables · ReservationController@tables\n**Permission:** reservations-access\n**Capability:** fnb.reservation.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "PATCH /api/v1/reservations/{fnbReservation}/status · Ubah status reservasi",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/reservations/{{fnb_reservation}}/status",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "reservations",
+                                "{{fnb_reservation}}",
+                                "status"
+                            ]
+                        },
+                        "description": "Ubah status reservasi\n\n**Route:** api.v1.reservations.status.update · ReservationController@updateStatus\n**Permission:** reservations-access, reservations-update\n**Capability:** fnb.reservation.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `status` | required, in:booked,seated,cancelled,no_show |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"booked\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
                     }
                 },
                 {
@@ -17371,6 +18017,264 @@
                             ]
                         },
                         "description": "Detail supplier\n\n**Route:** api.v1.suppliers.show · SupplierController@show\n**Permission:** suppliers-access\n**Capability:** core.purchasing.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/tables · Tambah meja dengan QR baru",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables"
+                            ]
+                        },
+                        "description": "Tambah meja dengan QR baru\n\n**Route:** api.v1.tables.store · TableController@store\n**Permission:** tables-create\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `capacity` | nullable, integer, min:1, max:100 |\n| `location` | nullable, string, max:100 |\n| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"capacity\": null,\n    \"location\": null,\n    \"name\": \"Contoh Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/tables · Daftar meja di outlet aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables"
+                            ]
+                        },
+                        "description": "Daftar meja di outlet aktif\n\n**Route:** api.v1.tables.index · TableController@index\n**Permission:** tables-access\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `active` | nullable, boolean |\n| `search` | nullable, string, max:100 |"
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/tables/{table} · Ubah nama, kapasitas, dan lokasi meja",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables/{{table}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables",
+                                "{{table}}"
+                            ]
+                        },
+                        "description": "Ubah nama, kapasitas, dan lokasi meja\n\n**Route:** api.v1.tables.update · TableController@update\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `capacity` | nullable, integer, min:1, max:100 |\n| `location` | nullable, string, max:100 |\n| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"capacity\": null,\n    \"location\": null,\n    \"name\": \"Contoh Name\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/tables/{table}/activate · Aktifkan kembali meja",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables/{{table}}/activate",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables",
+                                "{{table}}",
+                                "activate"
+                            ]
+                        },
+                        "description": "Aktifkan kembali meja\n\n**Route:** api.v1.tables.activate · TableController@activate\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "POST /api/v1/tables/{table}/deactivate · Nonaktifkan meja",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables/{{table}}/deactivate",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables",
+                                "{{table}}",
+                                "deactivate"
+                            ]
+                        },
+                        "description": "Nonaktifkan meja\n\n**Route:** api.v1.tables.deactivate · TableController@deactivate\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nQR meja nonaktif tidak membuka menu (404). Ditolak 422 selama meja masih punya sesi pesanan terbuka."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "GET /api/v1/tables/{table}/qr · Unduh gambar QR meja (SVG atau PNG)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables/{{table}}/qr",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables",
+                                "{{table}}",
+                                "qr"
+                            ]
+                        },
+                        "description": "Unduh gambar QR meja (SVG atau PNG)\n\n**Route:** api.v1.tables.qr · TableController@qr\n**Permission:** tables-access\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nGambar, bukan JSON. `format`: `svg` (default) atau `png`; `size` 100 sampai 2000.\n\n| Field | Aturan |\n|---|---|\n| `format` | nullable, in:svg,png |\n| `size` | nullable, integer, min:100, max:2000 |"
+                    }
+                },
+                {
+                    "name": "POST /api/v1/tables/{table}/regenerate-qr · Buat QR baru untuk meja",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables/{{table}}/regenerate-qr",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables",
+                                "{{table}}",
+                                "regenerate-qr"
+                            ]
+                        },
+                        "description": "Buat QR baru untuk meja\n\n**Route:** api.v1.tables.regenerate-qr · TableController@regenerateQr\n**Permission:** tables-update\n**Capability:** fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nQR yang sudah dicetak tidak berlaku lagi. Sesi yang sedang berjalan tidak terputus."
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
                     }
                 },
                 {

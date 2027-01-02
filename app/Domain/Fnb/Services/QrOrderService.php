@@ -214,4 +214,20 @@ class QrOrderService
             'pickup_at' => $pickupAt,
         ]);
     }
+
+    /** @return array<int, array{value: string, label: string}> */
+    public function onlineGateways(): array
+    {
+        $setting = PaymentSetting::first();
+
+        if (! $setting) {
+            return [];
+        }
+
+        return collect($setting->enabledGateways())
+            ->whereIn('value', [PaymentSetting::GATEWAY_MIDTRANS, PaymentSetting::GATEWAY_XENDIT])
+            ->map(fn (array $gateway) => ['value' => $gateway['value'], 'label' => $gateway['label']])
+            ->values()
+            ->all();
+    }
 }

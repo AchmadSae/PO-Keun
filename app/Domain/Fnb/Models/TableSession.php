@@ -33,4 +33,10 @@ class TableSession extends Model
     {
         return $this->status === 'closed' || $this->isExpired();
     }
+
+    /** Whether a checkout may still be placed. */
+    public function acceptsOrders(): bool
+    {
+        return in_array($this->status, ['ordering', 'waiting_payment'], true);
+    }
 }

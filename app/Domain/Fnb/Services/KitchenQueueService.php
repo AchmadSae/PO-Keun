@@ -2,6 +2,7 @@
 
 namespace App\Domain\Fnb\Services;
 
+use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Fnb\Models\FnbOrderQueue;
 use App\Domain\Fnb\Models\TransactionDetailModifier;
 use Illuminate\Support\Collection;
@@ -24,7 +25,10 @@ class KitchenQueueService
         'cancelled' => [],
     ];
 
-    public function __construct(private readonly QueueNumberFormatter $formatter) {}
+    public function __construct(
+        private readonly QueueNumberFormatter $formatter,
+        private readonly AuditLogService $auditLogService
+    ) {}
 
     /** @return Collection<int, array<string, mixed>> orders still being worked on, oldest first */
     public function forOutlet(int $outletId): Collection
@@ -58,7 +62,17 @@ class KitchenQueueService
             ]);
         }
 
+        $before = $queue->status;
         $queue->update(['status' => $status]);
+
+        $this->auditLogService->log(
+            event: 'fnb_order_queue.status_changed',
+            module: 'kitchen',
+            auditable: $queue,
+            description: "Status pesanan diubah dari \"{$before}\" ke \"{$status}\".",
+            before: ['status' => $before],
+            after: ['status' => $status]
+        );
 
         return $queue;
     }

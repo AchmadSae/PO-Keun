@@ -25,8 +25,8 @@ class EnsureCapability
             if (! $this->capabilities->allows($code)) {
                 $message = 'Fitur ini tidak tersedia untuk paket atau profil bisnis Anda.';
 
-                // ADR-0008: a signed-in /api/v1 user is told why; the public API stays a 404.
-                if (ApiException::appliesTo($request)) {
+                // ADR-0008: a signed-in /api/v1 user is told why; a public endpoint stays a 404.
+                if (ApiException::appliesTo($request) && ! $request->is('api/v1/public/*')) {
                     throw new ApiException(403, 'capability_unavailable', $message);
                 }
 

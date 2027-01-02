@@ -2,7 +2,9 @@
 
 namespace App\Domain\Fnb\Services;
 
+use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Fnb\Models\FnbReservation;
+use App\Domain\Fnb\Models\Table;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
@@ -24,7 +26,10 @@ class ReservationService
         'no_show' => [],
     ];
 
-    public function __construct(private readonly CapabilityChecker $capabilities) {}
+    public function __construct(
+        private readonly CapabilityChecker $capabilities,
+        private readonly AuditLogService $auditLogService
+    ) {}
 
     /** @return Collection<int, FnbReservation> every reservation of the outlet, soonest first */
     public function forOutlet(int $outletId): Collection
@@ -49,7 +54,12 @@ class ReservationService
             ->setTimezone(config('app.timezone'));
         $end = $start->clone()->addMinutes($duration);
 
-        return DB::transaction(function () use ($outletId, $data, $duration, $start, $end) {
+        // Through the outlet-scoped model, not Rule::exists, which would let another outlet's table be booked here.
+        if (! Table::query()->whereKey($data['table_id'])->where('outlet_id', $outletId)->exists()) {
+            throw ValidationException::withMessages(['table_id' => 'Meja tidak ditemukan.']);
+        }
+
+        $reservation = DB::transaction(function () use ($outletId, $data, $duration, $start, $end) {
             // Lock the table row first, before reading its reservations, so two concurrent
             // bookings of the same table are serialized instead of both passing the overlap
             // check against a row the other has not committed yet (the lesson from P4-04).
@@ -79,6 +89,19 @@ class ReservationService
                 'status' => 'booked',
             ]);
         });
+
+        $this->auditLogService->log(
+            event: 'fnb_reservation.created',
+            module: 'reservations',
+            auditable: $reservation,
+            description: "Reservasi dibuat untuk {$reservation->customer_name}.",
+            after: [
+                ...$reservation->only(['table_id', 'customer_name', 'phone', 'party_size', 'duration_minutes', 'status']),
+                'reserved_at' => (string) $reservation->reserved_at,
+            ]
+        );
+
+        return $reservation;
     }
 
     public function transition(FnbReservation $reservation, string $status): FnbReservation
@@ -91,7 +114,17 @@ class ReservationService
             ]);
         }
 
+        $before = $reservation->status;
         $reservation->update(['status' => $status]);
+
+        $this->auditLogService->log(
+            event: 'fnb_reservation.status_changed',
+            module: 'reservations',
+            auditable: $reservation,
+            description: "Status reservasi diubah dari \"{$before}\" ke \"{$status}\".",
+            before: ['status' => $before],
+            after: ['status' => $status]
+        );
 
         return $reservation;
     }

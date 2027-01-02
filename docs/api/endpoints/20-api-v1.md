@@ -79,10 +79,18 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | DELETE | `/api/v1/held-carts/{holdId}` | Hapus pesanan yang ditahan | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | POST | `/api/v1/held-carts/{holdId}/resume` | Lanjutkan pesanan yang ditahan | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/inventory/products` | Cari produk untuk dokumen stok, dengan stok di outlet aktif | login tenant (sesi) · permission `stock-opnames-create` · permission `stock-transfers-create` · permission `stock-mutations-access` · permission `product-batches-access` · capability `core.inventory.manage` |
+| GET | `/api/v1/kitchen/orders` | Pesanan dapur yang belum selesai di outlet aktif | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
+| PATCH | `/api/v1/kitchen/orders/{fnbOrderQueue}/status` | Ubah status pesanan dapur | login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` |
 | GET | `/api/v1/me` | Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko | login tenant (sesi) |
 | GET | `/api/v1/members` | Daftar member, aktif dan nonaktif | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
 | GET | `/api/v1/members/summary` | Ringkasan member; omzet dari outlet aktif | login tenant (sesi) · permission `customers-access` · capability `core.customer.manage` |
 | GET | `/api/v1/members/tiers` | Pilihan tier member | login tenant (sesi) · permission `customers-access` · permission `customers-create` · permission `customers-edit` · capability `core.customer.manage` |
+| POST | `/api/v1/modifier-groups` | Tambah grup modifier | login tenant (sesi) · permission `modifiers-create` · capability `fnb.modifier.manage` |
+| GET | `/api/v1/modifier-groups` | Daftar grup modifier | login tenant (sesi) · permission `modifiers-access` · capability `fnb.modifier.manage` |
+| GET | `/api/v1/modifier-groups/products` | Cari produk untuk grup modifier | login tenant (sesi) · permission `modifiers-create` · permission `modifiers-update` · capability `fnb.modifier.manage` |
+| PUT | `/api/v1/modifier-groups/{modifierGroup}` | Ubah grup modifier | login tenant (sesi) · permission `modifiers-update` · capability `fnb.modifier.manage` |
+| DELETE | `/api/v1/modifier-groups/{modifierGroup}` | Hapus grup modifier | login tenant (sesi) · permission `modifiers-delete` · capability `fnb.modifier.manage` |
+| GET | `/api/v1/modifier-groups/{modifierGroup}` | Detail grup modifier | login tenant (sesi) · permission `modifiers-access` · permission `modifiers-update` · capability `fnb.modifier.manage` |
 | GET | `/api/v1/notifications` | Notifikasi stok habis, piutang dan hutang jatuh tempo | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read` | Tandai satu notifikasi stok sudah dibaca | login tenant (sesi) |
 | POST | `/api/v1/notifications/low-stock/read-all` | Tandai semua notifikasi stok sudah dibaca | login tenant (sesi) |
@@ -132,6 +140,11 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | DELETE | `/api/v1/products/{product}/variants/{productVariant}` | Hapus varian produk | login tenant (sesi) · permission `products-delete` · capability `retail.variant.manage` |
 | PATCH | `/api/v1/profile` | Ubah profil sendiri (multipart bila mengunggah avatar) | login tenant (sesi) |
 | GET | `/api/v1/profile` | Profil sendiri | login tenant (sesi) |
+| GET | `/api/v1/public/orders/{token}` | Status pesanan dan struk | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
+| GET | `/api/v1/public/qr/{qr_uuid}` | Buka sesi meja dari QR | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
+| GET | `/api/v1/public/queue-display/{display_token}` | Isi layar antrean | publik · capability `fnb.queue.manage` · throttle:queue-display |
+| POST | `/api/v1/public/table-sessions/{session}/checkout` | Kirim pesanan dari sesi meja | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
+| GET | `/api/v1/public/table-sessions/{session}/menu` | Menu untuk sesi meja | publik · capability `fnb.qr_order.checkout` · throttle:qr-order |
 | POST | `/api/v1/purchase-orders` | Buat PO | login tenant (sesi) · permission `purchase-orders-create` · capability `core.purchasing.manage` |
 | GET | `/api/v1/purchase-orders` | Daftar PO | login tenant (sesi) · permission `purchase-orders-access` · permission `goods-receivings-create` · capability `core.purchasing.manage` |
 | GET | `/api/v1/purchase-orders/{purchaseOrder}` | Detail PO, dengan sisa yang belum diterima dan hutangnya | login tenant (sesi) · permission `purchase-orders-access` · permission `goods-receivings-create` · capability `core.purchasing.manage` |
@@ -139,6 +152,8 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/purchase-orders/{purchaseOrder}/place` | Pesan PO ke supplier | login tenant (sesi) · permission `purchase-orders-update` · capability `core.purchasing.manage` |
 | GET | `/api/v1/purchasing/products` | Pilihan produk untuk PO dan retur supplier | login tenant (sesi) · permission `purchase-orders-create` · permission `supplier-returns-create` · capability `core.purchasing.manage` |
 | GET | `/api/v1/purchasing/suppliers` | Pilihan supplier untuk form dan filter pembelian | login tenant (sesi) · permission `purchase-orders-access` · permission `purchase-orders-create` · permission `supplier-returns-access` · permission `supplier-returns-create` · permission `payables-access` · capability `core.purchasing.manage` |
+| GET | `/api/v1/queue-display` | Link layar antrean outlet aktif | login tenant (sesi) · permission `kitchen-access` · permission `tables-update` · capability `fnb.queue.manage` |
+| POST | `/api/v1/queue-display/token` | Buat token layar antrean baru | login tenant (sesi) · permission `tables-update` · capability `fnb.queue.manage` |
 | GET | `/api/v1/receivables` | Daftar piutang outlet aktif | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
 | GET | `/api/v1/receivables/aging` | Umur piutang, pelanggan dengan piutang terbesar, dan tingkat penagihan | login tenant (sesi) · permission `receivables-access` · capability `core.customer.manage` |
 | GET | `/api/v1/receivables/bank-accounts` | Rekening untuk menerima pembayaran piutang | login tenant (sesi) · permission `receivables-pay` · capability `core.customer.manage` |
@@ -159,6 +174,10 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/reports/retail/items` | Penjualan, margin, dan retur per SKU atau varian | login tenant (sesi) · permission `retail-reports-access` · capability `retail.reports.view` |
 | GET | `/api/v1/reports/sales` | Ringkasan laporan penjualan | login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` |
 | GET | `/api/v1/reports/sales/transactions` | Transaksi di laporan penjualan | login tenant (sesi) · permission `reports-access` · capability `core.pos.checkout` · capability `core.reports.view` |
+| POST | `/api/v1/reservations` | Tambah reservasi | login tenant (sesi) · permission `reservations-access` · permission `reservations-create` · capability `fnb.reservation.manage` |
+| GET | `/api/v1/reservations` | Daftar reservasi di outlet aktif | login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` |
+| GET | `/api/v1/reservations/tables` | Pilihan meja untuk reservasi | login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` |
+| PATCH | `/api/v1/reservations/{fnbReservation}/status` | Ubah status reservasi | login tenant (sesi) · permission `reservations-access` · permission `reservations-update` · capability `fnb.reservation.manage` |
 | POST | `/api/v1/roles` | Tambah peran | login tenant (sesi) · permission `roles-create` |
 | GET | `/api/v1/roles` | Daftar peran dan izinnya | login tenant (sesi) · permission `roles-access` |
 | GET | `/api/v1/roles/options` | Pilihan peran untuk form pengguna | login tenant (sesi) · permission `roles-access` · permission `users-create` · permission `users-update` |
@@ -210,6 +229,13 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | PUT/PATCH | `/api/v1/suppliers/{supplier}` | Ubah supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
 | DELETE | `/api/v1/suppliers/{supplier}` | Hapus supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
 | GET | `/api/v1/suppliers/{supplier}` | Detail supplier | login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` |
+| POST | `/api/v1/tables` | Tambah meja dengan QR baru | login tenant (sesi) · permission `tables-create` · capability `fnb.table.manage` |
+| GET | `/api/v1/tables` | Daftar meja di outlet aktif | login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` |
+| PUT | `/api/v1/tables/{table}` | Ubah nama, kapasitas, dan lokasi meja | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
+| POST | `/api/v1/tables/{table}/activate` | Aktifkan kembali meja | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
+| POST | `/api/v1/tables/{table}/deactivate` | Nonaktifkan meja | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
+| GET | `/api/v1/tables/{table}/qr` | Unduh gambar QR meja (SVG atau PNG) | login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` |
+| POST | `/api/v1/tables/{table}/regenerate-qr` | Buat QR baru untuk meja | login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` |
 | POST | `/api/v1/transactions` | Checkout keranjang aktif | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/transactions` | Riwayat transaksi kasir ini (super-admin: semua kasir) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/transactions/{transaction}` | Detail transaksi | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
@@ -1559,6 +1585,41 @@ Cari produk untuk dokumen stok, dengan stok di outlet aktif
 |---|---|
 | `search` | nullable, string, max:255 |
 
+## GET /api/v1/kitchen/orders
+
+Pesanan dapur yang belum selesai di outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/kitchen/orders`
+- **Route:** `api.v1.kitchen.orders.index` · `KitchenController@index`
+- **Akses:** login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+Hanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur.
+
+## PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status
+
+Ubah status pesanan dapur
+
+- **URL:** `{tenant_url}/api/v1/kitchen/orders/{fnbOrderQueue}/status`
+- **Route:** `api.v1.kitchen.orders.status.update` · `KitchenController@updateStatus`
+- **Akses:** login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+- **Parameter path:** `fnbOrderQueue`
+
+Urutan: `queued`, `preparing`, `ready`, `served`; `cancelled` dari status mana pun yang belum selesai. Melompat: 422.
+
+| Field | Aturan |
+|---|---|
+| `status` | required, in:queued,preparing,ready,served,cancelled |
+
+Contoh body (JSON):
+
+```json
+{
+    "status": "queued"
+}
+```
+
 ## GET /api/v1/me
 
 Pengguna, izin, capability, outlet, shift aktif, langganan dan profil toko
@@ -1600,6 +1661,143 @@ Pilihan tier member
 - **Route:** `api.v1.members.tiers` · `MemberController@tiers`
 - **Akses:** login tenant (sesi) · permission `customers-access` · permission `customers-create` · permission `customers-edit` · capability `core.customer.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
+
+## POST /api/v1/modifier-groups
+
+Tambah grup modifier
+
+- **URL:** `{tenant_url}/api/v1/modifier-groups`
+- **Route:** `api.v1.modifier-groups.store` · `ModifierGroupController@store`
+- **Akses:** login tenant (sesi) · permission `modifiers-create` · capability `fnb.modifier.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `ModifierGroupRequest`
+
+| Field | Aturan |
+|---|---|
+| `is_required` | nullable, boolean |
+| `max_select` | required, integer, min:1, max:1000, gte:min_select |
+| `min_select` | required, integer, min:0 |
+| `modifiers` | required, array, min:1 |
+| `modifiers.*.is_active` | nullable, boolean |
+| `modifiers.*.name` | required, string, max:255 |
+| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |
+| `name` | required, string, max:255 |
+| `product_ids` | nullable, array |
+| `product_ids.*` | integer, exists:products,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "is_required": null,
+    "max_select": 1,
+    "min_select": 1,
+    "modifiers": [
+        {
+            "is_active": null,
+            "name": "Contoh Name",
+            "price_delta": 1
+        }
+    ],
+    "name": "Contoh Name",
+    "product_ids": [
+        "{{product}}"
+    ]
+}
+```
+
+## GET /api/v1/modifier-groups
+
+Daftar grup modifier
+
+- **URL:** `{tenant_url}/api/v1/modifier-groups`
+- **Route:** `api.v1.modifier-groups.index` · `ModifierGroupController@index`
+- **Akses:** login tenant (sesi) · permission `modifiers-access` · capability `fnb.modifier.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## GET /api/v1/modifier-groups/products
+
+Cari produk untuk grup modifier
+
+- **URL:** `{tenant_url}/api/v1/modifier-groups/products`
+- **Route:** `api.v1.modifier-groups.products` · `ModifierGroupController@products`
+- **Akses:** login tenant (sesi) · permission `modifiers-create` · permission `modifiers-update` · capability `fnb.modifier.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `search` | nullable, string, max:255 |
+
+## PUT /api/v1/modifier-groups/{modifierGroup}
+
+Ubah grup modifier
+
+- **URL:** `{tenant_url}/api/v1/modifier-groups/{modifierGroup}`
+- **Route:** `api.v1.modifier-groups.update` · `ModifierGroupController@update`
+- **Akses:** login tenant (sesi) · permission `modifiers-update` · capability `fnb.modifier.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `modifierGroup`
+- **Validasi:** `ModifierGroupRequest`
+
+Mengganti seluruh isi grup: pilihan modifier mendapat `id` baru. Pesanan lama tidak berubah.
+
+| Field | Aturan |
+|---|---|
+| `is_required` | nullable, boolean |
+| `max_select` | required, integer, min:1, max:1000, gte:min_select |
+| `min_select` | required, integer, min:0 |
+| `modifiers` | required, array, min:1 |
+| `modifiers.*.is_active` | nullable, boolean |
+| `modifiers.*.name` | required, string, max:255 |
+| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |
+| `name` | required, string, max:255 |
+| `product_ids` | nullable, array |
+| `product_ids.*` | integer, exists:products,id |
+
+Contoh body (JSON):
+
+```json
+{
+    "is_required": null,
+    "max_select": 1,
+    "min_select": 1,
+    "modifiers": [
+        {
+            "is_active": null,
+            "name": "Contoh Name",
+            "price_delta": 1
+        }
+    ],
+    "name": "Contoh Name",
+    "product_ids": [
+        "{{product}}"
+    ]
+}
+```
+
+## DELETE /api/v1/modifier-groups/{modifierGroup}
+
+Hapus grup modifier
+
+- **URL:** `{tenant_url}/api/v1/modifier-groups/{modifierGroup}`
+- **Route:** `api.v1.modifier-groups.destroy` · `ModifierGroupController@destroy`
+- **Akses:** login tenant (sesi) · permission `modifiers-delete` · capability `fnb.modifier.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `modifierGroup`
+
+## GET /api/v1/modifier-groups/{modifierGroup}
+
+Detail grup modifier
+
+- **URL:** `{tenant_url}/api/v1/modifier-groups/{modifierGroup}`
+- **Route:** `api.v1.modifier-groups.show` · `ModifierGroupController@show`
+- **Akses:** login tenant (sesi) · permission `modifiers-access` · permission `modifiers-update` · capability `fnb.modifier.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `modifierGroup`
 
 ## GET /api/v1/notifications
 
@@ -2725,6 +2923,95 @@ Profil sendiri
 - **Akses:** login tenant (sesi) · email terverifikasi
 - **Respon:** lihat controller
 
+## GET /api/v1/public/orders/{token}
+
+Status pesanan dan struk
+
+- **URL:** `{tenant_url}/api/v1/public/orders/{token}`
+- **Route:** `api.v1.public.orders.show` · `PublicController@order`
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
+- **Respon:** JSON
+- **Parameter path:** `token`
+
+Tanpa login. Status pesanan dan isi struk.
+
+## GET /api/v1/public/qr/{qr_uuid}
+
+Buka sesi meja dari QR
+
+- **URL:** `{tenant_url}/api/v1/public/qr/{qr_uuid}`
+- **Route:** `api.v1.public.qr.open` · `PublicController@open`
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
+- **Respon:** JSON
+- **Parameter path:** `qr_uuid`
+
+Tanpa login. Membuka sesi meja, atau memakai sesi yang masih berjalan, dan memasang cookie `XSRF-TOKEN` untuk checkout. Kirim `session.session_uuid` ke endpoint `table-sessions`.
+
+## GET /api/v1/public/queue-display/{display_token}
+
+Isi layar antrean
+
+- **URL:** `{tenant_url}/api/v1/public/queue-display/{display_token}`
+- **Route:** `api.v1.public.queue-display` · `PublicController@queueDisplay`
+- **Akses:** publik · capability `fnb.queue.manage` · throttle:queue-display
+- **Respon:** JSON
+- **Parameter path:** `display_token`
+
+Tanpa login. Nomor antrean hari ini yang sudah dibayar.
+
+## POST /api/v1/public/table-sessions/{session}/checkout
+
+Kirim pesanan dari sesi meja
+
+- **URL:** `{tenant_url}/api/v1/public/table-sessions/{session}/checkout`
+- **Route:** `api.v1.public.table-sessions.checkout` · `PublicController@checkout`
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
+- **Respon:** JSON
+- **Parameter path:** `session`
+- **Validasi:** `PublicCheckoutRequest`
+
+Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.
+
+| Field | Aturan |
+|---|---|
+| `items` | required, array, min:1, max:100 |
+| `items.*.modifier_ids` | nullable, array |
+| `items.*.modifier_ids.*` | integer, exists:modifiers,id |
+| `items.*.product_id` | required, integer, exists:products,id |
+| `items.*.qty` | required, integer, min:1, max:999 |
+| `payment_method` | required, Rule::in(['cash', ...array_column(app(QrOrderService::class)->onlineGateways(), 'value')]) |
+| `pickup_at` | nullable, date, after:now |
+
+Contoh body (JSON):
+
+```json
+{
+    "items": [
+        {
+            "modifier_ids": [
+                "{{modifier}}"
+            ],
+            "product_id": "{{product}}",
+            "qty": 1
+        }
+    ],
+    "payment_method": "cash",
+    "pickup_at": null
+}
+```
+
+## GET /api/v1/public/table-sessions/{session}/menu
+
+Menu untuk sesi meja
+
+- **URL:** `{tenant_url}/api/v1/public/table-sessions/{session}/menu`
+- **Route:** `api.v1.public.table-sessions.menu` · `PublicController@menu`
+- **Akses:** publik · capability `fnb.qr_order.checkout` · throttle:qr-order
+- **Respon:** JSON
+- **Parameter path:** `session`
+
+Tanpa login. Sesi berakhir: 410 `table_session_expired`, pindai ulang QR.
+
 ## POST /api/v1/purchase-orders
 
 Buat PO
@@ -2835,6 +3122,28 @@ Pilihan supplier untuk form dan filter pembelian
 | Field | Aturan |
 |---|---|
 | `search` | nullable, string, max:255 |
+
+## GET /api/v1/queue-display
+
+Link layar antrean outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/queue-display`
+- **Route:** `api.v1.queue-display.show` · `QueueDisplayController@show`
+- **Akses:** login tenant (sesi) · permission `kitchen-access` · permission `tables-update` · capability `fnb.queue.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+
+`token` dan `url` kosong bila belum pernah dibuat.
+
+## POST /api/v1/queue-display/token
+
+Buat token layar antrean baru
+
+- **URL:** `{tenant_url}/api/v1/queue-display/token`
+- **Route:** `api.v1.queue-display.token` · `QueueDisplayController@issue`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.queue.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+
+Membuat token baru untuk outlet aktif. Layar yang memakai token lama berhenti menampilkan data.
 
 ## GET /api/v1/receivables
 
@@ -3177,6 +3486,87 @@ Transaksi di laporan penjualan
 | `outlet` | nullable, in:all |
 | `search` | nullable, string, max:255 |
 | `start_date` | nullable, date_format:Y-m-d |
+
+## POST /api/v1/reservations
+
+Tambah reservasi
+
+- **URL:** `{tenant_url}/api/v1/reservations`
+- **Route:** `api.v1.reservations.store` · `ReservationController@store`
+- **Akses:** login tenant (sesi) · permission `reservations-access` · permission `reservations-create` · capability `fnb.reservation.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `ReservationRequest`
+
+`reserved_at` tanpa offset dibaca dalam zona waktu toko. Bentrok dengan reservasi lain di meja yang sama: 422.
+
+| Field | Aturan |
+|---|---|
+| `customer_name` | required, string, max:255 |
+| `party_size` | required, integer, min:1, max:1000 |
+| `phone` | required, string, max:30 |
+| `reserved_at` | required, date, after:now |
+| `table_id` | required, integer |
+
+Contoh body (JSON):
+
+```json
+{
+    "customer_name": "Contoh Customer Name",
+    "party_size": 1,
+    "phone": "081234567890",
+    "reserved_at": "2027-06-30",
+    "table_id": 1
+}
+```
+
+## GET /api/v1/reservations
+
+Daftar reservasi di outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/reservations`
+- **Route:** `api.v1.reservations.index` · `ReservationController@index`
+- **Akses:** login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+`from` dan `to` adalah hari di zona waktu toko. Urut dari waktu reservasi paling awal.
+
+| Field | Aturan |
+|---|---|
+| `from` | nullable, date_format:Y-m-d |
+| `status` | nullable, in:booked,seated,cancelled,no_show |
+| `table_id` | nullable, integer |
+| `to` | nullable, date_format:Y-m-d |
+
+## GET /api/v1/reservations/tables
+
+Pilihan meja untuk reservasi
+
+- **URL:** `{tenant_url}/api/v1/reservations/tables`
+- **Route:** `api.v1.reservations.tables` · `ReservationController@tables`
+- **Akses:** login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+## PATCH /api/v1/reservations/{fnbReservation}/status
+
+Ubah status reservasi
+
+- **URL:** `{tenant_url}/api/v1/reservations/{fnbReservation}/status`
+- **Route:** `api.v1.reservations.status.update` · `ReservationController@updateStatus`
+- **Akses:** login tenant (sesi) · permission `reservations-access` · permission `reservations-update` · capability `fnb.reservation.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `fnbReservation`
+
+| Field | Aturan |
+|---|---|
+| `status` | required, in:booked,seated,cancelled,no_show |
+
+Contoh body (JSON):
+
+```json
+{
+    "status": "booked"
+}
+```
 
 ## POST /api/v1/roles
 
@@ -4117,6 +4507,124 @@ Detail supplier
 - **Akses:** login tenant (sesi) · permission `suppliers-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
 - **Respon:** lihat controller
 - **Parameter path:** `supplier`
+
+## POST /api/v1/tables
+
+Tambah meja dengan QR baru
+
+- **URL:** `{tenant_url}/api/v1/tables`
+- **Route:** `api.v1.tables.store` · `TableController@store`
+- **Akses:** login tenant (sesi) · permission `tables-create` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Validasi:** `TableRequest`
+
+| Field | Aturan |
+|---|---|
+| `capacity` | nullable, integer, min:1, max:100 |
+| `location` | nullable, string, max:100 |
+| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |
+
+Contoh body (JSON):
+
+```json
+{
+    "capacity": null,
+    "location": null,
+    "name": "Contoh Name"
+}
+```
+
+## GET /api/v1/tables
+
+Daftar meja di outlet aktif
+
+- **URL:** `{tenant_url}/api/v1/tables`
+- **Route:** `api.v1.tables.index` · `TableController@index`
+- **Akses:** login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** JSON
+
+| Field | Aturan |
+|---|---|
+| `active` | nullable, boolean |
+| `search` | nullable, string, max:100 |
+
+## PUT /api/v1/tables/{table}
+
+Ubah nama, kapasitas, dan lokasi meja
+
+- **URL:** `{tenant_url}/api/v1/tables/{table}`
+- **Route:** `api.v1.tables.update` · `TableController@update`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `table`
+- **Validasi:** `TableRequest`
+
+| Field | Aturan |
+|---|---|
+| `capacity` | nullable, integer, min:1, max:100 |
+| `location` | nullable, string, max:100 |
+| `name` | required, string, max:100, Rule::unique('tables', 'name')->where('outlet_id', $outletId)->ignore($tableId) |
+
+Contoh body (JSON):
+
+```json
+{
+    "capacity": null,
+    "location": null,
+    "name": "Contoh Name"
+}
+```
+
+## POST /api/v1/tables/{table}/activate
+
+Aktifkan kembali meja
+
+- **URL:** `{tenant_url}/api/v1/tables/{table}/activate`
+- **Route:** `api.v1.tables.activate` · `TableController@activate`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `table`
+
+## POST /api/v1/tables/{table}/deactivate
+
+Nonaktifkan meja
+
+- **URL:** `{tenant_url}/api/v1/tables/{table}/deactivate`
+- **Route:** `api.v1.tables.deactivate` · `TableController@deactivate`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `table`
+
+QR meja nonaktif tidak membuka menu (404). Ditolak 422 selama meja masih punya sesi pesanan terbuka.
+
+## GET /api/v1/tables/{table}/qr
+
+Unduh gambar QR meja (SVG atau PNG)
+
+- **URL:** `{tenant_url}/api/v1/tables/{table}/qr`
+- **Route:** `api.v1.tables.qr` · `TableController@qr`
+- **Akses:** login tenant (sesi) · permission `tables-access` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `table`
+
+Gambar, bukan JSON. `format`: `svg` (default) atau `png`; `size` 100 sampai 2000.
+
+| Field | Aturan |
+|---|---|
+| `format` | nullable, in:svg,png |
+| `size` | nullable, integer, min:100, max:2000 |
+
+## POST /api/v1/tables/{table}/regenerate-qr
+
+Buat QR baru untuk meja
+
+- **URL:** `{tenant_url}/api/v1/tables/{table}/regenerate-qr`
+- **Route:** `api.v1.tables.regenerate-qr` · `TableController@regenerateQr`
+- **Akses:** login tenant (sesi) · permission `tables-update` · capability `fnb.table.manage` · email terverifikasi · langganan aktif
+- **Respon:** lihat controller
+- **Parameter path:** `table`
+
+QR yang sudah dicetak tidak berlaku lagi. Sesi yang sedang berjalan tidak terputus.
 
 ## POST /api/v1/transactions
 

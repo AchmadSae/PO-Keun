@@ -242,7 +242,7 @@
     {
       "key": "api-v1",
       "title": "API v1 (FE terpisah)",
-      "module": "Platform-wide, Core/Outlet, Core/Cashier, Core/Sales, Core/Catalog, Retail/Catalog",
+      "module": "Platform-wide, Core/Outlet, Core/Cashier, Core/Sales, Core/Catalog, Retail/Catalog, Fnb",
       "description": "API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, error berbentuk `{message, code, errors?}`. Kirim `GET /api/v1/auth/form` dulu untuk cookie `XSRF-TOKEN` dan token bot guard, lalu `POST /api/v1/auth/login`.",
       "match": ["/api/v1/*"]
     }
@@ -398,6 +398,51 @@
     },
     "POST /api/v1/payables/{payable}/pay": {
       "notes": "Nominal melebihi sisa hutang: 422. Respons berisi hutang setelah pembayaran."
+    },
+    "POST /api/v1/tables/{table}/deactivate": {
+      "notes": "QR meja nonaktif tidak membuka menu (404). Ditolak 422 selama meja masih punya sesi pesanan terbuka."
+    },
+    "POST /api/v1/tables/{table}/regenerate-qr": {
+      "notes": "QR yang sudah dicetak tidak berlaku lagi. Sesi yang sedang berjalan tidak terputus."
+    },
+    "GET /api/v1/tables/{table}/qr": {
+      "notes": "Gambar, bukan JSON. `format`: `svg` (default) atau `png`; `size` 100 sampai 2000."
+    },
+    "GET /api/v1/reservations": {
+      "notes": "`from` dan `to` adalah hari di zona waktu toko. Urut dari waktu reservasi paling awal."
+    },
+    "POST /api/v1/reservations": {
+      "notes": "`reserved_at` tanpa offset dibaca dalam zona waktu toko. Bentrok dengan reservasi lain di meja yang sama: 422."
+    },
+    "PUT /api/v1/modifier-groups/{modifierGroup}": {
+      "notes": "Mengganti seluruh isi grup: pilihan modifier mendapat `id` baru. Pesanan lama tidak berubah."
+    },
+    "GET /api/v1/kitchen/orders": {
+      "notes": "Hanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur."
+    },
+    "PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status": {
+      "notes": "Urutan: `queued`, `preparing`, `ready`, `served`; `cancelled` dari status mana pun yang belum selesai. Melompat: 422."
+    },
+    "GET /api/v1/queue-display": {
+      "notes": "`token` dan `url` kosong bila belum pernah dibuat."
+    },
+    "POST /api/v1/queue-display/token": {
+      "notes": "Membuat token baru untuk outlet aktif. Layar yang memakai token lama berhenti menampilkan data."
+    },
+    "GET /api/v1/public/qr/{qr_uuid}": {
+      "notes": "Tanpa login. Membuka sesi meja, atau memakai sesi yang masih berjalan, dan memasang cookie `XSRF-TOKEN` untuk checkout. Kirim `session.session_uuid` ke endpoint `table-sessions`."
+    },
+    "GET /api/v1/public/table-sessions/{session}/menu": {
+      "notes": "Tanpa login. Sesi berakhir: 410 `table_session_expired`, pindai ulang QR."
+    },
+    "POST /api/v1/public/table-sessions/{session}/checkout": {
+      "notes": "Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`."
+    },
+    "GET /api/v1/public/orders/{token}": {
+      "notes": "Tanpa login. Status pesanan dan isi struk."
+    },
+    "GET /api/v1/public/queue-display/{display_token}": {
+      "notes": "Tanpa login. Nomor antrean hari ini yang sudah dibayar."
     },
     "PUT /api/v1/settings/store": {
       "notes": "`store_logo` opsional (gambar, maksimal 2 MB); tanpa `store_logo`, logo lama dipertahankan. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`."

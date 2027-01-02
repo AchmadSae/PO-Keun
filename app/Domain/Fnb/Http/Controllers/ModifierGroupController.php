@@ -2,7 +2,6 @@
 
 namespace App\Domain\Fnb\Http\Controllers;
 
-use App\Domain\Core\Audit\Services\AuditLogService;
 use App\Domain\Fnb\Http\Requests\ModifierGroupRequest;
 use App\Domain\Fnb\Models\ModifierGroup;
 use App\Domain\Fnb\Services\ModifierGroupService;
@@ -12,7 +11,6 @@ use Inertia\Inertia;
 class ModifierGroupController extends Controller
 {
     public function __construct(
-        private readonly AuditLogService $auditLogService,
         private readonly ModifierGroupService $modifierGroupService
     ) {}
 
@@ -33,15 +31,7 @@ class ModifierGroupController extends Controller
 
     public function store(ModifierGroupRequest $request)
     {
-        $group = $this->modifierGroupService->create($request->payload());
-
-        $this->auditLogService->log(
-            event: 'modifier_group.created',
-            module: 'modifiers',
-            auditable: $group,
-            description: 'Grup modifier dibuat.',
-            after: $this->modifierGroupService->auditPayload($group->fresh(['modifiers', 'products']))
-        );
+        $this->modifierGroupService->create($request->payload());
 
         return redirect()->route('modifier-groups.index')->with('success', 'Grup modifier berhasil dibuat.');
     }
@@ -71,34 +61,15 @@ class ModifierGroupController extends Controller
 
     public function update(ModifierGroupRequest $request, ModifierGroup $modifierGroup)
     {
-        $before = $this->modifierGroupService->auditPayload($modifierGroup->load(['modifiers', 'products']));
 
         $this->modifierGroupService->update($modifierGroup, $request->payload());
-
-        $this->auditLogService->log(
-            event: 'modifier_group.updated',
-            module: 'modifiers',
-            auditable: $modifierGroup,
-            description: 'Grup modifier diperbarui.',
-            before: $before,
-            after: $this->modifierGroupService->auditPayload($modifierGroup->fresh(['modifiers', 'products']))
-        );
 
         return redirect()->route('modifier-groups.index')->with('success', 'Grup modifier berhasil diperbarui.');
     }
 
     public function destroy(ModifierGroup $modifierGroup)
     {
-        $before = $this->modifierGroupService->auditPayload($modifierGroup->load(['modifiers', 'products']));
-        $modifierGroup->delete();
-
-        $this->auditLogService->log(
-            event: 'modifier_group.deleted',
-            module: 'modifiers',
-            auditable: $modifierGroup,
-            description: 'Grup modifier dihapus.',
-            before: $before
-        );
+        $this->modifierGroupService->delete($modifierGroup);
 
         return back()->with('success', 'Grup modifier berhasil dihapus.');
     }

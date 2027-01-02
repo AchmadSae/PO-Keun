@@ -129,7 +129,7 @@ class AppServiceProvider extends ServiceProvider
         Route::patterns(array_fill_keys([
             'auditLog', 'bankAccount', 'cartItem', 'cart_id', 'cashierShift', 'category', 'crmCampaign', 'crm_campaign',
             'customer', 'customerSegment', 'customer_segment', 'customer_voucher', 'fnbOrderQueue',
-            'fnbReservation', 'goodsReceiving', 'item', 'log', 'member', 'modifier_group', 'outlet', 'payable',
+            'fnbReservation', 'goodsReceiving', 'item', 'log', 'member', 'modifierGroup', 'modifier_group', 'outlet', 'payable',
             'pricing_rule', 'product', 'productAttribute', 'productUnit', 'productVariant', 'purchaseOrder',
             'receivable', 'role', 'salesReturn', 'stockOpname', 'stockTransfer', 'supplier', 'supplierReturn',
             'table', 'transaction',

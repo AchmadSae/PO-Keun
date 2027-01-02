@@ -62,6 +62,8 @@ class TransactionResource extends JsonResource
             ] : null,
             /** @var array{order_type: 'dine_in'|'takeaway', table: array{id: int|null, name: string}|null}|null */
             'order' => $this->resource->getAttribute('order'),
+            /** @var string|null */
+            'queue_number' => $this->resource->getAttribute('queue_number'),
             'total_items' => (int) $items->sum('qty'),
             'can_return' => $items->contains(fn (array $item) => $item['returnable_qty'] > 0),
             'items' => $items,

@@ -24,7 +24,7 @@ app/Domain/
 │   ├── Outlet/        outlets, outlet access, ResolveCurrentOutlet middleware (ADR-0004); stock/price per outlet live in Catalog (product_outlet_settings)
 │   ├── Audit/         audit log
 │   └── Settings/      store settings, targets, loyalty settings
-├── Fnb/               table (per outlet), table session, QR order, F&B snapshot + order queue (ADR-0005)
+├── Fnb/               table (per outlet), table session, QR order, F&B snapshot + order queue (ADR-0005), for QR and cashier orders
 ├── Retail/            skeleton only; retail features (SKU, variant, UOM, transfer, traceability) are not built yet
 └── Shared/            cross-module contracts only (Capabilities/CapabilityChecker resolved by Platform; Outlet/CurrentOutlet + BelongsToOutlet implemented by Core/Outlet; Catalog/VariantLookup + UnitLookup implemented by Retail; Sales/LineExtras + OrderContext implemented by Fnb)
 ```

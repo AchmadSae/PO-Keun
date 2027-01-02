@@ -59,6 +59,8 @@ Harga dan total dihitung server dari katalog (harga jual + pricing rule aktif je
 
 `pickup_at` (opsional, P4-06) menjadikan pesanan pre-order: harus berupa waktu di masa depan, ditafsirkan sebagai jam dinding tenant (zona waktu tenant), bukan UTC/server. Pesanan tetap dibuat dan bernomor antrean seperti biasa sekarang juga, tetapi disembunyikan dari layar dapur (P4-05) dan layar antrean publik (di atas) sampai `pickup_at` tiba.
 
+`items.*.note` (opsional, P7-07.3, maksimal 200 karakter) adalah catatan untuk dapur, misalnya "es sedikit". Produk yang sama dengan catatan berbeda menjadi baris terpisah.
+
 ### Status pesanan dan struk publik (P4-03)
 
 ```json
@@ -66,7 +68,7 @@ GET /api/order-status/{token}
 
 200 { "success": true, "data": { "invoice": "QR-AB12CD34", "payment_status": "paid", "payment_method": "midtrans",
   "payment_url": null, "grand_total": 36000, "queue_number": "INV-005", "outlet": { "name": "...", "address": "..." },
-  "items": [{ "product_title": "Kopi Susu", "qty": 2, "price": 36000, "modifiers": [{ "group_name": "Level Gula", "modifier_name": "Tanpa Gula", "price_delta": 0, "qty": 2 }] }] } }
+  "items": [{ "product_title": "Kopi Susu", "qty": 2, "price": 36000, "note": "Es sedikit", "modifiers": [{ "group_name": "Level Gula", "modifier_name": "Tanpa Gula", "price_delta": 0, "qty": 2 }] }] } }
 ```
 
 `{token}` adalah `public_receipt_token` acak (40 karakter) yang dibuat saat checkout QR, bukan id transaksi atau invoice; tidak ada jalur untuk membuka pesanan lewat id/invoice di endpoint ini. Halaman publik (`GET /order-status/{token}`, Inertia, tanpa login) polling endpoint ini selama status `pending`; `payment_url` hanya tampil selagi menunggu bayar. Setelah `paid`, data yang sama berfungsi sebagai struk (nama/alamat outlet, item, modifier, total, nomor antrean). `queue_number` adalah nomor tampilan ("INV-001" bawaan), bukan integer mentah; format (awalan dan jumlah digit) dapat diubah per tenant lewat `tenant_profiles.config.fnb.queue_number_prefix`/`fnb.queue_number_pad`.
@@ -80,9 +82,9 @@ GET /api/queue-display/{display_token}
   "processing": ["INV-001", "INV-002"], "ready": ["INV-003"] } }
 ```
 
-`{display_token}` identifikasi layar TV/monitor outlet, acak (40 karakter), dibuat sekali lewat `php artisan tenants:run <slug> -- "fnb:queue-display {outlet_id}"` (mencetak URL layarnya); bukan id outlet, jadi tidak bisa ditebak. Di balik capability `fnb.queue.manage` (404 bila tenant tidak mengaktifkannya). Hanya pesanan yang **sudah dibayar** (`payment_status=paid`) pada hari berjalan (zona waktu tenant) yang tampil, dikelompokkan `processing` (`queued`/`preparing`) dan `ready`; pesanan `pending`/`failed`/`served`/`cancelled` tidak pernah tampil. Halaman publik (`GET /queue-display/{display_token}`, Inertia, tanpa login, tanpa WebSocket) polling endpoint ini tiap beberapa detik.
+`{display_token}` identifikasi layar TV/monitor outlet, acak (40 karakter), dibuat sekali lewat `php artisan tenants:run <slug> -- "fnb:queue-display {outlet_id}"` (mencetak URL layarnya); bukan id outlet, jadi tidak bisa ditebak. Di balik capability `fnb.queue.manage` (404 bila tenant tidak mengaktifkannya). Hanya pesanan yang **sudah dibayar** (`payment_status=paid`), atau dijual kasir sebagai "bayar nanti" (P7-07.3), pada hari berjalan (zona waktu tenant) yang tampil, dikelompokkan `processing` (`queued`/`preparing`) dan `ready`; pesanan `pending`/`failed`/`served`/`cancelled` tidak pernah tampil. Halaman publik (`GET /queue-display/{display_token}`, Inertia, tanpa login, tanpa WebSocket) polling endpoint ini tiap beberapa detik.
 
-Penomoran antrean atomik per outlet per hari (kunci unik `outlet_id+queue_date+queue_number`, dikunci saat mengambil nomor berikutnya agar pesanan paralel tidak pernah mendapat nomor yang sama); nomor kembali ke 1 pada hari berikutnya menurut zona waktu tenant (`tenants.timezone`), bukan zona waktu server.
+Penomoran antrean atomik per outlet per hari, satu urutan untuk pesanan QR dan kasir (kunci unik `outlet_id+queue_date+queue_number`, dikunci saat mengambil nomor berikutnya agar pesanan paralel tidak pernah mendapat nomor yang sama); nomor kembali ke 1 pada hari berikutnya menurut zona waktu tenant (`tenants.timezone`), bukan zona waktu server.
 
 Semua endpoint QR publik dibatasi laju (`FNB_QR_RATE_LIMIT`, bawaan 60 request/menit per IP).
 

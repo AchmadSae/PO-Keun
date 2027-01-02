@@ -9,8 +9,9 @@ use App\Domain\Fnb\Models\FnbQueueDisplay;
 use Illuminate\Support\Str;
 
 /**
- * The outlet's public queue screen (P4-04): orders the customer already paid for, bucketed
- * into "being prepared" and "ready to collect". A pending or failed order never appears;
+ * The outlet's public queue screen (P4-04): orders the kitchen may work on
+ * (FnbOrderQueue::scopeVisibleToKitchen), bucketed into "being prepared" and "ready to
+ * collect". A pending or failed order never appears;
  * kitchen status transitions beyond "queued"/"preparing"/"ready" are a later phase (KDS).
  */
 class QueueDisplayService
@@ -44,9 +45,7 @@ class QueueDisplayService
             ->where('outlet_id', $outletId)
             ->whereDate('queue_date', $today)
             ->whereIn('status', ['queued', 'preparing', 'ready'])
-            // P4-06: a pre-order stays off the screen until its pickup time arrives.
-            ->where(fn ($query) => $query->whereNull('pickup_at')->orWhere('pickup_at', '<=', now()))
-            ->whereHas('transaction', fn ($query) => $query->where('payment_status', 'paid'))
+            ->visibleToKitchen()
             ->orderBy('queue_number')
             ->get();
 

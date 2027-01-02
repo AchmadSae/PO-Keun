@@ -30,6 +30,7 @@ Menyediakan alur kasir cepat untuk pencarian produk, pengelolaan cart, checkout,
 - share invoice publik
 - add customer langsung dari POS
 - F&B lewat `/api/v1` (P7-07.2): modifier dan catatan per item, tipe pesanan (makan di tempat atau bawa pulang) dan meja; ikut ditahan, dilanjutkan, dan disimpan di transaksi. Halaman dashboard tidak punya pemilih modifier, jadi di sana grup wajib tidak ditagih
+- F&B (P7-07.3): setiap penjualan kasir mendapat nomor antrean di transaksi database yang sama dan masuk ke layar dapur dan layar antrean. Yang tampil: pesanan lunas dan pesanan "bayar nanti". Transfer bank dan pembayaran online tampil setelah lunas. Nomor antrean ada di respons transaksi dan struk PDF. Toko retail tidak memakai antrean
 
 ## Halaman dan Route
 

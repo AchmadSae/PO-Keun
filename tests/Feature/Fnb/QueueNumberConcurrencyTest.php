@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * P4-04 (#37): a real concurrency test for the atomic per-outlet-per-day queue number
- * (`QrOrderService::enqueue`, row-locked on the outlet). A single PHPUnit process cannot
+ * (`OrderQueueService::enqueue`, row-locked on the outlet). A single PHPUnit process cannot
  * race against itself, so this forks real OS processes (pcntl), each with its own fresh
  * database connection, all checking out at once.
  *

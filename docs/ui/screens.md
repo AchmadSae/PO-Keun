@@ -14,15 +14,15 @@ Untuk pengembang FE: endpoint `/api/v1` yang dipakai tiap layar wireframe, dan k
 | M-02 Setup awal | `GET /api/v1/settings/store`, `GET /api/v1/outlets`, `GET /api/v1/products`, `GET /api/v1/settings/payments`, `GET /api/v1/tables`, `GET /api/v1/users` | Ringkasan kesiapan dalam satu panggilan. Status langkah bisa dihitung dari `meta.total` tiap daftar |
 | M-03 Kerangka aplikasi | `GET /api/v1/me`, `POST /api/v1/outlets/switch`, `GET /api/v1/notifications` | |
 | M-04 Buka shift | `GET /api/v1/pos/context`, `POST /api/v1/cashier-shifts`, `GET /api/v1/cashier-shifts` | |
-| M-05 Kasir F&B | `GET /api/v1/pos/context`, `GET /api/v1/pos/products`, `GET /api/v1/cart`, `POST /api/v1/cart/items`, `PATCH /api/v1/cart/items/{cartItem}`, `DELETE /api/v1/cart/items/{cartItem}`, `POST /api/v1/cart/preview` | Meja, modifier, dan tipe pesanan: P7-07.2. Pajak dan biaya layanan: P7-08.1 |
-| M-06 Pilih modifier | `GET /api/v1/pos/products` | Modifier di kasir: P7-07.2 |
+| M-05 Kasir F&B | `GET /api/v1/pos/context`, `GET /api/v1/pos/products`, `GET /api/v1/cart`, `POST /api/v1/cart/items`, `PATCH /api/v1/cart/items/{cartItem}`, `DELETE /api/v1/cart/items/{cartItem}`, `POST /api/v1/cart/preview` | Pajak dan biaya layanan: P7-08.1 |
+| M-06 Pilih modifier | `GET /api/v1/pos/products` | |
 | M-07 Kasir retail | `GET /api/v1/pos/products/lookup`, `GET /api/v1/pos/products`, `POST /api/v1/cart/items`, `GET /api/v1/customers/options`, `GET /api/v1/customers/{customer}/history` | Pajak: P7-08.1 |
 | M-08 Pembayaran | `GET /api/v1/pos/context`, `POST /api/v1/cart/preview`, `POST /api/v1/transactions`, `GET /api/v1/customers/options` | Pajak: P7-08.1. Kode voucher umum: P7-11.2. Email struk: P7-10.4 |
-| M-09 Transaksi selesai | `GET /api/v1/transactions/{transaction}`, `GET /api/v1/documents/transactions/{invoice}/receipt/{size}`, `GET /api/v1/documents/transactions/{invoice}/invoice`, `POST /api/v1/transactions/{transaction}/share-campaign` | Nomor antrean: P7-07.3. Pajak di struk: P7-08.2. Struk ESC/POS: P7-10.1 |
+| M-09 Transaksi selesai | `GET /api/v1/transactions/{transaction}`, `GET /api/v1/documents/transactions/{invoice}/receipt/{size}`, `GET /api/v1/documents/transactions/{invoice}/invoice`, `POST /api/v1/transactions/{transaction}/share-campaign` | Pajak di struk: P7-08.2. Struk ESC/POS: P7-10.1 |
 | M-10 Pesanan ditahan | `GET /api/v1/held-carts`, `POST /api/v1/held-carts`, `POST /api/v1/held-carts/{holdId}/resume`, `DELETE /api/v1/held-carts/{holdId}` | |
 | M-11 Tutup shift | `GET /api/v1/cashier-shifts/{cashierShift}`, `POST /api/v1/cashier-shifts/{cashierShift}/close` | |
 | M-12 Riwayat dan retur | `GET /api/v1/transactions`, `PATCH /api/v1/transactions/{transaction}/confirm-payment`, `POST /api/v1/transactions/{transaction}/sales-returns`, `GET /api/v1/transactions/{transaction}/exchange-products`, `GET /api/v1/sales-returns`, `GET /api/v1/sales-returns/{salesReturn}`, `PATCH /api/v1/sales-returns/{salesReturn}`, `POST /api/v1/sales-returns/{salesReturn}/complete` | Pajak di retur: P7-08.2 |
-| M-13 Dapur | `GET /api/v1/kitchen/orders`, `PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status` | Meja, asal, dan catatan di tiket: P7-07.3. Suara: P7-10.3 |
+| M-13 Dapur | `GET /api/v1/kitchen/orders`, `PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status` | Suara: P7-10.3 |
 | M-14 Layar antrean | `GET /api/v1/public/queue-display/{display_token}`, `GET /api/v1/queue-display`, `POST /api/v1/queue-display/token` | Panggil ulang dan logo: P7-10.3 |
 | M-15 Meja dan QR | `GET /api/v1/tables`, `POST /api/v1/tables`, `PUT /api/v1/tables/{table}`, `GET /api/v1/tables/{table}/qr`, `POST /api/v1/tables/{table}/regenerate-qr`, `POST /api/v1/tables/{table}/activate`, `POST /api/v1/tables/{table}/deactivate` | [Tutup sesi meja](#belum-punya-kartu) |
 | M-16 Reservasi | `GET /api/v1/reservations`, `POST /api/v1/reservations`, `PATCH /api/v1/reservations/{fnbReservation}/status`, `GET /api/v1/reservations/tables` | |
@@ -52,7 +52,7 @@ Tanpa login. Endpoint lama di `/api/qr/*` tetap berjalan, tetapi FE baru memakai
 | Layar | Endpoint | Belum ada |
 |---|---|---|
 | C-01 Menu meja | `GET /api/v1/public/qr/{qr_uuid}`, `GET /api/v1/public/table-sessions/{session}/menu` | |
-| C-02 Pilih modifier | `GET /api/v1/public/table-sessions/{session}/menu` | Catatan item: P7-07.3 |
+| C-02 Pilih modifier | `GET /api/v1/public/table-sessions/{session}/menu` | |
 | C-03 Keranjang dan bayar | `POST /api/v1/public/table-sessions/{session}/checkout` | Pajak: P7-08.1. Email: P7-10.4. Promo dan voucher: P7-11.3 |
 | C-04 Status pesanan | `GET /api/v1/public/orders/{token}` | Pajak di rincian: P7-08.2. Kabar pesanan siap: P7-10.4 |
 | C-05 Gagal dan offline | Status 404, 410, 422, dan 429 pada endpoint di atas | |

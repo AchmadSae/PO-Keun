@@ -27,6 +27,13 @@
 
     <pre style="margin:4px 0;">{{ $line }}</pre>
 
+    @if($transaction->queue_number)
+        <div class="center section">
+            <div>Nomor antrean</div>
+            <div class="bold" style="font-size:18px;">{{ $transaction->queue_number }}</div>
+        </div>
+    @endif
+
     <div class="section">
         <div style="display:flex; justify-content:space-between;">
             <span>No:</span>

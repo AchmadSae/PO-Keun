@@ -55,6 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
     // without this, TransactionPaid -> CommitTransactionStock would silently stop running.
     ->withEvents(discover: [
         app_path('Domain/Core/Sales/Listeners'),
+        app_path('Domain/Fnb/Listeners'),
     ])
     // Module commands live with their module (ADR-0001). Laravel only auto-loads app/Console/Commands.
     ->withCommands([

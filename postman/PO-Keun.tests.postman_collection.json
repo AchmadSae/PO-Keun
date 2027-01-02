@@ -62282,7 +62282,7 @@
                         },
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"items\":[{\"product_id\":\"{{product}}\",\"qty\":2,\"modifier_ids\":[\"{{modifier}}\"],\"price\":1}],\"payment_method\":\"cash\"}",
+                            "raw": "{\"items\":[{\"product_id\":\"{{product}}\",\"qty\":2,\"modifier_ids\":[\"{{modifier}}\"],\"note\":\"Es sedikit\",\"price\":1}],\"payment_method\":\"cash\"}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -62302,7 +62302,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "pm.variables.set('step', \"{\\\"check\\\":{\\\"data.payment_status\\\":\\\"pending\\\"},\\\"status\\\":200}\");"
+                                    "pm.variables.set('step', \"{\\\"check\\\":{\\\"data.payment_status\\\":\\\"pending\\\",\\\"data.items.0.note\\\":\\\"Es sedikit\\\"},\\\"status\\\":200}\");"
                                 ]
                             }
                         }
@@ -64474,7 +64474,7 @@
                             "script": {
                                 "type": "text/javascript",
                                 "exec": [
-                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"check\\\":{\\\"data.order.table.name\\\":\\\"Kasir {{run_id}}\\\",\\\"data.items.0.modifier_total\\\":4000,\\\"data.items.0.note\\\":\\\"Es sedikit\\\",\\\"data.change\\\":0}}\");"
+                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"save\\\":{\\\"fc_invoice\\\":\\\"data.invoice\\\",\\\"fc_queue\\\":\\\"data.queue_number\\\"},\\\"check\\\":{\\\"data.order.table.name\\\":\\\"Kasir {{run_id}}\\\",\\\"data.items.0.modifier_total\\\":4000,\\\"data.items.0.note\\\":\\\"Es sedikit\\\",\\\"data.change\\\":0}}\");"
                                 ]
                             }
                         }
@@ -64753,7 +64753,53 @@
                     }
                 },
                 {
-                    "name": "027 DELETE /api/v1/modifier-groups/{modifierGroup} · hapus grup uji",
+                    "name": "027 GET /api/v1/kitchen/orders · pesanan kasir di dapur",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"check\\\":{\\\"data.[invoice={{fc_invoice}}].queue_number\\\":\\\"{{fc_queue}}\\\",\\\"data.[invoice={{fc_invoice}}].origin\\\":\\\"cashier\\\",\\\"data.[invoice={{fc_invoice}}].order_type\\\":\\\"dine_in\\\",\\\"data.[invoice={{fc_invoice}}].table.name\\\":\\\"Kasir {{run_id}}\\\",\\\"data.[invoice={{fc_invoice}}].items.0.note\\\":\\\"Es sedikit\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/kitchen/orders",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "kitchen",
+                                "orders"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "028 DELETE /api/v1/modifier-groups/{modifierGroup} · hapus grup uji",
                     "event": [
                         {
                             "listen": "prerequest",

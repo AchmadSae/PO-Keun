@@ -1623,7 +1623,7 @@ Pesanan dapur yang belum selesai di outlet aktif
 - **Akses:** login tenant (sesi) · permission `kitchen-access` · capability `fnb.kitchen.manage` · email terverifikasi · langganan aktif
 - **Respon:** JSON
 
-Hanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur.
+Pesanan QR dan kasir yang belum selesai di outlet aktif: yang sudah dibayar, dan yang dijual kasir sebagai "bayar nanti". `order_type` hanya terisi untuk pesanan kasir. Dipanggil berkala oleh layar dapur.
 
 ## PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status
 
@@ -2986,7 +2986,7 @@ Isi layar antrean
 - **Respon:** JSON
 - **Parameter path:** `display_token`
 
-Tanpa login. Nomor antrean hari ini yang sudah dibayar.
+Tanpa login. Nomor antrean hari ini, dari QR dan kasir: yang sudah dibayar, dan yang dijual kasir sebagai "bayar nanti".
 
 ## POST /api/v1/public/table-sessions/{session}/checkout
 
@@ -2999,13 +2999,14 @@ Kirim pesanan dari sesi meja
 - **Parameter path:** `session`
 - **Validasi:** `PublicCheckoutRequest`
 
-Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.
+Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `items.*.note` adalah catatan untuk dapur (maksimal 200 karakter). `queue_number` adalah nomor antrean pesanan. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.
 
 | Field | Aturan |
 |---|---|
 | `items` | required, array, min:1, max:100 |
 | `items.*.modifier_ids` | nullable, array |
 | `items.*.modifier_ids.*` | integer, exists:modifiers,id |
+| `items.*.note` | nullable, string, max:200 |
 | `items.*.product_id` | required, integer, exists:products,id |
 | `items.*.qty` | required, integer, min:1, max:999 |
 | `payment_method` | required, Rule::in(['cash', ...array_column(app(QrOrderService::class)->onlineGateways(), 'value')]) |
@@ -3020,6 +3021,7 @@ Contoh body (JSON):
             "modifier_ids": [
                 "{{modifier}}"
             ],
+            "note": null,
             "product_id": "{{product}}",
             "qty": 1
         }
@@ -4665,7 +4667,7 @@ Checkout keranjang aktif
 - **Respon:** lihat controller
 - **Validasi:** `ApiCheckoutRequest`
 
-Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.
+Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`. `queue_number` hanya terisi di outlet F&B.
 
 | Field | Aturan |
 |---|---|

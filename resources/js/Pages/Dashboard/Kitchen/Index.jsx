@@ -25,8 +25,10 @@ const STATUS_BADGE = {
 
 const STATUS_LABEL = { queued: "Antre", preparing: "Diproses", ready: "Siap Diambil" };
 
+const ORDER_TYPE_LABEL = { dine_in: "Makan di tempat", takeaway: "Bawa pulang" };
+
 /**
- * Kitchen screen (P4-05): paid orders for the active outlet, oldest first, polling every
+ * Kitchen screen (P4-05): orders to prepare for the active outlet, oldest first, polling every
  * few seconds (no sockets). Changing a status here is what the public queue display (P4-04)
  * and order-status page (P4-03) read, since fnb_order_queues.status is the single source.
  */
@@ -100,6 +102,16 @@ export default function Index({ orders: initialOrders }) {
                                 </span>
                             </div>
 
+                            <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+                                {[
+                                    order.table && `Meja: ${order.table.name}`,
+                                    ORDER_TYPE_LABEL[order.order_type],
+                                    order.origin === "qr" ? "Pesanan QR" : "Kasir",
+                                ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                            </p>
+
                             <ul className="mb-4 space-y-2">
                                 {order.items.map((item, i) => (
                                     <li key={i} className="text-sm text-slate-700 dark:text-slate-300">
@@ -113,6 +125,11 @@ export default function Index({ orders: initialOrders }) {
                                                     </li>
                                                 ))}
                                             </ul>
+                                        )}
+                                        {item.note && (
+                                            <p className="ml-5 mt-1 text-xs font-medium text-warning-600 dark:text-warning-400">
+                                                Catatan: {item.note}
+                                            </p>
                                         )}
                                     </li>
                                 ))}

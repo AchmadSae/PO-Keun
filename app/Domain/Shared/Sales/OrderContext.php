@@ -46,4 +46,12 @@ interface OrderContext
      * @return array<int, array> transaction id => order, only for sales that have one
      */
     public function forSales(array $transactionIds): array;
+
+    /**
+     * Queue numbers as the customer sees them (P7-07.3), e.g. "INV-001".
+     *
+     * @param  array<int, int>  $transactionIds
+     * @return array<int, string> transaction id => number, only for sales in the kitchen queue
+     */
+    public function queueNumbers(array $transactionIds): array;
 }

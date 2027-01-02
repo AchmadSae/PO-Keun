@@ -30,7 +30,14 @@ class KitchenQueueService
         private readonly AuditLogService $auditLogService
     ) {}
 
-    /** @return Collection<int, array<string, mixed>> orders still being worked on, oldest first */
+    /**
+     * @return Collection<int, array<string, mixed>> orders still being worked on, oldest first
+     *
+     * @scramble-return list<array{
+     *     id: int, queue_number: string, status: 'queued'|'preparing'|'ready', invoice: string, created_at: string,
+     *     items: list<array{product_title: string|null, qty: int, modifiers: list<array{group_name: string, modifier_name: string, qty: int}>}>,
+     * }>
+     */
     public function forOutlet(int $outletId): Collection
     {
         $queues = FnbOrderQueue::query()

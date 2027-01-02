@@ -7,6 +7,7 @@
 #
 # Starts its own server (API_TEST_PORT, default 8099) and uses only the tenants `apitest` and
 # `apitest-retail`, created when missing. Folders run in parallel. JUnit reports: tests/api/reports/.
+# Afterwards every /api/v1 response is compared with docs/api/openapi.json (tests/api/check-responses.mjs).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export MSYS_NO_PATHCONV=1
@@ -24,6 +25,8 @@ php_run() {
 
 SERVER=
 cleanup() {
+  # The JSON exports hold session cookies and passwords, and CI publishes this directory.
+  rm -f "$REPORTS"/*.json
   [ -n "$SERVER" ] || return 0
   if [ "$RUNNER" = compose ]; then docker rm -fv "$SERVER" >/dev/null; else kill "$SERVER" 2>/dev/null || true; fi
 }
@@ -65,7 +68,8 @@ echo "== Newman (${#FOLDERS[@]} folder)"
 run_folder() {
   node tests/api/node_modules/newman/bin/newman.js run "$COLLECTION" --folder "${FOLDERS[$1]}" \
     --working-dir tests/api --ignore-redirects --timeout-request 30000 --color off \
-    --reporters cli,junit --reporter-cli-no-banner --reporter-junit-export "$REPORTS/$1.xml" \
+    --reporters cli,junit,json --reporter-cli-no-banner --reporter-junit-export "$REPORTS/$1.xml" \
+    --reporter-json-export "$REPORTS/$1.json" \
     --env-var "tenant_url=http://apitest.localhost:$PORT" --env-var "retail_url=http://apitest-retail.localhost:$PORT" \
     --env-var "central_url=http://localhost:$PORT" --env-var "display_token=$DISPLAY_TOKEN" \
     --env-var "owner_password=$API_TEST_PASSWORD" --env-var "platform_password=$API_TEST_PASSWORD" \
@@ -84,4 +88,7 @@ for i in "${!FOLDERS[@]}"; do
   printf '%-6s %-34s %s\n' "$result" "${FOLDERS[$i]}" "$totals"
   [ $result = OK ] || sed -n '/#  failure/,$p' "$REPORTS/$i.log"
 done
+
+echo "== Respons /api/v1 terhadap docs/api/openapi.json"
+node tests/api/check-responses.mjs docs/api/openapi.json "$REPORTS" || failed=1
 exit $failed

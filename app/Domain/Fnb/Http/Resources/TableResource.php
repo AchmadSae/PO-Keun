@@ -14,6 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class TableResource extends JsonResource
 {
+    /** @return array{id: int, outlet_id: int, name: string, capacity: int, location: string|null, status: string, is_active: bool, qr_uuid: string, order_url: string, has_open_session: bool} */
     public function toArray(Request $request): array
     {
         return app(TableManagementService::class)->payload($this->resource);

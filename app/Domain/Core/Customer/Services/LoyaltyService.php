@@ -54,6 +54,9 @@ class LoyaltyService
         ];
     }
 
+    /**
+     * @scramble-return list<array{value: string, label: string}>
+     */
     public function tierOptions(): array
     {
         return collect($this->tiers())
@@ -65,6 +68,9 @@ class LoyaltyService
             ->all();
     }
 
+    /**
+     * @scramble-return array{enable_earn: bool, enable_redeem: bool, earn_rate_amount: int, redeem_point_value: int, tiers: list<array{key: string, label: string, minimum_total_spent: int}>}
+     */
     public function settingsPayload(): array
     {
         $settings = $this->settings();

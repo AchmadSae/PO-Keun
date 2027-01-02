@@ -3,6 +3,7 @@
   "private": true,
   "description": "Runner of postman/PO-Keun.tests.postman_collection.json (P6-13). Kept apart from the frontend dependencies.",
   "devDependencies": {
+    "ajv": "8.21.0",
     "newman": "6.2.3"
   }
 }

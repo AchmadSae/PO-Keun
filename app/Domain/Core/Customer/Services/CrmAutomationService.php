@@ -16,6 +16,9 @@ class CrmAutomationService
         private readonly CustomerSegmentationService $segmentationService
     ) {}
 
+    /**
+     * @scramble-return array{customer_types: list<array{value: string, label: string}>, receivable_statuses: list<array{value: string, label: string}>, voucher_filters: list<array{value: string, label: string}>, segment_options: list<array{value: int, label: string, type: string}>}
+     */
     public function audienceOptions(): array
     {
         return [

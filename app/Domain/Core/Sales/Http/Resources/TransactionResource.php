@@ -96,6 +96,7 @@ class TransactionResource extends JsonResource
             'line_total' => (int) $detail->price,
             'pricing_rule_name' => $detail->pricing_rule_name,
             'returned_qty' => $returned,
+            /** @var int */
             'returnable_qty' => max(0, (int) $detail->qty - $returned),
         ];
     }

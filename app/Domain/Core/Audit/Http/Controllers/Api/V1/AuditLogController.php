@@ -36,8 +36,11 @@ class AuditLogController extends Controller
     public function options(): JsonResponse
     {
         return response()->json(['data' => [
+            /** @var list<array{id: int, name: string}> */
             'users' => User::query()->orderBy('name')->get(['id', 'name'])->map->only(['id', 'name']),
+            /** @var list<string> */
             'modules' => AuditLog::query()->distinct()->orderBy('module')->pluck('module'),
+            /** @var list<string> */
             'events' => AuditLog::query()->distinct()->orderBy('event')->pluck('event'),
         ]]);
     }
@@ -47,7 +50,13 @@ class AuditLogController extends Controller
     {
         return response()->json(['data' => [
             ...(new AuditLogResource($auditLog->load('user:id,name,email')))->resolve(),
-            ...$auditLog->only(['auditable_type', 'auditable_id', 'before', 'after', 'meta', 'ip_address', 'user_agent']),
+            ...$auditLog->only(['auditable_type', 'auditable_id', 'ip_address', 'user_agent']),
+            /** @var array<string, mixed>|null */
+            'before' => $auditLog->before,
+            /** @var array<string, mixed>|null */
+            'after' => $auditLog->after,
+            /** @var array<string, mixed>|null */
+            'meta' => $auditLog->meta,
         ]]);
     }
 }

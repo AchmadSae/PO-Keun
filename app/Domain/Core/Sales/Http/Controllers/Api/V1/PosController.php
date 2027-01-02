@@ -23,16 +23,27 @@ class PosController extends Controller
         $context = $checkout->screenContext($request->user()->id);
 
         return response()->json(['data' => [
+            /** @var list<array{id: int, name: string, image: string|null}> */
             'categories' => $this->posCatalog->categories()->map->only(['id', 'name', 'image'])->values(),
             'payment_gateways' => $context['paymentGateways'],
             'default_payment_gateway' => $context['defaultPaymentGateway'],
+            /** @var list<array{id: int, bank_name: string, account_number: string, account_name: string}> */
             'bank_accounts' => $context['bankAccounts']->map->only(['id', 'bank_name', 'account_number', 'account_name'])->values(),
             'loyalty_tiers' => $pricing->tierOptions(),
             'active_shift' => $context['shiftSummary'],
         ]]);
     }
 
-    /** Cari produk di outlet aktif (nama, barcode, atau SKU) */
+    /**
+     * Cari produk di outlet aktif (nama, barcode, atau SKU)
+     *
+     * @response array{data: list<array{
+     *     id: int, title: string, barcode: string, sku: string|null, description: string|null, image: string|null,
+     *     category: array{id: int, name: string}|null, sell_price: int, stock: int, has_variants: bool,
+     *     units: list<array{product_id: int, product_unit_id: int, name: string, conversion_factor: int, sell_price: int, barcode: string|null}>,
+     *     pricing_badge: array{label: string, promo_price: int|null, base_price: int, kind: string}|null,
+     * }>}
+     */
     public function products(Request $request): AnonymousResourceCollection
     {
         $filters = $request->validate([
@@ -74,10 +85,15 @@ class PosController extends Controller
 
         return response()->json(['data' => [
             'product_id' => (int) ($match['product_id'] ?? $match['id']),
+            /** @var int|null */
             'product_variant_id' => $match['product_variant_id'] ?? null,
+            /** @var int|null */
             'product_unit_id' => $match['product_unit_id'] ?? null,
+            /** @var string */
             'title' => $match['title'],
+            /** @var string|null */
             'variant_label' => $match['variant_label'] ?? null,
+            /** @var string|null */
             'unit_label' => $match['unit_label'] ?? null,
             'sell_price' => (int) $match['sell_price'],
             'stock' => (int) $match['stock'],

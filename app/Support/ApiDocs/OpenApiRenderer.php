@@ -6,7 +6,7 @@ use Dedoc\Scramble\Generator;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use stdClass;
+use ReflectionMethod;
 
 /**
  * One OpenAPI 3.1 document with every endpoint (P6-12), from the same EndpointCatalog as the Markdown pages
@@ -20,6 +20,25 @@ class OpenApiRenderer
 
     /** Responses of an Inertia page, by name in components. */
     private const PAGE = 'InertiaPage';
+
+    /** Status of an /api/v1 error => what it means and the `code` values it may carry (ADR-0008 §5). */
+    public const API_ERRORS = [
+        401 => ['Belum login atau sesi berakhir', ['unauthenticated']],
+        403 => ['Tidak boleh: izin, paket, password sekali pakai, atau langganan', ['forbidden', 'capability_unavailable', 'password_change_required', 'subscription_inactive']],
+        404 => ['Data tidak ada, atau milik outlet lain', ['not_found']],
+        410 => ['Sesi meja sudah berakhir', ['table_session_expired']],
+        419 => ['`X-XSRF-TOKEN` tidak ada atau kedaluwarsa', ['csrf_token_mismatch']],
+        422 => ['Validasi gagal (`errors` terisi) atau aturan bisnis menolak', [
+            'validation_failed', 'shift_required', 'cart_empty', 'active_cart_exists', 'product_unavailable',
+            'insufficient_stock', 'payment_gateway_unavailable', 'already_paid', 'table_session_closed',
+        ]],
+        423 => ['Perlu konfirmasi password terbaru', ['password_confirmation_required']],
+        429 => ['Terlalu banyak request', ['too_many_requests']],
+        503 => ['Toko tidak aktif', ['tenant_inactive']],
+    ];
+
+    /** @var array<string, array<string, mixed>>|null */
+    private ?array $inferredPaths = null;
 
     public function __construct(
         private readonly RuleSchema $schemas,
@@ -39,7 +58,7 @@ class OpenApiRenderer
 
                 foreach ($endpoint['methods'] as $method) {
                     $verb = strtolower($method);
-                    $inferred = $endpoint['api'] ? ($scramble['paths'][Str::after($path, '/api')][$verb] ?? null) : null;
+                    $inferred = $endpoint['api'] ? $this->inferred($scramble['paths'], Str::after($path, '/api'), $verb) : null;
                     $operation = $this->operation($endpoint, $feature, $inferred);
                     $operation['operationId'] = $this->operationId($endpoint, $verb, $ids);
 
@@ -91,7 +110,10 @@ class OpenApiRenderer
             $operation['requestBody'] = $body;
         }
 
-        $operation['responses'] = $inferred['responses'] ?? $this->responses($e);
+        $operation['responses'] = match (true) {
+            self::isV1($e) => $this->v1Responses($e, $inferred['responses'] ?? []),
+            default => $inferred['responses'] ?? $this->responses($e),
+        };
         ksort($operation['responses']);
         $operation['security'] = $this->security($e);
 
@@ -103,6 +125,94 @@ class OpenApiRenderer
         }
 
         return $operation;
+    }
+
+    /**
+     * The operation Scramble found for a route. It may name path parameters after the action's argument
+     * ({crmCampaign} for {crm_campaign}), and documents only the first verb of a PUT/PATCH route.
+     */
+    private function inferred(array $paths, string $path, string $verb): ?array
+    {
+        $shape = fn (string $path) => preg_replace('/\{\w+\}/', '{}', $path);
+        $this->inferredPaths ??= array_combine(array_map($shape, array_keys($paths)), $paths);
+
+        $found = $this->inferredPaths[$shape($path)] ?? [];
+        $operation = $found[$verb] ?? ($verb === 'patch' ? $found['put'] ?? null : null);
+        if ($operation === null) {
+            return null;
+        }
+
+        preg_match_all('/\{(\w+)\}/', $path, $names);
+        $next = 0;
+        foreach ($operation['parameters'] ?? [] as $i => $parameter) {
+            if (($parameter['in'] ?? null) === 'path') {
+                $operation['parameters'][$i]['name'] = $names[1][$next++];
+            }
+        }
+
+        return $operation;
+    }
+
+    private static function isV1(array $e): bool
+    {
+        return str_starts_with($e['path'], '/api/v1/');
+    }
+
+    /** The success response Scramble inferred, plus the error format of ADR-0008 for every status the route can answer. */
+    private function v1Responses(array $e, array $inferred): array
+    {
+        $responses = array_filter($inferred, fn ($status) => (int) $status < 400, ARRAY_FILTER_USE_KEY);
+
+        if ($e['media']) {
+            $binary = ['schema' => ['type' => 'string', 'format' => 'binary']];
+            $responses = ['200' => ['description' => 'File', 'content' => array_fill_keys($e['media'], $binary)]];
+        }
+
+        if ($this->isPaginated($e)) {
+            foreach ($responses as $status => $response) {
+                $schema = &$responses[$status]['content']['application/json']['schema'];
+                $schema['properties'] += ['links' => ['$ref' => '#/components/schemas/PaginationLinks'], 'meta' => ['$ref' => '#/components/schemas/PaginationMeta']];
+                $schema['required'] = ['data', 'links', 'meta'];
+                unset($schema);
+            }
+        }
+
+        $flags = implode(' ', $e['flags']);
+        $errors = array_keys(array_filter([
+            401 => $e['auth'] === 'session',
+            403 => $e['auth'] === 'session' || $e['capabilities'] !== [],
+            404 => $e['params'] !== [],
+            419 => $e['method'] !== 'GET',
+            422 => $e['method'] !== 'GET' || $e['rules'] !== [] || in_array('shift kasir aktif', $e['flags'], true),
+            423 => Str::contains($flags, 'konfirmasi password'),
+            429 => Str::contains($flags, ['throttle', 'bot guard']),
+        ]));
+        $errors = [...$errors, ...$e['errors'], ...array_filter(array_keys($inferred), fn ($status) => (int) $status >= 400)];
+        foreach ($errors as $status) {
+            $responses[(string) $status] = ['$ref' => '#/components/responses/Api'.(isset(self::API_ERRORS[(int) $status]) ? $status : 'Error')];
+        }
+        $responses['default'] = ['$ref' => '#/components/responses/ApiError'];
+
+        return $responses;
+    }
+
+    /** Lists go through App\Support\Api\Pagination, in the action itself or in a helper of its controller. */
+    private function isPaginated(array $e): bool
+    {
+        if ($e['method'] !== 'GET' || $e['action_class'] === null) {
+            return false;
+        }
+
+        $source = function (string $method) use ($e): string {
+            $reflection = new ReflectionMethod($e['action_class'], $method);
+
+            return implode('', array_slice(file($reflection->getFileName()), $reflection->getStartLine() - 1, $reflection->getEndLine() - $reflection->getStartLine() + 1));
+        };
+
+        $action = $source(Str::after($e['action'], '@'));
+        preg_match_all('/\$this->(\w+)\(/', $action, $helpers);
+
+        return Str::contains($action.implode('', array_map($source, array_unique($helpers[1]))), 'Pagination::');
     }
 
     private function description(array $e, ?string $inferred): string
@@ -271,19 +381,13 @@ class OpenApiRenderer
         $json = fn (array $schema) => ['application/json' => ['schema' => $schema]];
         $message = ['type' => 'object', 'properties' => ['message' => ['type' => 'string']]];
 
-        $schemas = $inferred['schemas'] ?? [];
-        foreach (array_keys($schemas) as $name) {
-            // Tenant models have no table on the central connection used for inference (see scrambleSpec()).
-            $schemas[$name] = ['type' => 'object', 'title' => $name, 'additionalProperties' => true];
-        }
-
         return [
-            'schemas' => $schemas ?: new stdClass,
+            'schemas' => ($inferred['schemas'] ?? []) + $this->apiSchemas(),
             'parameters' => [
                 'Inertia' => ['name' => 'X-Inertia', 'in' => 'header', 'required' => false, 'description' => '`true`: jawab props halaman sebagai JSON, bukan HTML.', 'schema' => ['type' => 'string', 'enum' => ['true']]],
                 'InertiaVersion' => ['name' => 'X-Inertia-Version', 'in' => 'header', 'required' => false, 'description' => 'Versi aset; bila berbeda jawabannya 409.', 'schema' => ['type' => 'string']],
             ],
-            'responses' => ($inferred['responses'] ?? []) + [
+            'responses' => ($inferred['responses'] ?? []) + $this->apiErrorResponses() + [
                 self::PAGE => ['description' => 'Halaman Inertia: JSON bila `X-Inertia: true`, selain itu HTML.', 'content' => $json([
                     'type' => 'object',
                     'required' => ['component', 'props', 'url', 'version'],
@@ -317,22 +421,86 @@ class OpenApiRenderer
         ];
     }
 
+    private function apiSchemas(): array
+    {
+        $url = ['type' => ['string', 'null']];
+        $number = ['type' => 'integer'];
+        $position = ['type' => ['integer', 'null']];
+        $object = fn (array $properties, array $optional = []) => [
+            'type' => 'object',
+            'properties' => $properties,
+            'required' => array_values(array_diff(array_keys($properties), $optional)),
+        ];
+
+        return [
+            'ApiError' => $object([
+                'message' => ['type' => 'string', 'description' => 'Pesan untuk pengguna.'],
+                'code' => ['type' => 'string', 'description' => 'Kode untuk program. Selain kode di tiap status: `bad_request` dan `server_error`.'],
+                'errors' => ['type' => 'object', 'description' => 'Hanya pada `validation_failed`: pesan per field.', 'additionalProperties' => ['type' => 'array', 'items' => ['type' => 'string']]],
+            ], ['errors']),
+            'PaginationLinks' => $object(['first' => $url, 'last' => $url, 'prev' => $url, 'next' => $url]),
+            'PaginationMeta' => $object([
+                'current_page' => $number, 'from' => $position, 'last_page' => $number,
+                'links' => ['type' => 'array', 'items' => $object(['url' => $url, 'label' => ['type' => 'string'], 'page' => $position, 'active' => ['type' => 'boolean']], ['page'])],
+                'path' => $url, 'per_page' => $number, 'to' => $position, 'total' => $number,
+            ]),
+        ];
+    }
+
+    private function apiErrorResponses(): array
+    {
+        $error = ['$ref' => '#/components/schemas/ApiError'];
+        $responses = ['ApiError' => ['description' => 'Error lain, dengan format yang sama', 'content' => ['application/json' => ['schema' => $error]]]];
+        foreach (self::API_ERRORS as $status => [$description, $codes]) {
+            $responses['Api'.$status] = ['description' => $description, 'content' => ['application/json' => ['schema' => [
+                'allOf' => [$error, ['type' => 'object', 'properties' => ['code' => ['type' => 'string', 'enum' => $codes]]]],
+            ]]]];
+        }
+
+        return $responses;
+    }
+
     private function scrambleSpec(): array
     {
         $config = Scramble::getGeneratorConfig(Scramble::DEFAULT_API);
 
-        // Scramble reads model columns from the default connection, which is a tenant database once tenancy
-        // is initialized. Always infer on central, so the document does not depend on where it is rendered.
+        // Scramble reads model columns from the default connection. Infer on an empty copy of the tenant schema,
+        // so the types of tenant models are known and the document does not depend on where it is rendered.
         // A connection of its own: Scramble runs the rules() of a FormRequest and ignores a query that fails
-        // there (a tenant table on central), which would abort a transaction the caller has open.
-        config(['database.connections.api_docs' => config('database.connections.central')]);
+        // there, which would abort a transaction the caller has open.
+        $schema = 'api_docs_'.Str::lower(Str::random(10));
+        config(['database.connections.api_docs' => ['search_path' => $schema] + config('database.connections.central')]);
 
         try {
-            $spec = DB::usingConnection('api_docs', fn () => ($this->scramble)($config));
+            DB::connection('api_docs')->statement("create schema {$schema}");
+            $migrator = app('migrator');
+            $spec = DB::usingConnection('api_docs', function () use ($migrator, $config) {
+                $migrator->usingConnection('api_docs', function () use ($migrator) {
+                    $migrator->getRepository()->createRepository();
+                    $migrator->run([database_path('migrations/tenant')]);
+                });
+
+                return ($this->scramble)($config);
+            });
         } finally {
+            DB::connection('api_docs')->statement("drop schema if exists {$schema} cascade");
             DB::purge('api_docs');
         }
 
-        return json_decode(json_encode($spec), true);
+        return self::keepEmptySchemas(json_decode(json_encode($spec), true));
+    }
+
+    /** "Any value" is {} in Scramble's document and [] after decoding, which is no valid schema. */
+    private static function keepEmptySchemas(array $node): array
+    {
+        foreach ($node as $key => $value) {
+            $node[$key] = match (true) {
+                $key === 'additionalProperties' && $value === [] => true,
+                is_array($value) => self::keepEmptySchemas($value),
+                default => $value,
+            };
+        }
+
+        return $node;
     }
 }

@@ -13,7 +13,6 @@ use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 class SalesReturnController extends Controller
 {
@@ -37,7 +36,7 @@ class SalesReturnController extends Controller
             'return_type' => $filters['return_type'] ?? null,
         ]);
 
-        return JsonResource::collection(Pagination::paginate($query, $request)->through(fn (SalesReturn $return) => [
+        return Pagination::rows($query, $request, fn (SalesReturn $return) => [
             'id' => $return->id,
             'code' => $return->code,
             'status' => $return->status,
@@ -52,7 +51,7 @@ class SalesReturnController extends Controller
             'transaction' => $return->transaction?->only(['id', 'invoice', 'payment_method', 'payment_status']),
             'customer' => $return->customer?->only(['id', 'name']),
             'cashier' => $return->cashier?->only(['id', 'name']),
-        ]));
+        ]);
     }
 
     /** Detail retur dan transaksi asalnya */
@@ -61,7 +60,11 @@ class SalesReturnController extends Controller
         return $this->respond($request, $salesReturn);
     }
 
-    /** Cari barang pengganti untuk tukar barang (profil retail_store) */
+    /**
+     * Cari barang pengganti untuk tukar barang (profil retail_store)
+     *
+     * @response array{data: list<array{id: int, title: string, barcode: string, sku: string|null, image: string|null, category: array{id: int, name: string}|null, sell_price: int, stock: int}>}
+     */
     public function exchangeProducts(Request $request, int $transaction): JsonResponse
     {
         $validated = $request->validate(['search' => ['required', 'string', 'max:100']]);

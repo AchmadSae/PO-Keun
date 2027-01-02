@@ -56,7 +56,34 @@ class CartService
         });
     }
 
-    /** Checkout preview of the active cart. $options: customer_id, customer_voucher_id, discount, shipping_cost, redeem_points. */
+    /**
+     * Checkout preview of the active cart. $options: customer_id, customer_voucher_id, discount, shipping_cost, redeem_points.
+     *
+     * @scramble-return array{
+     *     items: list<array{
+     *         cart_id: int, product_id: int, product_title: string, qty: int, base_unit_price: int, effective_unit_price: int,
+     *         line_base_total: int, line_total: int, line_discount_total: int,
+     *         pricing_rule: array{id: int, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}|null,
+     *         pricing_group_key: string|null, pricing_group_label: string|null,
+     *         applied_rules: list<array{id: int, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}>,
+     *     }>,
+     *     applied_groups: list<array{
+     *         key: string, label: string, rule: array{id: int, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}, discount_total: int,
+     *         participants: list<array{cart_id: int, product_id: int, product_title: string, quantity: int, base_total: int, discount_total: int}>,
+     *     }>,
+     *     consumed_quantities: array<string, int>,
+     *     unmatched_items: array<string, int>,
+     *     summary: array{
+     *         base_subtotal: int, promo_discount_total: int, subtotal_after_promo: int, voucher_discount_total: int, loyalty_discount_total: int,
+     *         manual_discount_total: int, shipping_cost: int, grand_total: int, available_loyalty_points: int, requested_redeem_points: int,
+     *         applied_redeem_points: int, points_value: int, points_earned_preview: int,
+     *     },
+     *     customer: array{id: int, is_loyalty_member: bool, member_code: string|null, loyalty_tier: string|null, loyalty_points: int}|null,
+     *     voucher: array{id: int, code: string, name: string, discount_type: string, discount_value: float, minimum_order: int, expires_at: string|null, starts_at: string|null, used_at: string|null, status: string}|null,
+     *     eligible_vouchers: list<array{id: int, code: string, name: string, discount_type: string, discount_value: float, minimum_order: int, expires_at: string|null, starts_at: string|null, used_at: string|null, status: string}>,
+     *     settings: array{enable_earn: bool, enable_redeem: bool, earn_rate_amount: int, redeem_point_value: int, tiers: list<array{key: string, label: string, minimum_total_spent: int}>},
+     * }
+     */
     public function preview(int $cashierId, array $options = []): array
     {
         $customer = $this->cartPricing->findCustomer(isset($options['customer_id']) ? (int) $options['customer_id'] : null);

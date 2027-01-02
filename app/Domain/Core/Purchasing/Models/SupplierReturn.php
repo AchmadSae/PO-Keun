@@ -26,6 +26,8 @@ class SupplierReturn extends Model
     ];
 
     protected $casts = [
+        'goods_receiving_id' => 'integer',
+        'payable_id' => 'integer',
         'returned_at' => 'datetime',
     ];
 

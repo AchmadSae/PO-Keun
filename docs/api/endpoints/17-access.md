@@ -7,15 +7,15 @@ Pengguna tenant, peran dan daftar permission.
 | Method | Path | Ringkasan | Akses |
 |---|---|---|---|
 | GET | `/dashboard/permissions` | Daftar Permissions | login tenant (sesi) · permission `permissions-access` |
-| POST | `/dashboard/roles` | Simpan Roles baru | login tenant (sesi) · permission `roles-create` |
+| POST | `/dashboard/roles` | Simpan Roles baru | login tenant (sesi) · permission `roles-create` · konfirmasi password terbaru |
 | GET | `/dashboard/roles` | Daftar Roles | login tenant (sesi) · permission `roles-access` |
-| PUT/PATCH | `/dashboard/roles/{role}` | Ubah Roles | login tenant (sesi) · permission `roles-update` |
-| DELETE | `/dashboard/roles/{role}` | Hapus Roles | login tenant (sesi) · permission `roles-delete` |
-| POST | `/dashboard/users` | Simpan Users baru | login tenant (sesi) · permission `users-create` |
+| PUT/PATCH | `/dashboard/roles/{role}` | Ubah Roles | login tenant (sesi) · permission `roles-update` · konfirmasi password terbaru |
+| DELETE | `/dashboard/roles/{role}` | Hapus Roles | login tenant (sesi) · permission `roles-delete` · konfirmasi password terbaru |
+| POST | `/dashboard/users` | Simpan Users baru | login tenant (sesi) · permission `users-create` · konfirmasi password terbaru |
 | GET | `/dashboard/users` | Daftar Users | login tenant (sesi) · permission `users-access` |
 | GET | `/dashboard/users/create` | Form tambah Users | login tenant (sesi) · permission `users-create` |
-| PUT/PATCH | `/dashboard/users/{user}` | Ubah Users | login tenant (sesi) · permission `users-update` |
-| DELETE | `/dashboard/users/{user}` | Remove one user, or a comma separated list of them | login tenant (sesi) · permission `users-delete` |
+| PUT/PATCH | `/dashboard/users/{user}` | Ubah Users | login tenant (sesi) · permission `users-update` · konfirmasi password terbaru |
+| DELETE | `/dashboard/users/{user}` | Remove one user, or a comma separated list of them | login tenant (sesi) · permission `users-delete` · konfirmasi password terbaru |
 | GET | `/dashboard/users/{user}/edit` | Form ubah Users | login tenant (sesi) · permission `users-update` |
 
 ## GET /dashboard/permissions
@@ -33,7 +33,7 @@ Simpan Roles baru
 
 - **URL:** `{tenant_url}/dashboard/roles`
 - **Route:** `roles.store` · `RoleController@store`
-- **Akses:** login tenant (sesi) · permission `roles-create` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `roles-create` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Validasi:** `RoleRequest`
 
@@ -71,7 +71,7 @@ Ubah Roles
 
 - **URL:** `{tenant_url}/dashboard/roles/{role}`
 - **Route:** `roles.update` · `RoleController@update`
-- **Akses:** login tenant (sesi) · permission `roles-update` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `roles-update` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `role`
 - **Validasi:** `RoleRequest`
@@ -101,7 +101,7 @@ Hapus Roles
 
 - **URL:** `{tenant_url}/dashboard/roles/{role}`
 - **Route:** `roles.destroy` · `RoleController@destroy`
-- **Akses:** login tenant (sesi) · permission `roles-delete` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `roles-delete` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `role`
 
@@ -113,7 +113,7 @@ Simpan Users baru
 
 - **URL:** `{tenant_url}/dashboard/users`
 - **Route:** `users.store` · `UserController@store`
-- **Akses:** login tenant (sesi) · permission `users-create` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `users-create` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Validasi:** `UserRequest`
 
@@ -162,7 +162,7 @@ Ubah Users
 
 - **URL:** `{tenant_url}/dashboard/users/{user}`
 - **Route:** `users.update` · `UserController@update`
-- **Akses:** login tenant (sesi) · permission `users-update` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `users-update` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `user`
 - **Validasi:** `UserRequest`
@@ -194,7 +194,7 @@ Remove one user, or a comma separated list of them
 
 - **URL:** `{tenant_url}/dashboard/users/{user}`
 - **Route:** `users.destroy` · `UserController@destroy`
-- **Akses:** login tenant (sesi) · permission `users-delete` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `users-delete` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `user`
 

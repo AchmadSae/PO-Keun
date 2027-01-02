@@ -37,7 +37,11 @@ class StockTransferController extends Controller
         );
     }
 
-    /** Outlet tujuan yang bisa dipilih */
+    /**
+     * Outlet tujuan yang bisa dipilih
+     *
+     * @response array{data: list<array{id: int, name: string}>}
+     */
     public function outlets(): AnonymousResourceCollection
     {
         return JsonResource::collection($this->stockTransfers->destinations($this->currentOutlet->idOrDefault()));

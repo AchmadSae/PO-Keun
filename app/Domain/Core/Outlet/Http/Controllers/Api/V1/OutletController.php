@@ -32,7 +32,9 @@ class OutletController extends Controller
     public function options(): JsonResponse
     {
         return response()->json(['data' => [
+            /** @var list<array{id: int, name: string, email: string}> */
             'users' => User::query()->orderBy('name')->get(['id', 'name', 'email'])->map->only(['id', 'name', 'email']),
+            /** @var list<string> */
             'business_profiles' => $this->outlets->enabledProfiles(),
         ]]);
     }

@@ -220,6 +220,7 @@ class SalesReturnDesk
                 'status' => $transaction->receivable->status,
                 'remaining' => (int) $transaction->receivable->remaining,
             ] : null,
+            /** @var list<array{product_id: int, product: array{id: int, title: string, barcode: string, sku: string|null}|null, qty: int, unit_price: int, subtotal: int}> */
             'draft_exchange_items' => collect($salesReturn?->exchangeItems ?? [])
                 ->map(fn (SalesReturnExchangeItem $item) => [
                     'product_id' => $item->product_id,
@@ -234,6 +235,7 @@ class SalesReturnDesk
                     'subtotal' => (int) $item->subtotal,
                 ])
                 ->values(),
+            /** @var list<array{id: int, product_id: int, product: array{id: int, title: string, barcode: string, sku: string|null}|null, qty: int, price: int, returned_completed_qty: int, remaining_returnable_qty: int, draft_item: array{qty_return: int, return_reason: string|null, restock_to_inventory: bool, subtotal: int}|null}> */
             'details' => $transaction->details->map(function (TransactionDetail $detail) use ($draftItems) {
                 $completedReturnedQty = (int) $detail->salesReturnItems
                     ->filter(fn (SalesReturnItem $item) => $item->salesReturn?->status === 'completed')
@@ -293,6 +295,7 @@ class SalesReturnDesk
                 'id' => $salesReturn->transaction?->id,
                 'invoice' => $salesReturn->transaction?->invoice,
             ],
+            /** @var list<array{id: int, transaction_detail_id: int, product: array{id: int, title: string, barcode: string, sku: string|null}|null, qty_sold: int, qty_returned_before: int, qty_return: int, unit_price: int, subtotal: int, return_reason: string|null, restock_to_inventory: bool}> */
             'items' => $salesReturn->items->map(function (SalesReturnItem $item) {
                 return [
                     'id' => $item->id,
@@ -312,6 +315,7 @@ class SalesReturnDesk
                     'restock_to_inventory' => (bool) $item->restock_to_inventory,
                 ];
             })->values(),
+            /** @var list<array{id: int, product_id: int, product: array{id: int, title: string, barcode: string, sku: string|null}|null, qty: int, unit_price: int, subtotal: int}> */
             'exchange_items' => $salesReturn->exchangeItems->map(function (SalesReturnExchangeItem $item) {
                 return [
                     'id' => $item->id,

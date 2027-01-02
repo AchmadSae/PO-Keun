@@ -32,10 +32,13 @@ class PaymentSettingController extends Controller
         return response()->json(['data' => [
             ...$this->payments->details($setting),
             // Not even the masked value of the dashboard page, which shows the last characters.
+            /** @var array{midtrans_server_key: array{configured: bool, managed_by_environment: bool}, xendit_secret_key: array{configured: bool, managed_by_environment: bool}, xendit_callback_token: array{configured: bool, managed_by_environment: bool}} */
             'secrets' => collect($setting->paymentSettingSources())
                 ->map(fn (array $source) => collect($source)->only(['configured', 'managed_by_environment'])),
+            /** @var list<array{value: string, label: string}> */
             'supported_gateways' => $this->payments->supportedGateways(),
             'webhook_urls' => $this->payments->webhookUrls(),
+            /** @var list<string> */
             'webhook_warnings' => $this->payments->webhookWarnings($setting),
         ]]);
     }

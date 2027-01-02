@@ -23,7 +23,17 @@ class QrMenuService
         private readonly CapabilityChecker $capabilities
     ) {}
 
-    /** @return array<int, array{id: ?int, name: string, products: array}> */
+    /**
+     * @return array<int, array{id: ?int, name: string, products: array}>
+     *
+     * @scramble-return list<array{id: int|null, name: string, products: list<array{
+     *     id: int, title: string, description: string|null, image: string|null, price: int, stock: int, out_of_stock: bool,
+     *     modifier_groups: list<array{
+     *         id: int, name: string, min_select: int, max_select: int, is_required: bool,
+     *         modifiers: list<array{id: int, name: string, price_delta: int}>,
+     *     }>,
+     * }>}>
+     */
     public function forSession(TableSession $session): array
     {
         $outletId = $session->table->outlet_id;

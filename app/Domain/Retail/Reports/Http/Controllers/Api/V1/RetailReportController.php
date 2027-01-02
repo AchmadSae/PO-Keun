@@ -23,7 +23,15 @@ class RetailReportController extends Controller
         ]]);
     }
 
-    /** Penjualan, margin, dan retur per SKU atau varian */
+    /**
+     * Penjualan, margin, dan retur per SKU atau varian
+     *
+     * @response array{data: list<array{
+     *     product_id: int, product_variant_id: int|null, sku: string|null, barcode: string|null, title: string, category_name: string|null,
+     *     current_stock: int, qty_sold: int, revenue_total: int, profit_total: int, margin_percentage: float,
+     *     qty_returned: int, return_value: int, return_rate_percentage: float,
+     * }>}
+     */
     public function items(ReportRequest $request): AnonymousResourceCollection
     {
         return JsonResource::collection($this->report->items($request->filters(), Pagination::perPage($request)));

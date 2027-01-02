@@ -6,17 +6,17 @@ Profil toko, target penjualan, loyalti, pembayaran dan rekening bank. Mengubah p
 
 | Method | Path | Ringkasan | Akses |
 |---|---|---|---|
-| POST | `/dashboard/settings/bank-accounts` | Simpan Bank Accounts baru | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| POST | `/dashboard/settings/bank-accounts` | Simpan Bank Accounts baru | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | GET | `/dashboard/settings/bank-accounts` | Daftar Bank Accounts | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
 | GET | `/dashboard/settings/bank-accounts/create` | Form tambah Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| POST | `/dashboard/settings/bank-accounts/order` | Update Order | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| PUT | `/dashboard/settings/bank-accounts/{bankAccount}` | Ubah Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| DELETE | `/dashboard/settings/bank-accounts/{bankAccount}` | Hapus Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| POST | `/dashboard/settings/bank-accounts/order` | Update Order | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
+| PUT | `/dashboard/settings/bank-accounts/{bankAccount}` | Ubah Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
+| DELETE | `/dashboard/settings/bank-accounts/{bankAccount}` | Hapus Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | GET | `/dashboard/settings/bank-accounts/{bankAccount}/edit` | Form ubah Bank Accounts | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| PATCH | `/dashboard/settings/bank-accounts/{bankAccount}/toggle` | Toggle Active | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PATCH | `/dashboard/settings/bank-accounts/{bankAccount}/toggle` | Toggle Active | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | POST | `/dashboard/settings/loyalty` | Update Loyalty | login tenant (sesi) · permission `settings-update` |
 | GET | `/dashboard/settings/loyalty` | Loyalty | login tenant (sesi) · permission `settings-access` |
-| PUT | `/dashboard/settings/payments` | Ubah Payments | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PUT | `/dashboard/settings/payments` | Ubah Payments | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | GET | `/dashboard/settings/payments` | Form ubah Payments | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
 | POST | `/dashboard/settings/store` | Update Store Profile | login tenant (sesi) · permission `settings-update` |
 | GET | `/dashboard/settings/store` | Store Profile | login tenant (sesi) · permission `settings-access` |
@@ -29,7 +29,7 @@ Simpan Bank Accounts baru
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts`
 - **Route:** `settings.bank-accounts.store` · `BankAccountController@store`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Validasi:** `BankAccountRequest`
 
@@ -77,7 +77,7 @@ Update Order
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/order`
 - **Route:** `settings.bank-accounts.order` · `BankAccountController@updateOrder`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** JSON
 
 | Field | Aturan |
@@ -101,7 +101,7 @@ Ubah Bank Accounts
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}`
 - **Route:** `settings.bank-accounts.update` · `BankAccountController@update`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 - **Validasi:** `BankAccountRequest`
@@ -132,7 +132,7 @@ Hapus Bank Accounts
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}`
 - **Route:** `settings.bank-accounts.destroy` · `BankAccountController@destroy`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 
@@ -152,7 +152,7 @@ Toggle Active
 
 - **URL:** `{tenant_url}/dashboard/settings/bank-accounts/{bankAccount}/toggle`
 - **Route:** `settings.bank-accounts.toggle` · `BankAccountController@toggleActive`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 
@@ -212,7 +212,7 @@ Ubah Payments
 
 - **URL:** `{tenant_url}/dashboard/settings/payments`
 - **Route:** `settings.payments.update` · `PaymentSettingController@update`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Validasi:** `PaymentSettingRequest`
 

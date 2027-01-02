@@ -31,7 +31,11 @@ class QueueDisplayService
         return $display;
     }
 
-    /** @return array{processing: array<int, string>, ready: array<int, string>} */
+    /**
+     * @return array{processing: array<int, string>, ready: array<int, string>}
+     *
+     * @scramble-return array{processing: list<string>, ready: list<string>}
+     */
     public function present(int $outletId): array
     {
         $today = now(tenant('timezone') ?: config('app.timezone'))->toDateString();

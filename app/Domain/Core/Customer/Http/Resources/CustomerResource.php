@@ -40,6 +40,7 @@ class CustomerResource extends JsonResource
         ];
     }
 
+    /** @scramble-return array{code: string, name: string|null}|null */
     private function region(string $level): ?array
     {
         $code = $this->resource->{"{$level}_id"};

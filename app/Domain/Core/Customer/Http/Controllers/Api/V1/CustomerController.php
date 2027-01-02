@@ -14,7 +14,6 @@ use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
@@ -40,16 +39,17 @@ class CustomerController extends Controller
     {
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:255']]);
 
-        return JsonResource::collection(
-            Pagination::paginate(Customer::query()->search($filters['search'] ?? null)->orderBy('name')->orderBy('id'), $request)
-                ->through(fn (Customer $customer) => [
-                    'id' => $customer->id,
-                    'name' => $customer->name,
-                    'no_telp' => (string) $customer->no_telp,
-                    'is_loyalty_member' => (bool) $customer->is_loyalty_member,
-                    'loyalty_tier' => $customer->loyalty_tier,
-                    'loyalty_points' => (int) $customer->loyalty_points,
-                ])
+        return Pagination::rows(
+            Customer::query()->search($filters['search'] ?? null)->orderBy('name')->orderBy('id'),
+            $request,
+            fn (Customer $customer) => [
+                'id' => $customer->id,
+                'name' => $customer->name,
+                'no_telp' => (string) $customer->no_telp,
+                'is_loyalty_member' => (bool) $customer->is_loyalty_member,
+                'loyalty_tier' => $customer->loyalty_tier,
+                'loyalty_points' => (int) $customer->loyalty_points,
+            ]
         );
     }
 

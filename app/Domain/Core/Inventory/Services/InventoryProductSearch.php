@@ -17,4 +17,15 @@ class InventoryProductSearch
             ->orderBy('title')
             ->orderBy('id');
     }
+
+    /** A row of the /api/v1 list; the product comes from query(). */
+    public function present(Product $product): array
+    {
+        return [
+            ...$product->only(['id', 'title', 'sku', 'barcode']),
+            'category' => $product->category?->only(['id', 'name']),
+            'stock' => (int) $product->outlet_stock,
+            'requires_batch_tracking' => (bool) $product->requires_batch_tracking,
+        ];
+    }
 }

@@ -52,6 +52,9 @@ class PricingRuleService
         return $this->loyaltyService->tierOptions();
     }
 
+    /**
+     * @scramble-return list<array{value: string, label: string}>
+     */
     public function kindOptions(): array
     {
         return [
@@ -149,6 +152,24 @@ class PricingRuleService
         );
     }
 
+    /**
+     * @scramble-return array{
+     *     items: list<array{
+     *         cart_id: int, product_id: int, product_title: string, qty: int, base_unit_price: int, effective_unit_price: int,
+     *         line_base_total: int, line_total: int, line_discount_total: int,
+     *         pricing_rule: array{id: int|null, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}|null,
+     *         pricing_group_key: string|null, pricing_group_label: string|null,
+     *         applied_rules: list<array{id: int|null, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}>,
+     *     }>,
+     *     applied_groups: list<array{
+     *         key: string, label: string, rule: array{id: int|null, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}, discount_total: int,
+     *         participants: list<array{cart_id: int, product_id: int, product_title: string, quantity: int, base_total: int, discount_total: int}>,
+     *     }>,
+     *     consumed_quantities: array<string, int>,
+     *     unmatched_items: array<string, int>,
+     *     summary: array{base_subtotal: int, promo_discount_total: int, subtotal_after_promo: int},
+     * }
+     */
     public function preview(array $validated, ?int $customerId): array
     {
         $rule = new PricingRule($validated['rule']);

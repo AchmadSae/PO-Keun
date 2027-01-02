@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 
 class PayableAgingService
 {
+    /**
+     * @scramble-return list<array{bucket: string, count: int, total: int, paid: int, remaining: int}>
+     */
     public function getAgingSummary(): Collection
     {
         $payables = Payable::where('status', '!=', 'paid')

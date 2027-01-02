@@ -6,13 +6,13 @@ use App\Domain\Core\Customer\Http\Requests\CustomerSegmentRequest;
 use App\Domain\Core\Customer\Http\Resources\CustomerSegmentResource;
 use App\Domain\Core\Customer\Models\Customer;
 use App\Domain\Core\Customer\Models\CustomerSegment;
+use App\Domain\Core\Customer\Models\CustomerSegmentMembership;
 use App\Domain\Core\Customer\Services\CustomerSegmentationService;
 use App\Http\Controllers\Controller;
 use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 
 class CustomerSegmentController extends Controller
@@ -73,17 +73,18 @@ class CustomerSegmentController extends Controller
     /** Pelanggan dalam satu segmen */
     public function members(Request $request, CustomerSegment $customerSegment): AnonymousResourceCollection
     {
-        return JsonResource::collection(
-            Pagination::paginate($customerSegment->memberships()->getQuery()->with('customer')->orderByDesc('matched_at')->orderByDesc('id'), $request)
-                ->through(fn ($membership) => [
-                    'id' => $membership->customer->id,
-                    'name' => $membership->customer->name,
-                    'no_telp' => (string) $membership->customer->no_telp,
-                    'is_loyalty_member' => (bool) $membership->customer->is_loyalty_member,
-                    'loyalty_tier' => $membership->customer->loyalty_tier,
-                    'source' => $membership->source,
-                    'matched_at' => $membership->matched_at,
-                ])
+        return Pagination::rows(
+            $customerSegment->memberships()->getQuery()->with('customer')->orderByDesc('matched_at')->orderByDesc('id'),
+            $request,
+            fn (CustomerSegmentMembership $membership) => [
+                'id' => $membership->customer->id,
+                'name' => $membership->customer->name,
+                'no_telp' => (string) $membership->customer->no_telp,
+                'is_loyalty_member' => (bool) $membership->customer->is_loyalty_member,
+                'loyalty_tier' => $membership->customer->loyalty_tier,
+                'source' => $membership->source,
+                'matched_at' => $membership->matched_at,
+            ]
         );
     }
 

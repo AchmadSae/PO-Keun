@@ -34283,7 +34283,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -34706,7 +34714,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -34842,7 +34858,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -35161,7 +35185,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -35713,7 +35745,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -35759,7 +35799,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -35992,7 +36040,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -36038,7 +36094,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -36992,7 +37056,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -37129,7 +37201,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -41439,7 +41519,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -42055,7 +42143,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -61438,7 +61534,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -62790,7 +62894,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -67263,7 +67375,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -68078,7 +68198,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -69306,7 +69434,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -69980,7 +70116,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -72900,7 +73044,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -73808,7 +73960,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -73854,7 +74014,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",
@@ -76408,7 +76576,15 @@
                         "header": [
                             {
                                 "key": "Accept",
-                                "value": "application/json"
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
                             },
                             {
                                 "key": "X-Requested-With",

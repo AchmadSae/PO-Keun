@@ -26,6 +26,7 @@ Route::middleware('permission:transactions-access')->group(function () {
         Route::post('cart/items', [CartController::class, 'store'])->name('cart.items.store');
         Route::patch('cart/items/{cartItem}', [CartController::class, 'update'])->name('cart.items.update');
         Route::delete('cart/items/{cartItem}', [CartController::class, 'destroy'])->name('cart.items.destroy');
+        Route::put('cart/order', [CartController::class, 'order'])->middleware('capability:fnb.table.manage')->name('cart.order');
         Route::post('cart/preview', [CartController::class, 'preview'])->name('cart.preview');
 
         Route::get('held-carts', [HeldCartController::class, 'index'])->name('held-carts.index');

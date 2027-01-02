@@ -249,6 +249,11 @@
                                 Promo: {{ $detail->pricing_group_label ?: $detail->pricing_rule_name }}
                             </div>
                         @endif
+                        @foreach ($detail->extras['modifiers'] as $modifier)
+                            <div style="font-size:11px;color:#64748b; margin-top:2px;">
+                                + {{ $modifier['name'] }} ({{ number_format($modifier['price_delta'] * $detail->qty, 0, ',', '.') }})
+                            </div>
+                        @endforeach
                     </td>
                     <td class="qty">{{ $detail->qty }}</td>
                     <td class="right">

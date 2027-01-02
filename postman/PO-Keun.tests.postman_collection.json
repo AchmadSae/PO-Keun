@@ -17134,7 +17134,57 @@
                     }
                 },
                 {
-                    "name": "128 POST /api/v1/cart/preview · tanpa login",
+                    "name": "128 PUT /api/v1/cart/order · tanpa login",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":401}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/order",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "order"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "129 POST /api/v1/cart/preview · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17184,7 +17234,7 @@
                     }
                 },
                 {
-                    "name": "129 POST /api/v1/cashier-shifts · tanpa login",
+                    "name": "130 POST /api/v1/cashier-shifts · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17233,7 +17283,7 @@
                     }
                 },
                 {
-                    "name": "130 POST /api/v1/cashier-shifts/{cashierShift}/close · tanpa login",
+                    "name": "131 POST /api/v1/cashier-shifts/{cashierShift}/close · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17284,7 +17334,7 @@
                     }
                 },
                 {
-                    "name": "131 POST /api/v1/categories · tanpa login",
+                    "name": "132 POST /api/v1/categories · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17333,7 +17383,7 @@
                     }
                 },
                 {
-                    "name": "132 PUT /api/v1/categories/{category} · tanpa login",
+                    "name": "133 PUT /api/v1/categories/{category} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17383,7 +17433,7 @@
                     }
                 },
                 {
-                    "name": "133 DELETE /api/v1/categories/{category} · tanpa login",
+                    "name": "134 DELETE /api/v1/categories/{category} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17433,7 +17483,7 @@
                     }
                 },
                 {
-                    "name": "134 POST /api/v1/crm-campaign-logs/{log}/mark-sent · tanpa login",
+                    "name": "135 POST /api/v1/crm-campaign-logs/{log}/mark-sent · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17484,7 +17534,7 @@
                     }
                 },
                 {
-                    "name": "135 POST /api/v1/crm-campaign-logs/{log}/skip · tanpa login",
+                    "name": "136 POST /api/v1/crm-campaign-logs/{log}/skip · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17535,7 +17585,7 @@
                     }
                 },
                 {
-                    "name": "136 POST /api/v1/crm-campaigns · tanpa login",
+                    "name": "137 POST /api/v1/crm-campaigns · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17584,7 +17634,7 @@
                     }
                 },
                 {
-                    "name": "137 POST /api/v1/crm-campaigns/{crmCampaign}/cancel · tanpa login",
+                    "name": "138 POST /api/v1/crm-campaigns/{crmCampaign}/cancel · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17635,7 +17685,7 @@
                     }
                 },
                 {
-                    "name": "138 POST /api/v1/crm-campaigns/{crmCampaign}/process · tanpa login",
+                    "name": "139 POST /api/v1/crm-campaigns/{crmCampaign}/process · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17686,7 +17736,7 @@
                     }
                 },
                 {
-                    "name": "139 PUT /api/v1/crm-campaigns/{crm_campaign} · tanpa login",
+                    "name": "140 PUT /api/v1/crm-campaigns/{crm_campaign} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17736,7 +17786,7 @@
                     }
                 },
                 {
-                    "name": "140 DELETE /api/v1/crm-campaigns/{crm_campaign} · tanpa login",
+                    "name": "141 DELETE /api/v1/crm-campaigns/{crm_campaign} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17786,7 +17836,7 @@
                     }
                 },
                 {
-                    "name": "141 POST /api/v1/customer-segments · tanpa login",
+                    "name": "142 POST /api/v1/customer-segments · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17835,7 +17885,7 @@
                     }
                 },
                 {
-                    "name": "142 POST /api/v1/customer-segments/{customerSegment}/members · tanpa login",
+                    "name": "143 POST /api/v1/customer-segments/{customerSegment}/members · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17886,7 +17936,7 @@
                     }
                 },
                 {
-                    "name": "143 DELETE /api/v1/customer-segments/{customerSegment}/members/{customer} · tanpa login",
+                    "name": "144 DELETE /api/v1/customer-segments/{customerSegment}/members/{customer} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17938,7 +17988,7 @@
                     }
                 },
                 {
-                    "name": "144 PUT /api/v1/customer-segments/{customer_segment} · tanpa login",
+                    "name": "145 PUT /api/v1/customer-segments/{customer_segment} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -17988,7 +18038,7 @@
                     }
                 },
                 {
-                    "name": "145 DELETE /api/v1/customer-segments/{customer_segment} · tanpa login",
+                    "name": "146 DELETE /api/v1/customer-segments/{customer_segment} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18038,7 +18088,7 @@
                     }
                 },
                 {
-                    "name": "146 POST /api/v1/customer-vouchers · tanpa login",
+                    "name": "147 POST /api/v1/customer-vouchers · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18087,7 +18137,7 @@
                     }
                 },
                 {
-                    "name": "147 PUT /api/v1/customer-vouchers/{customer_voucher} · tanpa login",
+                    "name": "148 PUT /api/v1/customer-vouchers/{customer_voucher} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18137,7 +18187,7 @@
                     }
                 },
                 {
-                    "name": "148 DELETE /api/v1/customer-vouchers/{customer_voucher} · tanpa login",
+                    "name": "149 DELETE /api/v1/customer-vouchers/{customer_voucher} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18187,7 +18237,7 @@
                     }
                 },
                 {
-                    "name": "149 POST /api/v1/customers · tanpa login",
+                    "name": "150 POST /api/v1/customers · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18236,7 +18286,7 @@
                     }
                 },
                 {
-                    "name": "150 PUT /api/v1/customers/{customer} · tanpa login",
+                    "name": "151 PUT /api/v1/customers/{customer} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18286,7 +18336,7 @@
                     }
                 },
                 {
-                    "name": "151 DELETE /api/v1/customers/{customer} · tanpa login",
+                    "name": "152 DELETE /api/v1/customers/{customer} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18336,7 +18386,7 @@
                     }
                 },
                 {
-                    "name": "152 PUT /api/v1/customers/{customer}/membership · tanpa login",
+                    "name": "153 PUT /api/v1/customers/{customer}/membership · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18387,7 +18437,7 @@
                     }
                 },
                 {
-                    "name": "153 PUT /api/v1/customers/{customer}/segments · tanpa login",
+                    "name": "154 PUT /api/v1/customers/{customer}/segments · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18438,7 +18488,7 @@
                     }
                 },
                 {
-                    "name": "154 POST /api/v1/goods-receivings · tanpa login",
+                    "name": "155 POST /api/v1/goods-receivings · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18487,7 +18537,7 @@
                     }
                 },
                 {
-                    "name": "155 POST /api/v1/held-carts · tanpa login",
+                    "name": "156 POST /api/v1/held-carts · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18536,7 +18586,7 @@
                     }
                 },
                 {
-                    "name": "156 DELETE /api/v1/held-carts/{holdId} · tanpa login",
+                    "name": "157 DELETE /api/v1/held-carts/{holdId} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18586,7 +18636,7 @@
                     }
                 },
                 {
-                    "name": "157 POST /api/v1/held-carts/{holdId}/resume · tanpa login",
+                    "name": "158 POST /api/v1/held-carts/{holdId}/resume · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18637,7 +18687,7 @@
                     }
                 },
                 {
-                    "name": "158 PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status · tanpa login",
+                    "name": "159 PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18689,7 +18739,7 @@
                     }
                 },
                 {
-                    "name": "159 POST /api/v1/modifier-groups · tanpa login",
+                    "name": "160 POST /api/v1/modifier-groups · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18738,7 +18788,7 @@
                     }
                 },
                 {
-                    "name": "160 PUT /api/v1/modifier-groups/{modifierGroup} · tanpa login",
+                    "name": "161 PUT /api/v1/modifier-groups/{modifierGroup} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18788,7 +18838,7 @@
                     }
                 },
                 {
-                    "name": "161 DELETE /api/v1/modifier-groups/{modifierGroup} · tanpa login",
+                    "name": "162 DELETE /api/v1/modifier-groups/{modifierGroup} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18838,7 +18888,7 @@
                     }
                 },
                 {
-                    "name": "162 POST /api/v1/notifications/low-stock/read · tanpa login",
+                    "name": "163 POST /api/v1/notifications/low-stock/read · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18889,7 +18939,7 @@
                     }
                 },
                 {
-                    "name": "163 POST /api/v1/notifications/low-stock/read-all · tanpa login",
+                    "name": "164 POST /api/v1/notifications/low-stock/read-all · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18940,7 +18990,7 @@
                     }
                 },
                 {
-                    "name": "164 POST /api/v1/outlets · tanpa login",
+                    "name": "165 POST /api/v1/outlets · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -18989,7 +19039,7 @@
                     }
                 },
                 {
-                    "name": "165 POST /api/v1/outlets/switch · tanpa login",
+                    "name": "166 POST /api/v1/outlets/switch · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19039,7 +19089,7 @@
                     }
                 },
                 {
-                    "name": "166 PUT /api/v1/outlets/{outlet} · tanpa login",
+                    "name": "167 PUT /api/v1/outlets/{outlet} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19089,7 +19139,7 @@
                     }
                 },
                 {
-                    "name": "167 DELETE /api/v1/outlets/{outlet} · tanpa login",
+                    "name": "168 DELETE /api/v1/outlets/{outlet} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19139,7 +19189,7 @@
                     }
                 },
                 {
-                    "name": "168 POST /api/v1/payables · tanpa login",
+                    "name": "169 POST /api/v1/payables · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19188,7 +19238,7 @@
                     }
                 },
                 {
-                    "name": "169 POST /api/v1/payables/{payable}/pay · tanpa login",
+                    "name": "170 POST /api/v1/payables/{payable}/pay · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19239,7 +19289,7 @@
                     }
                 },
                 {
-                    "name": "170 PUT /api/v1/price-lists · tanpa login",
+                    "name": "171 PUT /api/v1/price-lists · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19288,7 +19338,7 @@
                     }
                 },
                 {
-                    "name": "171 POST /api/v1/pricing-rules · tanpa login",
+                    "name": "172 POST /api/v1/pricing-rules · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19337,7 +19387,7 @@
                     }
                 },
                 {
-                    "name": "172 POST /api/v1/pricing-rules/preview · tanpa login",
+                    "name": "173 POST /api/v1/pricing-rules/preview · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19387,7 +19437,7 @@
                     }
                 },
                 {
-                    "name": "173 PUT /api/v1/pricing-rules/{pricing_rule} · tanpa login",
+                    "name": "174 PUT /api/v1/pricing-rules/{pricing_rule} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19437,7 +19487,7 @@
                     }
                 },
                 {
-                    "name": "174 DELETE /api/v1/pricing-rules/{pricing_rule} · tanpa login",
+                    "name": "175 DELETE /api/v1/pricing-rules/{pricing_rule} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19487,7 +19537,7 @@
                     }
                 },
                 {
-                    "name": "175 POST /api/v1/product-attributes · tanpa login",
+                    "name": "176 POST /api/v1/product-attributes · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19536,7 +19586,7 @@
                     }
                 },
                 {
-                    "name": "176 DELETE /api/v1/product-attributes/{productAttribute} · tanpa login",
+                    "name": "177 DELETE /api/v1/product-attributes/{productAttribute} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19586,7 +19636,7 @@
                     }
                 },
                 {
-                    "name": "177 POST /api/v1/products · tanpa login",
+                    "name": "178 POST /api/v1/products · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19635,7 +19685,7 @@
                     }
                 },
                 {
-                    "name": "178 PUT /api/v1/products/{product} · tanpa login",
+                    "name": "179 PUT /api/v1/products/{product} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19685,7 +19735,7 @@
                     }
                 },
                 {
-                    "name": "179 DELETE /api/v1/products/{product} · tanpa login",
+                    "name": "180 DELETE /api/v1/products/{product} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19735,7 +19785,7 @@
                     }
                 },
                 {
-                    "name": "180 POST /api/v1/products/{product}/units · tanpa login",
+                    "name": "181 POST /api/v1/products/{product}/units · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19786,7 +19836,7 @@
                     }
                 },
                 {
-                    "name": "181 PUT /api/v1/products/{product}/units/{productUnit} · tanpa login",
+                    "name": "182 PUT /api/v1/products/{product}/units/{productUnit} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19838,7 +19888,7 @@
                     }
                 },
                 {
-                    "name": "182 DELETE /api/v1/products/{product}/units/{productUnit} · tanpa login",
+                    "name": "183 DELETE /api/v1/products/{product}/units/{productUnit} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19890,7 +19940,7 @@
                     }
                 },
                 {
-                    "name": "183 POST /api/v1/products/{product}/variants · tanpa login",
+                    "name": "184 POST /api/v1/products/{product}/variants · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19941,7 +19991,7 @@
                     }
                 },
                 {
-                    "name": "184 PUT /api/v1/products/{product}/variants/{productVariant} · tanpa login",
+                    "name": "185 PUT /api/v1/products/{product}/variants/{productVariant} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -19993,7 +20043,7 @@
                     }
                 },
                 {
-                    "name": "185 DELETE /api/v1/products/{product}/variants/{productVariant} · tanpa login",
+                    "name": "186 DELETE /api/v1/products/{product}/variants/{productVariant} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20045,7 +20095,7 @@
                     }
                 },
                 {
-                    "name": "186 PATCH /api/v1/profile · tanpa login",
+                    "name": "187 PATCH /api/v1/profile · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20094,7 +20144,7 @@
                     }
                 },
                 {
-                    "name": "187 POST /api/v1/purchase-orders · tanpa login",
+                    "name": "188 POST /api/v1/purchase-orders · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20143,7 +20193,7 @@
                     }
                 },
                 {
-                    "name": "188 POST /api/v1/purchase-orders/{purchaseOrder}/cancel · tanpa login",
+                    "name": "189 POST /api/v1/purchase-orders/{purchaseOrder}/cancel · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20194,7 +20244,7 @@
                     }
                 },
                 {
-                    "name": "189 POST /api/v1/purchase-orders/{purchaseOrder}/place · tanpa login",
+                    "name": "190 POST /api/v1/purchase-orders/{purchaseOrder}/place · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20245,7 +20295,7 @@
                     }
                 },
                 {
-                    "name": "190 POST /api/v1/queue-display/token · tanpa login",
+                    "name": "191 POST /api/v1/queue-display/token · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20295,7 +20345,7 @@
                     }
                 },
                 {
-                    "name": "191 PATCH /api/v1/receivables/{receivable}/collection-notes · tanpa login",
+                    "name": "192 PATCH /api/v1/receivables/{receivable}/collection-notes · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20346,7 +20396,7 @@
                     }
                 },
                 {
-                    "name": "192 POST /api/v1/receivables/{receivable}/pay · tanpa login",
+                    "name": "193 POST /api/v1/receivables/{receivable}/pay · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20397,7 +20447,7 @@
                     }
                 },
                 {
-                    "name": "193 POST /api/v1/receivables/{receivable}/share-campaign · tanpa login",
+                    "name": "194 POST /api/v1/receivables/{receivable}/share-campaign · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20448,7 +20498,7 @@
                     }
                 },
                 {
-                    "name": "194 POST /api/v1/reservations · tanpa login",
+                    "name": "195 POST /api/v1/reservations · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20497,7 +20547,7 @@
                     }
                 },
                 {
-                    "name": "195 PATCH /api/v1/reservations/{fnbReservation}/status · tanpa login",
+                    "name": "196 PATCH /api/v1/reservations/{fnbReservation}/status · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20548,7 +20598,7 @@
                     }
                 },
                 {
-                    "name": "196 POST /api/v1/roles · tanpa login",
+                    "name": "197 POST /api/v1/roles · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20597,7 +20647,7 @@
                     }
                 },
                 {
-                    "name": "197 PUT /api/v1/roles/{role} · tanpa login",
+                    "name": "198 PUT /api/v1/roles/{role} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20647,7 +20697,7 @@
                     }
                 },
                 {
-                    "name": "198 DELETE /api/v1/roles/{role} · tanpa login",
+                    "name": "199 DELETE /api/v1/roles/{role} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20697,7 +20747,7 @@
                     }
                 },
                 {
-                    "name": "199 PATCH /api/v1/sales-returns/{salesReturn} · tanpa login",
+                    "name": "200 PATCH /api/v1/sales-returns/{salesReturn} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20747,7 +20797,7 @@
                     }
                 },
                 {
-                    "name": "200 POST /api/v1/sales-returns/{salesReturn}/complete · tanpa login",
+                    "name": "201 POST /api/v1/sales-returns/{salesReturn}/complete · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20798,7 +20848,7 @@
                     }
                 },
                 {
-                    "name": "201 POST /api/v1/settings/bank-accounts · tanpa login",
+                    "name": "202 POST /api/v1/settings/bank-accounts · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20848,7 +20898,7 @@
                     }
                 },
                 {
-                    "name": "202 PUT /api/v1/settings/bank-accounts/order · tanpa login",
+                    "name": "203 PUT /api/v1/settings/bank-accounts/order · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20899,7 +20949,7 @@
                     }
                 },
                 {
-                    "name": "203 PUT /api/v1/settings/bank-accounts/{bankAccount} · tanpa login",
+                    "name": "204 PUT /api/v1/settings/bank-accounts/{bankAccount} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -20950,7 +21000,7 @@
                     }
                 },
                 {
-                    "name": "204 DELETE /api/v1/settings/bank-accounts/{bankAccount} · tanpa login",
+                    "name": "205 DELETE /api/v1/settings/bank-accounts/{bankAccount} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21001,7 +21051,7 @@
                     }
                 },
                 {
-                    "name": "205 PATCH /api/v1/settings/bank-accounts/{bankAccount}/toggle · tanpa login",
+                    "name": "206 PATCH /api/v1/settings/bank-accounts/{bankAccount}/toggle · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21053,7 +21103,7 @@
                     }
                 },
                 {
-                    "name": "206 PUT /api/v1/settings/loyalty · tanpa login",
+                    "name": "207 PUT /api/v1/settings/loyalty · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21103,7 +21153,7 @@
                     }
                 },
                 {
-                    "name": "207 PUT /api/v1/settings/payments · tanpa login",
+                    "name": "208 PUT /api/v1/settings/payments · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21153,7 +21203,7 @@
                     }
                 },
                 {
-                    "name": "208 PUT /api/v1/settings/store · tanpa login",
+                    "name": "209 PUT /api/v1/settings/store · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21203,7 +21253,7 @@
                     }
                 },
                 {
-                    "name": "209 PUT /api/v1/settings/target · tanpa login",
+                    "name": "210 PUT /api/v1/settings/target · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21253,7 +21303,7 @@
                     }
                 },
                 {
-                    "name": "210 POST /api/v1/stock-opnames · tanpa login",
+                    "name": "211 POST /api/v1/stock-opnames · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21302,7 +21352,7 @@
                     }
                 },
                 {
-                    "name": "211 PATCH /api/v1/stock-opnames/{stockOpname} · tanpa login",
+                    "name": "212 PATCH /api/v1/stock-opnames/{stockOpname} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21352,7 +21402,7 @@
                     }
                 },
                 {
-                    "name": "212 POST /api/v1/stock-opnames/{stockOpname}/finalize · tanpa login",
+                    "name": "213 POST /api/v1/stock-opnames/{stockOpname}/finalize · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21403,7 +21453,7 @@
                     }
                 },
                 {
-                    "name": "213 POST /api/v1/stock-opnames/{stockOpname}/items · tanpa login",
+                    "name": "214 POST /api/v1/stock-opnames/{stockOpname}/items · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21454,7 +21504,7 @@
                     }
                 },
                 {
-                    "name": "214 PATCH /api/v1/stock-opnames/{stockOpname}/items/{item} · tanpa login",
+                    "name": "215 PATCH /api/v1/stock-opnames/{stockOpname}/items/{item} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21506,7 +21556,7 @@
                     }
                 },
                 {
-                    "name": "215 POST /api/v1/stock-transfers · tanpa login",
+                    "name": "216 POST /api/v1/stock-transfers · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21555,7 +21605,7 @@
                     }
                 },
                 {
-                    "name": "216 POST /api/v1/stock-transfers/{stockTransfer}/cancel · tanpa login",
+                    "name": "217 POST /api/v1/stock-transfers/{stockTransfer}/cancel · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21606,7 +21656,7 @@
                     }
                 },
                 {
-                    "name": "217 POST /api/v1/stock-transfers/{stockTransfer}/receive · tanpa login",
+                    "name": "218 POST /api/v1/stock-transfers/{stockTransfer}/receive · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21657,7 +21707,7 @@
                     }
                 },
                 {
-                    "name": "218 POST /api/v1/stock-transfers/{stockTransfer}/send · tanpa login",
+                    "name": "219 POST /api/v1/stock-transfers/{stockTransfer}/send · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21708,7 +21758,7 @@
                     }
                 },
                 {
-                    "name": "219 POST /api/v1/supplier-returns · tanpa login",
+                    "name": "220 POST /api/v1/supplier-returns · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21757,7 +21807,7 @@
                     }
                 },
                 {
-                    "name": "220 POST /api/v1/supplier-returns/{supplierReturn}/cancel · tanpa login",
+                    "name": "221 POST /api/v1/supplier-returns/{supplierReturn}/cancel · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21808,7 +21858,7 @@
                     }
                 },
                 {
-                    "name": "221 POST /api/v1/supplier-returns/{supplierReturn}/complete · tanpa login",
+                    "name": "222 POST /api/v1/supplier-returns/{supplierReturn}/complete · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21859,7 +21909,7 @@
                     }
                 },
                 {
-                    "name": "222 POST /api/v1/suppliers · tanpa login",
+                    "name": "223 POST /api/v1/suppliers · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21908,7 +21958,7 @@
                     }
                 },
                 {
-                    "name": "223 PUT /api/v1/suppliers/{supplier} · tanpa login",
+                    "name": "224 PUT /api/v1/suppliers/{supplier} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -21958,7 +22008,7 @@
                     }
                 },
                 {
-                    "name": "224 DELETE /api/v1/suppliers/{supplier} · tanpa login",
+                    "name": "225 DELETE /api/v1/suppliers/{supplier} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22008,7 +22058,7 @@
                     }
                 },
                 {
-                    "name": "225 POST /api/v1/tables · tanpa login",
+                    "name": "226 POST /api/v1/tables · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22057,7 +22107,7 @@
                     }
                 },
                 {
-                    "name": "226 PUT /api/v1/tables/{table} · tanpa login",
+                    "name": "227 PUT /api/v1/tables/{table} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22107,7 +22157,7 @@
                     }
                 },
                 {
-                    "name": "227 POST /api/v1/tables/{table}/activate · tanpa login",
+                    "name": "228 POST /api/v1/tables/{table}/activate · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22158,7 +22208,7 @@
                     }
                 },
                 {
-                    "name": "228 POST /api/v1/tables/{table}/deactivate · tanpa login",
+                    "name": "229 POST /api/v1/tables/{table}/deactivate · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22209,7 +22259,7 @@
                     }
                 },
                 {
-                    "name": "229 POST /api/v1/tables/{table}/regenerate-qr · tanpa login",
+                    "name": "230 POST /api/v1/tables/{table}/regenerate-qr · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22260,7 +22310,7 @@
                     }
                 },
                 {
-                    "name": "230 POST /api/v1/transactions · tanpa login",
+                    "name": "231 POST /api/v1/transactions · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22309,7 +22359,7 @@
                     }
                 },
                 {
-                    "name": "231 PATCH /api/v1/transactions/{transaction}/confirm-payment · tanpa login",
+                    "name": "232 PATCH /api/v1/transactions/{transaction}/confirm-payment · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22360,7 +22410,7 @@
                     }
                 },
                 {
-                    "name": "232 POST /api/v1/transactions/{transaction}/sales-returns · tanpa login",
+                    "name": "233 POST /api/v1/transactions/{transaction}/sales-returns · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22411,7 +22461,7 @@
                     }
                 },
                 {
-                    "name": "233 POST /api/v1/transactions/{transaction}/share-campaign · tanpa login",
+                    "name": "234 POST /api/v1/transactions/{transaction}/share-campaign · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22462,7 +22512,7 @@
                     }
                 },
                 {
-                    "name": "234 POST /api/v1/users · tanpa login",
+                    "name": "235 POST /api/v1/users · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22511,7 +22561,7 @@
                     }
                 },
                 {
-                    "name": "235 PUT /api/v1/users/{user} · tanpa login",
+                    "name": "236 PUT /api/v1/users/{user} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22561,7 +22611,7 @@
                     }
                 },
                 {
-                    "name": "236 DELETE /api/v1/users/{user} · tanpa login",
+                    "name": "237 DELETE /api/v1/users/{user} · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22611,7 +22661,7 @@
                     }
                 },
                 {
-                    "name": "237 GET /platform/login · Cookie sesi dan CSRF",
+                    "name": "238 GET /platform/login · Cookie sesi dan CSRF",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -22663,7 +22713,7 @@
                     }
                 },
                 {
-                    "name": "238 POST /platform/logout · tanpa login",
+                    "name": "239 POST /platform/logout · tanpa login",
                     "event": [
                         {
                             "listen": "prerequest",
@@ -63212,6 +63262,1539 @@
                                 "v1",
                                 "modifier-groups",
                                 "{{modifier_group}}"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "API v1: kasir F&B",
+            "description": "Kasir mencatat modifier, catatan, tipe pesanan dan meja, menahan lalu membayar pesanan.",
+            "item": [
+                {
+                    "name": "001 GET /api/v1/auth/form · form login admin",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"bot_guard_token\\\":\\\"data.bot_guard.token\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/form",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "form"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "002 POST /api/v1/auth/login · login admin",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");",
+                                    "setTimeout(() => {}, 2100);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"{{tenant_email}}\",\"password\":\"{{tenant_password}}\",\"bot_guard_token\":\"{{bot_guard_token}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "003 POST /api/v1/tables · meja untuk kasir",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"save\\\":{\\\"fc_table\\\":\\\"data.id\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/tables",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "tables"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Kasir {{run_id}}\",\"capacity\":4}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "004 GET /api/v1/modifier-groups/products · ambil produk",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"fc_product\\\":\\\"data.0.id\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups/products?search=Teh Botol Sosro",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups",
+                                "products"
+                            ],
+                            "query": [
+                                {
+                                    "key": "search",
+                                    "value": "Teh Botol Sosro"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "005 POST /api/v1/modifier-groups · grup wajib",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"save\\\":{\\\"fc_group\\\":\\\"data.id\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"Level kasir {{run_id}}\",\"is_required\":true,\"min_select\":1,\"max_select\":1,\"modifiers\":[{\"name\":\"Jumbo\",\"price_delta\":2000}],\"product_ids\":[\"{{fc_product}}\"]}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "006 GET /api/v1/modifier-groups/{modifierGroup} · ambil modifier",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"fc_modifier\\\":\\\"data.modifiers.0.id\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "text/html, application/xhtml+xml"
+                            },
+                            {
+                                "key": "X-Inertia",
+                                "value": "true"
+                            },
+                            {
+                                "key": "X-Inertia-Version",
+                                "value": "{{inertia_version}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups/{{fc_group}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups",
+                                "{{fc_group}}"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "007 POST /api/v1/auth/logout · Keluar",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/logout",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "logout"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "008 GET /api/v1/auth/form · form login kasir",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"bot_guard_token\\\":\\\"data.bot_guard.token\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/form",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "form"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "009 POST /api/v1/auth/login · login kasir",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");",
+                                    "setTimeout(() => {}, 2100);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"{{cashier_email}}\",\"password\":\"{{cashier_password}}\",\"bot_guard_token\":\"{{bot_guard_token}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "010 PUT /api/v1/cart/order · shift belum dibuka",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":422,\\\"check\\\":{\\\"code\\\":\\\"shift_required\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/order",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "order"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"order_type\":\"takeaway\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "011 POST /api/v1/cashier-shifts · buka shift",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"save\\\":{\\\"fc_shift\\\":\\\"data.id\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cashier-shifts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cashier-shifts"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"opening_cash\":0}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "012 GET /api/v1/pos/context · daftar meja",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"check\\\":{\\\"data.tables.[id={{fc_table}}].name\\\":\\\"Kasir {{run_id}}\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pos/context",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pos",
+                                "context"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "013 GET /api/v1/pos/products · pilihan modifier",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"check\\\":{\\\"data.0.modifier_groups.[id={{fc_group}}].is_required\\\":true},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/pos/products?search=MNM-0002",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "pos",
+                                "products"
+                            ],
+                            "query": [
+                                {
+                                    "key": "search",
+                                    "value": "MNM-0002"
+                                }
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "014 PUT /api/v1/cart/order · meja tidak ada",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":422,\\\"errors\\\":[\\\"table_id\\\"]}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/order",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "order"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"order_type\":\"dine_in\",\"table_id\":999999}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "015 PUT /api/v1/cart/order · Pilih tipe pesanan dan meja (F&B)",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200,\\\"check\\\":{\\\"data.order.table.name\\\":\\\"Kasir {{run_id}}\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/order",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "order"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"order_type\":\"dine_in\",\"table_id\":\"{{fc_table}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "016 POST /api/v1/cart/items · modifier wajib belum dipilih",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":422,\\\"errors\\\":[\\\"modifier_ids\\\"]}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/items",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "items"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"product_id\":\"{{fc_product}}\",\"qty\":1}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "017 POST /api/v1/cart/items · modifier dan catatan",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"check\\\":{\\\"data.items.0.modifier_total\\\":4000,\\\"data.items.0.note\\\":\\\"Es sedikit\\\",\\\"data.summary.modifier_total\\\":4000}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/items",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "items"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"product_id\":\"{{fc_product}}\",\"qty\":2,\"modifier_ids\":[\"{{fc_modifier}}\"],\"note\":\"Es sedikit\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "018 POST /api/v1/held-carts · tahan",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"save\\\":{\\\"fc_hold\\\":\\\"data.hold_id\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/held-carts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "held-carts"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"label\":\"Meja {{run_id}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "019 GET /api/v1/held-carts · meja ikut ditahan",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"check\\\":{\\\"data.[hold_id={{fc_hold}}].order.order_type\\\":\\\"dine_in\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/held-carts",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "held-carts"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "020 POST /api/v1/held-carts/{holdId}/resume · lanjutkan",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/held-carts/{{fc_hold}}/resume",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "held-carts",
+                                "{{fc_hold}}",
+                                "resume"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "021 POST /api/v1/cart/preview · total dengan modifier",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200,\\\"save\\\":{\\\"fc_total\\\":\\\"data.summary.grand_total\\\"}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/preview",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "preview"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "022 POST /api/v1/transactions · bayar",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":201,\\\"check\\\":{\\\"data.order.table.name\\\":\\\"Kasir {{run_id}}\\\",\\\"data.items.0.modifier_total\\\":4000,\\\"data.items.0.note\\\":\\\"Es sedikit\\\",\\\"data.change\\\":0}}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/transactions",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "transactions"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"cash\":\"{{fc_total}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "023 POST /api/v1/cashier-shifts/{cashierShift}/close · tutup shift",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cashier-shifts/{{fc_shift}}/close",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cashier-shifts",
+                                "{{fc_shift}}",
+                                "close"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"actual_cash\":0}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "024 POST /api/v1/auth/logout · keluar kasir",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/logout",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "logout"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "025 GET /api/v1/auth/form · form login admin lagi",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"save\\\":{\\\"bot_guard_token\\\":\\\"data.bot_guard.token\\\"},\\\"status\\\":200}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/form",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "form"
+                            ]
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "026 POST /api/v1/auth/login · login admin lagi",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":200}\");",
+                                    "setTimeout(() => {}, 2100);"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/auth/login",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"{{tenant_email}}\",\"password\":\"{{tenant_password}}\",\"bot_guard_token\":\"{{bot_guard_token}}\"}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "027 DELETE /api/v1/modifier-groups/{modifierGroup} · hapus grup uji",
+                    "event": [
+                        {
+                            "listen": "prerequest",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.variables.set('step', \"{\\\"status\\\":204}\");"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Referer",
+                                "value": "{{tenant_url}}/dashboard/access"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/modifier-groups/{{fc_group}}",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "modifier-groups",
+                                "{{fc_group}}"
                             ]
                         }
                     },

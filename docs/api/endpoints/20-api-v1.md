@@ -20,6 +20,7 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/cart/items` | Tambah barang ke keranjang | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | PATCH | `/api/v1/cart/items/{cartItem}` | Ubah jumlah satu item | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | DELETE | `/api/v1/cart/items/{cartItem}` | Hapus satu item | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
+| PUT | `/api/v1/cart/order` | Pilih tipe pesanan dan meja (F&B) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · capability `fnb.table.manage` · shift kasir aktif |
 | POST | `/api/v1/cart/preview` | Pratinjau harga: promo, voucher, poin, diskon, dan total yang harus dibayar | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | POST | `/api/v1/cashier-shifts` | Buka shift kasir | login tenant (sesi) · permission `cashier-shifts-open` · capability `core.pos.checkout` |
 | GET | `/api/v1/cashier-shifts` | Daftar shift kasir | login tenant (sesi) · permission `cashier-shifts-access` · capability `core.pos.checkout` |
@@ -447,10 +448,13 @@ Tambah barang ke keranjang
 - **Respon:** lihat controller
 - **Validasi:** `AddCartItemRequest`
 
-Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.
+Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`. F&B: `modifier_ids` berasal dari `modifier_groups` produk (grup wajib harus dipilih), `note` paling panjang 200 karakter. Produk yang sama dengan modifier atau catatan berbeda menjadi baris berbeda. Toko retail: mengirim `modifier_ids` atau `note` dijawab 403 `capability_unavailable`.
 
 | Field | Aturan |
 |---|---|
+| `modifier_ids` | nullable, array, max:50 |
+| `modifier_ids.*` | integer |
+| `note` | nullable, string, max:200 |
 | `product_id` | required, integer |
 | `product_unit_id` | nullable, integer |
 | `product_variant_id` | nullable, integer |
@@ -496,6 +500,31 @@ Hapus satu item
 - **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · shift kasir aktif
 - **Respon:** lihat controller
 - **Parameter path:** `cartItem`
+
+## PUT /api/v1/cart/order
+
+Pilih tipe pesanan dan meja (F&B)
+
+- **URL:** `{tenant_url}/api/v1/cart/order`
+- **Route:** `api.v1.cart.order` · `CartController@order`
+- **Akses:** login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · capability `fnb.table.manage` · email terverifikasi · langganan aktif · shift kasir aktif
+- **Respon:** lihat controller
+
+Tipe pesanan dan meja keranjang aktif, hanya F&B. `order_type`: `dine_in`, `takeaway`, atau `null` untuk mengosongkan. `table_id` opsional, hanya untuk `dine_in`, dan harus meja aktif di outlet ini (`tables` di `GET /api/v1/pos/context`). Ikut ditahan dan dilanjutkan bersama keranjang, lalu disimpan di transaksi.
+
+| Field | Aturan |
+|---|---|
+| `order_type` | present, nullable, string, in:dine_in,takeaway |
+| `table_id` | nullable, integer |
+
+Contoh body (JSON):
+
+```json
+{
+    "order_type": "dine_in",
+    "table_id": 1
+}
+```
 
 ## POST /api/v1/cart/preview
 
@@ -1743,7 +1772,7 @@ Ubah grup modifier
 - **Parameter path:** `modifierGroup`
 - **Validasi:** `ModifierGroupRequest`
 
-Mengganti seluruh isi grup: pilihan modifier mendapat `id` baru. Pesanan lama tidak berubah.
+Mengganti seluruh isi grup. Pilihan dengan nama yang sama mempertahankan `id`-nya, jadi keranjang dan pesanan yang ditahan memakai harga baru; pilihan yang dihapus atau dinonaktifkan membuat checkout-nya ditolak. Pesanan lama tidak berubah.
 
 | Field | Aturan |
 |---|---|

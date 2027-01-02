@@ -24,5 +24,7 @@ final class CheckoutInput
         public readonly mixed $bankAccountId,
         /** Refuse the sale when a line would take stock below zero (/api/v1). */
         public readonly bool $requireStock = false,
+        /** Refuse a line whose required modifiers are not picked (/api/v1; the dashboard page has no picker). */
+        public readonly bool $requireModifiers = false,
     ) {}
 }

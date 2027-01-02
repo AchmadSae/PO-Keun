@@ -6,7 +6,11 @@ use App\Domain\Core\Sales\Models\Cart;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Cart */
+/**
+ * A line labelled by CartService::label().
+ *
+ * @mixin Cart
+ */
 class CartItemResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -23,8 +27,15 @@ class CartItemResource extends JsonResource
             /** @var string|null */
             'unit_label' => $this->resource->getAttribute('unit_label'),
             'qty' => (int) $this->qty,
-            // Before promo; the payable amount is in the preview.
+            // Before promo and without modifiers; the payable amount is in the preview.
             'line_total' => (int) $this->price,
+            // At the current price; `available: false` must be replaced before checkout.
+            /** @var list<array{id: int, group_name: string, name: string, price_delta: int, available: bool}> */
+            'modifiers' => $this->resource->extras['modifiers'],
+            /** @var int */
+            'modifier_total' => $this->resource->extras['modifier_total'],
+            /** @var string|null */
+            'note' => $this->resource->extras['note'],
         ];
     }
 }

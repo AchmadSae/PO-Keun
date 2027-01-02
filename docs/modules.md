@@ -26,7 +26,7 @@ app/Domain/
 │   └── Settings/      store settings, targets, loyalty settings
 ├── Fnb/               table (per outlet), table session, QR order, F&B snapshot + order queue (ADR-0005)
 ├── Retail/            skeleton only; retail features (SKU, variant, UOM, transfer, traceability) are not built yet
-└── Shared/            cross-module contracts only (Capabilities/CapabilityChecker resolved by Platform; Outlet/CurrentOutlet + BelongsToOutlet implemented by Core/Outlet)
+└── Shared/            cross-module contracts only (Capabilities/CapabilityChecker resolved by Platform; Outlet/CurrentOutlet + BelongsToOutlet implemented by Core/Outlet; Catalog/VariantLookup + UnitLookup implemented by Retail; Sales/LineExtras + OrderContext implemented by Fnb)
 ```
 
 Each context uses the same sub-folders where needed: `Models/`, `Services/`, `Repositories/`,

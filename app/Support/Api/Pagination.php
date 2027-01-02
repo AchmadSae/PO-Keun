@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 /** Lists of /api/v1 (ADR-0008 §4): ?page=&per_page=, 20 by default, never more than 100. */
 class Pagination
@@ -16,10 +17,19 @@ class Pagination
 
     public const MAX = 100;
 
-    /** @param class-string<JsonResource> $resource */
-    public static function collection(Builder $query, Request $request, string $resource): AnonymousResourceCollection
+    /**
+     * @param  class-string<JsonResource>  $resource
+     * @param  (Closure(Collection): mixed)|null  $prepare  loads what the resource needs for the whole page at once
+     */
+    public static function collection(Builder $query, Request $request, string $resource, ?Closure $prepare = null): AnonymousResourceCollection
     {
-        return $resource::collection(self::paginate($query, $request));
+        $page = self::paginate($query, $request);
+
+        if ($prepare) {
+            $prepare($page->getCollection());
+        }
+
+        return $resource::collection($page);
     }
 
     /**

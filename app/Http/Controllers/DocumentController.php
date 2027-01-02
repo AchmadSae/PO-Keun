@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Core\Customer\Models\Receivable;
 use App\Domain\Core\Purchasing\Models\Payable;
 use App\Domain\Core\Sales\Models\Transaction;
+use App\Domain\Core\Sales\Services\SoldExtras;
 use App\Domain\Core\Settings\Models\Setting;
 use App\Support\TenantStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -12,6 +13,8 @@ use Picqer\Barcode\BarcodeGeneratorPNG;
 
 class DocumentController extends Controller
 {
+    public function __construct(private readonly SoldExtras $soldExtras) {}
+
     private function ensureFontDirectory(): void
     {
         $fontDir = storage_path('fonts');
@@ -58,6 +61,8 @@ class DocumentController extends Controller
             ->where('invoice', $invoice)
             ->firstOrFail();
 
+        $this->soldExtras->load(collect([$transaction]));
+
         $pdf = Pdf::loadView('pdf.invoice', [
             'transaction' => $transaction,
             'store' => $this->storeProfile(),
@@ -82,6 +87,8 @@ class DocumentController extends Controller
         $transaction = Transaction::with(['details.product', 'cashier', 'customer'])
             ->where('invoice', $invoice)
             ->firstOrFail();
+
+        $this->soldExtras->load(collect([$transaction]));
 
         $template = $size === '58' ? 'pdf.receipt_58' : 'pdf.receipt_80';
         $width = $size === '58' ? 164.4 : 226.8; // points (mm*2.8346)

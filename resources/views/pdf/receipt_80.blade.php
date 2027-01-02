@@ -66,6 +66,12 @@
                 <span>{{ $qty }}x @ {{ $formatPrice($unit) }}</span>
                 <span>{{ $formatPrice($total) }}</span>
             </div>
+            @foreach($item->extras['modifiers'] as $modifier)
+                <div style="display:flex; justify-content:space-between;">
+                    <span>+ {{ $modifier['name'] }}</span>
+                    <span>{{ $formatPrice($modifier['price_delta'] * $qty) }}</span>
+                </div>
+            @endforeach
         @endforeach
     </div>
 

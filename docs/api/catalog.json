@@ -421,7 +421,7 @@
       "notes": "`reserved_at` tanpa offset dibaca dalam zona waktu toko. Bentrok dengan reservasi lain di meja yang sama: 422."
     },
     "PUT /api/v1/modifier-groups/{modifierGroup}": {
-      "notes": "Mengganti seluruh isi grup: pilihan modifier mendapat `id` baru. Pesanan lama tidak berubah."
+      "notes": "Mengganti seluruh isi grup. Pilihan dengan nama yang sama mempertahankan `id`-nya, jadi keranjang dan pesanan yang ditahan memakai harga baru; pilihan yang dihapus atau dinonaktifkan membuat checkout-nya ditolak. Pesanan lama tidak berubah."
     },
     "GET /api/v1/kitchen/orders": {
       "notes": "Hanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur."
@@ -519,8 +519,12 @@
       "notes": "Untuk mengunggah avatar kirim `POST` multipart dengan `_method=PATCH`."
     },
     "POST /api/v1/cart/items": {
-      "notes": "Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.",
+      "notes": "Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`. F&B: `modifier_ids` berasal dari `modifier_groups` produk (grup wajib harus dipilih), `note` paling panjang 200 karakter. Produk yang sama dengan modifier atau catatan berbeda menjadi baris berbeda. Toko retail: mengirim `modifier_ids` atau `note` dijawab 403 `capability_unavailable`.",
       "body": {"product_id": 1, "qty": 1}
+    },
+    "PUT /api/v1/cart/order": {
+      "notes": "Tipe pesanan dan meja keranjang aktif, hanya F&B. `order_type`: `dine_in`, `takeaway`, atau `null` untuk mengosongkan. `table_id` opsional, hanya untuk `dine_in`, dan harus meja aktif di outlet ini (`tables` di `GET /api/v1/pos/context`). Ikut ditahan dan dilanjutkan bersama keranjang, lalu disimpan di transaksi.",
+      "body": {"order_type": "dine_in", "table_id": 1}
     },
     "POST /api/v1/transactions": {
       "notes": "Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.",

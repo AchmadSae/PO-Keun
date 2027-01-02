@@ -28,6 +28,7 @@ class ProductVariantResource extends JsonResource
             'stock' => (int) ($here?->stock ?? 0),
             'total_stock' => $this->stock,
             'is_active' => $this->is_active,
+            /** @var list<array{product_attribute_id: int, name: string|null, value: string}> */
             'attributes' => $this->values->map(fn (ProductVariantValue $value) => [
                 'product_attribute_id' => (int) $value->product_attribute_id,
                 'name' => $value->attribute?->name,

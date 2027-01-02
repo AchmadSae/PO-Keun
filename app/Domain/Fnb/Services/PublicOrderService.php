@@ -49,6 +49,7 @@ class PublicOrderService
                 'address' => $transaction->outlet->address,
                 'phone' => $transaction->outlet->phone,
             ] : null,
+            /** @var list<array{product_title: string|null, qty: int, unit_price: int, price: int, modifiers: list<array{group_name: string, modifier_name: string, price_delta: int, qty: int}>}> */
             'items' => $transaction->details->map(fn ($detail) => [
                 'product_title' => $detail->product_title ?? $detail->product?->title,
                 'qty' => (int) $detail->qty,

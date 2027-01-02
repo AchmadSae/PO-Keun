@@ -32,13 +32,21 @@ class RoleController extends Controller
         );
     }
 
-    /** Pilihan peran untuk form pengguna */
+    /**
+     * Pilihan peran untuk form pengguna
+     *
+     * @response array{data: list<array{id: int, name: string}>}
+     */
     public function options(): JsonResponse
     {
         return response()->json(['data' => Role::query()->orderBy('name')->get(['id', 'name'])->map->only(['id', 'name'])]);
     }
 
-    /** Semua izin yang bisa diberikan ke peran */
+    /**
+     * Semua izin yang bisa diberikan ke peran
+     *
+     * @response array{data: list<array{id: int, name: string}>}
+     */
     public function permissions(Request $request): JsonResponse
     {
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:255']]);

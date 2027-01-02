@@ -2,6 +2,7 @@
 
 namespace App\Support\Api;
 
+use Closure;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,7 +22,17 @@ class Pagination
         return $resource::collection(self::paginate($query, $request));
     }
 
-    /** The page itself, for a list whose rows are built with ->through(); return it as JsonResource::collection(). */
+    /**
+     * A list whose rows are not a model with a resource of its own. The documented shape of a row is what $row returns.
+     *
+     * @param  Closure(mixed): array<string, mixed>  $row
+     */
+    public static function rows(Builder $query, Request $request, Closure $row): AnonymousResourceCollection
+    {
+        return JsonResource::collection(self::paginate($query, $request)->through($row));
+    }
+
+    /** The page itself, for a list whose rows need the whole page; return it as JsonResource::collection(). */
     public static function paginate(Builder $query, Request $request): LengthAwarePaginator
     {
         return $query->paginate(self::perPage($request))->withQueryString();

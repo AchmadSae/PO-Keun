@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\ApiDocs\Inference\PaginationExtension;
+use App\Support\ApiDocs\Inference\ResolveExtension;
+use App\Support\ApiDocs\Inference\RowCollectionToSchema;
 use App\Support\ApiDocs\OpenApiRenderer;
 use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 use Dedoc\Scramble\Scramble;
@@ -29,6 +32,7 @@ class ApiDocsServiceProvider extends ServiceProvider
     public function register(): void
     {
         Scramble::ignoreDefaultRoutes();
+        Scramble::registerExtensions([PaginationExtension::class, ResolveExtension::class, RowCollectionToSchema::class]);
     }
 
     public function boot(): void

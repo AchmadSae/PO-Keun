@@ -33,15 +33,18 @@ class OutletResource extends JsonResource
             'business_profile' => $this->business_profile,
             'is_default' => $this->is_default,
             'active' => $this->active,
+            /** @var int|null */
             'users_count' => $this->users_count,
-            ...($this->detailed ? $this->details() : []),
+            $this->mergeWhen($this->detailed, fn () => $this->details()),
         ];
     }
 
     private function details(): array
     {
         return [
+            /** @var list<int> */
             'user_ids' => $this->users()->pluck('users.id')->all(),
+            /** @var list<array{from_profile: string|null, to_profile: string|null, changed_by: string|null, changed_at: string|null}> */
             'profile_histories' => $this->profileHistories()->with('changedBy:id,name')->limit(10)->get()
                 ->map(fn ($history) => [
                     'from_profile' => $history->from_profile,

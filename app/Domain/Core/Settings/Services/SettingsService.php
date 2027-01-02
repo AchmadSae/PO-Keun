@@ -73,6 +73,9 @@ class SettingsService
         Setting::set('monthly_sales_target', $target, 'Target penjualan bulanan');
     }
 
+    /**
+     * @scramble-return array{enable_earn: bool, enable_redeem: bool, earn_rate_amount: int, redeem_point_value: int, tiers: list<array{key: string, label: string, minimum_total_spent: int}>}
+     */
     public function loyalty(): array
     {
         return $this->loyaltyService->settingsPayload();

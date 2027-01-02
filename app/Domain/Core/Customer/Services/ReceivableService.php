@@ -52,6 +52,9 @@ class ReceivableService
         return BankAccount::active()->ordered()->get(['id', 'bank_name', 'account_number', 'account_name', 'logo']);
     }
 
+    /**
+     * @scramble-return list<array{bucket: string, count: int, total: int, paid: int, remaining: int}>
+     */
     public function getAgingSummary(): Collection
     {
         $receivables = Receivable::where('status', '!=', 'paid')
@@ -104,8 +107,8 @@ class ReceivableService
 
     public function getCollectionRate(): array
     {
-        $totalReceivables = Receivable::sum('total');
-        $totalPaid = Receivable::sum('paid');
+        $totalReceivables = (int) Receivable::sum('total');
+        $totalPaid = (int) Receivable::sum('paid');
 
         $paidReceivables = Receivable::where('status', 'paid')->count();
         $totalReceivablesCount = Receivable::count();
@@ -126,6 +129,8 @@ class ReceivableService
      * customer's unpaid receivables only, so a settled receivable does not hide an open one.
      * Ordered by a subquery: PostgreSQL does not allow a select alias inside an ORDER BY
      * expression.
+     *
+     * @scramble-return list<array{id: int, name: string, total_receivable: int, total_paid: int, remaining: int}>
      */
     public function getTopCustomersByReceivable(int $limit = 10): Collection
     {
@@ -147,8 +152,8 @@ class ReceivableService
             ->map(fn ($c) => [
                 'id' => $c->id,
                 'name' => $c->name,
-                'total_receivable' => $c->total_receivable ?? 0,
-                'total_paid' => $c->total_paid ?? 0,
+                'total_receivable' => (int) $c->total_receivable,
+                'total_paid' => (int) $c->total_paid,
                 'remaining' => max(0, ($c->total_receivable ?? 0) - ($c->total_paid ?? 0)),
             ])
             ->filter(fn ($c) => $c['remaining'] > 0)

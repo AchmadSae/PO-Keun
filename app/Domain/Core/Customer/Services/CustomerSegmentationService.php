@@ -221,6 +221,9 @@ class CustomerSegmentationService
             ->all();
     }
 
+    /**
+     * @scramble-return list<array{value: int, label: string, type: string}>
+     */
     public function segmentOptions(string $type = 'all'): array
     {
         return CustomerSegment::query()

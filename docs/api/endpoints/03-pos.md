@@ -24,7 +24,7 @@ Keranjang, hold/resume, checkout, riwayat transaksi, konfirmasi pembayaran dan d
 | DELETE | `/dashboard/transactions/{holdId}/clearHold` | Delete a held cart | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | POST | `/dashboard/transactions/{holdId}/resume` | Resume a held cart | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/dashboard/transactions/{invoice}/print` | Print | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
-| PATCH | `/dashboard/transactions/{transaction}/confirm-payment` | Confirm payment for bank transfer transactions | login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` |
+| PATCH | `/dashboard/transactions/{transaction}/confirm-payment` | Confirm payment for bank transfer transactions | login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | POST | `/dashboard/transactions/{transaction}/share-campaign` | Share Transaction | login tenant (sesi) · permission `crm-campaigns-create` · capability `core.pos.checkout` |
 | GET | `/share/transactions/{invoice}` | Public version of invoice (no auth needed) | publik |
 
@@ -352,7 +352,7 @@ Confirm payment for bank transfer transactions
 
 - **URL:** `{tenant_url}/dashboard/transactions/{transaction}/confirm-payment`
 - **Route:** `transactions.confirm-payment` · `TransactionController@confirmPayment`
-- **Akses:** login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** redirect 302 (pesan di flash session); error validasi 422 JSON bila `Accept: application/json`
 - **Parameter path:** `transaction`
 

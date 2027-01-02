@@ -78,12 +78,18 @@ class ReceivableController extends Controller
         return response()->json(['data' => [
             'customer' => new CustomerResource($statement['customer']),
             'receivables' => ReceivableResource::collection($statement['receivables']),
+            /** @var int */
             'total_outstanding' => $statement['total_outstanding'],
+            /** @var int */
             'total_paid' => $statement['total_paid'],
         ]]);
     }
 
-    /** Rekening untuk menerima pembayaran piutang */
+    /**
+     * Rekening untuk menerima pembayaran piutang
+     *
+     * @response array{data: list<array{id: int, bank_name: string, account_number: string, account_name: string, logo: string|null, logo_url: string|null}>}
+     */
     public function bankAccounts(): AnonymousResourceCollection
     {
         return JsonResource::collection($this->receivables->bankAccounts());

@@ -23,7 +23,15 @@ class PriceListController extends Controller
         private readonly CapabilityChecker $capabilities
     ) {}
 
-    /** Daftar harga per outlet */
+    /**
+     * Daftar harga per outlet
+     *
+     * @response array{data: list<array{
+     *     product_id: int, title: string, sku: string|null, category: array{id: int, name: string}|null, sell_price: int,
+     *     prices: list<array{outlet_id: int, sell_price: int}>,
+     *     variants: list<array{product_variant_id: int, label: string, sku: string, prices: list<array{outlet_id: int, sell_price: int}>}>,
+     * }>}
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $filters = $request->validate([

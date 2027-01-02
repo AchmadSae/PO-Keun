@@ -68,12 +68,18 @@ class PayableController extends Controller
         return response()->json(['data' => [
             'supplier' => new SupplierResource($supplier),
             'payables' => PayableResource::collection($statement['payables']),
+            /** @var list<array{bucket: string, count: int, total: int, paid: int, remaining: int}> */
             'aging_summary' => $statement['aging_summary'],
+            /** @var int */
             'total_outstanding' => $statement['total_outstanding'],
         ]]);
     }
 
-    /** Rekening untuk membayar hutang */
+    /**
+     * Rekening untuk membayar hutang
+     *
+     * @response array{data: list<array{id: int, bank_name: string, account_number: string, account_name: string, logo: string|null, logo_url: string|null}>}
+     */
     public function bankAccounts(): AnonymousResourceCollection
     {
         return JsonResource::collection($this->payables->bankAccounts());

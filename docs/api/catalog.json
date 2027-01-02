@@ -248,6 +248,11 @@
     }
   ],
   "endpoints": {
+    "GET /api/v1/documents/receivables/{receivable}": {"media": ["application/pdf"]},
+    "GET /api/v1/documents/payables/{payable}": {"media": ["application/pdf"]},
+    "GET /api/v1/documents/transactions/{invoice}/invoice": {"media": ["application/pdf"]},
+    "GET /api/v1/documents/transactions/{invoice}/receipt/{size?}": {"media": ["application/pdf"]},
+    "GET /api/v1/documents/transactions/{invoice}/shipping": {"media": ["application/pdf"]},
     "GET /login": {
       "summary": "Halaman login (ambil cookie sesi dan XSRF-TOKEN)",
       "notes": "Kirim ini pertama kali. Script koleksi menyimpan `XSRF-TOKEN` dan token bot guard (`props.botGuard.token`) dari respon untuk request berikutnya.",
@@ -406,6 +411,7 @@
       "notes": "QR yang sudah dicetak tidak berlaku lagi. Sesi yang sedang berjalan tidak terputus."
     },
     "GET /api/v1/tables/{table}/qr": {
+      "media": ["image/svg+xml", "image/png"],
       "notes": "Gambar, bukan JSON. `format`: `svg` (default) atau `png`; `size` 100 sampai 2000."
     },
     "GET /api/v1/reservations": {
@@ -433,9 +439,11 @@
       "notes": "Tanpa login. Membuka sesi meja, atau memakai sesi yang masih berjalan, dan memasang cookie `XSRF-TOKEN` untuk checkout. Kirim `session.session_uuid` ke endpoint `table-sessions`."
     },
     "GET /api/v1/public/table-sessions/{session}/menu": {
+      "errors": [410],
       "notes": "Tanpa login. Sesi berakhir: 410 `table_session_expired`, pindai ulang QR."
     },
     "POST /api/v1/public/table-sessions/{session}/checkout": {
+      "errors": [410],
       "notes": "Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`."
     },
     "GET /api/v1/public/orders/{token}": {
@@ -519,6 +527,7 @@
       "body": {"cash": 100000, "discount": 0, "shipping_cost": 0}
     },
     "POST /api/v1/cashier-shifts/{cashierShift}/close": {
+      "errors": [423],
       "notes": "Menutup shift kasir lain butuh permission `cashier-shifts-force-close` dan konfirmasi password (423 tanpa itu).",
       "body": {"actual_cash": 100000}
     },

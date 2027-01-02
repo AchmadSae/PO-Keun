@@ -32,6 +32,7 @@ class PurchaseOrderResource extends JsonResource
                 'requires_batch_tracking' => (bool) $item->product?->requires_batch_tracking,
                 'qty_ordered' => $item->qty_ordered,
                 'qty_received' => $item->qty_received,
+                /** @var int */
                 'qty_outstanding' => max(0, $item->qty_ordered - $item->qty_received),
                 'unit_price' => $item->unit_price,
             ])),

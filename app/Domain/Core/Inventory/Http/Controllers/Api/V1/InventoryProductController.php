@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Support\Api\Pagination;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 class InventoryProductController extends Controller
 {
@@ -17,14 +16,10 @@ class InventoryProductController extends Controller
     {
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:255']]);
 
-        return JsonResource::collection(
-            Pagination::paginate($products->query($currentOutlet->idOrDefault(), $filters['search'] ?? null), $request)
-                ->through(fn ($product) => [
-                    ...$product->only(['id', 'title', 'sku', 'barcode']),
-                    'category' => $product->category?->only(['id', 'name']),
-                    'stock' => (int) $product->outlet_stock,
-                    'requires_batch_tracking' => (bool) $product->requires_batch_tracking,
-                ])
+        return Pagination::rows(
+            $products->query($currentOutlet->idOrDefault(), $filters['search'] ?? null),
+            $request,
+            fn ($product) => $products->present($product)
         );
     }
 }

@@ -178,26 +178,26 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | GET | `/api/v1/reservations` | Daftar reservasi di outlet aktif | login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` |
 | GET | `/api/v1/reservations/tables` | Pilihan meja untuk reservasi | login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` |
 | PATCH | `/api/v1/reservations/{fnbReservation}/status` | Ubah status reservasi | login tenant (sesi) · permission `reservations-access` · permission `reservations-update` · capability `fnb.reservation.manage` |
-| POST | `/api/v1/roles` | Tambah peran | login tenant (sesi) · permission `roles-create` |
+| POST | `/api/v1/roles` | Tambah peran | login tenant (sesi) · permission `roles-create` · konfirmasi password terbaru |
 | GET | `/api/v1/roles` | Daftar peran dan izinnya | login tenant (sesi) · permission `roles-access` |
 | GET | `/api/v1/roles/options` | Pilihan peran untuk form pengguna | login tenant (sesi) · permission `roles-access` · permission `users-create` · permission `users-update` |
-| PUT/PATCH | `/api/v1/roles/{role}` | Ubah peran dan izinnya | login tenant (sesi) · permission `roles-update` |
-| DELETE | `/api/v1/roles/{role}` | Hapus peran | login tenant (sesi) · permission `roles-delete` |
+| PUT/PATCH | `/api/v1/roles/{role}` | Ubah peran dan izinnya | login tenant (sesi) · permission `roles-update` · konfirmasi password terbaru |
+| DELETE | `/api/v1/roles/{role}` | Hapus peran | login tenant (sesi) · permission `roles-delete` · konfirmasi password terbaru |
 | GET | `/api/v1/roles/{role}` | Detail peran | login tenant (sesi) · permission `roles-access` |
 | GET | `/api/v1/sales-returns` | Daftar retur penjualan | login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | PATCH | `/api/v1/sales-returns/{salesReturn}` | Ubah draft retur | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | GET | `/api/v1/sales-returns/{salesReturn}` | Detail retur dan transaksi asalnya | login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/sales-returns/{salesReturn}/complete` | Selesaikan retur: stok kembali dan uang atau kredit dicatat | login tenant (sesi) · permission `sales-returns-complete` · capability `core.pos.checkout` · capability `core.returns.manage` · shift kasir aktif |
-| POST | `/api/v1/settings/bank-accounts` | Tambah rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| POST | `/api/v1/settings/bank-accounts` | Tambah rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | GET | `/api/v1/settings/bank-accounts` | Daftar rekening bank, sesuai urutan tampil | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
-| PUT | `/api/v1/settings/bank-accounts/order` | Atur urutan tampil rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| PUT | `/api/v1/settings/bank-accounts/{bankAccount}` | Ubah rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
-| DELETE | `/api/v1/settings/bank-accounts/{bankAccount}` | Hapus rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PUT | `/api/v1/settings/bank-accounts/order` | Atur urutan tampil rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
+| PUT | `/api/v1/settings/bank-accounts/{bankAccount}` | Ubah rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
+| DELETE | `/api/v1/settings/bank-accounts/{bankAccount}` | Hapus rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | GET | `/api/v1/settings/bank-accounts/{bankAccount}` | Detail rekening bank | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
-| PATCH | `/api/v1/settings/bank-accounts/{bankAccount}/toggle` | Aktifkan atau nonaktifkan rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PATCH | `/api/v1/settings/bank-accounts/{bankAccount}/toggle` | Aktifkan atau nonaktifkan rekening bank | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | PUT | `/api/v1/settings/loyalty` | Ubah pengaturan loyalti dan hitung ulang tier member | login tenant (sesi) · permission `settings-update` |
 | GET | `/api/v1/settings/loyalty` | Pengaturan loyalti | login tenant (sesi) · permission `settings-access` |
-| PUT | `/api/v1/settings/payments` | Ubah pengaturan pembayaran | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` |
+| PUT | `/api/v1/settings/payments` | Ubah pengaturan pembayaran | login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | GET | `/api/v1/settings/payments` | Pengaturan pembayaran, tanpa rahasia gateway | login tenant (sesi) · permission `payment-settings-access` · capability `core.pos.checkout` |
 | PUT | `/api/v1/settings/store` | Ubah profil toko | login tenant (sesi) · permission `settings-update` |
 | GET | `/api/v1/settings/store` | Profil toko | login tenant (sesi) · permission `settings-access` |
@@ -239,14 +239,14 @@ API JSON untuk FE di repo PO-keun-FE (ADR-0008): sesi dan CSRF, tanpa redirect, 
 | POST | `/api/v1/transactions` | Checkout keranjang aktif | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` · shift kasir aktif |
 | GET | `/api/v1/transactions` | Riwayat transaksi kasir ini (super-admin: semua kasir) | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
 | GET | `/api/v1/transactions/{transaction}` | Detail transaksi | login tenant (sesi) · permission `transactions-access` · capability `core.pos.checkout` |
-| PATCH | `/api/v1/transactions/{transaction}/confirm-payment` | Konfirmasi pembayaran transfer bank atau QR tunai | login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` |
+| PATCH | `/api/v1/transactions/{transaction}/confirm-payment` | Konfirmasi pembayaran transfer bank atau QR tunai | login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` · konfirmasi password terbaru |
 | GET | `/api/v1/transactions/{transaction}/exchange-products` | Cari barang pengganti untuk tukar barang (profil retail_store) | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/transactions/{transaction}/sales-returns` | Buat draft retur atau tukar barang | login tenant (sesi) · permission `sales-returns-create` · capability `core.pos.checkout` · capability `core.returns.manage` |
 | POST | `/api/v1/transactions/{transaction}/share-campaign` | Bagikan invoice transaksi lewat WhatsApp | login tenant (sesi) · permission `crm-campaigns-create` · capability `core.customer.manage` |
-| POST | `/api/v1/users` | Tambah pengguna | login tenant (sesi) · permission `users-create` |
+| POST | `/api/v1/users` | Tambah pengguna | login tenant (sesi) · permission `users-create` · konfirmasi password terbaru |
 | GET | `/api/v1/users` | Daftar pengguna | login tenant (sesi) · permission `users-access` |
-| PUT/PATCH | `/api/v1/users/{user}` | Ubah pengguna | login tenant (sesi) · permission `users-update` |
-| DELETE | `/api/v1/users/{user}` | Hapus pengguna | login tenant (sesi) · permission `users-delete` |
+| PUT/PATCH | `/api/v1/users/{user}` | Ubah pengguna | login tenant (sesi) · permission `users-update` · konfirmasi password terbaru |
+| DELETE | `/api/v1/users/{user}` | Hapus pengguna | login tenant (sesi) · permission `users-delete` · konfirmasi password terbaru |
 | GET | `/api/v1/users/{user}` | Detail pengguna | login tenant (sesi) · permission `users-access` |
 
 ## GET /api/v1/audit-logs
@@ -558,7 +558,7 @@ Daftar shift kasir
 - **URL:** `{tenant_url}/api/v1/cashier-shifts`
 - **Route:** `api.v1.cashier-shifts.index` · `CashierShiftController@index`
 - **Akses:** login tenant (sesi) · permission `cashier-shifts-access` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 | Field | Aturan |
 |---|---|
@@ -994,7 +994,7 @@ Pelanggan dalam satu segmen
 - **URL:** `{tenant_url}/api/v1/customer-segments/{customerSegment}/members`
 - **Route:** `api.v1.customer-segments.members.index` · `CustomerSegmentController@members`
 - **Akses:** login tenant (sesi) · permission `customer-segments-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 - **Parameter path:** `customerSegment`
 
 ## DELETE /api/v1/customer-segments/{customerSegment}/members/{customer}
@@ -1252,7 +1252,7 @@ Pilihan pelanggan untuk kasir, voucher, dan segmen
 - **URL:** `{tenant_url}/api/v1/customers/options`
 - **Route:** `api.v1.customers.options` · `CustomerController@options`
 - **Akses:** login tenant (sesi) · permission `customers-access` · permission `transactions-access` · permission `customer-vouchers-create` · permission `customer-vouchers-update` · permission `customer-segments-update` · permission `reports-access` · permission `profits-access` · capability `core.customer.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 Data ringkas untuk memilih pelanggan, juga untuk kasir tanpa izin daftar pelanggan.
 
@@ -1577,7 +1577,7 @@ Cari produk untuk dokumen stok, dengan stok di outlet aktif
 - **URL:** `{tenant_url}/api/v1/inventory/products`
 - **Route:** `api.v1.inventory.products` · `InventoryProductController@index`
 - **Akses:** login tenant (sesi) · permission `stock-opnames-create` · permission `stock-transfers-create` · permission `stock-mutations-access` · permission `product-batches-access` · capability `core.inventory.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 `stock` adalah stok di outlet aktif. Untuk produk yang dicatat per batch, `requires_batch_tracking` bernilai true.
 
@@ -1726,7 +1726,7 @@ Cari produk untuk grup modifier
 - **URL:** `{tenant_url}/api/v1/modifier-groups/products`
 - **Route:** `api.v1.modifier-groups.products` · `ModifierGroupController@products`
 - **Akses:** login tenant (sesi) · permission `modifiers-create` · permission `modifiers-update` · capability `fnb.modifier.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 | Field | Aturan |
 |---|---|
@@ -2408,7 +2408,7 @@ Cari produk untuk form aturan harga
 - **URL:** `{tenant_url}/api/v1/pricing-rules/products`
 - **Route:** `api.v1.pricing-rules.products` · `PricingRuleController@products`
 - **Akses:** login tenant (sesi) · permission `pricing-rules-create` · permission `pricing-rules-update` · capability `core.catalog.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 | Field | Aturan |
 |---|---|
@@ -2555,7 +2555,7 @@ Daftar atribut varian
 - **URL:** `{tenant_url}/api/v1/product-attributes`
 - **Route:** `api.v1.product-attributes.index` · `ProductAttributeController@index`
 - **Akses:** login tenant (sesi) · permission `products-access` · capability `retail.variant.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 ## DELETE /api/v1/product-attributes/{productAttribute}
 
@@ -3104,7 +3104,7 @@ Pilihan produk untuk PO dan retur supplier
 - **URL:** `{tenant_url}/api/v1/purchasing/products`
 - **Route:** `api.v1.purchasing.products` · `PurchasingOptionsController@products`
 - **Akses:** login tenant (sesi) · permission `purchase-orders-create` · permission `supplier-returns-create` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 | Field | Aturan |
 |---|---|
@@ -3117,7 +3117,7 @@ Pilihan supplier untuk form dan filter pembelian
 - **URL:** `{tenant_url}/api/v1/purchasing/suppliers`
 - **Route:** `api.v1.purchasing.suppliers` · `PurchasingOptionsController@suppliers`
 - **Akses:** login tenant (sesi) · permission `purchase-orders-access` · permission `purchase-orders-create` · permission `supplier-returns-access` · permission `supplier-returns-create` · permission `payables-access` · capability `core.purchasing.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 | Field | Aturan |
 |---|---|
@@ -3544,7 +3544,7 @@ Pilihan meja untuk reservasi
 - **URL:** `{tenant_url}/api/v1/reservations/tables`
 - **Route:** `api.v1.reservations.tables` · `ReservationController@tables`
 - **Akses:** login tenant (sesi) · permission `reservations-access` · capability `fnb.reservation.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 ## PATCH /api/v1/reservations/{fnbReservation}/status
 
@@ -3574,7 +3574,7 @@ Tambah peran
 
 - **URL:** `{tenant_url}/api/v1/roles`
 - **Route:** `api.v1.roles.store` · `RoleController@store`
-- **Akses:** login tenant (sesi) · permission `roles-create` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `roles-create` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Validasi:** `RoleRequest`
 
@@ -3622,7 +3622,7 @@ Ubah peran dan izinnya
 
 - **URL:** `{tenant_url}/api/v1/roles/{role}`
 - **Route:** `api.v1.roles.update` · `RoleController@update`
-- **Akses:** login tenant (sesi) · permission `roles-update` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `roles-update` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `role`
 - **Validasi:** `RoleRequest`
@@ -3649,7 +3649,7 @@ Hapus peran
 
 - **URL:** `{tenant_url}/api/v1/roles/{role}`
 - **Route:** `api.v1.roles.destroy` · `RoleController@destroy`
-- **Akses:** login tenant (sesi) · permission `roles-delete` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `roles-delete` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `role`
 
@@ -3672,7 +3672,7 @@ Daftar retur penjualan
 - **URL:** `{tenant_url}/api/v1/sales-returns`
 - **Route:** `api.v1.sales-returns.index` · `SalesReturnController@index`
 - **Akses:** login tenant (sesi) · permission `sales-returns-access` · capability `core.pos.checkout` · capability `core.returns.manage` · email terverifikasi · langganan aktif
-- **Respon:** JSON
+- **Respon:** lihat controller
 
 | Field | Aturan |
 |---|---|
@@ -3757,7 +3757,7 @@ Tambah rekening bank
 
 - **URL:** `{tenant_url}/api/v1/settings/bank-accounts`
 - **Route:** `api.v1.settings.bank-accounts.store` · `BankAccountController@store`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Validasi:** `BankAccountRequest`
 
@@ -3798,7 +3798,7 @@ Atur urutan tampil rekening bank
 
 - **URL:** `{tenant_url}/api/v1/settings/bank-accounts/order`
 - **Route:** `api.v1.settings.bank-accounts.order` · `BankAccountController@reorder`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 
 | Field | Aturan |
@@ -3822,7 +3822,7 @@ Ubah rekening bank
 
 - **URL:** `{tenant_url}/api/v1/settings/bank-accounts/{bankAccount}`
 - **Route:** `api.v1.settings.bank-accounts.update` · `BankAccountController@update`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 - **Validasi:** `BankAccountRequest`
@@ -3855,7 +3855,7 @@ Hapus rekening bank
 
 - **URL:** `{tenant_url}/api/v1/settings/bank-accounts/{bankAccount}`
 - **Route:** `api.v1.settings.bank-accounts.destroy` · `BankAccountController@destroy`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 
@@ -3877,7 +3877,7 @@ Aktifkan atau nonaktifkan rekening bank
 
 - **URL:** `{tenant_url}/api/v1/settings/bank-accounts/{bankAccount}/toggle`
 - **Route:** `api.v1.settings.bank-accounts.toggle` · `BankAccountController@toggle`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `bankAccount`
 
@@ -3937,7 +3937,7 @@ Ubah pengaturan pembayaran
 
 - **URL:** `{tenant_url}/api/v1/settings/payments`
 - **Route:** `api.v1.settings.payments.update` · `PaymentSettingController@update`
-- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `payment-settings-update` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Validasi:** `PaymentSettingRequest`
 
@@ -4683,7 +4683,7 @@ Konfirmasi pembayaran transfer bank atau QR tunai
 
 - **URL:** `{tenant_url}/api/v1/transactions/{transaction}/confirm-payment`
 - **Route:** `api.v1.transactions.confirm-payment` · `TransactionController@confirmPayment`
-- **Akses:** login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `transactions-confirm-payment` · capability `core.pos.checkout` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `transaction`
 
@@ -4766,7 +4766,7 @@ Tambah pengguna
 
 - **URL:** `{tenant_url}/api/v1/users`
 - **Route:** `api.v1.users.store` · `UserController@store`
-- **Akses:** login tenant (sesi) · permission `users-create` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `users-create` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Validasi:** `UserRequest`
 
@@ -4812,7 +4812,7 @@ Ubah pengguna
 
 - **URL:** `{tenant_url}/api/v1/users/{user}`
 - **Route:** `api.v1.users.update` · `UserController@update`
-- **Akses:** login tenant (sesi) · permission `users-update` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `users-update` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `user`
 - **Validasi:** `UserRequest`
@@ -4846,7 +4846,7 @@ Hapus pengguna
 
 - **URL:** `{tenant_url}/api/v1/users/{user}`
 - **Route:** `api.v1.users.destroy` · `UserController@destroy`
-- **Akses:** login tenant (sesi) · permission `users-delete` · email terverifikasi · langganan aktif
+- **Akses:** login tenant (sesi) · permission `users-delete` · email terverifikasi · langganan aktif · konfirmasi password terbaru
 - **Respon:** lihat controller
 - **Parameter path:** `user`
 

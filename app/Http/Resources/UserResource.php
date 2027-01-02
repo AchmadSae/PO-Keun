@@ -17,6 +17,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'avatar_url' => $this->avatar,
             'email_verified' => $this->hasVerifiedEmail(),
+            /** @var list<string> */
             'roles' => $this->roles->pluck('name')->sort()->values(),
             'created_at' => $this->created_at,
         ];

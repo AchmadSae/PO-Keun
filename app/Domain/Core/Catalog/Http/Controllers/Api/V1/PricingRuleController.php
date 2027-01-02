@@ -14,7 +14,6 @@ use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 
 /** Pricing rules for every outlet and for the outlets the user can access; others answer 404. */
@@ -44,6 +43,7 @@ class PricingRuleController extends Controller
         return response()->json(['data' => [
             'kinds' => $this->rules->kindOptions(),
             'loyalty_tiers' => $this->rules->tierOptions(),
+            /** @var list<array{id: int, name: string}> */
             'categories' => Category::orderBy('name')->get(['id', 'name']),
         ]]);
     }
@@ -53,10 +53,10 @@ class PricingRuleController extends Controller
     {
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:255']]);
 
-        return Pagination::collection(
+        return Pagination::rows(
             Product::query()->select(['id', 'title', 'sku', 'sell_price', 'category_id'])->search($filters['search'] ?? null)->orderBy('title')->orderBy('id'),
             $request,
-            JsonResource::class
+            fn (Product $product) => $product->only(['id', 'title', 'sku', 'sell_price', 'category_id'])
         );
     }
 

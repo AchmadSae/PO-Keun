@@ -24,6 +24,7 @@ class PricingRuleResource extends JsonResource
             'product' => $this->product?->only(['id', 'title']),
             'category' => $this->category?->only(['id', 'name']),
             'customer_scope' => $this->customer_scope,
+            /** @var list<string> */
             'eligible_loyalty_tiers' => $this->eligible_loyalty_tiers ?? [],
             'discount_type' => $this->discount_type,
             'discount_value' => $this->discount_value,
@@ -31,8 +32,11 @@ class PricingRuleResource extends JsonResource
             'starts_at' => $this->starts_at?->toIso8601String(),
             'ends_at' => $this->ends_at?->toIso8601String(),
             'notes' => $this->notes,
+            /** @var list<array{min_qty: int, discount_type: string, discount_value: float, sort_order: int}> */
             'qty_breaks' => $this->qtyBreaks->map->only(['min_qty', 'discount_type', 'discount_value', 'sort_order'])->values(),
+            /** @var list<array{product_id: int, quantity: int, sort_order: int}> */
             'bundle_items' => $this->bundleItems->map->only(['product_id', 'quantity', 'sort_order'])->values(),
+            /** @var list<array{product_id: int, role: string, quantity: int, sort_order: int}> */
             'buy_get_items' => $this->buyGetItems->map->only(['product_id', 'role', 'quantity', 'sort_order'])->values(),
             'created_by' => $this->creator?->only(['id', 'name']),
         ];

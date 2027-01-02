@@ -15,7 +15,6 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Validation\Rule;
 
 class ReservationController extends Controller
@@ -49,9 +48,10 @@ class ReservationController extends Controller
     /** Pilihan meja untuk reservasi */
     public function tables(Request $request): AnonymousResourceCollection
     {
-        return JsonResource::collection(
-            Pagination::paginate(Table::query()->where('status', '!=', Table::STATUS_INACTIVE)->orderBy('name')->orderBy('id'), $request)
-                ->through(fn (Table $table) => $table->only(['id', 'name', 'capacity', 'location']))
+        return Pagination::rows(
+            Table::query()->where('status', '!=', Table::STATUS_INACTIVE)->orderBy('name')->orderBy('id'),
+            $request,
+            fn (Table $table) => $table->only(['id', 'name', 'capacity', 'location'])
         );
     }
 

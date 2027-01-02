@@ -30,13 +30,16 @@ class NotificationController extends Controller
         ];
 
         return response()->json(['data' => [
+            /** @var list<array{product_id: int, title: string, stock: int, updated_at: string|null}> */
             'low_stock' => $this->notifications->lowStock($request->user()->id, $outletId)->map(fn ($product) => [
                 'product_id' => $product->id,
                 'title' => $product->title,
                 'stock' => (int) ($outletId === null ? $product->stock : $product->outlet_stock),
                 'updated_at' => $product->updated_at?->toIso8601String(),
             ])->values(),
+            /** @var list<array{id: int, reference: string, due_date: string|null, remaining: int, status: string, aging_bucket: string}> */
             'receivables' => $this->notifications->dueReceivables()->map(fn ($item) => $due($item, (string) $item->invoice))->values(),
+            /** @var list<array{id: int, reference: string, due_date: string|null, remaining: int, status: string, aging_bucket: string}> */
             'payables' => $this->notifications->duePayables()->map(fn ($item) => $due($item, (string) $item->document_number))->values(),
         ]]);
     }

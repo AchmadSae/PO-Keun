@@ -12,7 +12,6 @@ use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 
 class ModifierGroupController extends Controller
@@ -38,14 +37,13 @@ class ModifierGroupController extends Controller
     {
         $filters = $request->validate(['search' => ['nullable', 'string', 'max:255']]);
 
-        return JsonResource::collection(
-            Pagination::paginate(
-                Product::query()
-                    ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($either) => $either
-                        ->where('title', 'ilike', "%{$search}%")->orWhere('sku', 'ilike', "%{$search}%")))
-                    ->orderBy('title')->orderBy('id'),
-                $request
-            )->through(fn (Product $product) => $product->only(['id', 'title', 'sku']))
+        return Pagination::rows(
+            Product::query()
+                ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($either) => $either
+                    ->where('title', 'ilike', "%{$search}%")->orWhere('sku', 'ilike', "%{$search}%")))
+                ->orderBy('title')->orderBy('id'),
+            $request,
+            fn (Product $product) => $product->only(['id', 'title', 'sku'])
         );
     }
 

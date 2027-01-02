@@ -18,7 +18,9 @@ class CartItemResource extends JsonResource
             'product_unit_id' => $this->product_unit_id ? (int) $this->product_unit_id : null,
             'title' => $this->product?->title,
             'image' => $this->product?->image,
+            /** @var string|null */
             'variant_label' => $this->resource->getAttribute('variant_label'),
+            /** @var string|null */
             'unit_label' => $this->resource->getAttribute('unit_label'),
             'qty' => (int) $this->qty,
             // Before promo; the payable amount is in the preview.

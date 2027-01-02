@@ -22,6 +22,7 @@ class CustomerSegmentResource extends JsonResource
             'is_active' => $this->is_active,
             'description' => $this->description,
             'auto_rule_type' => $this->auto_rule_type,
+            /** @var array<string, int|string|bool|null>|null */
             'rule_config' => $this->rule_config,
             'members_count' => $this->whenCounted('memberships'),
             'created_at' => $this->created_at,

@@ -12,7 +12,6 @@ use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 class CashierShiftController extends Controller
 {
@@ -34,9 +33,7 @@ class CashierShiftController extends Controller
             'opened_to' => $filters['opened_to'] ?? null,
         ]);
 
-        return JsonResource::collection(
-            Pagination::paginate($query, $request)->through(fn (CashierShift $shift) => $this->shifts->present($shift))
-        );
+        return Pagination::rows($query, $request, fn (CashierShift $shift) => $this->shifts->present($shift));
     }
 
     /** Buka shift kasir */

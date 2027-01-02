@@ -9,7 +9,6 @@ use App\Support\Api\Pagination;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 
 class ProductAttributeController extends Controller
@@ -17,7 +16,7 @@ class ProductAttributeController extends Controller
     /** Daftar atribut varian */
     public function index(Request $request): AnonymousResourceCollection
     {
-        return Pagination::collection(ProductAttribute::query()->select(['id', 'name'])->orderBy('name'), $request, JsonResource::class);
+        return Pagination::rows(ProductAttribute::query()->select(['id', 'name'])->orderBy('name'), $request, fn (ProductAttribute $attribute) => $attribute->only(['id', 'name']));
     }
 
     /** Tambah atribut varian */

@@ -15,6 +15,7 @@ class RoleResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            /** @var list<string> */
             'permissions' => $this->permissions->pluck('name')->sort()->values(),
             'users_count' => $this->whenCounted('users'),
             // super-admin has every permission and cannot be changed or deleted.

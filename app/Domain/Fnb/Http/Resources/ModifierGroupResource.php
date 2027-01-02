@@ -2,6 +2,8 @@
 
 namespace App\Domain\Fnb\Http\Resources;
 
+use App\Domain\Core\Catalog\Models\Product;
+use App\Domain\Fnb\Models\Modifier;
 use App\Domain\Fnb\Models\ModifierGroup;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,8 +25,8 @@ class ModifierGroupResource extends JsonResource
             'is_required' => $this->is_required,
             'modifiers_count' => $this->whenCounted('modifiers'),
             'products_count' => $this->whenCounted('products'),
-            'modifiers' => $this->whenLoaded('modifiers', fn () => $this->modifiers->map->only(['id', 'name', 'price_delta', 'is_active'])),
-            'products' => $this->whenLoaded('products', fn () => $this->products->map->only(['id', 'title'])),
+            'modifiers' => $this->whenLoaded('modifiers', fn () => $this->modifiers->map(fn (Modifier $modifier) => $modifier->only(['id', 'name', 'price_delta', 'is_active']))),
+            'products' => $this->whenLoaded('products', fn () => $this->products->map(fn (Product $product) => $product->only(['id', 'title']))),
         ];
     }
 }

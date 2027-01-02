@@ -21,8 +21,11 @@ class CrmCampaignLogResource extends JsonResource
             'customer' => $this->customer ? ['id' => $this->customer->id, 'name' => $this->customer->name, 'no_telp' => (string) $this->customer->no_telp] : null,
             'channel' => $this->channel,
             'status' => $this->status,
+            /** @var string|null */
             'invoice' => $this->payload['invoice'] ?? null,
+            /** @var string|null */
             'message' => $this->payload['message'] ?? null,
+            /** @var string|null */
             'whatsapp_url' => $this->payload['whatsapp_url'] ?? null,
             'sent_at' => $this->sent_at,
         ];

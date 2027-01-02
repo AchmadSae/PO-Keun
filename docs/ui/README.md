@@ -16,6 +16,8 @@ Buka [`wireframes/index.html`](wireframes/index.html) langsung di browser, tanpa
 | `wireframes/platform.html` | P-01 sampai P-10: operator platform |
 | `wireframes/assets/` | Token, komponen, menu kiri (`NAV` di `wireframe.js`) |
 
+Endpoint yang dipakai tiap layar ada di [`screens.md`](screens.md).
+
 Tautan langsung ke satu layar memakai nomornya, misalnya `merchant.html#m-05`. Sebut nomor itu di kartu, PR, dan review.
 
 ## Cara membaca

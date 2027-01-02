@@ -25,12 +25,17 @@ class MeController extends Controller
                 'must_change_password' => (bool) $user->must_change_password,
             ],
             'is_super_admin' => $user->isSuperAdmin(),
+            /** @var list<string> */
             'permissions' => $user->getPermissions()->keys()->values(),
+            /** @var list<string> */
             'capabilities' => array_values($capabilities->all()),
             'business_profile' => $capabilities->profile(),
+            /** @var array{id: int, code: string, name: string, address: string|null, phone: string|null, business_profile: string|null}|null */
             'current_outlet' => $context->currentOutlet(),
+            /** @var list<array{id: int, code: string, name: string}> */
             'outlets' => $context->outlets($user),
             'active_shift' => $context->activeShift($user->id),
+            /** @var array{status: 'trialing'|'active'|'past_due'|'grace'|'suspended'|'cancelled'|'expired'|'none', grants: bool, suspends_at: string|null, invoice: array{number: string, amount: int, due_at: string|null}|null} */
             'subscription' => $context->subscription($user),
             'store' => $context->storeProfile(),
             'password_confirmed_until' => $context->passwordConfirmedUntil($request->session()),

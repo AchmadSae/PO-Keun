@@ -14,7 +14,13 @@ class HeldCartController extends Controller
 {
     public function __construct(private readonly CartService $carts) {}
 
-    /** Daftar pesanan yang ditahan kasir ini */
+    /**
+     * Daftar pesanan yang ditahan kasir ini
+     *
+     * @response array{data: list<array{
+     *     hold_id: string, label: string|null, held_at: string|null, items_count: int, total: int, items: list<CartItemResource>,
+     * }>}
+     */
     public function index(Request $request): JsonResponse
     {
         $held = $this->carts->held($request->user()->id)->map(fn (Collection $lines, string $holdId) => [

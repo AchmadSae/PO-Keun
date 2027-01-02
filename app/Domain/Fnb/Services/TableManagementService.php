@@ -114,6 +114,9 @@ class TableManagementService
         return (new Writer(new ImageRenderer(new RendererStyle($size), new SvgImageBackEnd)))->writeString($url);
     }
 
+    /**
+     * @scramble-return array{id: int, outlet_id: int, name: string, capacity: int, location: string|null, status: string, is_active: bool, qr_uuid: string, order_url: string, has_open_session: bool}
+     */
     public function payload(Table $table): array
     {
         return [

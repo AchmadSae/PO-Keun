@@ -22,6 +22,7 @@ class CrmCampaignResource extends JsonResource
             'status' => $this->status,
             'channel' => $this->channel,
             'message_template' => $this->message_template,
+            /** @var array<string, mixed>|null */
             'audience_filters' => $this->audience_filters,
             'logs_count' => $this->whenCounted('logs'),
             'created_by' => $this->creator?->only(['id', 'name']),

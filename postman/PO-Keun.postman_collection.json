@@ -1868,7 +1868,7 @@
                                 "confirm-payment"
                             ]
                         },
-                        "description": "Confirm payment for bank transfer transactions\n\n**Route:** transactions.confirm-payment · TransactionController@confirmPayment\n**Permission:** transactions-confirm-payment\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Confirm payment for bank transfer transactions\n\n**Route:** transactions.confirm-payment · TransactionController@confirmPayment\n**Permission:** transactions-confirm-payment\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -8698,7 +8698,7 @@
                                 "bank-accounts"
                             ]
                         },
-                        "description": "Simpan Bank Accounts baru\n\n**Route:** settings.bank-accounts.store · BankAccountController@store\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "description": "Simpan Bank Accounts baru\n\n**Route:** settings.bank-accounts.store · BankAccountController@store\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
@@ -8820,7 +8820,7 @@
                                 "order"
                             ]
                         },
-                        "description": "Update Order\n\n**Route:** settings.bank-accounts.order · BankAccountController@updateOrder\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `order` | required, array |\n| `order.*` | integer, exists:bank_accounts,id |",
+                        "description": "Update Order\n\n**Route:** settings.bank-accounts.order · BankAccountController@updateOrder\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n| Field | Aturan |\n|---|---|\n| `order` | required, array |\n| `order.*` | integer, exists:bank_accounts,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"order\": [\n        \"{{bank_account}}\"\n    ]\n}",
@@ -8869,7 +8869,7 @@
                                 "{{bank_account}}"
                             ]
                         },
-                        "description": "Ubah Bank Accounts\n\n**Route:** settings.bank-accounts.update · BankAccountController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "description": "Ubah Bank Accounts\n\n**Route:** settings.bank-accounts.update · BankAccountController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
@@ -8914,7 +8914,7 @@
                                 "{{bank_account}}"
                             ]
                         },
-                        "description": "Hapus Bank Accounts\n\n**Route:** settings.bank-accounts.destroy · BankAccountController@destroy\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Hapus Bank Accounts\n\n**Route:** settings.bank-accounts.destroy · BankAccountController@destroy\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -8989,7 +8989,7 @@
                                 "toggle"
                             ]
                         },
-                        "description": "Toggle Active\n\n**Route:** settings.bank-accounts.toggle · BankAccountController@toggleActive\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Toggle Active\n\n**Route:** settings.bank-accounts.toggle · BankAccountController@toggleActive\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -9112,7 +9112,7 @@
                                 "payments"
                             ]
                         },
-                        "description": "Ubah Payments\n\n**Route:** settings.payments.update · PaymentSettingController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `bank_transfer_enabled` | boolean |\n| `default_gateway` | required, in:cash,bank_transfer,midtrans,xendit |\n| `midtrans_client_key` | nullable, string |\n| `midtrans_enabled` | boolean |\n| `midtrans_production` | boolean |\n| `midtrans_server_key` | nullable, string |\n| `xendit_callback_token` | nullable, string, max:255 |\n| `xendit_enabled` | boolean |\n| `xendit_production` | boolean |\n| `xendit_public_key` | nullable, string |\n| `xendit_secret_key` | nullable, string |",
+                        "description": "Ubah Payments\n\n**Route:** settings.payments.update · PaymentSettingController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n| Field | Aturan |\n|---|---|\n| `bank_transfer_enabled` | boolean |\n| `default_gateway` | required, in:cash,bank_transfer,midtrans,xendit |\n| `midtrans_client_key` | nullable, string |\n| `midtrans_enabled` | boolean |\n| `midtrans_production` | boolean |\n| `midtrans_server_key` | nullable, string |\n| `xendit_callback_token` | nullable, string, max:255 |\n| `xendit_enabled` | boolean |\n| `xendit_production` | boolean |\n| `xendit_public_key` | nullable, string |\n| `xendit_secret_key` | nullable, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"bank_transfer_enabled\": true,\n    \"default_gateway\": \"cash\",\n    \"midtrans_client_key\": null,\n    \"midtrans_enabled\": true,\n    \"midtrans_production\": true,\n    \"midtrans_server_key\": null,\n    \"xendit_callback_token\": null,\n    \"xendit_enabled\": true,\n    \"xendit_production\": true,\n    \"xendit_public_key\": null,\n    \"xendit_secret_key\": null\n}",
@@ -9696,7 +9696,7 @@
                                 "roles"
                             ]
                         },
-                        "description": "Simpan Roles baru\n\n**Route:** roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`selectedPermission` berisi id atau nama permission (dashboard mengirim id); array kosong berarti tanpa permission. Butuh `POST /confirm-password` lebih dulu.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
+                        "description": "Simpan Roles baru\n\n**Route:** roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n`selectedPermission` berisi id atau nama permission (dashboard mengirim id); array kosong berarti tanpa permission. Butuh `POST /confirm-password` lebih dulu.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Peran\",\n    \"selectedPermission\": [\n        \"dashboard-access\"\n    ]\n}",
@@ -9779,7 +9779,7 @@
                                 "{{role}}"
                             ]
                         },
-                        "description": "Ubah Roles\n\n**Route:** roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif\n\nSama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403).\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
+                        "description": "Ubah Roles\n\n**Route:** roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\nSama seperti `POST /dashboard/roles`. Peran `super-admin` tidak bisa diubah (403).\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Peran\",\n    \"selectedPermission\": [\n        \"dashboard-access\"\n    ]\n}",
@@ -9823,7 +9823,7 @@
                                 "{{role}}"
                             ]
                         },
-                        "description": "Hapus Roles\n\n**Route:** roles.destroy · RoleController@destroy\n**Permission:** roles-delete\n**Syarat:** email terverifikasi, langganan aktif\n\nPeran `super-admin` tidak bisa dihapus (403). Butuh `POST /confirm-password` lebih dulu."
+                        "description": "Hapus Roles\n\n**Route:** roles.destroy · RoleController@destroy\n**Permission:** roles-delete\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\nPeran `super-admin` tidak bisa dihapus (403). Butuh `POST /confirm-password` lebih dulu."
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -9861,7 +9861,7 @@
                                 "users"
                             ]
                         },
-                        "description": "Simpan Users baru\n\n**Route:** users.store · UserController@store\n**Permission:** users-create\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
+                        "description": "Simpan Users baru\n\n**Route:** users.store · UserController@store\n**Permission:** users-create\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
@@ -9980,7 +9980,7 @@
                                 "{{user}}"
                             ]
                         },
-                        "description": "Ubah Users\n\n**Route:** users.update · UserController@update\n**Permission:** users-update\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
+                        "description": "Ubah Users\n\n**Route:** users.update · UserController@update\n**Permission:** users-update\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
@@ -10024,7 +10024,7 @@
                                 "{{user}}"
                             ]
                         },
-                        "description": "Remove one user, or a comma separated list of them\n\n**Route:** users.destroy · UserController@destroy\n**Permission:** users-delete\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Remove one user, or a comma separated list of them\n\n**Route:** users.destroy · UserController@destroy\n**Permission:** users-delete\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -16221,7 +16221,7 @@
                                 "roles"
                             ]
                         },
-                        "description": "Tambah peran\n\n**Route:** api.v1.roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`permissions` berisi nama atau id izin. Selain super-admin, pengguna hanya bisa memberi izin yang ia miliki (422).\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
+                        "description": "Tambah peran\n\n**Route:** api.v1.roles.store · RoleController@store\n**Permission:** roles-create\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n`permissions` berisi nama atau id izin. Selain super-admin, pengguna hanya bisa memberi izin yang ia miliki (422).\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Name\"\n}",
@@ -16319,7 +16319,7 @@
                                 "{{role}}"
                             ]
                         },
-                        "description": "Ubah peran dan izinnya\n\n**Route:** api.v1.roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif\n\nMengganti semua izin peran. Izin baru harus dimiliki pengguna; izin yang sudah ada boleh tetap. Peran `super-admin`: 403.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
+                        "description": "Ubah peran dan izinnya\n\n**Route:** api.v1.roles.update · RoleController@update\n**Permission:** roles-update\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\nMengganti semua izin peran. Izin baru harus dimiliki pengguna; izin yang sudah ada boleh tetap. Peran `super-admin`: 403.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | required, (closure) |\n| `$this->field` | present, array |\n| `name` | required, string, max:255, Rule::unique('roles', 'name')->where('guard_name', 'web')->ignore($roleId) |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"name\": \"Contoh Name\"\n}",
@@ -16364,7 +16364,7 @@
                                 "{{role}}"
                             ]
                         },
-                        "description": "Hapus peran\n\n**Route:** api.v1.roles.destroy · RoleController@destroy\n**Permission:** roles-delete\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila peran masih dipakai pengguna. Peran `super-admin`: 403."
+                        "description": "Hapus peran\n\n**Route:** api.v1.roles.destroy · RoleController@destroy\n**Permission:** roles-delete\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n422 bila peran masih dipakai pengguna. Peran `super-admin`: 403."
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -16564,7 +16564,7 @@
                                 "bank-accounts"
                             ]
                         },
-                        "description": "Tambah rekening bank\n\n**Route:** api.v1.settings.bank-accounts.store · BankAccountController@store\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n`is_active` bawaan `true`. `logo` opsional (gambar, maksimal 1 MB, multipart).\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "description": "Tambah rekening bank\n\n**Route:** api.v1.settings.bank-accounts.store · BankAccountController@store\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n`is_active` bawaan `true`. `logo` opsional (gambar, maksimal 1 MB, multipart).\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
@@ -16639,7 +16639,7 @@
                                 "order"
                             ]
                         },
-                        "description": "Atur urutan tampil rekening bank\n\n**Route:** api.v1.settings.bank-accounts.order · BankAccountController@reorder\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n| Field | Aturan |\n|---|---|\n| `order` | required, array |\n| `order.*` | integer, distinct, exists:bank_accounts,id |",
+                        "description": "Atur urutan tampil rekening bank\n\n**Route:** api.v1.settings.bank-accounts.order · BankAccountController@reorder\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n| Field | Aturan |\n|---|---|\n| `order` | required, array |\n| `order.*` | integer, distinct, exists:bank_accounts,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"order\": [\n        \"{{bank_account}}\"\n    ]\n}",
@@ -16689,7 +16689,7 @@
                                 "{{bank_account}}"
                             ]
                         },
-                        "description": "Ubah rekening bank\n\n**Route:** api.v1.settings.bank-accounts.update · BankAccountController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n`is_active` dan `logo` yang tidak dikirim tidak berubah. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
+                        "description": "Ubah rekening bank\n\n**Route:** api.v1.settings.bank-accounts.update · BankAccountController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n`is_active` dan `logo` yang tidak dikirim tidak berubah. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `account_name` | required, string, max:100 |\n| `account_number` | required, string, max:50 |\n| `bank_name` | required, string, max:100 |\n| `is_active` | nullable, boolean |\n| `logo` | nullable, image, mimes:png,jpg,jpeg,svg, max:1024 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"account_name\": \"Contoh Account Name\",\n    \"account_number\": \"TEST-001\",\n    \"bank_name\": \"Contoh Bank Name\",\n    \"is_active\": null,\n    \"logo\": null\n}",
@@ -16735,7 +16735,7 @@
                                 "{{bank_account}}"
                             ]
                         },
-                        "description": "Hapus rekening bank\n\n**Route:** api.v1.settings.bank-accounts.destroy · BankAccountController@destroy\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila rekening sudah dipakai di transaksi; nonaktifkan saja."
+                        "description": "Hapus rekening bank\n\n**Route:** api.v1.settings.bank-accounts.destroy · BankAccountController@destroy\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n422 bila rekening sudah dipakai di transaksi; nonaktifkan saja."
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -16799,7 +16799,7 @@
                                 "toggle"
                             ]
                         },
-                        "description": "Aktifkan atau nonaktifkan rekening bank\n\n**Route:** api.v1.settings.bank-accounts.toggle · BankAccountController@toggle\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Aktifkan atau nonaktifkan rekening bank\n\n**Route:** api.v1.settings.bank-accounts.toggle · BankAccountController@toggle\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -16913,7 +16913,7 @@
                                 "payments"
                             ]
                         },
-                        "description": "Ubah pengaturan pembayaran\n\n**Route:** api.v1.settings.payments.update · PaymentSettingController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif\n\nRahasia yang kosong atau tidak dikirim tidak mengubah yang tersimpan. Rahasia dengan `managed_by_environment: true` tidak bisa diubah di sini.\n\n| Field | Aturan |\n|---|---|\n| `bank_transfer_enabled` | boolean |\n| `default_gateway` | required, in:cash,bank_transfer,midtrans,xendit |\n| `midtrans_client_key` | nullable, string |\n| `midtrans_enabled` | boolean |\n| `midtrans_production` | boolean |\n| `midtrans_server_key` | nullable, string |\n| `xendit_callback_token` | nullable, string, max:255 |\n| `xendit_enabled` | boolean |\n| `xendit_production` | boolean |\n| `xendit_public_key` | nullable, string |\n| `xendit_secret_key` | nullable, string |",
+                        "description": "Ubah pengaturan pembayaran\n\n**Route:** api.v1.settings.payments.update · PaymentSettingController@update\n**Permission:** payment-settings-update\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\nRahasia yang kosong atau tidak dikirim tidak mengubah yang tersimpan. Rahasia dengan `managed_by_environment: true` tidak bisa diubah di sini.\n\n| Field | Aturan |\n|---|---|\n| `bank_transfer_enabled` | boolean |\n| `default_gateway` | required, in:cash,bank_transfer,midtrans,xendit |\n| `midtrans_client_key` | nullable, string |\n| `midtrans_enabled` | boolean |\n| `midtrans_production` | boolean |\n| `midtrans_server_key` | nullable, string |\n| `xendit_callback_token` | nullable, string, max:255 |\n| `xendit_enabled` | boolean |\n| `xendit_production` | boolean |\n| `xendit_public_key` | nullable, string |\n| `xendit_secret_key` | nullable, string |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"bank_transfer_enabled\": true,\n    \"default_gateway\": \"cash\",\n    \"midtrans_client_key\": null,\n    \"midtrans_enabled\": true,\n    \"midtrans_production\": true,\n    \"midtrans_server_key\": null,\n    \"xendit_callback_token\": null,\n    \"xendit_enabled\": true,\n    \"xendit_production\": true,\n    \"xendit_public_key\": null,\n    \"xendit_secret_key\": null\n}",
@@ -18405,7 +18405,7 @@
                                 "confirm-payment"
                             ]
                         },
-                        "description": "Konfirmasi pembayaran transfer bank atau QR tunai\n\n**Route:** api.v1.transactions.confirm-payment · TransactionController@confirmPayment\n**Permission:** transactions-confirm-payment\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif"
+                        "description": "Konfirmasi pembayaran transfer bank atau QR tunai\n\n**Route:** api.v1.transactions.confirm-payment · TransactionController@confirmPayment\n**Permission:** transactions-confirm-payment\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru"
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -18557,7 +18557,7 @@
                                 "users"
                             ]
                         },
-                        "description": "Tambah pengguna\n\n**Route:** api.v1.users.store · UserController@store\n**Permission:** users-create\n**Syarat:** email terverifikasi, langganan aktif\n\n`roles` berisi nama peran. 422 pada `email` bila batas pengguna paket tercapai. Hanya super-admin yang bisa memberi peran `super-admin`; izin di peran baru harus dimiliki pemberinya.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
+                        "description": "Tambah pengguna\n\n**Route:** api.v1.users.store · UserController@store\n**Permission:** users-create\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n`roles` berisi nama peran. 422 pada `email` bila batas pengguna paket tercapai. Hanya super-admin yang bisa memberi peran `super-admin`; izin di peran baru harus dimiliki pemberinya.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
@@ -18630,7 +18630,7 @@
                                 "{{user}}"
                             ]
                         },
-                        "description": "Ubah pengguna\n\n**Route:** api.v1.users.update · UserController@update\n**Permission:** users-update\n**Syarat:** email terverifikasi, langganan aktif\n\n`password` opsional. Super-admin hanya bisa diubah super-admin (403), dan super-admin terakhir tidak bisa diturunkan (422). Untuk mengganti avatar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
+                        "description": "Ubah pengguna\n\n**Route:** api.v1.users.update · UserController@update\n**Permission:** users-update\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n`password` opsional. Super-admin hanya bisa diubah super-admin (403), dan super-admin terakhir tidak bisa diturunkan (422). Untuk mengganti avatar kirim `POST` multipart dengan `_method=PUT`.\n\n| Field | Aturan |\n|---|---|\n| `\"{$this->field}.*\"` | string, Rule::exists('roles', 'name')->where('guard_name', 'web') |\n| `$this->field` | required, array, min:1 |\n| `avatar` | nullable, image, max:2048 |\n| `email` | required, email, max:255, Rule::unique('users', 'email')->ignore($userId) |\n| `name` | required, string, max:255 |\n| `password` | $isCreate ? 'required' : 'nullable', string, min:8, confirmed |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"avatar\": null,\n    \"email\": \"user@example.test\",\n    \"name\": \"Contoh Name\",\n    \"password\": \"Password123!\",\n    \"password_confirmation\": \"Password123!\"\n}",
@@ -18675,7 +18675,7 @@
                                 "{{user}}"
                             ]
                         },
-                        "description": "Hapus pengguna\n\n**Route:** api.v1.users.destroy · UserController@destroy\n**Permission:** users-delete\n**Syarat:** email terverifikasi, langganan aktif\n\n422 bila pengguna punya transaksi atau shift, atau merupakan super-admin terakhir."
+                        "description": "Hapus pengguna\n\n**Route:** api.v1.users.destroy · UserController@destroy\n**Permission:** users-delete\n**Syarat:** email terverifikasi, langganan aktif, konfirmasi password terbaru\n\n422 bila pengguna punya transaksi atau shift, atau merupakan super-admin terakhir."
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false

@@ -7,8 +7,11 @@ use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
 use App\Domain\Shared\Outlet\CurrentOutlet;
+use App\Domain\Shared\Sales\LineExtras;
+use App\Domain\Shared\Sales\OrderContext;
 use App\Support\Api\ApiException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The cart of one cashier at the current outlet (moved from TransactionController, P7-06.3).
@@ -23,7 +26,9 @@ class CartService
         private readonly CurrentOutlet $currentOutlet,
         private readonly CapabilityChecker $capabilities,
         private readonly VariantLookup $variantLookup,
-        private readonly UnitLookup $unitLookup
+        private readonly UnitLookup $unitLookup,
+        private readonly LineExtras $lineExtras,
+        private readonly OrderContext $orderContext
     ) {}
 
     /**
@@ -40,10 +45,14 @@ class CartService
             ->get();
     }
 
-    /** Adds the variant ("Merah / L") and unit ("Dus") names shown next to the product title. */
+    /** Adds the variant ("Merah / L") and unit ("Dus") names, and the modifiers and note (P7-07.2), shown with a line. */
     public function label(Collection $lines): Collection
     {
-        return $lines->each(function (Cart $cart) {
+        $extras = $this->lineExtras->forCartLines($lines->pluck('qty', 'id')->all());
+
+        return $lines->each(function (Cart $cart) use ($extras) {
+            $cart->setAttribute('extras', $extras[$cart->id]);
+
             if ($cart->product_variant_id) {
                 $variant = $this->variantLookup->get($cart->product_variant_id, null);
                 $cart->setAttribute('variant_label', $variant['variant_label'] ?? null);
@@ -56,13 +65,30 @@ class CartService
         });
     }
 
+    /** Total of labelled lines before promo, modifiers included. */
+    public function total(Collection $lines): int
+    {
+        return (int) $lines->sum(fn (Cart $cart) => (int) $cart->price + $cart->extras['modifier_total']);
+    }
+
+    /** Order type and table of the active cart (P7-07.2); null when nothing is chosen. */
+    public function order(int $cashierId): ?array
+    {
+        return $this->orderContext->current($cashierId);
+    }
+
+    public function chooseOrder(int $cashierId, ?string $orderType, ?int $tableId): void
+    {
+        $this->orderContext->choose($cashierId, $orderType, $tableId);
+    }
+
     /**
      * Checkout preview of the active cart. $options: customer_id, customer_voucher_id, discount, shipping_cost, redeem_points.
      *
      * @scramble-return array{
      *     items: list<array{
      *         cart_id: int, product_id: int, product_title: string, qty: int, base_unit_price: int, effective_unit_price: int,
-     *         line_base_total: int, line_total: int, line_discount_total: int,
+     *         line_base_total: int, line_total: int, line_discount_total: int, modifier_total: int,
      *         pricing_rule: array{id: int, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}|null,
      *         pricing_group_key: string|null, pricing_group_label: string|null,
      *         applied_rules: list<array{id: int, name: string, kind: string, label: string, priority: int, target_type: string, customer_scope: string, eligible_loyalty_tiers: list<string>|null, price_context: bool}>,
@@ -74,7 +100,7 @@ class CartService
      *     consumed_quantities: array<string, int>,
      *     unmatched_items: array<string, int>,
      *     summary: array{
-     *         base_subtotal: int, promo_discount_total: int, subtotal_after_promo: int, voucher_discount_total: int, loyalty_discount_total: int,
+     *         base_subtotal: int, promo_discount_total: int, modifier_total: int, subtotal_after_promo: int, voucher_discount_total: int, loyalty_discount_total: int,
      *         manual_discount_total: int, shipping_cost: int, grand_total: int, available_loyalty_points: int, requested_redeem_points: int,
      *         applied_redeem_points: int, points_value: int, points_earned_preview: int,
      *     },
@@ -99,8 +125,13 @@ class CartService
         return $checkoutPreview;
     }
 
-    /** Only the product and quantity come from the client; the price is the server's (P3-11). */
-    public function add(int $cashierId, int $productId, int $qty, ?int $variantId = null, ?int $unitId = null): Cart
+    /**
+     * Only the product, quantity, modifier ids and note come from the client; prices are the server's (P3-11).
+     * $modifierIds null: the screen cannot pick modifiers (dashboard), so a required group is not asked for.
+     *
+     * @param  array<int, int>|null  $modifierIds
+     */
+    public function add(int $cashierId, int $productId, int $qty, ?int $variantId = null, ?int $unitId = null, ?array $modifierIds = null, ?string $note = null): Cart
     {
         $product = $this->posCatalog->product($productId) ?? throw $this->unavailable('Produk tidak ditemukan.');
         $outletId = $this->currentOutlet->id();
@@ -147,15 +178,18 @@ class CartService
         }
 
         $this->ensureStock($available, $qty);
+        $selection = $this->lineExtras->select($product->id, $modifierIds ?? [], $note, requireMinimum: $modifierIds !== null);
 
-        // One line per product, variant and unit. Only the active cart: a held cart that holds the
+        // One line per product, variant, unit, modifier choice and note. Only the active cart: a held cart that holds the
         // same product keeps its own line.
-        $cart = Cart::where('cashier_id', $cashierId)
+        $lines = Cart::where('cashier_id', $cashierId)
             ->active()
             ->where('product_id', $product->id)
             ->where('product_variant_id', $variantId)
             ->where('product_unit_id', $unitId)
-            ->first();
+            ->orderBy('id')
+            ->get();
+        $cart = $lines->find($this->lineExtras->matching($lines->modelKeys(), $selection));
 
         if ($cart) {
             $cart->increment('qty', $qty);
@@ -165,14 +199,19 @@ class CartService
             return $cart;
         }
 
-        return Cart::create([
-            'cashier_id' => $cashierId,
-            'product_id' => $product->id,
-            'product_variant_id' => $variantId,
-            'product_unit_id' => $unitId,
-            'qty' => $qty,
-            'price' => $unitPrice * $qty,
-        ]);
+        return DB::transaction(function () use ($cashierId, $product, $variantId, $unitId, $qty, $unitPrice, $selection) {
+            $cart = Cart::create([
+                'cashier_id' => $cashierId,
+                'product_id' => $product->id,
+                'product_variant_id' => $variantId,
+                'product_unit_id' => $unitId,
+                'qty' => $qty,
+                'price' => $unitPrice * $qty,
+            ]);
+            $this->lineExtras->attach($cart->id, $selection);
+
+            return $cart;
+        });
     }
 
     public function updateQty(int $cashierId, int $cartId, int $qty): Cart
@@ -210,25 +249,35 @@ class CartService
         $holdId = 'HOLD-'.strtoupper(uniqid());
         $label = $label ?: 'Transaksi '.now()->format('H:i');
 
-        $held = Cart::where('cashier_id', $cashierId)
-            ->active()
-            ->update(['hold_id' => $holdId, 'hold_label' => $label, 'held_at' => now()]);
+        DB::transaction(function () use ($cashierId, $holdId, $label) {
+            $held = Cart::where('cashier_id', $cashierId)
+                ->active()
+                ->update(['hold_id' => $holdId, 'hold_label' => $label, 'held_at' => now()]);
 
-        if ($held === 0) {
-            throw new ApiException(422, 'cart_empty', 'Keranjang kosong, tidak ada yang bisa ditahan');
-        }
+            if ($held === 0) {
+                throw new ApiException(422, 'cart_empty', 'Keranjang kosong, tidak ada yang bisa ditahan');
+            }
+
+            $this->orderContext->hold($cashierId, $holdId);
+        });
 
         return ['hold_id' => $holdId, 'label' => $label];
     }
 
-    /** Lines of the held carts, grouped by hold id. */
+    /** Labelled lines of the held carts, grouped by hold id. */
     public function held(int $cashierId): Collection
     {
-        return Cart::with('product:id,title,sell_price,image')
+        return $this->label(Cart::with('product:id,title,sell_price,image')
             ->where('cashier_id', $cashierId)
             ->held()
-            ->get()
+            ->get())
             ->groupBy('hold_id');
+    }
+
+    /** @return array<string, array> hold id => order type and table */
+    public function heldOrders(int $cashierId): array
+    {
+        return $this->orderContext->held($cashierId);
     }
 
     public function resume(int $cashierId, string $holdId): void
@@ -237,16 +286,20 @@ class CartService
             throw new ApiException(422, 'active_cart_exists', 'Selesaikan atau tahan transaksi aktif terlebih dahulu');
         }
 
-        $resumed = Cart::where('cashier_id', $cashierId)
-            ->forHold($holdId)
-            ->update(['hold_id' => null, 'hold_label' => null, 'held_at' => null]);
+        DB::transaction(function () use ($cashierId, $holdId) {
+            $resumed = Cart::where('cashier_id', $cashierId)
+                ->forHold($holdId)
+                ->update(['hold_id' => null, 'hold_label' => null, 'held_at' => null]);
 
-        $this->ensureHoldFound($resumed);
+            $this->ensureHoldFound($resumed);
+            $this->orderContext->resume($cashierId, $holdId);
+        });
     }
 
     public function clearHold(int $cashierId, string $holdId): void
     {
         $this->ensureHoldFound(Cart::where('cashier_id', $cashierId)->forHold($holdId)->delete());
+        $this->orderContext->forget($cashierId, $holdId);
     }
 
     /** P3-12: another cashier's line answers the same as a missing one. */

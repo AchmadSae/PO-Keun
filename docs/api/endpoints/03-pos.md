@@ -79,6 +79,9 @@ Add To Cart
 
 | Field | Aturan |
 |---|---|
+| `modifier_ids` | nullable, array, max:50 |
+| `modifier_ids.*` | integer |
+| `note` | nullable, string, max:200 |
 | `product_id` | required, integer |
 | `product_unit_id` | nullable, integer |
 | `product_variant_id` | nullable, integer |
@@ -88,6 +91,10 @@ Contoh body (JSON):
 
 ```json
 {
+    "modifier_ids": [
+        1
+    ],
+    "note": null,
     "product_id": 1,
     "product_unit_id": null,
     "product_variant_id": null,

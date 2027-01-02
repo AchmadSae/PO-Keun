@@ -48,6 +48,8 @@ use App\Domain\Fnb\Models\FnbReservation;
 use App\Domain\Fnb\Models\ModifierGroup;
 use App\Domain\Fnb\Models\Table;
 use App\Domain\Fnb\Models\TableSession;
+use App\Domain\Fnb\Services\CashierLineExtras;
+use App\Domain\Fnb\Services\CashierOrderContext;
 use App\Domain\Retail\Catalog\Models\ProductAttribute;
 use App\Domain\Retail\Catalog\Models\ProductUnit;
 use App\Domain\Retail\Catalog\Models\ProductVariant;
@@ -55,6 +57,8 @@ use App\Domain\Retail\Catalog\Services\ProductUnitLookup;
 use App\Domain\Retail\Catalog\Services\ProductVariantLookup;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
+use App\Domain\Shared\Sales\LineExtras;
+use App\Domain\Shared\Sales\OrderContext;
 use App\Support\ProductionSecurityBaseline;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -76,6 +80,10 @@ class AppServiceProvider extends ServiceProvider
 
         // P5-02: same pattern, for Retail's optional alternate selling units.
         $this->app->singleton(UnitLookup::class, ProductUnitLookup::class);
+
+        // P7-07.2: same pattern, for what F&B adds to a cashier's order.
+        $this->app->bind(LineExtras::class, CashierLineExtras::class);
+        $this->app->bind(OrderContext::class, CashierOrderContext::class);
     }
 
     /**

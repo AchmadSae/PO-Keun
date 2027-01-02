@@ -6,6 +6,7 @@ use App\Domain\Core\Sales\Http\Requests\ApiCheckoutRequest;
 use App\Domain\Core\Sales\Http\Resources\TransactionResource;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Services\CheckoutService;
+use App\Domain\Core\Sales\Services\SoldExtras;
 use App\Domain\Core\Sales\Services\TransactionPaymentService;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -18,6 +19,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TransactionController extends Controller
 {
+    public function __construct(private readonly SoldExtras $soldExtras) {}
+
     /** Riwayat transaksi kasir ini (super-admin: semua kasir) */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -34,7 +37,7 @@ class TransactionController extends Controller
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 
-        return Pagination::collection($query, $request, TransactionResource::class);
+        return Pagination::collection($query, $request, TransactionResource::class, $this->soldExtras->load(...));
     }
 
     /** Detail transaksi */
@@ -46,7 +49,7 @@ class TransactionController extends Controller
     /** Checkout keranjang aktif */
     public function store(ApiCheckoutRequest $request, CheckoutService $checkout): JsonResponse
     {
-        $result = $checkout->checkout($request->toInput(requireStock: true));
+        $result = $checkout->checkout($request->toInput(requireStock: true, requireModifiers: true));
 
         if (! $result->transaction) {
             throw new ApiException(422, 'payment_gateway_unavailable', (string) $result->error);
@@ -75,7 +78,8 @@ class TransactionController extends Controller
 
     private function respond(Transaction $transaction, int $status = 200, array $extra = []): JsonResponse
     {
-        $resource = new TransactionResource($transaction->load(TransactionResource::RELATIONS));
+        $this->soldExtras->load(collect([$transaction->load(TransactionResource::RELATIONS)]));
+        $resource = new TransactionResource($transaction);
 
         return response()->json(['data' => [...$resource->resolve(), ...$extra]], $status);
     }

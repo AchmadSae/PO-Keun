@@ -52,7 +52,7 @@ class TransactionController extends Controller
                     'label' => $first->hold_label,
                     'held_at' => $first->held_at?->toISOString(),
                     'items_count' => $items->sum('qty'),
-                    'total' => $items->sum('price'),
+                    'total' => $this->cartService->total($items),
                 ];
             })
             ->values();
@@ -63,10 +63,7 @@ class TransactionController extends Controller
         $products = $this->posCatalog->grid();
         $categories = $this->posCatalog->categories();
 
-        $carts_total = 0;
-        foreach ($carts as $cart) {
-            $carts_total += $cart->price;
-        }
+        $carts_total = $this->cartService->total($carts);
 
         // Shift summary, payment gateways and bank accounts (CheckoutService owns the payment options).
         $checkoutContext = $this->checkoutService->screenContext($userId);
@@ -216,7 +213,7 @@ class TransactionController extends Controller
                     'label' => $first->hold_label,
                     'held_at' => $first->held_at,
                     'items_count' => $items->sum('qty'),
-                    'total' => $items->sum('price'),
+                    'total' => $this->cartService->total($items),
                     'items' => $items->map(fn ($item) => [
                         'id' => $item->id,
                         'product' => $item->product,

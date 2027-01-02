@@ -10,10 +10,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Modifier group CRUD and the checkout-time selection check (P4-02). Modifiers are
- * replaced wholesale on every update (ADR-0005 pattern, as PricingRuleService does for
- * qty breaks): a transaction_detail_modifiers snapshot never changes because of it, since
- * it copies the name and price rather than keeping a live reference.
+ * Modifier group CRUD and the checkout-time selection check (P4-02). An update replaces the
+ * list of modifiers, but one that keeps its name keeps its id (P7-07.2), so a cashier's cart
+ * or held order still finds it. A transaction_detail_modifiers snapshot never changes because
+ * of an update, since it copies the name and price rather than keeping a live reference.
  */
 class ModifierGroupService
 {
@@ -78,14 +78,46 @@ class ModifierGroupService
     }
 
     /**
+     * The groups of groupsForProduct() for many products at once, as the cashier's screen shows them (P7-07.2).
+     *
+     * @param  array<int, int>  $productIds
+     * @return array<int, list<array>> product id => groups; products without groups are left out
+     */
+    public function choicesFor(array $productIds): array
+    {
+        $choices = [];
+        $groups = ModifierGroup::query()
+            ->whereHas('products', fn ($query) => $query->whereIn('products.id', $productIds))
+            ->with([
+                'modifiers' => fn ($query) => $query->where('is_active', true)->orderBy('name'),
+                'products' => fn ($query) => $query->whereIn('products.id', $productIds)->select('products.id'),
+            ])
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (ModifierGroup $group) => $group->modifiers->isNotEmpty());
+
+        foreach ($groups as $group) {
+            foreach ($group->products as $product) {
+                $choices[$product->id][] = [
+                    ...$group->only(['id', 'name', 'min_select', 'max_select', 'is_required']),
+                    'modifiers' => $group->modifiers->map(fn (Modifier $modifier) => $modifier->only(['id', 'name', 'price_delta']))->values()->all(),
+                ];
+            }
+        }
+
+        return $choices;
+    }
+
+    /**
      * Validates $modifierIds against $product's modifier groups (required group picked,
      * min/max respected) and returns the matched, active Modifier models. Only the ids are
-     * ever trusted: any price the client sends for a modifier is ignored.
+     * ever trusted: any price the client sends for a modifier is ignored. $requireMinimum
+     * false skips only the minimum, for the dashboard cashier page, which has no picker.
      *
      * @param  array<int, int|string>  $modifierIds
      * @return Collection<int, Modifier>
      */
-    public function validateSelection(Product $product, array $modifierIds): Collection
+    public function validateSelection(Product $product, array $modifierIds, bool $requireMinimum = true): Collection
     {
         $modifierIds = collect($modifierIds)->map(fn ($id) => (int) $id)->unique()->values();
         $groups = $this->groupsForProduct($product);
@@ -105,7 +137,7 @@ class ModifierGroupService
             $selectedCount = $modifierIds->filter(fn ($id) => $group->modifiers->contains('id', $id))->count();
             $min = $group->is_required ? max(1, $group->min_select) : $group->min_select;
 
-            if ($selectedCount < $min) {
+            if ($requireMinimum && $selectedCount < $min) {
                 throw ValidationException::withMessages(['items' => "Grup \"{$group->name}\" wajib dipilih minimal {$min}."]);
             }
 
@@ -131,14 +163,17 @@ class ModifierGroupService
 
     private function syncModifiers(ModifierGroup $group, array $modifiers): void
     {
-        $group->modifiers()->delete();
+        $existing = $group->modifiers()->orderBy('id')->get();
         foreach ($modifiers as $modifier) {
-            $group->modifiers()->create([
+            $index = $existing->search(fn (Modifier $candidate) => $candidate->name === $modifier['name']);
+            $row = $index === false ? $group->modifiers()->make() : $existing->pull($index);
+            $row->fill([
                 'name' => $modifier['name'],
                 'price_delta' => (int) $modifier['price_delta'],
                 'is_active' => (bool) ($modifier['is_active'] ?? true),
-            ]);
+            ])->save();
         }
+        $group->modifiers()->whereKey($existing->modelKeys())->delete();
     }
 
     private function syncProducts(ModifierGroup $group, array $productIds): void

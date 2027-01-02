@@ -13,6 +13,7 @@ use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Core\Sales\Models\TransactionDetail;
 use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Domain\Shared\Catalog\VariantLookup;
+use App\Domain\Shared\Sales\LineExtras;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,7 @@ class SalesReturnService
         private readonly CashierShiftService $cashierShiftService,
         private readonly CapabilityChecker $capabilities,
         private readonly VariantLookup $variantLookup,
+        private readonly LineExtras $lineExtras,
     ) {}
 
     public function createDraft(Transaction $transaction, array $payload, ?int $cashierId): SalesReturn
@@ -259,6 +261,8 @@ class SalesReturnService
         $details = $transaction->details->keyBy('id');
         $returnedQtyMap = $this->getCompletedReturnedQtyMap($transaction->id, $excludeSalesReturnId);
 
+        $lineTotals = $this->lineTotals($transaction->details);
+
         $returnType = $validated['return_type'];
 
         // Only store_credit needs a customer to settle against; exchange does not.
@@ -267,7 +271,7 @@ class SalesReturnService
         }
 
         $items = collect($validated['items'])
-            ->map(function (array $item) use ($details, $returnedQtyMap) {
+            ->map(function (array $item) use ($details, $returnedQtyMap, $lineTotals) {
                 $detail = $details->get((int) $item['transaction_detail_id']);
 
                 if (! $detail) {
@@ -311,9 +315,9 @@ class SalesReturnService
                     'qty_sold' => (int) $detail->qty,
                     'qty_returned_before' => $qtyReturnedBefore,
                     'qty_return' => $qtyReturn,
-                    // detail.price is the LINE total (after line promos); refund per unit, not per line (P3-06).
-                    'unit_price' => $this->unitPrice($detail),
-                    'subtotal' => $this->lineShare((int) $detail->price, $qtyReturn, (int) $detail->qty),
+                    // The LINE total (after line promos, with modifiers); refund per unit, not per line (P3-06).
+                    'unit_price' => $this->lineShare($lineTotals[$detail->id], 1, (int) $detail->qty),
+                    'subtotal' => $this->lineShare($lineTotals[$detail->id], $qtyReturn, (int) $detail->qty),
                     'return_reason' => trim($item['return_reason']),
                     'restock_to_inventory' => (bool) ($item['restock_to_inventory'] ?? true),
                 ];
@@ -521,10 +525,19 @@ class SalesReturnService
         return $code;
     }
 
-    /** Effective price of one unit on a sold line (`transaction_details.price` is the line total). */
-    private function unitPrice(TransactionDetail $detail): int
+    /**
+     * What the customer paid per sold line before order discounts: the line total plus its modifiers (P7-07.2).
+     *
+     * @param  Collection<int, TransactionDetail>  $details
+     * @return array<int, int> transaction detail id => amount
+     */
+    public function lineTotals(Collection $details): array
     {
-        return (int) round((int) $detail->price / max(1, (int) $detail->qty));
+        $extras = $this->lineExtras->forSoldLines($details->pluck('id')->all());
+
+        return $details->mapWithKeys(fn (TransactionDetail $detail) => [
+            $detail->id => (int) $detail->price + $extras[$detail->id]['modifier_total'],
+        ])->all();
     }
 
     /** `$qty` of `$ofQty` units of `$amount`, rounded once so returning every unit gives back exactly `$amount`. */
@@ -541,8 +554,9 @@ class SalesReturnService
     private function returnedNetSales(TransactionDetail $detail, int $qtyReturn): int
     {
         $transaction = $detail->transaction()->with('details:id,transaction_id,price')->first();
-        $lineTotal = (int) $detail->price;
-        $linesTotal = (int) ($transaction?->details->sum('price') ?? 0);
+        $lineTotals = $this->lineTotals($transaction?->details ?? collect([$detail]));
+        $lineTotal = $lineTotals[$detail->id];
+        $linesTotal = array_sum($lineTotals);
         $orderDiscount = (int) ($transaction?->discount ?? 0);
 
         $allocatedDiscount = $linesTotal > 0 ? (int) round($orderDiscount * $lineTotal / $linesTotal) : 0;

@@ -2004,6 +2004,23 @@
                             "schema": {
                                 "type": "object",
                                 "properties": {
+                                    "modifier_ids": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "maxItems": 50
+                                    },
+                                    "note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 200
+                                    },
                                     "product_id": {
                                         "type": "integer"
                                     },
@@ -2030,6 +2047,10 @@
                                 ]
                             },
                             "example": {
+                                "modifier_ids": [
+                                    1
+                                ],
+                                "note": null,
                                 "product_id": 1,
                                 "product_unit_id": null,
                                 "product_variant_id": null,
@@ -24854,6 +24875,43 @@
                                                         "$ref": "#/components/schemas/CartItemResource"
                                                     }
                                                 },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "dine_in",
+                                                                "takeaway"
+                                                            ]
+                                                        },
+                                                        "table": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_type",
+                                                        "table"
+                                                    ]
+                                                },
                                                 "summary": {
                                                     "type": "object",
                                                     "properties": {
@@ -24861,6 +24919,9 @@
                                                             "type": "integer"
                                                         },
                                                         "promo_discount_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "modifier_total": {
                                                             "type": "integer"
                                                         },
                                                         "subtotal_after_promo": {
@@ -24900,6 +24961,7 @@
                                                     "required": [
                                                         "base_subtotal",
                                                         "promo_discount_total",
+                                                        "modifier_total",
                                                         "subtotal_after_promo",
                                                         "voucher_discount_total",
                                                         "loyalty_discount_total",
@@ -24916,6 +24978,7 @@
                                             },
                                             "required": [
                                                 "items",
+                                                "order",
                                                 "summary"
                                             ]
                                         }
@@ -24983,7 +25046,7 @@
                     "API v1 (FE terpisah)"
                 ],
                 "summary": "Tambah barang ke keranjang",
-                "description": "Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `transactions-access`  \n**Capability:** `core.pos.checkout`  \n**Syarat:** `email terverifikasi`, `langganan aktif`, `shift kasir aktif`  \n**Route:** `api.v1.cart.items.store` · `CartController@store`",
+                "description": "Harga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`. F&B: `modifier_ids` berasal dari `modifier_groups` produk (grup wajib harus dipilih), `note` paling panjang 200 karakter. Produk yang sama dengan modifier atau catatan berbeda menjadi baris berbeda. Toko retail: mengirim `modifier_ids` atau `note` dijawab 403 `capability_unavailable`.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `transactions-access`  \n**Capability:** `core.pos.checkout`  \n**Syarat:** `email terverifikasi`, `langganan aktif`, `shift kasir aktif`  \n**Route:** `api.v1.cart.items.store` · `CartController@store`",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -25011,6 +25074,43 @@
                                                         "$ref": "#/components/schemas/CartItemResource"
                                                     }
                                                 },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "dine_in",
+                                                                "takeaway"
+                                                            ]
+                                                        },
+                                                        "table": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_type",
+                                                        "table"
+                                                    ]
+                                                },
                                                 "summary": {
                                                     "type": "object",
                                                     "properties": {
@@ -25018,6 +25118,9 @@
                                                             "type": "integer"
                                                         },
                                                         "promo_discount_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "modifier_total": {
                                                             "type": "integer"
                                                         },
                                                         "subtotal_after_promo": {
@@ -25057,6 +25160,7 @@
                                                     "required": [
                                                         "base_subtotal",
                                                         "promo_discount_total",
+                                                        "modifier_total",
                                                         "subtotal_after_promo",
                                                         "voucher_discount_total",
                                                         "loyalty_discount_total",
@@ -25073,6 +25177,7 @@
                                             },
                                             "required": [
                                                 "items",
+                                                "order",
                                                 "summary"
                                             ]
                                         }
@@ -25191,6 +25296,43 @@
                                                         "$ref": "#/components/schemas/CartItemResource"
                                                     }
                                                 },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "dine_in",
+                                                                "takeaway"
+                                                            ]
+                                                        },
+                                                        "table": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_type",
+                                                        "table"
+                                                    ]
+                                                },
                                                 "summary": {
                                                     "type": "object",
                                                     "properties": {
@@ -25198,6 +25340,9 @@
                                                             "type": "integer"
                                                         },
                                                         "promo_discount_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "modifier_total": {
                                                             "type": "integer"
                                                         },
                                                         "subtotal_after_promo": {
@@ -25237,6 +25382,7 @@
                                                     "required": [
                                                         "base_subtotal",
                                                         "promo_discount_total",
+                                                        "modifier_total",
                                                         "subtotal_after_promo",
                                                         "voucher_discount_total",
                                                         "loyalty_discount_total",
@@ -25253,6 +25399,7 @@
                                             },
                                             "required": [
                                                 "items",
+                                                "order",
                                                 "summary"
                                             ]
                                         }
@@ -25374,6 +25521,233 @@
                 "operationId": "api.v1.cart.items.destroy"
             }
         },
+        "/api/v1/cart/order": {
+            "put": {
+                "tags": [
+                    "API v1 (FE terpisah)"
+                ],
+                "summary": "Pilih tipe pesanan dan meja (F&B)",
+                "description": "Tipe pesanan dan meja keranjang aktif, hanya F&B. `order_type`: `dine_in`, `takeaway`, atau `null` untuk mengosongkan. `table_id` opsional, hanya untuk `dine_in`, dan harus meja aktif di outlet ini (`tables` di `GET /api/v1/pos/context`). Ikut ditahan dan dilanjutkan bersama keranjang, lalu disimpan di transaksi.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `transactions-access`  \n**Capability:** `core.pos.checkout`, `fnb.table.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`, `shift kasir aktif`  \n**Route:** `api.v1.cart.order` · `CartController@order`",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "order_type": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "null clears the choice.",
+                                        "enum": [
+                                            "dine_in",
+                                            "takeaway",
+                                            null
+                                        ]
+                                    },
+                                    "table_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "order_type"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/CartItemResource"
+                                                    }
+                                                },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "dine_in",
+                                                                "takeaway"
+                                                            ]
+                                                        },
+                                                        "table": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_type",
+                                                        "table"
+                                                    ]
+                                                },
+                                                "summary": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "base_subtotal": {
+                                                            "type": "integer"
+                                                        },
+                                                        "promo_discount_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "modifier_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "subtotal_after_promo": {
+                                                            "type": "integer"
+                                                        },
+                                                        "voucher_discount_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "loyalty_discount_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "manual_discount_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "shipping_cost": {
+                                                            "type": "integer"
+                                                        },
+                                                        "grand_total": {
+                                                            "type": "integer"
+                                                        },
+                                                        "available_loyalty_points": {
+                                                            "type": "integer"
+                                                        },
+                                                        "requested_redeem_points": {
+                                                            "type": "integer"
+                                                        },
+                                                        "applied_redeem_points": {
+                                                            "type": "integer"
+                                                        },
+                                                        "points_value": {
+                                                            "type": "integer"
+                                                        },
+                                                        "points_earned_preview": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "base_subtotal",
+                                                        "promo_discount_total",
+                                                        "modifier_total",
+                                                        "subtotal_after_promo",
+                                                        "voucher_discount_total",
+                                                        "loyalty_discount_total",
+                                                        "manual_discount_total",
+                                                        "shipping_cost",
+                                                        "grand_total",
+                                                        "available_loyalty_points",
+                                                        "requested_redeem_points",
+                                                        "applied_redeem_points",
+                                                        "points_value",
+                                                        "points_earned_preview"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "items",
+                                                "order",
+                                                "summary"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Api401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Api403"
+                    },
+                    "419": {
+                        "$ref": "#/components/responses/Api419"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Api422"
+                    },
+                    "default": {
+                        "$ref": "#/components/responses/ApiError"
+                    }
+                },
+                "security": [
+                    {
+                        "tenantSession": [],
+                        "xsrf": []
+                    }
+                ],
+                "x-permissions": [
+                    "transactions-access"
+                ],
+                "x-capabilities": [
+                    "core.pos.checkout",
+                    "fnb.table.manage"
+                ],
+                "operationId": "api.v1.cart.order"
+            },
+            "servers": [
+                {
+                    "url": "{scheme}://{tenant}.{domain}",
+                    "description": "Host tenant",
+                    "variables": {
+                        "scheme": {
+                            "default": "http",
+                            "enum": [
+                                "http",
+                                "https"
+                            ]
+                        },
+                        "domain": {
+                            "default": "localhost:8000",
+                            "description": "Domain dasar platform"
+                        },
+                        "tenant": {
+                            "default": "demo",
+                            "description": "Slug tenant"
+                        }
+                    }
+                }
+            ]
+        },
         "/api/v1/cart/preview": {
             "post": {
                 "tags": [
@@ -25431,6 +25805,9 @@
                                                                 "type": "integer"
                                                             },
                                                             "line_discount_total": {
+                                                                "type": "integer"
+                                                            },
+                                                            "modifier_total": {
                                                                 "type": "integer"
                                                             },
                                                             "pricing_rule": {
@@ -25560,6 +25937,7 @@
                                                             "line_base_total",
                                                             "line_total",
                                                             "line_discount_total",
+                                                            "modifier_total",
                                                             "pricing_rule",
                                                             "pricing_group_key",
                                                             "pricing_group_label",
@@ -25695,6 +26073,9 @@
                                                         "promo_discount_total": {
                                                             "type": "integer"
                                                         },
+                                                        "modifier_total": {
+                                                            "type": "integer"
+                                                        },
                                                         "subtotal_after_promo": {
                                                             "type": "integer"
                                                         },
@@ -25732,6 +26113,7 @@
                                                     "required": [
                                                         "base_subtotal",
                                                         "promo_discount_total",
+                                                        "modifier_total",
                                                         "subtotal_after_promo",
                                                         "voucher_discount_total",
                                                         "loyalty_discount_total",
@@ -32480,6 +32862,43 @@
                                                         "items": {
                                                             "$ref": "#/components/schemas/CartItemResource"
                                                         }
+                                                    },
+                                                    "order": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "order_type": {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "dine_in",
+                                                                    "takeaway"
+                                                                ]
+                                                            },
+                                                            "table": {
+                                                                "type": [
+                                                                    "object",
+                                                                    "null"
+                                                                ],
+                                                                "properties": {
+                                                                    "id": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "id",
+                                                                    "name"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "order_type",
+                                                            "table"
+                                                        ]
                                                     }
                                                 },
                                                 "required": [
@@ -32488,7 +32907,8 @@
                                                     "held_at",
                                                     "items_count",
                                                     "total",
-                                                    "items"
+                                                    "items",
+                                                    "order"
                                                 ]
                                             }
                                         }
@@ -34167,7 +34587,7 @@
                     "API v1 (FE terpisah)"
                 ],
                 "summary": "Ubah grup modifier",
-                "description": "Mengganti seluruh isi grup: pilihan modifier mendapat `id` baru. Pesanan lama tidak berubah.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `modifiers-update`  \n**Capability:** `fnb.modifier.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.modifier-groups.update` · `ModifierGroupController@update`",
+                "description": "Mengganti seluruh isi grup. Pilihan dengan nama yang sama mempertahankan `id`-nya, jadi keranjang dan pesanan yang ditahan memakai harga baru; pilihan yang dihapus atau dinonaktifkan membuat checkout-nya ditolak. Pesanan lama tidak berubah.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `modifiers-update`  \n**Capability:** `fnb.modifier.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.modifier-groups.update` · `ModifierGroupController@update`",
                 "parameters": [
                     {
                         "name": "modifierGroup",
@@ -36337,6 +36757,38 @@
                                                         ]
                                                     }
                                                 },
+                                                "tables": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "capacity": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "location": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "capacity",
+                                                            "location"
+                                                        ]
+                                                    }
+                                                },
                                                 "loyalty_tiers": {
                                                     "type": "array",
                                                     "items": {
@@ -36448,6 +36900,7 @@
                                                 "payment_gateways",
                                                 "default_payment_gateway",
                                                 "bank_accounts",
+                                                "tables",
                                                 "loyalty_tiers",
                                                 "active_shift"
                                             ]
@@ -36651,6 +37104,59 @@
                                                             ]
                                                         }
                                                     },
+                                                    "modifier_groups": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "min_select": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "max_select": {
+                                                                    "type": "integer"
+                                                                },
+                                                                "is_required": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "modifiers": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "id": {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            "name": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "price_delta": {
+                                                                                "type": "integer"
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "id",
+                                                                            "name",
+                                                                            "price_delta"
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name",
+                                                                "min_select",
+                                                                "max_select",
+                                                                "is_required",
+                                                                "modifiers"
+                                                            ]
+                                                        }
+                                                    },
                                                     "pricing_badge": {
                                                         "type": [
                                                             "object",
@@ -36693,6 +37199,7 @@
                                                     "stock",
                                                     "has_variants",
                                                     "units",
+                                                    "modifier_groups",
                                                     "pricing_badge"
                                                 ]
                                             }
@@ -36827,6 +37334,59 @@
                                                 },
                                                 "stock": {
                                                     "type": "integer"
+                                                },
+                                                "modifier_groups": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            },
+                                                            "min_select": {
+                                                                "type": "integer"
+                                                            },
+                                                            "max_select": {
+                                                                "type": "integer"
+                                                            },
+                                                            "is_required": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "modifiers": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "price_delta": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "id",
+                                                                        "name",
+                                                                        "price_delta"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name",
+                                                            "min_select",
+                                                            "max_select",
+                                                            "is_required",
+                                                            "modifiers"
+                                                        ]
+                                                    }
                                                 }
                                             },
                                             "required": [
@@ -36837,7 +37397,8 @@
                                                 "variant_label",
                                                 "unit_label",
                                                 "sell_price",
-                                                "stock"
+                                                "stock",
+                                                "modifier_groups"
                                             ]
                                         }
                                     },
@@ -54017,6 +54578,46 @@
                                                         "status"
                                                     ]
                                                 },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "dine_in",
+                                                                "takeaway"
+                                                            ]
+                                                        },
+                                                        "table": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_type",
+                                                        "table"
+                                                    ]
+                                                },
                                                 "total_items": {
                                                     "type": "integer"
                                                 },
@@ -54089,7 +54690,39 @@
                                                                 "type": "integer"
                                                             },
                                                             "line_total": {
+                                                                "type": "integer",
+                                                                "description": "Without modifiers, which are in modifier_total."
+                                                            },
+                                                            "modifiers": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "group_name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "price_delta": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "group_name",
+                                                                        "name",
+                                                                        "price_delta"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "modifier_total": {
                                                                 "type": "integer"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "pricing_rule_name": {
                                                                 "type": [
@@ -54119,6 +54752,9 @@
                                                             "unit_price",
                                                             "discount_total",
                                                             "line_total",
+                                                            "modifiers",
+                                                            "modifier_total",
+                                                            "note",
                                                             "pricing_rule_name",
                                                             "returned_qty",
                                                             "returnable_qty"
@@ -54195,6 +54831,7 @@
                                                 "cash",
                                                 "change",
                                                 "receivable",
+                                                "order",
                                                 "total_items",
                                                 "can_return",
                                                 "items",
@@ -54568,6 +55205,46 @@
                                                         "status"
                                                     ]
                                                 },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "dine_in",
+                                                                "takeaway"
+                                                            ]
+                                                        },
+                                                        "table": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_type",
+                                                        "table"
+                                                    ]
+                                                },
                                                 "total_items": {
                                                     "type": "integer"
                                                 },
@@ -54640,7 +55317,39 @@
                                                                 "type": "integer"
                                                             },
                                                             "line_total": {
+                                                                "type": "integer",
+                                                                "description": "Without modifiers, which are in modifier_total."
+                                                            },
+                                                            "modifiers": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "group_name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "price_delta": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "group_name",
+                                                                        "name",
+                                                                        "price_delta"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "modifier_total": {
                                                                 "type": "integer"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "pricing_rule_name": {
                                                                 "type": [
@@ -54670,6 +55379,9 @@
                                                             "unit_price",
                                                             "discount_total",
                                                             "line_total",
+                                                            "modifiers",
+                                                            "modifier_total",
+                                                            "note",
                                                             "pricing_rule_name",
                                                             "returned_qty",
                                                             "returnable_qty"
@@ -54729,6 +55441,7 @@
                                                 "cash",
                                                 "change",
                                                 "receivable",
+                                                "order",
                                                 "total_items",
                                                 "can_return",
                                                 "items",
@@ -55002,6 +55715,46 @@
                                                         "status"
                                                     ]
                                                 },
+                                                "order": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "order_type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "dine_in",
+                                                                "takeaway"
+                                                            ]
+                                                        },
+                                                        "table": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "id": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "name": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "id",
+                                                                "name"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "order_type",
+                                                        "table"
+                                                    ]
+                                                },
                                                 "total_items": {
                                                     "type": "integer"
                                                 },
@@ -55074,7 +55827,39 @@
                                                                 "type": "integer"
                                                             },
                                                             "line_total": {
+                                                                "type": "integer",
+                                                                "description": "Without modifiers, which are in modifier_total."
+                                                            },
+                                                            "modifiers": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "group_name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "price_delta": {
+                                                                            "type": "integer"
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "group_name",
+                                                                        "name",
+                                                                        "price_delta"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "modifier_total": {
                                                                 "type": "integer"
+                                                            },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
                                                             },
                                                             "pricing_rule_name": {
                                                                 "type": [
@@ -55104,6 +55889,9 @@
                                                             "unit_price",
                                                             "discount_total",
                                                             "line_total",
+                                                            "modifiers",
+                                                            "modifier_total",
+                                                            "note",
                                                             "pricing_rule_name",
                                                             "returned_qty",
                                                             "returnable_qty"
@@ -55163,6 +55951,7 @@
                                                 "cash",
                                                 "change",
                                                 "receivable",
+                                                "order",
                                                 "total_items",
                                                 "can_return",
                                                 "items",
@@ -56590,6 +57379,24 @@
                     "qty": {
                         "type": "integer",
                         "minimum": 1
+                    },
+                    "modifier_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "F&B only (P7-07.2).",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "maxItems": 50
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 200
                     }
                 },
                 "required": [
@@ -56879,7 +57686,46 @@
                     },
                     "line_total": {
                         "type": "integer",
-                        "description": "Before promo; the payable amount is in the preview."
+                        "description": "Before promo and without modifiers; the payable amount is in the preview."
+                    },
+                    "modifiers": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "group_name": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "price_delta": {
+                                    "type": "integer"
+                                },
+                                "available": {
+                                    "type": "boolean"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "group_name",
+                                "name",
+                                "price_delta",
+                                "available"
+                            ]
+                        }
+                    },
+                    "modifier_total": {
+                        "type": "integer"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -56892,7 +57738,10 @@
                     "variant_label",
                     "unit_label",
                     "qty",
-                    "line_total"
+                    "line_total",
+                    "modifiers",
+                    "modifier_total",
+                    "note"
                 ],
                 "title": "CartItemResource"
             },
@@ -61913,6 +62762,46 @@
                             "status"
                         ]
                     },
+                    "order": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "properties": {
+                            "order_type": {
+                                "type": "string",
+                                "enum": [
+                                    "dine_in",
+                                    "takeaway"
+                                ]
+                            },
+                            "table": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "order_type",
+                            "table"
+                        ]
+                    },
                     "total_items": {
                         "type": "integer"
                     },
@@ -61985,7 +62874,39 @@
                                     "type": "integer"
                                 },
                                 "line_total": {
+                                    "type": "integer",
+                                    "description": "Without modifiers, which are in modifier_total."
+                                },
+                                "modifiers": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "group_name": {
+                                                "type": "string"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "price_delta": {
+                                                "type": "integer"
+                                            }
+                                        },
+                                        "required": [
+                                            "group_name",
+                                            "name",
+                                            "price_delta"
+                                        ]
+                                    }
+                                },
+                                "modifier_total": {
                                     "type": "integer"
+                                },
+                                "note": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "pricing_rule_name": {
                                     "type": [
@@ -62015,6 +62936,9 @@
                                 "unit_price",
                                 "discount_total",
                                 "line_total",
+                                "modifiers",
+                                "modifier_total",
+                                "note",
                                 "pricing_rule_name",
                                 "returned_qty",
                                 "returnable_qty"
@@ -62074,6 +62998,7 @@
                     "cash",
                     "change",
                     "receivable",
+                    "order",
                     "total_items",
                     "can_return",
                     "items",

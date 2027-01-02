@@ -12,6 +12,8 @@ use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
+use App\Domain\Shared\Sales\LineExtras;
+use App\Domain\Shared\Sales\OrderContext;
 use App\Support\Api\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,6 +35,8 @@ class CheckoutService
         private readonly PaymentGatewayManager $paymentGatewayManager,
         private readonly VariantLookup $variantLookup,
         private readonly UnitLookup $unitLookup,
+        private readonly LineExtras $lineExtras,
+        private readonly OrderContext $orderContext,
     ) {}
 
     /** Shift summary and payment options for the POS screen of $userId. */
@@ -118,7 +122,12 @@ class CheckoutService
                 throw new ApiException(422, 'cart_empty', 'Keranjang kosong.');
             }
 
-            [$pricingPreview, $checkoutPreview] = $this->cartPricing->preview($carts, $customer, [
+            // P7-07.2: a modifier can be switched off while the order was on hold.
+            foreach ($carts as $cart) {
+                $this->lineExtras->ensureSellable($cart->id, (int) $cart->product_id, (string) $cart->product?->title, $input->requireModifiers);
+            }
+
+            [$pricingPreview, $checkoutPreview, $lineExtras] = $this->cartPricing->preview($carts, $customer, [
                 'manual_discount' => $manualDiscount,
                 'shipping_cost' => $shippingCost,
                 'redeem_points' => $requestedRedeemPoints,
@@ -213,12 +222,15 @@ class CheckoutService
                 }
 
                 $detail->save();
+                $extras = $lineExtras[$cart->id];
+                $this->lineExtras->record($detail->id, (int) $cart->qty, $extras);
 
                 // The order's manual discount is allocated to lines by their share of the subtotal.
                 $total_buy_price = $buyPrice * $cart->qty;
-                $lineShare = $subtotalAfterPromo > 0 ? $lineTotal / $subtotalAfterPromo : 0;
+                $lineRevenue = $lineTotal + $extras['modifier_total'];
+                $lineShare = $subtotalAfterPromo > 0 ? $lineRevenue / $subtotalAfterPromo : 0;
                 $allocatedManualDiscount = (int) round($appliedManualDiscount * $lineShare);
-                $netSellPrice = max(0, $lineTotal - $allocatedManualDiscount);
+                $netSellPrice = max(0, $lineRevenue - $allocatedManualDiscount);
                 $profits = $netSellPrice - $total_buy_price;
 
                 $transaction->profits()->create([
@@ -231,6 +243,7 @@ class CheckoutService
             // Stock out + one `sale` row per line in the stock ledger (P3-07), same database transaction.
             $this->saleStockService->commit($transaction, $input->cashierId, $input->requireStock);
 
+            $this->orderContext->record($input->cashierId, $transaction->id, $transaction->outlet_id);
             Cart::where('cashier_id', $input->cashierId)->active()->delete();
 
             $this->cartPricing->finalize($transaction, $customer, $checkoutPreview);

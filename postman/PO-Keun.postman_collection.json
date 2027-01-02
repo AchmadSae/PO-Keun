@@ -1274,10 +1274,10 @@
                                 "addToCart"
                             ]
                         },
-                        "description": "Add To Cart\n\n**Route:** transactions.addToCart · TransactionController@addToCart\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer |\n| `product_unit_id` | nullable, integer |\n| `product_variant_id` | nullable, integer |\n| `qty` | required, integer, min:1 |",
+                        "description": "Add To Cart\n\n**Route:** transactions.addToCart · TransactionController@addToCart\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\n| Field | Aturan |\n|---|---|\n| `modifier_ids` | nullable, array, max:50 |\n| `modifier_ids.*` | integer |\n| `note` | nullable, string, max:200 |\n| `product_id` | required, integer |\n| `product_unit_id` | nullable, integer |\n| `product_variant_id` | nullable, integer |\n| `qty` | required, integer, min:1 |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"product_id\": 1,\n    \"product_unit_id\": null,\n    \"product_variant_id\": null,\n    \"qty\": 1\n}",
+                            "raw": "{\n    \"modifier_ids\": [\n        1\n    ],\n    \"note\": null,\n    \"product_id\": 1,\n    \"product_unit_id\": null,\n    \"product_variant_id\": null,\n    \"qty\": 1\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -10773,7 +10773,7 @@
                                 "items"
                             ]
                         },
-                        "description": "Tambah barang ke keranjang\n\n**Route:** api.v1.cart.items.store · CartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nHarga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`.\n\n| Field | Aturan |\n|---|---|\n| `product_id` | required, integer |\n| `product_unit_id` | nullable, integer |\n| `product_variant_id` | nullable, integer |\n| `qty` | required, integer, min:1 |",
+                        "description": "Tambah barang ke keranjang\n\n**Route:** api.v1.cart.items.store · CartController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nHarga selalu dari server. `product_variant_id` dan `product_unit_id` berasal dari `GET /api/v1/pos/products/lookup` atau `units` di `GET /api/v1/pos/products`. F&B: `modifier_ids` berasal dari `modifier_groups` produk (grup wajib harus dipilih), `note` paling panjang 200 karakter. Produk yang sama dengan modifier atau catatan berbeda menjadi baris berbeda. Toko retail: mengirim `modifier_ids` atau `note` dijawab 403 `capability_unavailable`.\n\n| Field | Aturan |\n|---|---|\n| `modifier_ids` | nullable, array, max:50 |\n| `modifier_ids.*` | integer |\n| `note` | nullable, string, max:200 |\n| `product_id` | required, integer |\n| `product_unit_id` | nullable, integer |\n| `product_variant_id` | nullable, integer |\n| `qty` | required, integer, min:1 |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"product_id\": 1,\n    \"qty\": 1\n}",
@@ -10870,6 +10870,55 @@
                             ]
                         },
                         "description": "Hapus satu item\n\n**Route:** api.v1.cart.items.destroy · CartController@destroy\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif"
+                    },
+                    "protocolProfileBehavior": {
+                        "followRedirects": false
+                    }
+                },
+                {
+                    "name": "PUT /api/v1/cart/order · Pilih tipe pesanan dan meja (F&B)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-XSRF-TOKEN",
+                                "value": "{{xsrf_token}}"
+                            },
+                            {
+                                "key": "X-Requested-With",
+                                "value": "XMLHttpRequest"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{tenant_url}}/api/v1/cart/order",
+                            "host": [
+                                "{{tenant_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "cart",
+                                "order"
+                            ]
+                        },
+                        "description": "Pilih tipe pesanan dan meja (F&B)\n\n**Route:** api.v1.cart.order · CartController@order\n**Permission:** transactions-access\n**Capability:** core.pos.checkout, fnb.table.manage\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nTipe pesanan dan meja keranjang aktif, hanya F&B. `order_type`: `dine_in`, `takeaway`, atau `null` untuk mengosongkan. `table_id` opsional, hanya untuk `dine_in`, dan harus meja aktif di outlet ini (`tables` di `GET /api/v1/pos/context`). Ikut ditahan dan dilanjutkan bersama keranjang, lalu disimpan di transaksi.\n\n| Field | Aturan |\n|---|---|\n| `order_type` | present, nullable, string, in:dine_in,takeaway |\n| `table_id` | nullable, integer |",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"order_type\": \"dine_in\",\n    \"table_id\": 1\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
                     },
                     "protocolProfileBehavior": {
                         "followRedirects": false
@@ -13231,7 +13280,7 @@
                                 "{{modifier_group}}"
                             ]
                         },
-                        "description": "Ubah grup modifier\n\n**Route:** api.v1.modifier-groups.update · ModifierGroupController@update\n**Permission:** modifiers-update\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMengganti seluruh isi grup: pilihan modifier mendapat `id` baru. Pesanan lama tidak berubah.\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, max:1000, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
+                        "description": "Ubah grup modifier\n\n**Route:** api.v1.modifier-groups.update · ModifierGroupController@update\n**Permission:** modifiers-update\n**Capability:** fnb.modifier.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nMengganti seluruh isi grup. Pilihan dengan nama yang sama mempertahankan `id`-nya, jadi keranjang dan pesanan yang ditahan memakai harga baru; pilihan yang dihapus atau dinonaktifkan membuat checkout-nya ditolak. Pesanan lama tidak berubah.\n\n| Field | Aturan |\n|---|---|\n| `is_required` | nullable, boolean |\n| `max_select` | required, integer, min:1, max:1000, gte:min_select |\n| `min_select` | required, integer, min:0 |\n| `modifiers` | required, array, min:1 |\n| `modifiers.*.is_active` | nullable, boolean |\n| `modifiers.*.name` | required, string, max:255 |\n| `modifiers.*.price_delta` | required, integer, between:-100000000,100000000 |\n| `name` | required, string, max:255 |\n| `product_ids` | nullable, array |\n| `product_ids.*` | integer, exists:products,id |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"is_required\": null,\n    \"max_select\": 1,\n    \"min_select\": 1,\n    \"modifiers\": [\n        {\n            \"is_active\": null,\n            \"name\": \"Contoh Name\",\n            \"price_delta\": 1\n        }\n    ],\n    \"name\": \"Contoh Name\",\n    \"product_ids\": [\n        \"{{product}}\"\n    ]\n}",

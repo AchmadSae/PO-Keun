@@ -19,17 +19,20 @@ class HeldCartController extends Controller
      *
      * @response array{data: list<array{
      *     hold_id: string, label: string|null, held_at: string|null, items_count: int, total: int, items: list<CartItemResource>,
+     *     order: array{order_type: 'dine_in'|'takeaway', table: array{id: int, name: string}|null}|null,
      * }>}
      */
     public function index(Request $request): JsonResponse
     {
+        $orders = $this->carts->heldOrders($request->user()->id);
         $held = $this->carts->held($request->user()->id)->map(fn (Collection $lines, string $holdId) => [
             'hold_id' => $holdId,
             'label' => $lines->first()->hold_label,
             'held_at' => $lines->first()->held_at?->toIso8601String(),
             'items_count' => (int) $lines->sum('qty'),
-            'total' => (int) $lines->sum('price'),
-            'items' => CartItemResource::collection($this->carts->label($lines)),
+            'total' => $this->carts->total($lines),
+            'items' => CartItemResource::collection($lines),
+            'order' => $orders[$holdId] ?? null,
         ]);
 
         return response()->json(['data' => $held->values()]);

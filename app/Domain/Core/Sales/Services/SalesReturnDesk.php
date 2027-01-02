@@ -195,6 +195,8 @@ class SalesReturnDesk
     {
         $draftItems = collect($salesReturn?->items ?? [])
             ->keyBy('transaction_detail_id');
+        // With modifiers: the client estimates the refund from `price`.
+        $lineTotals = $this->salesReturnService->lineTotals($transaction->details);
 
         return [
             'id' => $transaction->id,
@@ -236,7 +238,7 @@ class SalesReturnDesk
                 ])
                 ->values(),
             /** @var list<array{id: int, product_id: int, product: array{id: int, title: string, barcode: string, sku: string|null}|null, qty: int, price: int, returned_completed_qty: int, remaining_returnable_qty: int, draft_item: array{qty_return: int, return_reason: string|null, restock_to_inventory: bool, subtotal: int}|null}> */
-            'details' => $transaction->details->map(function (TransactionDetail $detail) use ($draftItems) {
+            'details' => $transaction->details->map(function (TransactionDetail $detail) use ($draftItems, $lineTotals) {
                 $completedReturnedQty = (int) $detail->salesReturnItems
                     ->filter(fn (SalesReturnItem $item) => $item->salesReturn?->status === 'completed')
                     ->sum('qty_return');
@@ -254,7 +256,7 @@ class SalesReturnDesk
                         'sku' => $detail->product->sku,
                     ] : null,
                     'qty' => $qtySold,
-                    'price' => (int) $detail->price,
+                    'price' => $lineTotals[$detail->id],
                     'returned_completed_qty' => $completedReturnedQty,
                     'remaining_returnable_qty' => max(0, $qtySold - $completedReturnedQty),
                     'draft_item' => $draftItem ? [

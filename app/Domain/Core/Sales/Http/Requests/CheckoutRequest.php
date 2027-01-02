@@ -48,8 +48,11 @@ class CheckoutRequest extends FormRequest
         ];
     }
 
-    /** The checkout of the signed-in cashier. $requireStock refuses a sale that would take stock below zero. */
-    public function toInput(bool $requireStock = false): CheckoutInput
+    /**
+     * The checkout of the signed-in cashier. $requireStock refuses a sale that would take stock below zero,
+     * $requireModifiers one without its required modifiers.
+     */
+    public function toInput(bool $requireStock = false, bool $requireModifiers = false): CheckoutInput
     {
         return new CheckoutInput(
             cashierId: $this->user()->id,
@@ -66,6 +69,7 @@ class CheckoutRequest extends FormRequest
             voucherId: $this->filled('customer_voucher_id') ? $this->integer('customer_voucher_id') : null,
             bankAccountId: $this->input('bank_account_id'),
             requireStock: $requireStock,
+            requireModifiers: $requireModifiers,
         );
     }
 

@@ -8,6 +8,8 @@ use App\Domain\Shared\Capabilities\CapabilityChecker;
 use App\Domain\Shared\Catalog\UnitLookup;
 use App\Domain\Shared\Catalog\VariantLookup;
 use App\Domain\Shared\Outlet\CurrentOutlet;
+use App\Domain\Shared\Sales\LineExtras;
+use App\Domain\Shared\Sales\OrderContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -19,7 +21,9 @@ class PosCatalogService
         private readonly CurrentOutlet $currentOutlet,
         private readonly CapabilityChecker $capabilities,
         private readonly VariantLookup $variantLookup,
-        private readonly UnitLookup $unitLookup
+        private readonly UnitLookup $unitLookup,
+        private readonly LineExtras $lineExtras,
+        private readonly OrderContext $orderContext
     ) {}
 
     public function product(int $productId): ?Product
@@ -106,6 +110,18 @@ class PosCatalogService
                 ] : null,
             ]];
         })->all();
+    }
+
+    /** Modifier groups per product id (P7-07.2); empty for an outlet that does not use them. */
+    public function modifierGroups(array $productIds): array
+    {
+        return $this->lineExtras->choices($productIds);
+    }
+
+    /** Tables the cashier can put an order on (P7-07.2). */
+    public function tables(): array
+    {
+        return $this->orderContext->tables();
     }
 
     /** Ids among $productIds that are sold per variant, so only through the variant's own code. */

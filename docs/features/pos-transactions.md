@@ -29,6 +29,7 @@ Menyediakan alur kasir cepat untuk pencarian produk, pengelolaan cart, checkout,
 - print invoice / receipt / shipping label
 - share invoice publik
 - add customer langsung dari POS
+- F&B lewat `/api/v1` (P7-07.2): modifier dan catatan per item, tipe pesanan (makan di tempat atau bawa pulang) dan meja; ikut ditahan, dilanjutkan, dan disimpan di transaksi. Halaman dashboard tidak punya pemilih modifier, jadi di sana grup wajib tidak ditagih
 
 ## Halaman dan Route
 
@@ -69,12 +70,15 @@ Operasi transaksional tertentu juga mewajibkan middleware `active_shift`.
 - `receivables`
 - `bank_accounts`
 - `payment_settings`
+- `fnb_cart_lines`, `fnb_cart_orders` (keranjang F&B), `transaction_detail_modifiers`, `fnb_transaction_detail_notes`, `fnb_transaction_snapshots` (penjualan F&B)
 
 ## Batasan Saat Ini
 
 - operasi cart dan checkout bergantung pada shift aktif
 - payment gateway bergantung pada konfigurasi valid
 - checkout masih menjadi pusat perubahan stok penjualan
+- promo (aturan harga) hanya menghitung harga produk; harga modifier ditambahkan sesudahnya. Voucher, poin, dan diskon manual berlaku untuk seluruh tagihan
+- harga modifier di pesanan yang ditahan mengikuti harga saat dibayar; modifier yang sudah nonaktif membuat checkout ditolak
 
 ## File Sentral
 

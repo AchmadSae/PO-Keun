@@ -7,9 +7,10 @@ use App\Domain\Core\Sales\Models\TransactionDetail;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 
 /**
- * A sale for the cashier: no cost or profit. Needs the relations in RELATIONS.
+ * A sale for the cashier: no cost or profit. Needs the relations in RELATIONS and SoldExtras::load().
  *
  * @mixin Transaction
  */
@@ -59,6 +60,8 @@ class TransactionResource extends JsonResource
                 'due_date' => $this->receivable->due_date ? Carbon::parse($this->receivable->due_date)->toDateString() : null,
                 'status' => $this->receivable->status,
             ] : null,
+            /** @var array{order_type: 'dine_in'|'takeaway', table: array{id: int|null, name: string}|null}|null */
+            'order' => $this->resource->getAttribute('order'),
             'total_items' => (int) $items->sum('qty'),
             'can_return' => $items->contains(fn (array $item) => $item['returnable_qty'] > 0),
             'items' => $items,
@@ -93,7 +96,14 @@ class TransactionResource extends JsonResource
             'base_unit_price' => (int) $detail->base_unit_price,
             'unit_price' => (int) $detail->unit_price,
             'discount_total' => (int) $detail->discount_total,
+            // Without modifiers, which are in modifier_total.
             'line_total' => (int) $detail->price,
+            /** @var list<array{group_name: string, name: string, price_delta: int}> */
+            'modifiers' => array_map(fn (array $modifier) => Arr::only($modifier, ['group_name', 'name', 'price_delta']), $detail->extras['modifiers']),
+            /** @var int */
+            'modifier_total' => $detail->extras['modifier_total'],
+            /** @var string|null */
+            'note' => $detail->extras['note'],
             'pricing_rule_name' => $detail->pricing_rule_name,
             'returned_qty' => $returned,
             /** @var int */

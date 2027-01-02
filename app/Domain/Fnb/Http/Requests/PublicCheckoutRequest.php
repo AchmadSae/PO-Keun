@@ -4,6 +4,7 @@ namespace App\Domain\Fnb\Http\Requests;
 
 use App\Domain\Fnb\Services\QrOrderService;
 use App\Domain\Fnb\Support\TenantTime;
+use App\Domain\Shared\Sales\LineExtras;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,6 +31,7 @@ class PublicCheckoutRequest extends FormRequest
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
             'items.*.modifier_ids' => ['nullable', 'array'],
             'items.*.modifier_ids.*' => ['integer', 'exists:modifiers,id'],
+            'items.*.note' => ['nullable', 'string', 'max:'.LineExtras::NOTE_MAX],
             'payment_method' => ['required', Rule::in(['cash', ...array_column(app(QrOrderService::class)->onlineGateways(), 'value')])],
             'pickup_at' => ['nullable', 'date', 'after:now'],
         ];

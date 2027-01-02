@@ -7394,7 +7394,7 @@
                                 "checkout"
                             ]
                         },
-                        "description": "Checkout a QR order. The total is computed on the server from the ordered items (P3-04); a client-supplied `grand_total` is not part of the contract and is ignored\n\n**Route:** api.qr.checkout · QrOrderController@checkout\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\n`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | nullable, integer, exists:customers,id |\n| `items` | required, array, min:1, max:100 |\n| `items.*.modifier_ids` | nullable, array |\n| `items.*.modifier_ids.*` | integer, exists:modifiers,id |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty` | required, integer, min:1, max:999 |\n| `payment_method` | required, string, max:50 |\n| `pickup_at` | nullable, date, after:now |",
+                        "description": "Checkout a QR order. The total is computed on the server from the ordered items (P3-04); a client-supplied `grand_total` is not part of the contract and is ignored\n\n**Route:** api.qr.checkout · QrOrderController@checkout\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\n`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). `items.*.note` opsional, catatan untuk dapur. Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).\n\n| Field | Aturan |\n|---|---|\n| `customer_id` | nullable, integer, exists:customers,id |\n| `items` | required, array, min:1, max:100 |\n| `items.*.modifier_ids` | nullable, array |\n| `items.*.modifier_ids.*` | integer, exists:modifiers,id |\n| `items.*.note` | nullable, string, max:200 |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty` | required, integer, min:1, max:999 |\n| `payment_method` | required, string, max:50 |\n| `pickup_at` | nullable, date, after:now |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"items\": [\n        {\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1,\n            \"modifier_ids\": []\n        }\n    ],\n    \"customer_id\": null,\n    \"payment_method\": \"cash\",\n    \"pickup_at\": null\n}",
@@ -12997,7 +12997,7 @@
                                 "orders"
                             ]
                         },
-                        "description": "Pesanan dapur yang belum selesai di outlet aktif\n\n**Route:** api.v1.kitchen.orders.index · KitchenController@index\n**Permission:** kitchen-access\n**Capability:** fnb.kitchen.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nHanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur."
+                        "description": "Pesanan dapur yang belum selesai di outlet aktif\n\n**Route:** api.v1.kitchen.orders.index · KitchenController@index\n**Permission:** kitchen-access\n**Capability:** fnb.kitchen.manage\n**Syarat:** email terverifikasi, langganan aktif\n\nPesanan QR dan kasir yang belum selesai di outlet aktif: yang sudah dibayar, dan yang dijual kasir sebagai \"bayar nanti\". `order_type` hanya terisi untuk pesanan kasir. Dipanggil berkala oleh layar dapur."
                     }
                 },
                 {
@@ -15164,7 +15164,7 @@
                                 "{{display_token}}"
                             ]
                         },
-                        "description": "Isi layar antrean\n\n**Route:** api.v1.public.queue-display · PublicController@queueDisplay\n**Capability:** fnb.queue.manage\n**Syarat:** throttle:queue-display\n\nTanpa login. Nomor antrean hari ini yang sudah dibayar."
+                        "description": "Isi layar antrean\n\n**Route:** api.v1.public.queue-display · PublicController@queueDisplay\n**Capability:** fnb.queue.manage\n**Syarat:** throttle:queue-display\n\nTanpa login. Nomor antrean hari ini, dari QR dan kasir: yang sudah dibayar, dan yang dijual kasir sebagai \"bayar nanti\"."
                     }
                 },
                 {
@@ -15203,10 +15203,10 @@
                                 "checkout"
                             ]
                         },
-                        "description": "Kirim pesanan dari sesi meja\n\n**Route:** api.v1.public.table-sessions.checkout · PublicController@checkout\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\nTanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.\n\n| Field | Aturan |\n|---|---|\n| `items` | required, array, min:1, max:100 |\n| `items.*.modifier_ids` | nullable, array |\n| `items.*.modifier_ids.*` | integer, exists:modifiers,id |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty` | required, integer, min:1, max:999 |\n| `payment_method` | required, Rule::in(['cash', ...array_column(app(QrOrderService::class)->onlineGateways(), 'value')]) |\n| `pickup_at` | nullable, date, after:now |",
+                        "description": "Kirim pesanan dari sesi meja\n\n**Route:** api.v1.public.table-sessions.checkout · PublicController@checkout\n**Capability:** fnb.qr_order.checkout\n**Syarat:** throttle:qr-order\n\nTanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `items.*.note` adalah catatan untuk dapur (maksimal 200 karakter). `queue_number` adalah nomor antrean pesanan. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.\n\n| Field | Aturan |\n|---|---|\n| `items` | required, array, min:1, max:100 |\n| `items.*.modifier_ids` | nullable, array |\n| `items.*.modifier_ids.*` | integer, exists:modifiers,id |\n| `items.*.note` | nullable, string, max:200 |\n| `items.*.product_id` | required, integer, exists:products,id |\n| `items.*.qty` | required, integer, min:1, max:999 |\n| `payment_method` | required, Rule::in(['cash', ...array_column(app(QrOrderService::class)->onlineGateways(), 'value')]) |\n| `pickup_at` | nullable, date, after:now |",
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"items\": [\n        {\n            \"modifier_ids\": [\n                \"{{modifier}}\"\n            ],\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"payment_method\": \"cash\",\n    \"pickup_at\": null\n}",
+                            "raw": "{\n    \"items\": [\n        {\n            \"modifier_ids\": [\n                \"{{modifier}}\"\n            ],\n            \"note\": null,\n            \"product_id\": \"{{product}}\",\n            \"qty\": 1\n        }\n    ],\n    \"payment_method\": \"cash\",\n    \"pickup_at\": null\n}",
                             "options": {
                                 "raw": {
                                     "language": "json"
@@ -18359,7 +18359,7 @@
                                 "transactions"
                             ]
                         },
-                        "description": "Checkout keranjang aktif\n\n**Route:** api.v1.transactions.store · TransactionController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nMembayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.\n\n| Field | Aturan |\n|---|---|\n| `due_date` | required_if_accepted:pay_later, nullable, date |",
+                        "description": "Checkout keranjang aktif\n\n**Route:** api.v1.transactions.store · TransactionController@store\n**Permission:** transactions-access\n**Capability:** core.pos.checkout\n**Syarat:** email terverifikasi, langganan aktif, shift kasir aktif\n\nMembayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`. `queue_number` hanya terisi di outlet F&B.\n\n| Field | Aturan |\n|---|---|\n| `due_date` | required_if_accepted:pay_later, nullable, date |",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n    \"cash\": 100000,\n    \"discount\": 0,\n    \"shipping_cost\": 0\n}",

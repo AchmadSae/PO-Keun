@@ -8,6 +8,7 @@ use App\Domain\Core\Payment\Exceptions\PaymentGatewayException;
 use App\Domain\Core\Payment\Models\BankAccount;
 use App\Domain\Core\Payment\Models\PaymentSetting;
 use App\Domain\Core\Payment\Services\PaymentGatewayManager;
+use App\Domain\Core\Sales\Events\CashierSaleRecorded;
 use App\Domain\Core\Sales\Models\Cart;
 use App\Domain\Core\Sales\Models\Transaction;
 use App\Domain\Shared\Catalog\UnitLookup;
@@ -260,6 +261,9 @@ class CheckoutService
                     'status' => 'unpaid',
                 ]);
             }
+
+            // Last, so a listener that locks rows (the F&B queue number) holds them only briefly.
+            event(new CashierSaleRecorded($transaction));
 
             return $transaction->fresh(['customer']);
         });

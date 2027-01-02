@@ -19,7 +19,8 @@ class CashierOrderContext implements OrderContext
 
     public function __construct(
         private readonly CapabilityChecker $capabilities,
-        private readonly CurrentOutlet $currentOutlet
+        private readonly CurrentOutlet $currentOutlet,
+        private readonly OrderQueueService $orderQueue
     ) {}
 
     public function tables(): array
@@ -141,6 +142,11 @@ class CashierOrderContext implements OrderContext
                 'table' => $snapshot->table_name !== null ? ['id' => $snapshot->table_id, 'name' => $snapshot->table_name] : null,
             ]])
             ->all();
+    }
+
+    public function queueNumbers(array $transactionIds): array
+    {
+        return $this->orderQueue->numbersFor($transactionIds);
     }
 
     private function available(): bool

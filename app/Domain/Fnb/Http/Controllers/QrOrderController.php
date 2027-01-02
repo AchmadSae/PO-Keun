@@ -10,6 +10,7 @@ use App\Domain\Fnb\Services\QrMenuService;
 use App\Domain\Fnb\Services\QrOrderService;
 use App\Domain\Fnb\Services\TableService;
 use App\Domain\Fnb\Support\TenantTime;
+use App\Domain\Shared\Sales\LineExtras;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -116,6 +117,7 @@ class QrOrderController extends Controller
             // P4-02: only the ids are trusted; any price the client sends for a modifier is ignored.
             'items.*.modifier_ids' => 'nullable|array',
             'items.*.modifier_ids.*' => 'integer|exists:modifiers,id',
+            'items.*.note' => 'nullable|string|max:'.LineExtras::NOTE_MAX,
             'customer_id' => 'nullable|integer|exists:customers,id',
             'payment_method' => 'required|string|max:50',
             // P4-06: pre-order, a pickup time in the future; the order still queues now,

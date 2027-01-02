@@ -424,7 +424,7 @@
       "notes": "Mengganti seluruh isi grup. Pilihan dengan nama yang sama mempertahankan `id`-nya, jadi keranjang dan pesanan yang ditahan memakai harga baru; pilihan yang dihapus atau dinonaktifkan membuat checkout-nya ditolak. Pesanan lama tidak berubah."
     },
     "GET /api/v1/kitchen/orders": {
-      "notes": "Hanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur."
+      "notes": "Pesanan QR dan kasir yang belum selesai di outlet aktif: yang sudah dibayar, dan yang dijual kasir sebagai \"bayar nanti\". `order_type` hanya terisi untuk pesanan kasir. Dipanggil berkala oleh layar dapur."
     },
     "PATCH /api/v1/kitchen/orders/{fnbOrderQueue}/status": {
       "notes": "Urutan: `queued`, `preparing`, `ready`, `served`; `cancelled` dari status mana pun yang belum selesai. Melompat: 422."
@@ -444,13 +444,13 @@
     },
     "POST /api/v1/public/table-sessions/{session}/checkout": {
       "errors": [410],
-      "notes": "Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`."
+      "notes": "Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `items.*.note` adalah catatan untuk dapur (maksimal 200 karakter). `queue_number` adalah nomor antrean pesanan. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`."
     },
     "GET /api/v1/public/orders/{token}": {
       "notes": "Tanpa login. Status pesanan dan isi struk."
     },
     "GET /api/v1/public/queue-display/{display_token}": {
-      "notes": "Tanpa login. Nomor antrean hari ini yang sudah dibayar."
+      "notes": "Tanpa login. Nomor antrean hari ini, dari QR dan kasir: yang sudah dibayar, dan yang dijual kasir sebagai \"bayar nanti\"."
     },
     "PUT /api/v1/settings/store": {
       "notes": "`store_logo` opsional (gambar, maksimal 2 MB); tanpa `store_logo`, logo lama dipertahankan. Untuk mengganti gambar kirim `POST` multipart dengan `_method=PUT`."
@@ -527,7 +527,7 @@
       "body": {"order_type": "dine_in", "table_id": 1}
     },
     "POST /api/v1/transactions": {
-      "notes": "Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.",
+      "notes": "Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`. `queue_number` hanya terisi di outlet F&B.",
       "body": {"cash": 100000, "discount": 0, "shipping_cost": 0}
     },
     "POST /api/v1/cashier-shifts/{cashierShift}/close": {
@@ -596,7 +596,7 @@
         "payment_method": "cash",
         "pickup_at": null
       },
-      "notes": "`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).",
+      "notes": "`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). `items.*.note` opsional, catatan untuk dapur. Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).",
       "test": [
         "const setVar = (k, v) => (pm.environment.name ? pm.environment : pm.collectionVariables).set(k, String(v));",
         "const d = (pm.response.json() || {}).data || {};",

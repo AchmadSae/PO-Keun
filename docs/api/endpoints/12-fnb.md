@@ -66,7 +66,7 @@ Checkout a QR order. The total is computed on the server from the ordered items 
 - **Respon:** JSON
 - **Parameter path:** `session`
 
-`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).
+`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). `items.*.note` opsional, catatan untuk dapur. Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).
 
 | Field | Aturan |
 |---|---|
@@ -74,6 +74,7 @@ Checkout a QR order. The total is computed on the server from the ordered items 
 | `items` | required, array, min:1, max:100 |
 | `items.*.modifier_ids` | nullable, array |
 | `items.*.modifier_ids.*` | integer, exists:modifiers,id |
+| `items.*.note` | nullable, string, max:200 |
 | `items.*.product_id` | required, integer, exists:products,id |
 | `items.*.qty` | required, integer, min:1, max:999 |
 | `payment_method` | required, string, max:50 |

@@ -9,6 +9,7 @@ use App\Domain\Fnb\Http\Requests\PublicCheckoutRequest;
 use App\Domain\Fnb\Models\FnbQueueDisplay;
 use App\Domain\Fnb\Models\TableSession;
 use App\Domain\Fnb\Repositories\TableSessionRepository;
+use App\Domain\Fnb\Services\OrderQueueService;
 use App\Domain\Fnb\Services\PublicOrderService;
 use App\Domain\Fnb\Services\QrMenuService;
 use App\Domain\Fnb\Services\QrOrderService;
@@ -43,7 +44,7 @@ class PublicController extends Controller
     }
 
     /** Kirim pesanan dari sesi meja */
-    public function checkout(PublicCheckoutRequest $request, string $session, QrOrderService $orders, PaymentGatewayManager $gateways): JsonResponse
+    public function checkout(PublicCheckoutRequest $request, string $session, QrOrderService $orders, OrderQueueService $queue, PaymentGatewayManager $gateways): JsonResponse
     {
         $tableSession = $this->session($session);
 
@@ -60,6 +61,8 @@ class PublicController extends Controller
         return response()->json(['data' => [
             'invoice' => $transaction->invoice,
             'grand_total' => (int) $transaction->grand_total,
+            /** @var string */
+            'queue_number' => $queue->numbersFor([$transaction->id])[$transaction->id],
             'payment_url' => $transaction->payment_url,
             'order_token' => $transaction->public_receipt_token,
         ]], 201);

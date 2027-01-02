@@ -123,7 +123,8 @@ class PhaseThreeExitGateTest extends TestCase
             ])->assertOk()->json('data.invoice');
             $qr = Transaction::withoutOutletScope()->where('invoice', $invoice)->sole();
             $this->assertSame($branch->id, $qr->outlet_id);
-            $this->assertSame(1, FnbOrderQueue::withoutOutletScope()->where('transaction_id', $qr->id)->value('queue_number'));
+            // P7-07.3: the cashier's sale took number 1.
+            $this->assertSame(2, FnbOrderQueue::withoutOutletScope()->where('transaction_id', $qr->id)->value('queue_number'));
 
             $qr->forceFill(['payment_status' => 'paid'])->save();
             CommitTransactionStockJob::dispatchSync($qr->fresh());

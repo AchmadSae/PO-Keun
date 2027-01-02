@@ -16713,6 +16713,12 @@
                                                             "price": {
                                                                 "type": "integer"
                                                             },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "modifiers": {
                                                                 "type": "array",
                                                                 "items": {
@@ -16745,6 +16751,7 @@
                                                             "qty",
                                                             "unit_price",
                                                             "price",
+                                                            "note",
                                                             "modifiers"
                                                         ]
                                                     }
@@ -17031,7 +17038,7 @@
                     "F&B: dapur, reservasi, modifier dan QR order"
                 ],
                 "summary": "Checkout a QR order. The total is computed on the server from the ordered items (P3-04); a client-supplied `grand_total` is not part of the contract and is ignored",
-                "description": "Creates a draft QR transaction (`origin=qr`, no cashier shift) for an open table session and returns the invoice, the server-computed `grand_total` and the payment URL. Prices come from the catalog (sell price plus active standard/qty-break pricing rules); the client sends only `items` (product id + quantity) and cannot set any price or total. Stock is committed only after the payment webhook marks the transaction paid. 404 for an unknown session, 422 for a closed session or invalid items.\n\n`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.qr.checkout` · `QrOrderController@checkout`",
+                "description": "Creates a draft QR transaction (`origin=qr`, no cashier shift) for an open table session and returns the invoice, the server-computed `grand_total` and the payment URL. Prices come from the catalog (sell price plus active standard/qty-break pricing rules); the client sends only `items` (product id + quantity) and cannot set any price or total. Stock is committed only after the payment webhook marks the transaction paid. 404 for an unknown session, 422 for a closed session or invalid items.\n\n`payment_method`: `cash`, atau `midtrans`/`xendit` bila aktif. `pickup_at` opsional (pre-order, waktu tenant). `items.*.note` opsional, catatan untuk dapur. Script menyimpan `invoice`, `gross_amount` dan `token` (status pesanan).\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.qr.checkout` · `QrOrderController@checkout`",
                 "parameters": [
                     {
                         "name": "session",
@@ -17071,6 +17078,13 @@
                                                     "items": {
                                                         "type": "integer"
                                                     }
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "maxLength": 200
                                                 }
                                             },
                                             "required": [
@@ -33259,7 +33273,7 @@
                     "API v1 (FE terpisah)"
                 ],
                 "summary": "Pesanan dapur yang belum selesai di outlet aktif",
-                "description": "Hanya pesanan yang sudah dibayar dan belum selesai, di outlet aktif. Dipanggil berkala oleh layar dapur.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `kitchen-access`  \n**Capability:** `fnb.kitchen.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.kitchen.orders.index` · `KitchenController@index`",
+                "description": "Pesanan QR dan kasir yang belum selesai di outlet aktif: yang sudah dibayar, dan yang dijual kasir sebagai \"bayar nanti\". `order_type` hanya terisi untuk pesanan kasir. Dipanggil berkala oleh layar dapur.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `kitchen-access`  \n**Capability:** `fnb.kitchen.manage`  \n**Syarat:** `email terverifikasi`, `langganan aktif`  \n**Route:** `api.v1.kitchen.orders.index` · `KitchenController@index`",
                 "responses": {
                     "200": {
                         "description": "",
@@ -33290,6 +33304,45 @@
                                                     "invoice": {
                                                         "type": "string"
                                                     },
+                                                    "origin": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "cashier",
+                                                            "qr"
+                                                        ]
+                                                    },
+                                                    "order_type": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "enum": [
+                                                            "dine_in",
+                                                            "takeaway",
+                                                            null
+                                                        ]
+                                                    },
+                                                    "table": {
+                                                        "type": [
+                                                            "object",
+                                                            "null"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
                                                     "created_at": {
                                                         "type": "string"
                                                     },
@@ -33306,6 +33359,12 @@
                                                                 },
                                                                 "qty": {
                                                                     "type": "integer"
+                                                                },
+                                                                "note": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
                                                                 },
                                                                 "modifiers": {
                                                                     "type": "array",
@@ -33333,6 +33392,7 @@
                                                             "required": [
                                                                 "product_title",
                                                                 "qty",
+                                                                "note",
                                                                 "modifiers"
                                                             ]
                                                         }
@@ -33343,6 +33403,9 @@
                                                     "queue_number",
                                                     "status",
                                                     "invoice",
+                                                    "origin",
+                                                    "order_type",
+                                                    "table",
                                                     "created_at",
                                                     "items"
                                                 ]
@@ -40844,6 +40907,12 @@
                                                             "price": {
                                                                 "type": "integer"
                                                             },
+                                                            "note": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
                                                             "modifiers": {
                                                                 "type": "array",
                                                                 "items": {
@@ -40876,6 +40945,7 @@
                                                             "qty",
                                                             "unit_price",
                                                             "price",
+                                                            "note",
                                                             "modifiers"
                                                         ]
                                                     }
@@ -41113,7 +41183,7 @@
                     "API v1 (FE terpisah)"
                 ],
                 "summary": "Isi layar antrean",
-                "description": "Tanpa login. Nomor antrean hari ini yang sudah dibayar.\n\n**Akses:** publik  \n**Capability:** `fnb.queue.manage`  \n**Syarat:** `throttle:queue-display`  \n**Route:** `api.v1.public.queue-display` · `PublicController@queueDisplay`",
+                "description": "Tanpa login. Nomor antrean hari ini, dari QR dan kasir: yang sudah dibayar, dan yang dijual kasir sebagai \"bayar nanti\".\n\n**Akses:** publik  \n**Capability:** `fnb.queue.manage`  \n**Syarat:** `throttle:queue-display`  \n**Route:** `api.v1.public.queue-display` · `PublicController@queueDisplay`",
                 "parameters": [
                     {
                         "name": "display_token",
@@ -41217,7 +41287,7 @@
                     "API v1 (FE terpisah)"
                 ],
                 "summary": "Kirim pesanan dari sesi meja",
-                "description": "Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.v1.public.table-sessions.checkout` · `PublicController@checkout`",
+                "description": "Tanpa login, dengan CSRF. Harga dan total dihitung server. `payment_method`: `cash` (dibayar di kasir) atau gateway dari `payment_gateways`. `items.*.note` adalah catatan untuk dapur (maksimal 200 karakter). `queue_number` adalah nomor antrean pesanan. `order_token` dipakai untuk `GET /api/v1/public/orders/{token}` dan halaman `/order-status/{token}`.\n\n**Akses:** publik  \n**Capability:** `fnb.qr_order.checkout`  \n**Syarat:** `throttle:qr-order`  \n**Route:** `api.v1.public.table-sessions.checkout` · `PublicController@checkout`",
                 "parameters": [
                     {
                         "name": "session",
@@ -41255,6 +41325,9 @@
                                                 "grand_total": {
                                                     "type": "integer"
                                                 },
+                                                "queue_number": {
+                                                    "type": "string"
+                                                },
                                                 "payment_url": {
                                                     "type": [
                                                         "string",
@@ -41271,6 +41344,7 @@
                                             "required": [
                                                 "invoice",
                                                 "grand_total",
+                                                "queue_number",
                                                 "payment_url",
                                                 "order_token"
                                             ]
@@ -54378,7 +54452,7 @@
                     "API v1 (FE terpisah)"
                 ],
                 "summary": "Checkout keranjang aktif",
-                "description": "Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `transactions-access`  \n**Capability:** `core.pos.checkout`  \n**Syarat:** `email terverifikasi`, `langganan aktif`, `shift kasir aktif`  \n**Route:** `api.v1.transactions.store` · `TransactionController@store`",
+                "description": "Membayar seluruh keranjang aktif. Total dihitung server, sama dengan `POST /api/v1/cart/preview` dengan isian yang sama. Transaksi tetap tersimpan bila gateway gagal: `payment_error` berisi alasannya dan `payment_url` kosong. Klik kedua: 422 `cart_empty`. `queue_number` hanya terisi di outlet F&B.\n\n**Akses:** login tenant (sesi)  \n**Permission:** `transactions-access`  \n**Capability:** `core.pos.checkout`  \n**Syarat:** `email terverifikasi`, `langganan aktif`, `shift kasir aktif`  \n**Route:** `api.v1.transactions.store` · `TransactionController@store`",
                 "requestBody": {
                     "content": {
                         "application/json": {
@@ -54618,6 +54692,12 @@
                                                         "table"
                                                     ]
                                                 },
+                                                "queue_number": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "total_items": {
                                                     "type": "integer"
                                                 },
@@ -54832,6 +54912,7 @@
                                                 "change",
                                                 "receivable",
                                                 "order",
+                                                "queue_number",
                                                 "total_items",
                                                 "can_return",
                                                 "items",
@@ -55245,6 +55326,12 @@
                                                         "table"
                                                     ]
                                                 },
+                                                "queue_number": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "total_items": {
                                                     "type": "integer"
                                                 },
@@ -55442,6 +55529,7 @@
                                                 "change",
                                                 "receivable",
                                                 "order",
+                                                "queue_number",
                                                 "total_items",
                                                 "can_return",
                                                 "items",
@@ -55755,6 +55843,12 @@
                                                         "table"
                                                     ]
                                                 },
+                                                "queue_number": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
                                                 "total_items": {
                                                     "type": "integer"
                                                 },
@@ -55952,6 +56046,7 @@
                                                 "change",
                                                 "receivable",
                                                 "order",
+                                                "queue_number",
                                                 "total_items",
                                                 "can_return",
                                                 "items",
@@ -60497,6 +60592,13 @@
                                     "items": {
                                         "type": "integer"
                                     }
+                                },
+                                "note": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 200
                                 }
                             },
                             "required": [
@@ -62802,6 +62904,12 @@
                             "table"
                         ]
                     },
+                    "queue_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "total_items": {
                         "type": "integer"
                     },
@@ -62999,6 +63107,7 @@
                     "change",
                     "receivable",
                     "order",
+                    "queue_number",
                     "total_items",
                     "can_return",
                     "items",
